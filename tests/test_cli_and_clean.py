@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -169,6 +170,194 @@ class TestCLIAndClean(unittest.TestCase):
             r_bm = run_py(CLI, ["benchmark"])
             self.assertEqual(r_bm.returncode, 0, msg=r_bm.stderr)
             self.assertIn("KET LUAN BENCHMARK: PASS", r_bm.stdout)
+
+    def test_utf8_invalid_oversized_and_empty_inputs(self) -> None:
+        def run_bytes(args: list[str], stdin_bytes: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
+            return subprocess.run(
+                [sys.executable, CLI, *args],
+                input=stdin_bytes,
+                capture_output=True,
+                cwd=str(ROOT),
+                timeout=30,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            bad_utf8 = tdir / "bad.txt"
+            bad_bytes = b"Xin chao \xff\xfe the gioi"
+            bad_utf8.write_bytes(bad_bytes)
+
+            # Tệp và stdin UTF-8 lỗi phải đều trả mã thoát 2, không traceback
+            for cmd in ("lint", "gate", "clean"):
+                r_file = run_bytes([cmd, str(bad_utf8), "--no-star-prompt"])
+                self.assertEqual(r_file.returncode, 2, msg=f"{cmd} file: {r_file.stderr}")
+                self.assertNotIn(b"Traceback", r_file.stderr)
+                r_stdin = run_bytes([cmd, "-", "--no-star-prompt"], stdin_bytes=bad_bytes)
+                self.assertEqual(r_stdin.returncode, 2, msg=f"{cmd} stdin: {r_stdin.stderr}")
+                self.assertNotIn(b"Traceback", r_stdin.stderr)
+
+            # Đầu vào vượt MAX_TEXT_CHARS (120_000 ký tự) bị chặn ở cả tệp và stdin (gồm cả clean)
+            big_bytes = ("a " * 65_000).encode("ascii")  # 130_000 chars
+            big_file = tdir / "big.txt"
+            big_file.write_bytes(big_bytes)
+            for cmd in ("lint", "gate", "clean"):
+                r_file = run_bytes([cmd, str(big_file), "--no-star-prompt"])
+                self.assertEqual(r_file.returncode, 2, msg=f"{cmd} big file: {r_file.stderr}")
+                self.assertNotIn(b"Traceback", r_file.stderr)
+                r_stdin = run_bytes([cmd, "-", "--no-star-prompt"], stdin_bytes=big_bytes)
+                self.assertEqual(r_stdin.returncode, 2, msg=f"{cmd} big stdin: {r_stdin.stderr}")
+                self.assertNotIn(b"Traceback", r_stdin.stderr)
+
+            # HTML có raw > 120_000 ký tự nhưng text thuần ngắn (<= 2 MB) vẫn đọc được; > 2 MB bị chặn
+            pad_comment = "<!-- " + ("x" * 130_000) + " -->"
+            html_ok = tdir / "page.html"
+            html_ok.write_text(f"<html><body>{pad_comment}<p>Hôm nay chốt 3 đơn, tiết kiệm 20 phút.</p></body></html>", encoding="utf-8")
+            r_html_ok = run_bytes(["lint", str(html_ok), "--format", "json"])
+            self.assertEqual(r_html_ok.returncode, 0, msg=r_html_ok.stderr.decode("utf-8", "replace"))
+            html_huge = tdir / "huge.html"
+            html_huge.write_bytes(b"<html><!-- " + (b"x" * (2 * 1024 * 1024 + 64)) + b" --></html>")
+            r_html_huge = run_bytes(["lint", str(html_huge), "--no-star-prompt"])
+            self.assertEqual(r_html_huge.returncode, 2, msg=r_html_huge.stderr)
+
+            # Đầu vào rỗng / chỉ khoảng trắng
+            empty_file = tdir / "empty.txt"
+            empty_file.write_text("", encoding="utf-8")
+            for target_args, inp in (([str(empty_file)], None), (["-"], b""), (["-"], b"  \n\t ")):
+                r_lint = run_bytes(["lint", *target_args, "--format", "json"], stdin_bytes=inp)
+                self.assertEqual(r_lint.returncode, 0, msg=r_lint.stderr)
+                self.assertEqual(json.loads(r_lint.stdout.decode("utf-8"))["metrics"]["total_words"], 0)
+                r_gate = run_bytes(["gate", *target_args, "--format", "json"], stdin_bytes=inp)
+                self.assertEqual(r_gate.returncode, 1, msg=r_gate.stderr)
+                self.assertIn("EMPTY_CONTENT", json.loads(r_gate.stdout.decode("utf-8"))["verdict"])
+            r_clean_empty = run_bytes(["clean", "-"], stdin_bytes=b"")
+            self.assertEqual(r_clean_empty.returncode, 0)
+            self.assertEqual(r_clean_empty.stdout, b"")
+
+    def test_exit_code_2_without_traceback_or_star_nudge(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            good = tdir / "good.txt"
+            good.write_text("Sáng nay mình chốt 3 đơn, tiết kiệm 20 phút nhập tay đấy.", encoding="utf-8")
+            bad_docx = tdir / "broken.docx"
+            bad_docx.write_bytes(b"not a zip archive")
+            arr_json = tdir / "arr.json"
+            arr_json.write_text('["not", "an", "object"]', encoding="utf-8")
+            empty_dir = tdir / "empty_dir"
+            empty_dir.mkdir()
+            out_file = tdir / "cleaned.txt"
+
+            env = {k: v for k, v in os.environ.items() if k not in {"CI", "UNSLOP_NO_STAR_PROMPT"}}
+            env["HOME"] = str(tdir / "fakehome")
+            env["UNSLOP_HOME"] = str(tdir / "unslop_home")
+
+            def run_env(args: list[str], stdin_text: str | None = None) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [sys.executable, CLI, *args],
+                    input=stdin_text,
+                    capture_output=True,
+                    text=True,
+                    cwd=str(ROOT),
+                    env=env,
+                    timeout=30,
+                )
+
+            error_cases = [
+                (["lint", str(bad_docx)], None),
+                (["gate", str(bad_docx)], None),
+                (["lint", str(good), "--config", str(arr_json)], None),
+                (["gate", str(good), "--config", str(arr_json)], None),
+                (["lint", str(good), "--voice", str(arr_json)], None),
+                (["lint", str(good), "--persona", str(arr_json)], None),
+                (["lint", str(good), "--fail-above", "-1"], None),
+                (["lint", str(good), "--fail-above", "101"], None),
+                (["lint", "-", "-"], "abc"),
+                (["compare", "-", "-"], "abc"),
+                (["clean", "-", "--in-place"], "abc"),
+                (["clean", str(good), "--in-place", "--out", str(out_file)], None),
+                (["lint", str(empty_dir)], None),
+                (["lint", str(tdir / "missing.txt")], None),
+                (["clean", str(tdir / "missing.txt")], None),
+            ]
+            for args, inp in error_cases:
+                r = run_env(args, inp)
+                self.assertEqual(r.returncode, 2, msg=f"{args} -> rc={r.returncode} stderr={r.stderr!r}")
+                self.assertNotIn("Traceback", r.stderr, msg=f"{args} printed traceback")
+                self.assertNotIn("★", r.stderr, msg=f"{args} leaked star nudge on error")
+
+            # clean - --out phải ghi ra tệp đích thay vì âm thầm in stdout
+            r_out = run_env(["clean", "-", "--out", str(out_file)], stdin_text="<think>x</think>\nChào bạn.\n")
+            self.assertEqual(r_out.returncode, 0, msg=r_out.stderr)
+            self.assertEqual(out_file.read_text(encoding="utf-8"), "Chào bạn.\n")
+
+    def test_format_json_stable_contract_and_error_envelope(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            empty = tdir / "empty.txt"
+            empty.write_text("", encoding="utf-8")
+            good = tdir / "good.txt"
+            good.write_text("Sáng nay mình chốt 3 đơn, tiết kiệm 20 phút nhập tay đấy.", encoding="utf-8")
+            slop = tdir / "slop.txt"
+            slop.write_text("Trong kỷ nguyên số, đây là chìa khóa vàng mở khóa tiềm năng.", encoding="utf-8")
+            bad_utf8 = tdir / "bad.txt"
+            bad_utf8.write_bytes(b"abc \xff")
+            big = tdir / "big.txt"
+            big.write_text("a" * 125_000, encoding="utf-8")
+            bad_docx = tdir / "bad.docx"
+            bad_docx.write_bytes(b"not-zip")
+
+            # lint --format json: tất định từng byte, khóa đã sắp xếp, và report rỗng đủ khóa như report có chữ
+            r_e1 = run_py(CLI, ["lint", str(empty), "--format", "json"])
+            r_e2 = run_py(CLI, ["lint", str(empty), "--format", "json"])
+            self.assertEqual(r_e1.returncode, 0)
+            self.assertEqual(r_e1.stderr.strip(), "")
+            self.assertEqual(r_e1.stdout, r_e2.stdout)
+            d_empty = json.loads(r_e1.stdout)
+            self.assertEqual(list(d_empty.keys()), sorted(d_empty.keys()))
+
+            r_g1 = run_py(CLI, ["lint", str(good), "--format", "json"])
+            r_g2 = run_py(CLI, ["lint", str(good), "--format", "json"])
+            self.assertEqual(r_g1.returncode, 0)
+            self.assertEqual(r_g1.stdout, r_g2.stdout)
+            d_good = json.loads(r_g1.stdout)
+            self.assertEqual(list(d_good.keys()), sorted(d_good.keys()))
+            self.assertEqual(set(d_empty.keys()), set(d_good.keys()))
+            self.assertIn("score_breakdown", d_empty)
+            self.assertEqual(d_empty["metrics"]["estimated_spoken_seconds"], 0.0)
+
+            # gate & compare --format json: khóa sắp xếp, report rỗng của gate đủ score_breakdown
+            r_ge = run_py(CLI, ["gate", str(empty), "--format", "json"])
+            self.assertEqual(r_ge.returncode, 1)
+            self.assertEqual(r_ge.stderr.strip(), "")
+            d_ge = json.loads(r_ge.stdout)
+            self.assertEqual(list(d_ge.keys()), sorted(d_ge.keys()))
+            self.assertIn("score_breakdown", d_ge["report"])
+
+            r_c1 = run_py(CLI, ["compare", str(slop), str(good), "--format", "json"])
+            r_c2 = run_py(CLI, ["compare", str(slop), str(good), "--format", "json"])
+            self.assertEqual(r_c1.stdout, r_c2.stdout)
+            d_cmp = json.loads(r_c1.stdout)
+            self.assertEqual(list(d_cmp.keys()), sorted(d_cmp.keys()))
+
+            # Khi gặp lỗi mã thoát 2 ở chế độ JSON, stdout phải là JSON lỗi hợp lệ có mã ổn định
+            err_expectations = [
+                (["lint", str(tdir / "missing.txt"), "--format", "json"], "not_found"),
+                (["gate", str(bad_utf8), "--format", "json"], "invalid_utf8"),
+                (["lint", str(big), "--format", "json"], "input_too_large"),
+                (["lint", str(bad_docx), "--format", "json"], "invalid_input"),
+                (["compare", "-", "-", "--format", "json"], "invalid_input"),
+            ]
+            for args, expected_code in err_expectations:
+                r = run_py(CLI, args, stdin_text="abc" if "-" in args else None)
+                self.assertEqual(r.returncode, 2, msg=f"{args} -> {r.returncode} {r.stderr}")
+                self.assertIn("Lỗi:", r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                err_obj = json.loads(r.stdout)
+                self.assertEqual(list(err_obj.keys()), sorted(err_obj.keys()))
+                self.assertFalse(err_obj["ok"])
+                self.assertEqual(err_obj["exit_code"], 2)
+                self.assertEqual(err_obj["error"]["code"], expected_code)
+                self.assertTrue(err_obj["error"]["message"])
+                self.assertTrue(err_obj["version"])
 
 
 if __name__ == "__main__":

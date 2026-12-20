@@ -603,7 +603,7 @@
       "weight": 5,
       "lang": "vi",
       "label": "Câu kết xin tương tác khuôn mẫu",
-      "pattern": "bạn nghĩ sao(?: về điều này)?\\??\\s*(?:hãy )?bình luận|hãy (?:bình luận|chia sẻ suy nghĩ của bạn)(?: ở phần bình luận| bên dưới)?|còn bạn thì sao\\?|bạn có đồng ý không\\?",
+      "pattern": "bạn nghĩ sao(?: về điều này)?\\??\\s*(?:hãy )?(?:bình luận|chia sẻ|để lại)|hãy (?:bình luận|chia sẻ(?: (?:suy nghĩ|ý kiến|quan điểm|trải nghiệm))?(?: của bạn)?)(?: ở phần bình luận| bên dưới)|hãy (?:bình luận|chia sẻ suy nghĩ của bạn)|còn bạn thì sao\\?|bạn có đồng ý không\\?",
       "suggestion": "Bỏ câu hỏi xã giao rỗng; hỏi đúng một chi tiết nghề nghiệp thật hoặc dừng gọn."
     },
     {

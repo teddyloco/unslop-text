@@ -51,6 +51,10 @@ SEP_LINE_RE = re.compile(r"^[-=*_]{3,}$")
 DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
+STRUCTURAL_LABEL_PREFIX_RE = re.compile(
+    r"^(?:thẻ|slide|card|bước|phần|mục|điểm|cảnh|khung|chương|điều|khoản|ngày|tuần|tháng|step|part|rule|item|tip|day)\s+\d+\s*[:.)\-–—]\s*",
+    re.IGNORECASE,
+)
 PROSE_COLON_RE = re.compile(r"^[^\n:#]{12,140}:[ \t]+[^\n]{8,}$", re.MULTILINE)
 # "bạn" là ngôi 2 chung chung, trừ khi là danh từ ("thằng bạn", "bạn hàng", "bạn bè", "bạn tôi"…)
 GENERIC_SECOND_PERSON_RE = re.compile(
@@ -103,7 +107,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "C3_MOT_CACH": ("một cách",),
     "C2_AMPLIFIER_STACK": ("vô cùng", "hết sức", "cực kỳ", "đặc biệt", "thực sự là một"),
     "A8_CLICHE_ENDING": ("bắt đầu hành trình", "vươn tới thành công", "thành công rực rỡ", "rộng mở phía trước", "đừng bỏ lỡ cơ hội"),
-    "A8_ENGAGEMENT_BAIT": ("bạn nghĩ sao", "bình luận", "chia sẻ suy nghĩ", "còn bạn thì sao", "bạn có đồng ý"),
+    "A8_ENGAGEMENT_BAIT": ("bạn nghĩ sao", "bình luận", "chia sẻ", "còn bạn thì sao", "bạn có đồng ý"),
     "A8_INBOX_URGENCY": ("inbox ngay", "số lượng có hạn", "nhanh tay đăng ký"),
     "SYN_NEG_PARALLEL_VI": ("không",),
     "SYN_NOT_X_BUT_Y_VI": ("không phải",),
@@ -1061,23 +1065,31 @@ def _analyze_cadence(
                 "suggestion": "Gộp các câu cùng ý bằng liên từ thật (vì, nên, nhưng, khi) và giữ 1 câu ngắn ở điểm chốt.",
             })
 
-    # 3. Anaphora overload: 3+ câu liền nhau mở bằng cùng một từ
+    # 3. Anaphora overload: 3+ câu liền nhau mở bằng cùng một từ (bỏ qua nhãn đánh số cấu trúc như Thẻ 1:, Slide 2:, Bước 3:)
     if len(sentences) >= 3:
-        openers = [s["words"][0].lower() for s in sentences if s["words"]]
+        opener_pairs: list[tuple[str, dict[str, Any]]] = []
+        for s in sentences:
+            if not s["words"]:
+                continue
+            stripped_body = STRUCTURAL_LABEL_PREFIX_RE.sub("", s["text"]).strip()
+            body_words = WORD_RE.findall(stripped_body)
+            if body_words:
+                opener_pairs.append((body_words[0].lower(), s))
         streak = 1
-        for i in range(1, len(openers)):
-            if openers[i] == openers[i - 1]:
+        for i in range(1, len(opener_pairs)):
+            if opener_pairs[i][0] == opener_pairs[i - 1][0]:
                 streak += 1
                 if streak == 3:
+                    first_s = opener_pairs[i - 2][1]
                     findings.append({
                         "rule_id": "CAD_ANAPHORA_OVERLOAD",
                         "code": "B2",
                         "dimension": "cadence",
                         "severity": "warn",
                         "weight": 5,
-                        "label": f"Lặp cùng từ mở đầu '{openers[i]}' ở 3+ câu liền nhau",
-                        "snippet": sentences[i - 2]["text"][:90],
-                        "line": sentences[i - 2]["line"],
+                        "label": f"Lặp cùng từ mở đầu '{opener_pairs[i][0]}' ở 3+ câu liền nhau",
+                        "snippet": first_s["text"][:90],
+                        "line": first_s["line"],
                         "col": 1,
                         "suggestion": "Đổi cấu trúc mở câu, gộp ý hoặc lược chủ ngữ lặp.",
                     })

@@ -1,0 +1,73 @@
+# Báo Cáo Micro-Content Benchmark — `unslop-text v6.4.0`
+
+> Tự động sinh từ phép đo thật bởi `python3 scripts/unslop_content_bench.py --write-md benchmarks/BENCHMARK-REPORT.md` (không hardcode số liệu).
+> **Môi trường đo (`FACT`):** Python `3.11.18` · `Darwin arm64` · `0 external dependencies (Python stdlib)` · Corpus: `benchmarks/content_craft_corpus.json` (`80` ca = `41` Golden Human + `39` Adversarial).
+> **Quy tắc phân loại đồng nhất:** `predicted_slop = (slop_score >= 6) or (hard_errors > 0)` (`include_custom_tells=False`).
+
+## 1. Tổng Quan Chỉ Số Toàn Cục (`FACT`)
+
+| Chỉ số | Giá trị đo thật |
+|---|---:|
+| Tổng số ca kiểm thử | **80** (41 Golden / 39 Adversarial) |
+| Ma trận nhầm lẫn (TP / FP / TN / FN) | **39 / 0 / 41 / 0** |
+| Accuracy toàn cục | **100.0%** |
+| Precision / Recall | 100.0% / 100.0% |
+| **F1 Score** | **100.0%** |
+| **False Positive Rate (FPR)** | **0.0%** |
+| Mean SlopScore (Golden vs Adversarial) | **0.00** vs **39.49** |
+| Mean HumanityScore (Golden vs Adversarial) | **100.00** vs **60.51** |
+| Mean AnchorDensity / 100 từ (Golden vs Adversarial) | **10.75** vs **2.28** |
+| **Separation Margin (Adversarial − Golden)** | **+39.49 điểm** |
+| Craft Contract Pass Rate (đúng luật/neo/format) | **80/80 (100.0%)** |
+| Độ trễ phân tích (Mean / p50 / p95) | **1.064 ms** / **0.969 ms** / **2.021 ms** (939.0 docs/s trên 400 lượt) |
+
+## 2. Kết Quả Chi Tiết Theo 6 Tầng Kiểm Định Vi Mô
+
+| Tầng kiểm định | Ca (G/A) | TP/FP/TN/FN | Accuracy | Precision | Recall | **F1** | **FPR** | Slop (G vs A) | Humanity (G vs A) | Anchor/100w (G vs A) | **Tách biệt** | Contract |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tầng 1 — Từng chữ & Từng câu (`word_sentence`) | 14 (7/7) | 7/0/7/0 | 100.0% | 100.0% | 100.0% | **100.0%** | 0.0% | 0.0 vs 50.9 | 100.0 vs 49.1 | 12.36 vs 0.00 | **+50.9** | 14/14 |
+| Tầng 2 — Từng Hook (`hook`) | 14 (6/8) | 8/0/6/0 | 100.0% | 100.0% | 100.0% | **100.0%** | 0.0% | 0.0 vs 21.0 | 100.0 vs 79.0 | 10.02 vs 1.44 | **+21.0** | 14/14 |
+| Tầng 3 — Từng Bait & CTA (`bait_cta`) | 12 (6/6) | 6/0/6/0 | 100.0% | 100.0% | 100.0% | **100.0%** | 0.0% | 0.0 vs 29.3 | 100.0 vs 70.7 | 8.85 vs 2.85 | **+29.3** | 12/12 |
+| Tầng 4 — Từng Bố cục (`layout`) | 12 (6/6) | 6/0/6/0 | 100.0% | 100.0% | 100.0% | **100.0%** | 0.0% | 0.0 vs 16.0 | 100.0 vs 84.0 | 12.23 vs 4.55 | **+16.0** | 12/12 |
+| Tầng 5 — Từng Format (10 thể loại) (`format`) | 20 (10/10) | 10/0/10/0 | 100.0% | 100.0% | 100.0% | **100.0%** | 0.0% | 0.0 vs 71.4 | 100.0 vs 28.6 | 10.84 vs 2.09 | **+71.4** | 20/20 |
+| Tầng 6 — Edge-case & Chống phạt nhầm (`anti_fp`) | 8 (6/2) | 2/0/6/0 | 100.0% | 100.0% | 100.0% | **100.0%** | 0.0% | 0.0 vs 15.0 | 100.0 vs 85.0 | 9.87 vs 6.13 | **+15.0** | 8/8 |
+
+## 3. Độ Phủ & Hiệu Năng Trên Đủ 10 Thể Loại (`genre`)
+
+| Thể loại (`genre`) | Ca (G/A) | TP/FP/TN/FN | Accuracy | **F1** | **FPR** | Slop (G vs A) | Humanity (G vs A) | Anchor/100w (G vs A) | **Tách biệt** | Contract |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `micro_social` | 3 (2/1) | 1/0/2/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 56.0 | 100.0 vs 44.0 | 5.28 vs 0.00 | **+56.0** | 3/3 |
+| `social` | 39 (19/20) | 20/0/19/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 25.1 | 100.0 vs 74.8 | 10.43 vs 1.48 | **+25.1** | 39/39 |
+| `visual_text` | 5 (3/2) | 2/0/3/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 29.5 | 100.0 vs 70.5 | 12.01 vs 0.47 | **+29.5** | 5/5 |
+| `script` | 6 (3/3) | 3/0/3/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 49.0 | 100.0 vs 51.0 | 7.65 vs 3.84 | **+49.0** | 6/6 |
+| `sales` | 11 (6/5) | 5/0/6/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 43.0 | 100.0 vs 57.0 | 9.63 vs 3.47 | **+43.0** | 11/11 |
+| `technical` | 4 (2/2) | 2/0/2/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 64.5 | 100.0 vs 35.5 | 13.18 vs 9.22 | **+64.5** | 4/4 |
+| `academic` | 2 (1/1) | 1/0/1/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 74.0 | 100.0 vs 26.0 | 8.25 vs 0.00 | **+74.0** | 2/2 |
+| `administrative` | 2 (1/1) | 1/0/1/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 39.0 | 100.0 vs 61.0 | 14.02 vs 9.62 | **+39.0** | 2/2 |
+| `english` | 4 (2/2) | 2/0/2/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 90.5 | 100.0 vs 9.5 | 15.07 vs 0.00 | **+90.5** | 4/4 |
+| `general` | 4 (2/2) | 2/0/2/0 | 100.0% | **100.0%** | 0.0% | 0.0 vs 68.5 | 100.0 vs 31.5 | 18.27 vs 0.83 | **+68.5** | 4/4 |
+
+## 4. Kiểm Chứng Edge-Case & Chống Phạt Nhầm (`anti_fp`)
+
+| Mã ca | Nhãn | Genre | Slop | Humanity | Anchor | Voice Format | Kết quả | Luật kích hoạt |
+|---|---|---|---:|---:|---:|---|---|---|
+| `t6-golden-01-tien-grouped-1250000d-single-anchor` | golden | `social` | 0 | 100 | 2 (9.1/100w) | `sales` | **ĐẠT** (TN) | — |
+| `t6-golden-02-disclaimer-phu-dinh-red1` | golden | `sales` | 0 | 100 | 4 (10.8/100w) | `sales` | **ĐẠT** (TN) | — |
+| `t6-golden-03-chuyen-mua-banh-mi-khong-nham-sales` | golden | `micro_social` | 0 | 100 | 1 (5.6/100w) | `micro` | **ĐẠT** (TN) | — |
+| `t6-golden-04-mot-lan-khong-phai-x-ma-y-cuoi-bai` | golden | `social` | 0 | 100 | 6 (15.4/100w) | `micro` | **ĐẠT** (TN) | — |
+| `t6-golden-05-hinh-anh-quen-giua-bai-va-1-triad` | golden | `social` | 0 | 100 | 3 (6.5/100w) | `short` | **ĐẠT** (TN) | — |
+| `t6-golden-06-quote-khac-mien-khong-phat-clash` | golden | `social` | 0 | 100 | 7 (11.9/100w) | `short` | **ĐẠT** (TN) | — |
+| `t6-adv-01-tien-grouped-bai-dai-van-thieu-neo` | adversarial | `social` | 16 | 84 | 1 (1.1/100w) | `sales` | **ĐẠT** (TP) | G4_NO_ANCHOR, CAD_MOBILE_LONG_PARA |
+| `t6-adv-02-cam-ket-khang-dinh-sat-bien-red1` | adversarial | `sales` | 14 | 86 | 3 (11.1/100w) | `sales` | **ĐẠT** (TP) | RED1_UNVERIFIED_MONEY_CLAIM |
+
+## 5. Nhật Ký Sai Lệch (False Positive / False Negative / Lệch Contract)
+
+- **0 ca sai lệch**: toàn bộ phân loại nhị phân (TP/TN) và hợp đồng luật vi mô (rule/anchor/voice_format/spoken_seconds) đều đạt 100%.
+
+## 6. Tái Lập Phép Đo Trên Mọi Máy
+
+```bash
+python3 scripts/unslop_content_bench.py --write-md benchmarks/BENCHMARK-REPORT.md
+python3 scripts/unslop_content_bench.py --json
+python3 -m unittest tests/test_content_benchmark.py -v
+```

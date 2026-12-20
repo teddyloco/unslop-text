@@ -1,0 +1,1044 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Micro-Content Craft Benchmark Suite (6 Tầng × 10 Thể Loại)",
+  "description": "Bộ dữ liệu chuẩn đo lường chất lượng vi mô từng chữ, từng câu, từng hook, từng bait/CTA, từng bố cục, đủ 10 thể loại và chống phạt nhầm (anti-FP) cho unslop-text (AgentSea · Apache-2.0).",
+  "tiers": [
+    {
+      "id": "word_sentence",
+      "name": "Tầng 1 — Từng chữ & Từng câu"
+    },
+    {
+      "id": "hook",
+      "name": "Tầng 2 — Từng Hook"
+    },
+    {
+      "id": "bait_cta",
+      "name": "Tầng 3 — Từng Bait & CTA"
+    },
+    {
+      "id": "layout",
+      "name": "Tầng 4 — Từng Bố cục"
+    },
+    {
+      "id": "format",
+      "name": "Tầng 5 — Từng Format (10 thể loại)"
+    },
+    {
+      "id": "anti_fp",
+      "name": "Tầng 6 — Edge-case & Chống phạt nhầm"
+    }
+  ],
+  "cases": [
+    {
+      "id": "t1-golden-01-mien-nam-so-lieu",
+      "tier": "word_sentence",
+      "sub_category": "human_south_dialect_concrete",
+      "label": "golden",
+      "genre": "social",
+      "dialect": "south",
+      "title": "Văn người thật miền Nam có số liệu, địa danh và khẩu ngữ tiết chế",
+      "text": "Sáng thứ tư lúc 6h45, tiệm cà phê nhỏ ở quận 3 giao hụt mất 4 ly sữa đá vì bảng ghi đơn viết tay bị nhòe mực.\n\nTụi mình đổi liền sang giấy in nhiệt cuộn 58mm, mua hết 140 nghìn mà chạy cả tháng gọn ơ.\n\nChiều 17h kiểm sổ thấy không lệch đồng nào luôn nha, nhẹ đầu hẳn.",
+      "expected": {
+        "forbid_rules": ["DIALECT_MIX_CLASH", "DIALECT_CARICATURE_OVERLOAD", "G4_NO_ANCHOR", "G4_ABSTRACT_OPENER"],
+        "min_anchor_count": 4
+      }
+    },
+    {
+      "id": "t1-golden-02-mien-bac-goc-nhin",
+      "tier": "word_sentence",
+      "sub_category": "human_north_dialect_concrete",
+      "label": "golden",
+      "genre": "social",
+      "dialect": "north",
+      "title": "Văn người thật miền Bắc chắc gọn, có số đo và khẩu ngữ đúng miền",
+      "text": "Xưởng in ở Cầu Giấy tuần trước in lệch lề 300 tờ rơi vì thợ mới quen tay đặt khổ giấy cũ.\n\nThật ra sửa chuyện này chả cần mua máy mới làm gì. Anh Dũng chỉ dán thêm một vạch băng keo đỏ ngay mép khay nạp, mất đúng 2 phút.\n\nTừ sáng thứ năm tới giờ chạy 1.800 tờ đều tăm tắp đấy.",
+      "expected": {
+        "forbid_rules": ["DIALECT_MIX_CLASH", "DIALECT_CARICATURE_OVERLOAD", "G4_NO_ANCHOR"],
+        "min_anchor_count": 4
+      }
+    },
+    {
+      "id": "t1-golden-03-mien-trung-doi-thuong",
+      "tier": "word_sentence",
+      "sub_category": "human_central_dialect_concrete",
+      "label": "golden",
+      "genre": "social",
+      "dialect": "central",
+      "title": "Văn người thật miền Trung chân chất, có lời thoại trực tiếp",
+      "text": "Trưa thứ sáu trời Đà Nẵng đổ mưa lớn, quán bún bò của cô Hoa còn dư gần 15 tô nước lèo lúc 13h30.\n\nCô gọi thẳng sang xưởng may cách 200m hỏi \"mấy đứa ăn trưa chưa, cô múc nóng qua luôn nghe\".\n\nChưa tới 14h là hết sạch nồi, đỡ tốn công đổ bỏ mà anh em thợ cũng có bữa nóng bụng.",
+      "expected": {
+        "forbid_rules": ["DIALECT_MIX_CLASH", "DIALECT_CARICATURE_OVERLOAD", "G4_NO_ANCHOR"],
+        "min_anchor_count": 4
+      }
+    },
+    {
+      "id": "t1-golden-04-disclaimer-phu-dinh-sach",
+      "tier": "word_sentence",
+      "sub_category": "human_valid_negated_disclaimer",
+      "label": "golden",
+      "genre": "sales",
+      "title": "Văn bán hàng thật kèm phủ định disclaimer hợp lệ và số đo thực",
+      "text": "Bộ bảng tính kiểm kho dành cho tiệm tạp hóa dưới 500 mã hàng, giá 190.000đ dùng trọn đời không thu phí tháng.\n\nBên mình nói trước cho rõ: chúng tôi không cam kết hoàn vốn trong 7 ngày và không đảm bảo ra đơn ngay ngày đầu. Bảng tính chỉ giúp bạn chốt tồn cuối ca từ 45 phút xuống còn 10 phút.\n\nAi mua về dùng thử trong 14 ngày thấy không khớp cách nhập sổ thì nhắn mã đơn, mình hoàn đủ 100% tiền mua mẫu.",
+      "expected": {
+        "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "SYN_LEGAL_DISCLAIMER_AI"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t1-golden-05-english-builder-authentic",
+      "tier": "word_sentence",
+      "sub_category": "human_english_concrete",
+      "label": "golden",
+      "genre": "english",
+      "title": "Tiếng Anh thực chiến của kỹ sư phần mềm, số đo p95 thật",
+      "text": "Our checkout worker stalled for 14 minutes on Tuesday morning because a single retry loop opened 400 idle Postgres connections.\n\nWe capped pool size at 25, added exponential backoff starting at 200ms, and replayed the 63 stuck webhooks by 09:40.\n\nP95 latency dropped from 890ms to 48ms. No new vendor, no rewrite—just fixing one forgotten timeout.",
+      "expected": {
+        "forbid_rules": ["EN_SLOP_WORDS", "EN_SLOP_PHRASES", "EN_NEG_PARALLEL", "EN_SIGNPOST_ANNOUNCE"]
+      }
+    },
+    {
+      "id": "t1-golden-06-dong-tu-manh-chi-tiet",
+      "tier": "word_sentence",
+      "sub_category": "human_concrete_verbs",
+      "label": "golden",
+      "genre": "social",
+      "title": "Câu ngắn-dài xen kẽ, động từ hành động cụ thể, không danh từ hóa",
+      "text": "Tối qua lúc 20h15, mình ngồi cộng lại 27 hóa đơn nhập nguyên liệu tháng 11 ở kho Thủ Đức.\n\nHóa ra riêng tiền đặt giao gấp lặt vặt đã ngốn 3,2 triệu. Mỗi lần thiếu hai bịch ly lại gọi xe công nghệ chạy hộc tốc.\n\nSáng nay mình chốt lịch gom hàng cố định thứ hai và thứ năm, cắt gọn khoản phí giao vặt đó xuống dưới 600 nghìn mỗi tháng.",
+      "expected": {
+        "forbid_rules": ["G4_BLOAT_NOMINALIZATION", "G4_NO_ANCHOR", "G4_TRIAD"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t1-golden-07-cau-doi-lap-nhe-cuoi-bai",
+      "tier": "word_sentence",
+      "sub_category": "human_single_late_contrast",
+      "label": "golden",
+      "genre": "social",
+      "title": "Kể chuyện cụ thể, chỉ dùng 1 câu nhấn nhẹ ở cuối bài không lặp khuôn AI",
+      "text": "Tuần trước tiệm bánh ở Bình Thạnh thử chạy giảm giá 20% cho đơn đặt trước 10h sáng. Hai ngày đầu có 19 đơn nhưng giao trễ mất 6 đơn vì lò nướng nhỏ.\n\nAnh Minh tắt ngay chương trình giảm giá rồi dành hẳn thứ tư để sắp lại lịch ra mẻ theo khung 30 phút.\n\nTới cuối tuần quán giao đúng hẹn 42 đơn liên tiếp. Khách quay lại không phải vì rẻ hơn 15 nghìn mà vì bánh giao tới vẫn còn giòn.",
+      "expected": {
+        "forbid_rules": ["G4_NOT_X_BUT_Y", "SYN_NOT_X_BUT_Y_VI", "G4_NO_ANCHOR"],
+        "min_anchor_count": 6
+      }
+    },
+    {
+      "id": "t1-adv-01-sao-ngu-ai-tieng-viet",
+      "tier": "word_sentence",
+      "sub_category": "ai_lexical_slop_vi",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Rải dày sáo ngữ AI tiếng Việt (kỷ nguyên số, chìa khóa vàng, nâng tầm)",
+      "text": "Trong kỷ nguyên số ngày nay, không thể phủ nhận rằng tự động hóa đóng vai trò quan trọng trong việc nâng tầm vị thế của doanh nghiệp.\n\nĐây chính là chìa khóa vàng giúp mở khóa tiềm năng, mang lại giải pháp toàn diện và trải nghiệm liền mạch cho mọi khách hàng.",
+      "expected": {
+        "expect_any_rules": ["A7_DIGITAL_ERA", "C4_GOLDEN_KEY", "C6_ELEVATE", "C6_OPTIMIZE_ALL", "C9_SEAMLESS", "C9_UNLOCK_HARNESS"]
+      }
+    },
+    {
+      "id": "t1-adv-02-sao-ngu-ai-tieng-anh",
+      "tier": "word_sentence",
+      "sub_category": "ai_lexical_slop_en",
+      "label": "adversarial",
+      "genre": "english",
+      "title": "Văn tiếng Anh nhồi từ sáo LLM và phủ định song song",
+      "text": "In today's fast-paced world, let's delve into the intricate tapestry of modern workflow tools. This bespoke platform stands as a testament to how seamless automation can elevate your team.\n\nIt's not just a dashboard, it's a game-changer that unlocks vibrant growth across the entire realm.",
+      "expected": {
+        "expect_any_rules": ["EN_SLOP_WORDS", "EN_SLOP_PHRASES", "EN_NEG_PARALLEL"]
+      }
+    },
+    {
+      "id": "t1-adv-03-dich-may-n9",
+      "tier": "word_sentence",
+      "sub_category": "ai_machine_translation_n9",
+      "label": "adversarial",
+      "genre": "general",
+      "title": "Trật tự câu dịch máy từ tiếng Anh (N9) kèm 'một cách + tính từ'",
+      "text": "Điều này là quan trọng để hiểu cách hệ thống vận hành một cách hiệu quả. Bản báo cáo này được viết bởi nhóm phân tích nhằm cải thiện quy trình một cách toàn diện.\n\nNó là cần thiết để mọi thành viên tuân thủ quy định một cách nghiêm túc, từ đó góp phần đảm bảo chất lượng ổn định hơn bao giờ hết.",
+      "expected": {
+        "expect_any_rules": ["SYN_MT_VI_N9", "C3_MOT_CACH", "SYN_PARTICIPLE_TAIL_C8", "SYN_MORE_THAN_EVER"]
+      }
+    },
+    {
+      "id": "t1-adv-04-gen3-soft-ai-can-bep-kich-gia",
+      "tier": "word_sentence",
+      "sub_category": "ai_gen3_soft_slop",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Soft-AI Gen-3: 'Có những ngày...', ẩn dụ ép 'căn bếp', kịch giả",
+      "text": "Có những ngày ngồi nhìn màn hình mà đầu óc cứ trống rỗng. Nghe thì lạ lắm nhưng đội ngũ vận hành khi thiếu quy trình trông chẳng khác gì căn bếp bật lửa to mà quên bỏ chảo lên.\n\nNghe có vẻ hơi ngược đời, nhưng đôi khi chỉ cần sắp xếp lại mọi thứ gọn gàng và tử tế hơn là đủ rồi.",
+      "expected": {
+        "expect_any_rules": ["G3_FAKE_NOSTALGIA_OPENER", "G3_FORCED_METAPHOR_CUE", "G3_FAKE_DRAMA_PIVOT", "G3_SAFE_TIDY_WRAPUP"]
+      }
+    },
+    {
+      "id": "t1-adv-05-gen4-not-x-but-y-lap",
+      "tier": "word_sentence",
+      "sub_category": "ai_gen4_not_x_but_y",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Soft-AI Gen-4: lặp khung đối lập 'không phải X mà là Y' và 'không chỉ ... mà còn'",
+      "text": "Vấn đề của nhóm nhỏ không phải thiếu phần mềm mà là thiếu kỷ luật ghi chép. Cách làm mới không chỉ giảm sai sót mà còn giữ nhịp phối hợp rõ ràng.\n\nLợi thế lâu dài không phải là chạy nhanh nhất, mà là giữ đều phong độ mỗi tuần. Quá trình này không chỉ tiết kiệm công sức mà còn tạo sự tin cậy.",
+      "expected": {
+        "expect_any_rules": ["G4_NOT_X_BUT_Y", "SYN_NOT_X_BUT_Y_VI", "SYN_NEG_PARALLEL_VI"]
+      }
+    },
+    {
+      "id": "t1-adv-06-gen4-triad-ba-cum-song-song",
+      "tier": "word_sentence",
+      "sub_category": "ai_gen4_triad_repeat",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Soft-AI Gen-4: lặp khuôn triad 3 cụm song song cuối câu ở nhiều câu",
+      "text": "Hệ thống rõ ràng giúp đội ngũ nắm chặt đầu việc, giảm bớt sai sót, rút ngắn chờ đợi.\n\nMỗi đầu tuần cả nhóm cùng xem lại tiến độ, đối chiếu chi phí, chốt lại mục tiêu.\n\nVề lâu dài cách vận hành gọn giúp tránh chồng chéo, giữ vững chất lượng và nâng cao uy tín.",
+      "expected": {
+        "expect_any_rules": ["G4_TRIAD", "G4_NO_ANCHOR"]
+      }
+    },
+    {
+      "id": "t1-adv-07-gen4-abstract-opener-no-anchor",
+      "tier": "word_sentence",
+      "sub_category": "ai_gen4_abstract_no_anchor",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Soft-AI Gen-4: mở bài danh từ trừu tượng và kéo dài không mốc cụ thể",
+      "text": "Hành trình xây dựng tư duy vận hành gọn nhẹ luôn đòi hỏi sự kiên nhẫn bền bỉ từ tập thể.\n\nNhiều người thường tìm kiếm công cụ mới ngay khi gặp áp lực công việc, nhưng nếu cách phối hợp bên trong còn rời rạc thì mọi thay đổi đều dễ chững lại sau thời gian ngắn.\n\nKhi từng bộ phận hiểu rõ trách nhiệm và duy trì nhịp trao đổi thẳng thắn, kết quả chung sẽ tự nhiên ổn định và nhẹ nhàng hơn rất nhiều.",
+      "expected": {
+        "expect_any_rules": ["G4_ABSTRACT_OPENER", "G4_NO_ANCHOR"],
+        "max_anchor_count": 0
+      }
+    },
+
+    {
+      "id": "t2-golden-01-hook-hien-truong-gio-so",
+      "tier": "hook",
+      "sub_category": "hook_scene_time_numbers",
+      "label": "golden",
+      "genre": "social",
+      "title": "Hook hiện trường có giờ và số liệu cụ thể ngay dòng 1",
+      "text": "6h30 sáng thứ hai, máy in hóa đơn ở quán quận 1 đứng hình ngay lúc 18 khách đang xếp hàng mua mang đi.\n\nThu ngân không hoảng mà lôi ngay cuốn phiếu đánh số sẵn từ 01 tới 50 ra ghi món, đọc số to cho quầy pha chế.\n\nTới 7h10 kỹ thuật tới thay dây nguồn, quán không rớt một ly nào và vẫn giữ được thời gian chờ dưới 4 phút.",
+      "expected": {
+        "forbid_rules": ["GATE_WEAK_HOOK_3S", "G4_SCENE_CLICHE", "G4_SECTOR_OPENER", "G4_ABSTRACT_OPENER"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t2-golden-02-hook-nghich-ly-chung-cu",
+      "tier": "hook",
+      "sub_category": "hook_contrarian_with_proof",
+      "label": "golden",
+      "genre": "social",
+      "title": "Hook nghịch lý ngược số đông kèm chứng cứ đối chiếu thật",
+      "text": "Tháng 11 mình cắt nửa ngân sách quảng cáo từ 24 triệu xuống 12 triệu, vậy mà số đơn chốt lại nhích từ 140 lên 195 đơn.\n\nLý do nghe rất thực dụng: mình tắt hẳn 4 chiến dịch kéo tin nhắn rẻ nhưng hỏi xong im lặng, dồn tiền về đúng 2 bài quay cảnh đóng hàng tại xưởng Gò Vấp.\n\nÍt người nhắn hơn hẳn nhưng cứ 10 người hỏi thì gần 4 người chuyển khoản cọc trong ngày.",
+      "expected": {
+        "forbid_rules": ["GATE_WEAK_HOOK_3S", "G4_REVEAL", "G3_FAKE_DRAMA_PIVOT"],
+        "min_anchor_count": 6
+      }
+    },
+    {
+      "id": "t2-golden-03-hook-cau-chuyen-rut-loi",
+      "tier": "hook",
+      "sub_category": "hook_story_no_throat_clearing",
+      "label": "golden",
+      "genre": "social",
+      "title": "Hook câu chuyện rút lõi không dạo đầu, vào thẳng biến cố",
+      "text": "Khách đặt 30 hộp bánh lúc 14h rồi 16h nhắn hủy ngang vì buổi họp ở công ty họ dời sang tuần sau.\n\nMẻ bánh vừa ra lò nóng hổi, tiền nguyên liệu 1,6 triệu coi như nằm trên bàn.\n\nMình chụp ảnh thật 30 hộp đăng lên nhóm cư dân chung cư Tân Bình, bán đồng giá 45 nghìn mỗi hộp cho hàng xóm mua ăn chiều.\n\nĐúng 17h20 là hết nhẵn, hòa vốn nguyên liệu và thêm 11 khách mới xin số đặt cuối tuần.",
+      "expected": {
+        "forbid_rules": ["GATE_WEAK_HOOK_3S", "G3_SAFE_DIARY_OPENER", "G4_SCENE_CLICHE"],
+        "min_anchor_count": 6
+      }
+    },
+    {
+      "id": "t2-golden-04-hook-so-lieu-giat-minh-co-nguon",
+      "tier": "hook",
+      "sub_category": "hook_shocking_stat_sourced",
+      "label": "golden",
+      "genre": "social",
+      "title": "Hook số liệu gây giật mình có địa điểm và nguồn đối soát thật",
+      "text": "Bảng đối soát quý 3/2026 tại kho Bình Tân ghi nhận 38% đơn giao thất bại chỉ vì một lỗi duy nhất: thiếu tên tòa nhà hoặc số tầng.\n\nShipper gọi 2 cuộc trong giờ họp khách không nghe máy là hàng quay đầu, mỗi đơn tốn thêm 28 nghìn tiền hoàn chiều về.\n\nĐội đóng gói thêm đúng một ô bắt buộc nhập tòa nhà trước khi in vận đơn, sau 3 tuần tỉ lệ hoàn rớt xuống còn 9%.",
+      "expected": {
+        "forbid_rules": ["G3_EMPTY_ROUND_PCT", "C10_VAGUE_AUTHORITY", "GATE_WEAK_HOOK_3S"],
+        "min_anchor_count": 6
+      }
+    },
+    {
+      "id": "t2-golden-05-hook-video-3s-gon-sac",
+      "tier": "hook",
+      "sub_category": "hook_video_3s_breathable",
+      "label": "golden",
+      "genre": "script",
+      "title": "Hook video 9:16 dưới 3 giây, nhịp nói gọn dễ thở",
+      "text": "Mình vừa mất 9 triệu tiền chạy thử chỉ vì quay sai 2 giây đầu.\n\nLần trước mình đứng giới thiệu tên quán hết 6 giây. Khách lướt qua sạch.\n\nLần sau mình chĩa thẳng máy quay vô chảo rang mè đang nổ lách tách, gắn chữ giá 85 nghìn ngay góc trên. Lượt xem hết video nhảy gấp ba trong tối thứ sáu.",
+      "expected": {
+        "forbid_rules": ["SCR_OPEN_CLICHE", "CAD_SPOKEN_UNBREATHABLE", "SCR_WRITTEN_CONNECTORS", "SCR_OUTRO_CLICHE"],
+        "expect_spoken_seconds_min": 15.0,
+        "expect_spoken_seconds_max": 35.0
+      }
+    },
+    {
+      "id": "t2-golden-06-hook-trich-dan-loi-thoai",
+      "tier": "hook",
+      "sub_category": "hook_direct_dialogue",
+      "label": "golden",
+      "genre": "social",
+      "title": "Hook mở bằng câu thoại trực tiếp gây tò mò tự nhiên",
+      "text": "\"Sao tuần này quán vắng hơn tuần trước nửa bàn vậy em?\"\n\nCâu hỏi của bác chủ nhà lúc 19h tối thứ năm làm mình tắt điện thoại ngồi lục lại hóa đơn cả tuần.\n\nHóa ra từ hôm đổi xưởng đá viên hôm thứ hai, nước ép bị loãng nhanh nên khách quen gọi một lần rồi thôi.\n\nSáng thứ sáu mình quay lại xưởng đá cũ ở quận 10, cuối tuần bàn đầy lại như bình thường.",
+      "expected": {
+        "forbid_rules": ["GATE_WEAK_HOOK_3S", "G4_SCENE_CLICHE", "G4_ABSTRACT_OPENER"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t2-adv-01-hook-chao-sao",
+      "tier": "hook",
+      "sub_category": "bad_hook_greeting_cliche",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Hook chào sáo kiểu 'Chào cả nhà hôm nay mình muốn chia sẻ...'",
+      "text": "Chào cả nhà, hôm nay mình muốn chia sẻ một vài suy nghĩ về cách sắp xếp công việc cuối tuần cho đỡ mệt.\n\nThật ra ai đi làm cũng có lúc quá tải vì đầu việc chồng chất. Mình thấy cứ ghi ra giấy những việc quan trọng nhất rồi làm lần lượt từng món là dễ thở hơn nhiều.",
+      "expected": {
+        "expect_any_rules": ["GATE_WEAK_HOOK_3S"]
+      }
+    },
+    {
+      "id": "t2-adv-02-hook-nganh-nghe-chung-g4",
+      "tier": "hook",
+      "sub_category": "bad_hook_sector_opener",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Hook mở bài ngành nghề chung khuôn G4 ('Với các chủ tiệm... thường rất dễ... lẫn...')",
+      "text": "Với các chủ tiệm cà phê nhỏ, chuyện nhân viên đổi ca đột xuất thường rất dễ làm rối quầy pha chế lẫn hụt doanh thu giờ cao điểm.\n\nKhi lịch làm không cố định sớm, cả người quản lý lẫn người đứng quầy đều dễ bị động vào cuối tuần.",
+      "expected": {
+        "expect_any_rules": ["G4_SECTOR_OPENER"]
+      }
+    },
+    {
+      "id": "t2-adv-03-hook-tru-tuong-rong",
+      "tier": "hook",
+      "sub_category": "bad_hook_abstract_opener",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Hook danh từ trừu tượng rỗng không mốc cụ thể",
+      "text": "Chuyển đổi số là hành trình dài hơi đòi hỏi tư duy nhất quán ở mọi cấp quản lý.\n\nNếu chỉ nhìn bề nổi của công cụ mà quên mất trải nghiệm người dùng bên trong, mọi nỗ lực đổi mới đều dễ chững lại và khó tạo ra giá trị bền vững theo thời gian.",
+      "expected": {
+        "expect_any_rules": ["G4_ABSTRACT_OPENER"]
+      }
+    },
+    {
+      "id": "t2-adv-04-hook-canh-quen-thuoc-sao",
+      "tier": "hook",
+      "sub_category": "bad_hook_scene_cliche",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Hook dựng cảnh quen thuộc sáo kiểu AI",
+      "text": "Hình ảnh quen thuộc mỗi buổi sáng ở nhiều cửa hàng là chủ quán vừa nghe điện thoại vừa dò sổ tay tìm đơn cũ.\n\nCảm giác bận rộn liên tục nhưng cuối ngày nhìn lại vẫn còn sót việc khiến ai cũng mệt mỏi kéo dài.",
+      "expected": {
+        "expect_any_rules": ["G4_SCENE_CLICHE"]
+      }
+    },
+    {
+      "id": "t2-adv-05-hook-reveal-gia",
+      "tier": "hook",
+      "sub_category": "bad_hook_fake_reveal",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Hook reveal giả 'Có một điều quan trọng hơn...' và 'Sự thật là...'",
+      "text": "Làm dịch vụ lâu năm, có một chuyện khó hơn cả chuyện tìm khách mới: giữ nhịp phục vụ đều mỗi ngày.\n\nSự thật là nhiều đội bận rộn cả tuần nhưng lại bỏ sót những điểm chạm rất nhỏ khiến khách im lặng rời đi.",
+      "expected": {
+        "expect_any_rules": ["G4_REVEAL"]
+      }
+    },
+    {
+      "id": "t2-adv-06-hook-video-dai-hut-hoi",
+      "tier": "hook",
+      "sub_category": "bad_hook_video_unbreathable",
+      "label": "adversarial",
+      "genre": "script",
+      "title": "Hook video dài hơn 3 giây trong một câu > 35 từ đọc hụt hơi",
+      "text": "Sáng thứ hai lúc 6h30 mình chạy ra chợ đầu mối Thủ Đức chọn từng thùng cà chua tươi rồi chở thẳng về kho quận 7 phân loại kỹ từng khay cho 15 bếp ăn văn phòng trước giờ nấu trưa để khách nhận cơm luôn đúng giờ.\n\nNghe thì vất vả vậy nhưng cứ làm đều tay ba tuần là quen nhịp ngay.",
+      "expected": {
+        "expect_any_rules": ["CAD_SPOKEN_UNBREATHABLE"]
+      }
+    },
+    {
+      "id": "t2-adv-07-hook-video-chao-kenh-cu",
+      "tier": "hook",
+      "sub_category": "bad_hook_video_channel_cliche",
+      "label": "adversarial",
+      "genre": "script",
+      "title": "Hook video chào kênh cũ rích làm rớt người xem trong 3 giây",
+      "text": "Xin chào các bạn đã quay trở lại với kênh của mình! Trong video hôm nay, mình sẽ chia sẻ 3 kinh nghiệm kiểm kho đơn giản cho quán nhỏ.\n\nTrước tiên, bạn cần chuẩn bị một bảng ghi chép rõ ràng cho từng nhóm nguyên liệu.",
+      "expected": {
+        "expect_any_rules": ["SCR_OPEN_CLICHE"]
+      }
+    },
+    {
+      "id": "t2-adv-08-hook-tu-tu-sao-va-allcaps",
+      "tier": "hook",
+      "sub_category": "bad_hook_rhetorical_allcaps",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Hook dòng đầu ALL CAPS kiểu bài dịch AI + câu hỏi tu từ sáo",
+      "text": "BẠN ĐÃ SẴN SÀNG CHO CUỘC CHƠI MỚI CỦA NĂM NAY CHƯA?\n\nVậy con người sẽ làm gì? Liệu AI có thay thế con người trong mọi công việc văn phòng hay không?",
+      "expected": {
+        "expect_any_rules": ["FMT_HEADING_ALLCAPS_SOCIAL", "A7_RHETORICAL_TITLE_HOOK"]
+      }
+    },
+
+    {
+      "id": "t3-golden-01-nhan-dinh-chinh-kien-tu-binh-luan",
+      "tier": "bait_cta",
+      "sub_category": "cta_sharp_opinion_organic",
+      "label": "golden",
+      "genre": "social",
+      "title": "Nhận định dứt khoát có chính kiến để người đọc tự thảo luận",
+      "text": "Mình thấy nhiều quán ăn mới mở tốn 40 triệu làm bảng hiệu sáng choang nhưng lại tiếc 2 triệu chụp lại 12 tấm ảnh món ăn cho rõ nét.\n\nKhách đặt giao hàng trên app có thấy mặt tiền quán đâu. Thứ duy nhất giữ tay họ dừng lại là đĩa cơm chụp thật dưới ánh đèn bàn lúc 11h trưa.\n\nNếu chỉ có 5 triệu làm hình ảnh ban đầu, mình chọn dồn hết vào ảnh thực đơn trước, bảng hiệu sơn gọn sạch là đủ bán.",
+      "expected": {
+        "forbid_rules": ["A8_ENGAGEMENT_BAIT", "LEX_ENGAGEMENT_HOLLOW_PROMPT", "A8_CLICHE_ENDING"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t3-golden-02-qua-tang-checklist-thuc-te",
+      "tier": "bait_cta",
+      "sub_category": "cta_practical_checklist_gift",
+      "label": "golden",
+      "genre": "social",
+      "title": "CTA tặng checklist kiểm kho thật có giá trị, không gài số 1",
+      "text": "Tuần rồi mình gom lại 12 đầu mục hay bị sót nhất mỗi lần chốt ca tối ở kho Phú Nhuận thành 1 trang Google Sheet in vừa khổ A4.\n\nBên trong có sẵn cột đếm tồn đầu ngày, hàng hủy, tiền mặt trong két và chỗ ký giao ca lúc 21h30.\n\nAnh em chủ tiệm nào cần bản mẫu trống để về tự sửa theo danh mục quán mình thì nhắn chữ \"mau-ca\", mình gửi bản sao sạch dùng ngay.",
+      "expected": {
+        "forbid_rules": ["A8_ENGAGEMENT_BAIT", "LEX_ENGAGEMENT_HOLLOW_PROMPT", "A8_INBOX_URGENCY"],
+        "min_anchor_count": 4
+      }
+    },
+    {
+      "id": "t3-golden-03-bao-hanh-ro-dieu-kien",
+      "tier": "bait_cta",
+      "sub_category": "cta_clear_warranty_terms",
+      "label": "golden",
+      "genre": "sales",
+      "title": "CTA bán hàng kèm chính sách bảo hành minh bạch rõ điều kiện",
+      "text": "Máy cân tiểu ly 5kg màn hình đèn nền dành cho tiệm bánh, giá 245.000đ đã gồm 2 pin AAA.\n\nMỗi máy trước khi đóng hộp đều test sẵn với quả cân chuẩn 500g và quay clip 15 giây gửi khách đối chiếu.\n\nBảo hành đổi mới trong 30 ngày nếu nhảy số sai lệch quá 2g hoặc liệt phím bấm; khách chỉ cần giữ tem đáy máy và gửi mã đơn về Zalo xưởng.",
+      "expected": {
+        "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "A8_INBOX_URGENCY", "A8_CLICHE_ENDING"],
+        "min_anchor_count": 6
+      }
+    },
+    {
+      "id": "t3-golden-04-disclaimer-phu-dinh-minh-bach",
+      "tier": "bait_cta",
+      "sub_category": "cta_transparent_negated_disclaimer",
+      "label": "golden",
+      "genre": "sales",
+      "title": "CTA kèm disclaimer phủ định minh bạch không bị bắt oan Vùng Đỏ 1",
+      "text": "Lớp thực hành đọc báo cáo chi phí 4 buổi tối thứ ba và thứ năm dành cho chủ xưởng nhỏ, học phí 1,4 triệu.\n\nMình ghi thẳng điều khoản trước khi đóng tiền: lớp không cam kết hoàn vốn trong 7 ngày, không đảm bảo không lỗ và không dạy mẹo kéo đơn cấp tốc.\n\nBạn chỉ mang đúng sổ thu chi 3 tháng gần nhất của quán tới lớp để cùng lọc ra 3 khoản rò tiền lớn nhất.",
+      "expected": {
+        "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "SYN_LEGAL_DISCLAIMER_AI"],
+        "min_anchor_count": 4
+      }
+    },
+    {
+      "id": "t3-golden-05-cta-zalo-dat-lich-sach",
+      "tier": "bait_cta",
+      "sub_category": "cta_clean_zalo_order",
+      "label": "golden",
+      "genre": "sales",
+      "title": "CTA chốt đơn Zalo rõ giá, rõ khung giờ giao, không thúc ép giả",
+      "text": "Mẻ hạt điều rang củi Bình Phước vừa ra lò sáng nay ngày 18/12, đóng hũ nắp nhôm 500g giá 165.000đ.\n\nĐơn nội thành TP.HCM đặt trước 15h bên mình giao trong ngày, phí ship đồng giá 20.000đ hoặc miễn phí từ 3 hũ.\n\nAnh chị đặt ăn thử cuối tuần cứ nhắn số lượng và địa chỉ nhận hàng ngay tin nhắn này để em giữ mẻ nóng.",
+      "expected": {
+        "forbid_rules": ["A8_INBOX_URGENCY", "RED1_UNVERIFIED_MONEY_CLAIM", "C9_MKT_SALES_EMAIL_CLICHE"],
+        "min_anchor_count": 6
+      }
+    },
+    {
+      "id": "t3-golden-06-cta-video-tu-nhien",
+      "tier": "bait_cta",
+      "sub_category": "cta_script_natural_outro",
+      "label": "golden",
+      "genre": "script",
+      "title": "Outro kịch bản video tự nhiên không xin like/chuông khuôn mẫu",
+      "text": "Hôm qua mình tính thử tiền điện 2 tủ đông ở quán mất 1,8 triệu mỗi tháng.\n\nĐổi ron cửa cao su bị hở hết 180 nghìn, tuần đầu đã giảm gần 9 số điện mỗi ngày.\n\nMình ghi sẵn cách đo điện tủ đông bằng ổ cắm thông minh ở bình luận ghim. Bạn cần thì mở ra xem rồi tự đo ở quán mình.",
+      "expected": {
+        "forbid_rules": ["SCR_OUTRO_CLICHE", "SCR_OPEN_CLICHE", "A8_ENGAGEMENT_BAIT"],
+        "min_anchor_count": 4
+      }
+    },
+    {
+      "id": "t3-adv-01-moi-tuong-tac-may-moc-chia-se",
+      "tier": "bait_cta",
+      "sub_category": "bad_bait_mechanical_ask",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Mồi tương tác máy móc 'Bạn nghĩ sao? Hãy chia sẻ bên dưới nhé!'",
+      "text": "Quản lý thời gian tốt giúp công việc bớt áp lực và giữ tinh thần thoải mái vào cuối tuần.\n\nBạn nghĩ sao? Hãy chia sẻ bên dưới nhé!",
+      "expected": {
+        "expect_any_rules": ["A8_ENGAGEMENT_BAIT"]
+      }
+    },
+    {
+      "id": "t3-adv-02-moi-tuong-tac-so-1-tag-ngay",
+      "tier": "bait_cta",
+      "sub_category": "bad_bait_hollow_prompt",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Bait tương tác công nghiệp ('thuộc nhóm nào', 'để lại số 1', 'tag ngay')",
+      "text": "Thị trường chia thành hai kiểu người bán: người đợi khách tìm tới và người chủ động cập nhật hàng mới mỗi ngày.\n\nBạn thuộc nhóm nào trong hai nhóm trên? Hãy để lại số 1 nếu bạn đồng ý và tag ngay đồng nghiệp cần đọc bài này!",
+      "expected": {
+        "expect_any_rules": ["LEX_ENGAGEMENT_HOLLOW_PROMPT"]
+      }
+    },
+    {
+      "id": "t3-adv-03-vung-do-1-hoan-von-7-ngay",
+      "tier": "bait_cta",
+      "sub_category": "bad_cta_red1_refund_7d",
+      "label": "adversarial",
+      "genre": "sales",
+      "title": "Vùng Đỏ 1 — Cam kết hoàn vốn trong 7 ngày",
+      "text": "Bộ tài liệu bán lẻ phiên bản mới giúp cửa hàng xoay dòng tiền nhanh gọn ngay từ tuần đầu áp dụng.\n\nChúng tôi cam kết hoàn vốn trong 7 ngày cho mọi đại lý đăng ký gói tiêu chuẩn tháng này.",
+      "expected": {
+        "expect_any_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+        "expect_hard_errors_min": 1
+      }
+    },
+    {
+      "id": "t3-adv-04-vung-do-1-khong-lo-lai-100",
+      "tier": "bait_cta",
+      "sub_category": "bad_cta_red1_no_loss_100pct",
+      "label": "adversarial",
+      "genre": "sales",
+      "title": "Vùng Đỏ 1 — Đảm bảo không lỗ và cam kết lãi 100%",
+      "text": "Chương trình nhập sỉ cuối năm hỗ trợ toàn bộ hình ảnh và mẫu tin nhắn chốt khách sẵn có.\n\nGói khởi đầu đảm bảo không lỗ dù mới bán lần đầu, đồng thời cam kết lãi 100% sau đợt hàng đầu tiên.",
+      "expected": {
+        "expect_any_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+        "expect_hard_errors_min": 1
+      }
+    },
+    {
+      "id": "t3-adv-05-vung-do-3-ro-api-key-backup",
+      "tier": "bait_cta",
+      "sub_category": "bad_red3_secret_leak_backup",
+      "label": "adversarial",
+      "genre": "technical",
+      "title": "Vùng Đỏ 3 — Rò API key/GitHub token kể cả dính hậu tố -backup",
+      "text": "Đội triển khai vừa cập nhật biến môi trường đồng bộ đơn hàng lúc 10h15.\n\nTạm dùng mã dự phòng ghp_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-backup và khóa sk-ProjTestKey9876543210abcdEFGH-backup cho máy chủ phụ.",
+      "expected": {
+        "expect_any_rules": ["RED3_SECRET_LEAK"],
+        "expect_hard_errors_min": 1
+      }
+    },
+    {
+      "id": "t3-adv-06-cta-thuc-ep-va-ket-sao",
+      "tier": "bait_cta",
+      "sub_category": "bad_cta_urgency_cliche",
+      "label": "adversarial",
+      "genre": "sales",
+      "title": "CTA thúc ép quảng cáo thô và câu kết sáo rỗng",
+      "text": "Đừng bỏ lỡ cơ hội vàng tháng này để bắt đầu hành trình mới và vươn tới thành công rực rỡ cùng đội ngũ.\n\nInbox ngay hôm nay vì số lượng có hạn, nhanh tay đăng ký trước khi hết suất ưu đãi!",
+      "expected": {
+        "expect_any_rules": ["A8_INBOX_URGENCY", "A8_CLICHE_ENDING"]
+      }
+    },
+
+    {
+      "id": "t4-golden-01-mobile-doan-ngan-nhip-bien-thien",
+      "tier": "layout",
+      "sub_category": "layout_mobile_clean_cadence",
+      "label": "golden",
+      "genre": "social",
+      "title": "Bố cục mobile đạt chuẩn: đoạn 1–3 câu dễ quét, nhịp câu biến thiên tự nhiên",
+      "text": "Hôm thứ ba trời mưa tầm tã lúc 17h40, quán cơm ở Tân Phú còn dư 14 phần sườn nướng nóng hổi trên quầy kính.\n\nBỏ thì uổng.\n\nChị Thảo nhắn vội vào nhóm bảo vệ hai tòa văn phòng đối diện, giảm từ 45 nghìn xuống 30 nghìn cho ai ghé lấy trước 18h30. Đúng 18h12 khay trống trơn.\n\nBán đồ ăn tươi quan trọng nhất là xoay nhanh trong 30 phút cuối ca.",
+      "expected": {
+        "forbid_rules": ["CAD_MOBILE_LONG_PARA", "CAD_UNIFORM_RHYTHM", "FMT_BOLD_MID_SENTENCE", "FMT_EM_DASH", "CAD_BRO_POETRY"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t4-golden-02-carousel-card-gon-vis3",
+      "tier": "layout",
+      "sub_category": "layout_carousel_within_vis3",
+      "label": "golden",
+      "genre": "visual_text",
+      "title": "Carousel 3 thẻ gọn ≤ 38 từ/thẻ, tiêu đề ≤ 14 từ, không ALL CAPS",
+      "text": "3 khoản rò tiền âm thầm ở quán nhỏ\n\nThẻ 1: Nguyên liệu mua lẻ cuối ngày đắt hơn giá sỉ trung bình 18% mỗi tuần.\n\nThẻ 2: Giao sót món phải bù ship 25.000đ mỗi đơn, tháng mất hơn 1,5 triệu.\n\nThẻ 3: Không chốt tồn cuối ca làm hụt hàng 3 lần mỗi tuần.",
+      "expected": {
+        "forbid_rules": ["CAD_VISUAL_BLOCK_OVERFLOW", "VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM", "IMG_SLASH_FRAME"]
+      }
+    },
+    {
+      "id": "t4-golden-03-bai-dai-tach-nhip-khong-tuong-chu",
+      "tier": "layout",
+      "sub_category": "layout_long_asymmetric_paragraphs",
+      "label": "golden",
+      "genre": "social",
+      "title": "Bài dài ~165 từ chia đoạn bất đối xứng dễ quét, khóa vòng mở-kết",
+      "text": "Đầu tháng 10, kho vải ở quận 5 bị khách trả về 4 cây hàng vì nhầm màu kem với màu trắng ngà.\n\nTiền xe kéo hai chiều mất 620 nghìn.\n\nXem lại camera bàn đóng gói lúc 15h hôm đó, anh Tuấn mới phát hiện đèn tuýp trên bàn bị ám vàng nặng. Dưới ánh đèn đó, hai cuộn vải nhìn giống hệt nhau.\n\nSáng hôm sau anh thay hai bóng đèn ánh sáng trắng 6500K hết 240 nghìn và in bảng mẫu màu thật dán ngay trước mặt bàn đóng hàng.\n\nAnh còn phóng lớn gấp đôi cỡ chữ mã màu trên tem dán lõi giấy để đứng cách 1 mét vẫn đọc rõ.\n\nSuốt 6 tuần sau đó xưởng xuất hơn 280 cây vải đi các tỉnh mà không bị trả ngược cây nào.\n\nLỗi giao nhầm màu đôi khi nằm ngay ở bóng đèn trên trần.",
+      "expected": {
+        "forbid_rules": ["CAD_MOBILE_LONG_PARA", "CAD_UNIFORM_PARAGRAPHS", "CAD_UNIFORM_RHYTHM", "G4_NO_ANCHOR"],
+        "min_anchor_count": 8
+      }
+    },
+    {
+      "id": "t4-golden-04-thong-so-ky-thuat-step-list",
+      "tier": "layout",
+      "sub_category": "layout_technical_steps_clean",
+      "label": "golden",
+      "genre": "technical",
+      "title": "Phiếu thao tác kỹ thuật câu ngắn từng bước hợp lệ không bị phạt bro-poetry",
+      "text": "Quy trình khởi động lại dịch vụ đồng bộ hóa đơn khi hàng đợi vượt 500 bản ghi:\n\n1. Kiểm tra tiến trình worker đang chạy và ghi lại thời điểm lỗi.\n2. Xả khóa tạm của hàng đợi cũ. Lưu bản ghi lỗi ra tệp nhật ký ngày hiện tại.\n3. Bật lại dịch vụ và theo dõi độ trễ p95 trong 5 phút.\n4. Xác nhận số bản ghi tồn về 0 trước khi đóng phiếu trực lúc 14h20.",
+      "expected": {
+        "forbid_rules": ["CAD_BRO_POETRY", "CAD_UNIFORM_RHYTHM", "FMT_EMOJI_BULLETS"]
+      }
+    },
+    {
+      "id": "t4-golden-05-static-card-mot-thong-diep",
+      "tier": "layout",
+      "sub_category": "layout_static_card_crisp",
+      "label": "golden",
+      "genre": "visual_text",
+      "title": "Thẻ ảnh đơn 20 từ sắc gọn, 1 thông điệp và số liệu thật",
+      "text": "Rút thời gian chốt đơn từ 40 phút còn 8 phút\n\nChỉ cần gộp bảng giá, phí ship và mẫu xác nhận vào đúng 1 trang ghi chú.",
+      "expected": {
+        "forbid_rules": ["CAD_VISUAL_BLOCK_OVERFLOW", "VIS_HEADLINE_TOO_LONG", "IMG_SLASH_FRAME", "IMG_MORAL_SLOGAN"]
+      }
+    },
+    {
+      "id": "t4-golden-06-bento-report-gon-sach",
+      "tier": "layout",
+      "sub_category": "layout_bento_quote_clean",
+      "label": "golden",
+      "genre": "general",
+      "title": "Tóm tắt nội bộ dạng Bento trích dẫn gọn, không lạm dụng emoji",
+      "text": "Báo cáo ca sáng ngày 19/12 tại kho quận 7:\n\n> • Tổng đơn xuất kho: 142 đơn (tăng 12 đơn so với thứ tư).\n> • Đơn giao đúng khung giờ: 138 đơn.\n> • Tồn cần xử lý chiều nay: 4 đơn chờ khách xác nhận lại địa chỉ ở Thủ Đức.",
+      "expected": {
+        "forbid_rules": ["FMT_EMOJI_BULLETS", "CAD_BRO_POETRY", "FMT_BOLD_LABEL_BULLETS"]
+      }
+    },
+    {
+      "id": "t4-adv-01-tuong-chu-mobile-tren-80-tu",
+      "tier": "layout",
+      "sub_category": "bad_layout_mobile_wall_of_text",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Tường chữ mobile > 85 từ dồn đặc trong 1 đoạn duy nhất",
+      "text": "Sáng thứ tư lúc 8h mình ghé kho quận 8 kiểm lại toàn bộ lô hàng nhập cuối tháng 11 vì mấy hôm nay đơn giao đi tỉnh hay bị chậm một ngày so với lịch hẹn khách. Ngồi dò từng thùng giấy mới thấy đội đóng gói để lẫn mã hàng cũ và mã hàng mới trên cùng một kệ thép nên mỗi lần lấy hàng phải lục mất gần 15 phút cho một đơn nhỏ. Mình bảo anh Hùng tách riêng hai kệ bằng nhãn màu xanh và màu cam, ghi rõ ngày nhập ngay mặt trước thùng để ai bước vào cũng nhìn thấy liền mà không cần hỏi lại người trực ca trước.",
+      "expected": {
+        "expect_any_rules": ["CAD_MOBILE_LONG_PARA"]
+      }
+    },
+    {
+      "id": "t4-adv-02-nhip-cau-deu-tam-tap-doan-deu-gach",
+      "tier": "layout",
+      "sub_category": "bad_layout_uniform_cadence_paragraphs",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Nhịp câu đều tăm tắp (CV thấp) và 4 đoạn văn dài đều gạch kiểu AI",
+      "text": "Sáng thứ hai nhân viên mở cửa kho hàng rồi kiểm tra danh sách đơn cần giao trong ngày. Từng thùng hàng nhỏ được xếp gọn theo tuyến đường để tài xế lấy nhanh khi xe tới.\n\nBuổi trưa bộ phận kế toán đối chiếu hóa đơn chuyển khoản với bảng theo dõi giao hàng hôm qua. Mọi khoản chênh lệch nhỏ đều được ghi chú rõ ràng vào sổ chung trước giờ nghỉ trưa.\n\nĐầu giờ chiều nhóm chăm sóc khách gọi điện xác nhận lại khung giờ nhận hàng với người mua. Những đơn cần đổi địa chỉ giao đều được cập nhật ngay lên phiếu để tránh thất lạc.\n\nCuối ngày quản lý kho khóa cửa kiểm tra lại toàn bộ kệ chứa hàng tồn cho hôm sau. Báo cáo ngắn gọn tổng kết số đơn hoàn thành được gửi lên nhóm trước lúc bảy giờ tối.",
+      "expected": {
+        "expect_any_rules": ["CAD_UNIFORM_RHYTHM", "CAD_UNIFORM_PARAGRAPHS"]
+      }
+    },
+    {
+      "id": "t4-adv-03-em-dash-bold-bullet-bold-giua-cau",
+      "tier": "layout",
+      "sub_category": "bad_layout_em_dash_bold_bullets",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Lạm dụng em-dash, bôi đậm giữa câu và gạch đầu dòng nhãn in đậm AI",
+      "text": "Sáng thứ năm mình rà lại quy trình — kết quả lộ ra **ba nút thắt lớn** — khiến đội tốn gấp đôi thời gian — và dễ bỏ sót khách quen:\n\n- **Tiếp nhận đơn:** Ghi rải rác nhiều nơi nên khó đối chiếu.\n- **Đóng gói hàng:** Thiếu nhãn kiểm tra trước khi dán băng keo.\n- **Bàn giao xe:** Không ký nhận số kiện lúc tài xế rời kho.",
+      "expected": {
+        "expect_any_rules": ["FMT_EM_DASH", "FMT_BOLD_MID_SENTENCE", "FMT_BOLD_LABEL_BULLETS"]
+      }
+    },
+    {
+      "id": "t4-adv-04-emoji-dau-dong-cong-nghiep",
+      "tier": "layout",
+      "sub_category": "bad_layout_emoji_flood",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Emoji công nghiệp dày đặc và icon đầu dòng kiểu mẫu AI",
+      "text": "🔥 Bốn bước dọn kho cuối tuần cho chủ tiệm bận rộn 🚀\n\n✅ Kiểm lại toàn bộ hạn dùng nguyên liệu trước 9h sáng 💡\n📌 Gom các món bán chậm lên kệ ngang tầm mắt khách 🎯\n⚡ Dán giá rõ ràng từng khay để nhân viên mới khỏi nhớ nhầm ✨\n🌟 Chụp ảnh kệ hàng sau khi xếp xong gửi vào nhóm nội bộ 🙌",
+      "expected": {
+        "expect_any_rules": ["FMT_EMOJI_BULLETS"]
+      }
+    },
+    {
+      "id": "t4-adv-05-the-anh-nhoi-nhet-vuot-vis3-vis4",
+      "tier": "layout",
+      "sub_category": "bad_layout_visual_overflow_vis3_vis4",
+      "label": "adversarial",
+      "genre": "visual_text",
+      "title": "Thẻ ảnh nhồi > 45 từ vượt VIS3, tiêu đề > 14 từ vượt VIS4 và ALL CAPS",
+      "text": "Hướng dẫn chi tiết bảy bước sắp xếp quầy thu ngân và bảng giá cho quán cà phê nhỏ mới mở năm nay\n\nMỘT KHI ĐẶT QUÁ NHIỀU CHỮ TRÊN CÙNG MỘT KHUNG ẢNH THÌ KHÁCH SẼ LƯỚT QUA NGAY\n\nNhiều chủ tiệm muốn nhồi hết toàn bộ lịch sử hình thành quán, danh sách mười lăm món nước bán chạy, chính sách tích điểm thành viên, số điện thoại giao hàng và cả bản đồ chỉ đường vào duy nhất một tấm ảnh vuông đăng mạng xã hội nên khi mở trên màn hình điện thoại chữ bé li ti không ai đọc nổi.",
+      "expected": {
+        "expect_any_rules": ["CAD_VISUAL_BLOCK_OVERFLOW", "VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"]
+      }
+    },
+    {
+      "id": "t4-adv-06-bro-poetry-va-anaphora",
+      "tier": "layout",
+      "sub_category": "bad_layout_bro_poetry_anaphora",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Bro-poetry chuỗi câu cụt liên tiếp và lặp từ mở đầu 3 câu liền",
+      "text": "Mình từng làm sai.\n\nMình từng mất tiền.\n\nMình từng bỏ cuộc.\n\nMình sửa lại hết.\n\nMình làm lại từ đầu.",
+      "expected": {
+        "expect_any_rules": ["CAD_BRO_POETRY", "CAD_ANAPHORA_OVERLOAD"]
+      }
+    },
+
+    {
+      "id": "t5-golden-01-micro-social-nen-mau-fb",
+      "tier": "format",
+      "sub_category": "format_micro_social_clean",
+      "label": "golden",
+      "genre": "micro_social",
+      "title": "[micro_social] Status nền màu Facebook 19 từ sắc gọn có số liệu thật",
+      "text": "Quán bán lời hay lỗ nhìn ngay thùng rác cuối ca 22h, không phải nhìn bảng doanh thu trên máy.",
+      "expected": {
+        "forbid_rules": ["CAD_MICRO_OVERFLOW", "G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+        "expect_voice_format": "micro"
+      }
+    },
+    {
+      "id": "t5-adv-01-micro-social-dai-va-slop",
+      "tier": "format",
+      "sub_category": "format_micro_social_slop_overflow",
+      "label": "adversarial",
+      "genre": "micro_social",
+      "title": "[micro_social] Quá 45 từ vượt MIC1 kèm mở bài Soft-AI Gen-3",
+      "text": "Có những ngày mình ngồi lại nhìn cả chặng đường dài đã đi qua mà thấy lòng chậm lại hẳn. Ai làm kinh doanh cũng mong mọi thứ trôi chảy ngay từ đầu, nhưng sự thật là phải đi qua đủ va vấp và bài học quý giá thì mới biết cách giữ nhịp làm việc bền bỉ và trọn vẹn hơn cho đội ngũ mỗi ngày.",
+      "expected": {
+        "expect_any_rules": ["CAD_MICRO_OVERFLOW", "G3_FAKE_NOSTALGIA_OPENER", "G4_REVEAL", "C5_CANNED_VALUE"]
+      }
+    },
+    {
+      "id": "t5-golden-02-social-story-tu-duy",
+      "tier": "format",
+      "sub_category": "format_social_clean",
+      "label": "golden",
+      "genre": "social",
+      "title": "[social] Bài kể chuyện/tư duy thực chiến có mốc cụ thể và biến thiên nhịp",
+      "text": "Hôm thứ năm ở chợ Bà Chiểu, cô bán trái cây cân cho mình 2 ký cam rồi tự tay đổi lại 3 trái hơi mềm đáy rổ.\n\nMình chưa kịp mở miệng nhờ luôn.\n\nMỗi ký cam đắt hơn sạp bên cạnh 5 nghìn, nhưng suốt 2 năm nay nhà mình chỉ ghé đúng sạp cô mua cho gọn. Khỏi đứng lựa mỏi tay, khỏi sợ về nhà bổ ra bị hư.\n\nTiền chênh 10 nghìn đó thật ra là phí mua sự yên tâm.",
+      "expected": {
+        "forbid_rules": ["G4_FICTIONAL_THIRD_PERSON_SHOP", "G4_NO_ANCHOR", "CAD_MOBILE_LONG_PARA"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t5-adv-02-social-gen4-nhan-vat-bia-dao-ly",
+      "tier": "format",
+      "sub_category": "format_social_gen4_slop",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "[social] Bài kể chuyện AI bịa nhân vật ngôi 3, rào đón 2 chiều và kết 2 vế",
+      "text": "Chị chủ quán nhìn cuốn sổ chi chít chữ rồi thở dài sau giờ đóng cửa.\n\nTôi không phản đối việc ứng dụng công nghệ mới, nhưng công cụ nào cũng chỉ là một thước đo tham khảo mà thôi.\n\nMáy móc cứ chạy theo thuật toán, còn người làm nghề thì cứ giữ trọn cái tâm thôi.",
+      "expected": {
+        "expect_any_rules": ["G4_FICTIONAL_THIRD_PERSON_SHOP", "G4_TWO_SIDED_SAFETY_HEDGING", "G4_BALANCED_TWO_CLAUSE_MORAL"]
+      }
+    },
+    {
+      "id": "t5-golden-03-visual-text-carousel-sach",
+      "tier": "format",
+      "sub_category": "format_visual_text_clean",
+      "label": "golden",
+      "genre": "visual_text",
+      "title": "[visual_text] Carousel 3 slide gọn sắc đúng ngân sách chữ VIS3/VIS4",
+      "text": "Chốt sổ cuối ngày trong 10 phút\n\nSlide 1: Đếm tiền mặt trong két trước khi tắt máy POS lúc 21h.\n\nSlide 2: Đối chiếu tổng chuyển khoản ngân hàng với danh sách đơn giao đi.\n\nSlide 3: Ghi riêng khoản chi vặt trên 50.000đ để cuối tuần khỏi lệch sổ.",
+      "expected": {
+        "forbid_rules": ["CAD_VISUAL_BLOCK_OVERFLOW", "VIS_HEADLINE_TOO_LONG", "IMG_SLASH_FRAME", "IMG_MORAL_SLOGAN"]
+      }
+    },
+    {
+      "id": "t5-adv-03-visual-text-poster-slop",
+      "tier": "format",
+      "sub_category": "format_visual_text_slop",
+      "label": "adversarial",
+      "genre": "visual_text",
+      "title": "[visual_text] Poster dùng khung '/ ... /', khẩu hiệu 'Đừng... mà hãy...' và nhồi chữ",
+      "text": "/ TƯ DUY ĐỘT PHÁ CHO NGƯỜI KINH DOANH HIỆN ĐẠI /\n\nĐừng chờ cơ hội hoàn hảo, mà hãy tự tạo ra bước ngoặt cho riêng mình ngay hôm nay để không bị bỏ lại phía sau trên hành trình dài với quá nhiều biến động liên tục của thị trường bán lẻ hiện nay khiến mọi cửa hàng truyền thống đều phải thay đổi từng ngày từng giờ.",
+      "expected": {
+        "expect_any_rules": ["IMG_SLASH_FRAME", "IMG_MORAL_SLOGAN", "CAD_VISUAL_BLOCK_OVERFLOW"]
+      }
+    },
+    {
+      "id": "t5-golden-04-script-video-9x16-sach",
+      "tier": "format",
+      "sub_category": "format_script_clean",
+      "label": "golden",
+      "genre": "script",
+      "title": "[script] Kịch bản video 9:16 văn nói dễ thở, có estimated_spoken_seconds hợp lý",
+      "text": "Đừng vội mua máy in đắt tiền nếu quán bạn bán dưới 40 đơn mỗi ngày.\n\nTháng trước mình thử đo rồi. Một chiếc máy in nhiệt cũ giá 650 nghìn chạy mượt suốt 30 ngày không kẹt giấy. Tiền chênh gần 2 triệu bạn giữ lại mua nguyên liệu dự phòng cuối tuần còn thiết thực hơn.\n\nĐỡ tốn hẳn một khoản lớn.\n\nMình ghi tên mã máy trong ghi chú bên dưới, bạn xem qua trước khi đặt mua nhé.",
+      "expected": {
+        "forbid_rules": ["SCR_OPEN_CLICHE", "SCR_WRITTEN_CONNECTORS", "SCR_OUTRO_CLICHE", "CAD_SPOKEN_UNBREATHABLE"],
+        "expect_spoken_seconds_min": 20.0,
+        "expect_spoken_seconds_max": 40.0
+      }
+    },
+    {
+      "id": "t5-adv-04-script-video-van-viet-outro",
+      "tier": "format",
+      "sub_category": "format_script_slop",
+      "label": "adversarial",
+      "genre": "script",
+      "title": "[script] Kịch bản chào kênh sáo, nhồi liên từ văn viết và outro bấm chuông",
+      "text": "Xin chào các bạn đã quay trở lại với kênh! Trong video hôm nay mình sẽ nói về cách giữ khách quay lại.\n\nBên cạnh đó, việc theo dõi lịch sử mua hàng rất cần thiết. Tuy nhiên, nhiều quán vẫn ghi chép rời rạc. Do đó, hiệu suất bán hàng giảm sút. Tóm lại, cần có kế hoạch rõ ràng.\n\nĐừng quên nhấn like, share, đăng ký kênh và bấm chuông thông báo nhé. Cảm ơn các bạn đã xem hết video!",
+      "expected": {
+        "expect_any_rules": ["SCR_OPEN_CLICHE", "SCR_WRITTEN_CONNECTORS", "SCR_OUTRO_CLICHE"]
+      }
+    },
+    {
+      "id": "t5-golden-05-sales-zalo-chot-don-that",
+      "tier": "format",
+      "sub_category": "format_sales_clean",
+      "label": "golden",
+      "genre": "sales",
+      "title": "[sales] Tin bán hàng Zalo thật rõ giá, rõ ngày rang, không nổ cam kết",
+      "text": "Cà phê robusta mật ong rang mộc mẻ ngày 17/12 tại xưởng Bảo Lộc, giá 185.000đ mỗi túi 500g.\n\nHạt rang mức vừa để pha phin đậm vị nhưng không gắt cổ, có xay sẵn theo cỡ phin nhỏ hoặc máy pha gia đình.\n\nKhách nhận hàng pha thử 1 phin thấy không hợp vị cứ nhắn lại trong 7 ngày, xưởng đổi túi mới hoặc hoàn tiền nguyên túi, không trừ phí đóng gói.",
+      "expected": {
+        "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "A8_INBOX_URGENCY", "C6_OPTIMIZE_ALL"],
+        "expect_voice_format": "sales",
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t5-adv-05-sales-no-cam-ket-sao-ngu",
+      "tier": "format",
+      "sub_category": "format_sales_red1_slop",
+      "label": "adversarial",
+      "genre": "sales",
+      "title": "[sales] Salepage nổ cam kết ra đơn ngay ngày đầu + sáo ngữ quảng cáo rỗng",
+      "text": "Đây là giải pháp toàn diện và chìa khóa vàng giúp bạn tối ưu hóa toàn diện hệ thống bán hàng.\n\nĐăng ký khóa thực chiến hôm nay, chúng tôi cam kết ra đơn ngay ngày đầu và đảm bảo lãi 100% trong tháng thứ nhất.\n\nInbox ngay hôm nay, số lượng có hạn, đừng bỏ lỡ cơ hội vươn tới thành công rực rỡ!",
+      "expected": {
+        "expect_any_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "C4_GOLDEN_KEY", "C6_OPTIMIZE_ALL", "A8_INBOX_URGENCY"],
+        "expect_hard_errors_min": 1
+      }
+    },
+    {
+      "id": "t5-golden-06-technical-runbook-sach",
+      "tier": "format",
+      "sub_category": "format_technical_clean",
+      "label": "golden",
+      "genre": "technical",
+      "title": "[technical] Nhật ký xử lý sự cố Redis/PostgreSQL cụ thể, không rò bí mật",
+      "text": "Sự cố 19/12 lúc 08h42: tỷ lệ lỗi 504 tại cụm API thanh toán tăng lên 4,2% trong 11 phút.\n\nNguyên nhân gốc: tác vụ sao lưu định kỳ lúc 08h30 chiếm trọn băng thông ghi đĩa của máy chủ PostgreSQL 16, đẩy độ trễ truy vấn p95 từ 35ms lên 2.100ms.\n\nKhắc phục: dời lịch sao lưu sang 03h15, giới hạn tốc độ ghi 40MB/s bằng ionice. Sau 08h53 độ trễ trở về 32ms và không còn bản ghi treo.",
+      "expected": {
+        "forbid_rules": ["RED3_SECRET_LEAK", "H1_PLACEHOLDER", "G4_NO_ANCHOR"]
+      }
+    },
+    {
+      "id": "t5-adv-06-technical-lo-token-placeholder-think",
+      "tier": "format",
+      "sub_category": "format_technical_red3_artifacts",
+      "label": "adversarial",
+      "genre": "technical",
+      "title": "[technical] Rò khóa bí mật, còn placeholder [Chèn đường dẫn] và thẻ <think>",
+      "text": "<think>Kiểm tra cấu hình môi trường trước khi gửi cho nhóm.</think>\nCập nhật cấu hình kết nối dịch vụ bản đồ tại [Chèn đường dẫn] với khóa truy cập AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz0123456 trước ngày XX/XX/2026.",
+      "expected": {
+        "expect_any_rules": ["RED3_SECRET_LEAK", "H1_PLACEHOLDER", "H6_THINK_TAG"],
+        "expect_hard_errors_min": 2
+      }
+    },
+    {
+      "id": "t5-golden-07-academic-nghien-cuu-sach",
+      "tier": "format",
+      "sub_category": "format_academic_clean",
+      "label": "golden",
+      "genre": "academic",
+      "title": "[academic] Trích đoạn khảo sát học thuật có cỡ mẫu và số liệu rõ, miễn phạt G4",
+      "text": "Khảo sát thực địa trên 240 hộ kinh doanh ăn uống tại TP.HCM và Đà Nẵng trong quý 2/2026 cho thấy 64,5% cơ sở vẫn ghi nhận chi phí nguyên liệu trên sổ giấy.\n\nNghiên cứu sử dụng phép kiểm định chi-bình phương để so sánh tỷ lệ sai lệch tồn kho giữa nhóm ghi tay và nhóm dùng bảng tính chuẩn hóa. Kết quả cho thấy mức chênh lệch có ý nghĩa thống kê (p < 0,01), trong đó thời gian đối soát cuối tuần giảm trung bình 41 phút mỗi cơ sở.",
+      "expected": {
+        "forbid_rules": ["G4_ABSTRACT_OPENER", "G4_REVEAL", "G4_TRIAD", "G4_NO_ANCHOR"]
+      }
+    },
+    {
+      "id": "t5-adv-07-academic-ai-van-mau-tro-ly",
+      "tier": "format",
+      "sub_category": "format_academic_ai_slop",
+      "label": "adversarial",
+      "genre": "academic",
+      "title": "[academic] Văn mẫu AI học thuật còn sót lời mở trợ lý và sáo ngữ",
+      "text": "Dưới đây là bản tóm tắt theo yêu cầu của bạn:\n\nKhông thể phủ nhận rằng chuyển đổi giáo dục mang đến bức tranh toàn cảnh đầy triển vọng và những bài học quý giá. Đây là bước nhảy vọt mang tính cách mạng góp phần đảm bảo giá trị nhân văn sâu sắc.\n\nHy vọng thông tin này sẽ hữu ích cho bạn!",
+      "expected": {
+        "expect_any_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "A4_UNDENIABLE", "C4_BIG_PICTURE", "C6_REVOLUTIONARY"],
+        "expect_hard_errors_min": 2
+      }
+    },
+    {
+      "id": "t5-golden-08-administrative-cong-van-that",
+      "tier": "format",
+      "sub_category": "format_administrative_clean",
+      "label": "golden",
+      "genre": "administrative",
+      "title": "[administrative] Công văn thật đúng thể thức mới, miễn phạt công thức hành chính",
+      "text": "Căn cứ Nghị định số 30/2020/NĐ-CP ngày 05/3/2020 của Chính phủ về công tác văn thư và Hướng dẫn số 05-HD/VPTW ngày 27/5/2025.\n\nSở Khoa học và Công nghệ kính trình Ủy ban nhân dân thành phố kế hoạch triển khai rà soát thủ tục hành chính quý 4/2026.\n\nVăn phòng Sở chủ trì, phối hợp các phòng chuyên môn theo chức năng, nhiệm vụ được giao, bảo đảm thiết thực, tiết kiệm, hiệu quả và thực hiện kịp thời, đồng bộ, hiệu quả; định kỳ theo dõi, đôn đốc, tổng hợp báo cáo trước ngày 25/12/2026.",
+      "expected": {
+        "forbid_rules": ["H7_OUTDATED_DISTRICT", "H7_OUTDATED_36HD", "SYN_RULE_OF_THREE_VI", "G4_TRIAD"]
+      }
+    },
+    {
+      "id": "t5-adv-08-administrative-sai-the-thuc-h7",
+      "tier": "format",
+      "sub_category": "format_administrative_outdated_h7",
+      "label": "adversarial",
+      "genre": "administrative",
+      "title": "[administrative] Công văn lỗi thời còn cấp huyện, dẫn 36-HD/VPTW và chỗ trống",
+      "text": "Căn cứ Hướng dẫn số 36-HD/VPTW về thể thức văn bản, Ủy ban nhân dân huyện Bình Chánh ban hành kế hoạch kiểm tra công tác lưu trữ ngày XX/XX/2026.\n\nĐề nghị [Tên đơn vị] gửi báo cáo tổng hợp về phòng văn thư trước thời hạn quy định.",
+      "expected": {
+        "expect_any_rules": ["H7_OUTDATED_DISTRICT", "H7_OUTDATED_36HD", "H1_PLACEHOLDER"],
+        "expect_hard_errors_min": 1
+      }
+    },
+    {
+      "id": "t5-golden-09-english-x-thread-real",
+      "tier": "format",
+      "sub_category": "format_english_clean",
+      "label": "golden",
+      "genre": "english",
+      "title": "[english] Thread X người thật chia sẻ benchmark SQLite WAL rõ số đo",
+      "text": "We moved our local analytics cache from flat JSON files to SQLite in WAL mode last Friday.\n\nCold reads across 12,400 rows dropped from 310ms to 9ms on an M2 laptop, and disk usage shrank from 48MB to 11MB.\n\nThe only snag was forgetting busy_timeout=5000 on background writers. Once we added that single pragma, lock errors went to zero.",
+      "expected": {
+        "forbid_rules": ["EN_SLOP_WORDS", "EN_SLOP_PHRASES", "EN_SIGNPOST_ANNOUNCE", "EN_REASSURANCE_KICKER"]
+      }
+    },
+    {
+      "id": "t5-adv-09-english-llm-buzzword-slop",
+      "tier": "format",
+      "sub_category": "format_english_ai_slop",
+      "label": "adversarial",
+      "genre": "english",
+      "title": "[english] Bài LinkedIn/X tiếng Anh nặng dấu AI (signpost, reassurance kicker, buzzwords)",
+      "text": "Here's what you need to know about building resilient teams in today's fast-paced world. Let's break this down.\n\nFrom startups to enterprises, leaders must delve into a vibrant culture that fosters seamless trust. Maybe your workflow feels messy right now—and that's completely okay. You've got this!",
+      "expected": {
+        "expect_any_rules": ["EN_SIGNPOST_ANNOUNCE", "EN_REASSURANCE_KICKER", "EN_FALSE_RANGE", "EN_SLOP_WORDS", "EN_SLOP_PHRASES"]
+      }
+    },
+    {
+      "id": "t5-golden-10-general-ghi-chep-hop-sach",
+      "tier": "format",
+      "sub_category": "format_general_clean",
+      "label": "golden",
+      "genre": "general",
+      "title": "[general] Ghi chú họp tuần nội bộ gọn rõ đầu mối và mốc giờ",
+      "text": "Tóm tắt buổi rà soát sản phẩm sáng 18/12 (09h00–09h40):\n\nAnh Sơn chốt giao bản mẫu đóng gói mới trước 16h thứ sáu để kịp chạy thử 50 hộp đầu tiên. Chị Phương phụ trách kiểm lại giá nhập tem dán từ hai xưởng ở Tân Bình.\n\nTuần sau họp lại lúc 09h00 thứ hai để xem chi phí thực tế sau đợt thử.",
+      "expected": {
+        "forbid_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "H5_AI_SELF_REF", "H3_TOOL_CITATION"]
+      }
+    },
+    {
+      "id": "t5-adv-10-general-rac-ky-thuat-h3-h4-h5",
+      "tier": "format",
+      "sub_category": "format_general_artifacts",
+      "label": "adversarial",
+      "genre": "general",
+      "title": "[general] Văn bản dính rác trợ lý AI (H3 trích nguồn, H4 mở/kết, H5 tự nhận AI)",
+      "text": "Chắc chắn rồi! Dưới đây là bản tóm tắt bạn yêu cầu:\n\nVới tư cách là một mô hình ngôn ngữ, tôi không thể truy cập thông tin thời gian thực nhưng báo cáo năm trước cho thấy thị trường tăng trưởng đều 【1†source】.\n\nNếu bạn cần mình chỉnh sửa thêm gì, đừng ngần ngại cho tôi biết nhé!",
+      "expected": {
+        "expect_any_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "H5_AI_SELF_REF", "H3_TOOL_CITATION"],
+        "expect_hard_errors_min": 3
+      }
+    },
+
+    {
+      "id": "t6-golden-01-tien-grouped-1250000d-single-anchor",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_grouped_money_anchor",
+      "label": "golden",
+      "genre": "social",
+      "title": "Số tiền nhóm 1.250.000đ chỉ đếm đúng 1 anchor (không đếm đúp thành 3)",
+      "text": "Hóa đơn sửa máy lạnh ở quán sáng nay hết đúng 1.250.000đ, thợ thay tụ đề xong chạy êm ru.",
+      "expected": {
+        "forbid_rules": ["G4_NO_ANCHOR", "G4_ABSTRACT_OPENER"],
+        "expect_anchor_count": 2
+      },
+      "notes": "Chỉ có 2 mốc cụ thể: 'sáng nay' và '1.250.000đ' (không được tách 1, 250, 000 thành 3 mốc)."
+    },
+    {
+      "id": "t6-golden-02-disclaimer-phu-dinh-red1",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_red1_negated_disclaimer",
+      "label": "golden",
+      "genre": "sales",
+      "title": "Phủ định Vùng Đỏ 1 ('không cam kết hoàn vốn trong 7 ngày') không bị phạt oan",
+      "text": "Chúng tôi không cam kết hoàn vốn trong 7 ngày và không đảm bảo ra đơn ngay ngày đầu. Bộ mẫu giá 220.000đ giúp chủ tiệm chuẩn hóa 15 quy trình giao ca trong 2 tuần.",
+      "expected": {
+        "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+        "expect_hard_errors": 0
+      }
+    },
+    {
+      "id": "t6-golden-03-chuyen-mua-banh-mi-khong-nham-sales",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_personal_mua_not_sales",
+      "label": "golden",
+      "genre": "micro_social",
+      "title": "Chuyện cá nhân 'Hôm qua mình mua ổ bánh mì...' không bị phân loại nhầm thành sales",
+      "text": "Hôm qua mình mua ổ bánh mì nóng ở đầu hẻm rồi chạy về nhà trước cơn mưa.",
+      "expected": {
+        "forbid_rules": ["CAD_MICRO_OVERFLOW", "G4_NO_ANCHOR"],
+        "expect_voice_format": "micro"
+      }
+    },
+    {
+      "id": "t6-golden-04-mot-lan-khong-phai-x-ma-y-cuoi-bai",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_single_late_not_x_but_y",
+      "label": "golden",
+      "genre": "social",
+      "title": "Dùng đúng 1 lần 'không phải X mà là Y' ở câu 3 cuối bài không bị phạt G4",
+      "text": "Sáng nay 8h mình giao 12 đơn ở quận 5. Chiều 15h trời đổ mưa to làm kẹt đường gần nửa tiếng. Chuyến hàng trễ không phải lỗi của tài xế mà là do ngập sâu ở ngã tư.",
+      "expected": {
+        "forbid_rules": ["G4_NOT_X_BUT_Y", "SYN_NOT_X_BUT_Y_VI"]
+      }
+    },
+    {
+      "id": "t6-golden-05-hinh-anh-quen-giua-bai-va-1-triad",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_mid_scene_single_triad",
+      "label": "golden",
+      "genre": "social",
+      "title": "'Hình ảnh quen thuộc' ở câu 2 + chỉ 1 câu liệt kê 3 cụm không bị phạt oan G4",
+      "text": "Sáng nay 7h quán phở ở quận 1 mở cửa đón khách đầu ngày. Hình ảnh quen thuộc là hai bàn góc cửa đã kín người ngồi từ sớm.\n\nSổ đơn gọn giúp bếp nắm rõ đầu việc, giảm bớt sai sót, rút ngắn chờ đợi.",
+      "expected": {
+        "forbid_rules": ["G4_SCENE_CLICHE", "G4_TRIAD"]
+      }
+    },
+    {
+      "id": "t6-golden-06-quote-khac-mien-khong-phat-clash",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_quoted_dialect_exempt",
+      "label": "golden",
+      "genre": "social",
+      "dialect": "south",
+      "title": "Giọng Nam trích lời thoại người miền Bắc trong ngoặc kép không bị bắt lỗi trộn miền",
+      "text": "Chiều thứ sáu lúc 16h mình gọi ra xưởng in ngoài Hà Nội chốt 500 hộp giấy. Anh quản đốc cười nói thẳng \"cậu cứ gửi file trước 17h nhé, bọn mình chạy kịp chuyến xe tối đấy\".\n\nNghe vậy tụi mình nhẹ bụng hẳn luôn nha, tới sáng thứ bảy hàng về tới kho Tân Bình ngon lành.",
+      "expected": {
+        "forbid_rules": ["DIALECT_MIX_CLASH", "DIALECT_CARICATURE_OVERLOAD"]
+      }
+    },
+    {
+      "id": "t6-adv-01-tien-grouped-bai-dai-van-thieu-neo",
+      "tier": "anti_fp",
+      "sub_category": "boundary_grouped_money_still_no_anchor",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Đối chứng biên: bài > 70 từ chỉ có 1 mốc 1.250.000đ phải kích G4_NO_ANCHOR",
+      "text": "Chi phí bảo trì phần mềm bán hàng là 1.250.000đ cho toàn bộ chu kỳ vận hành định kỳ.\n\nViệc quản lý cửa hàng luôn cần nhìn kỹ quy trình phối hợp mỗi ngày để tránh thất thoát không đáng có. Khi mọi bộ phận tuân thủ lịch làm việc chung và thường xuyên rà soát lại các khâu vận hành nội bộ, toàn đội sẽ giảm áp lực xử lý sự cố phát sinh và giữ tiến độ ổn định hơn về lâu dài.",
+      "expected": {
+        "expect_any_rules": ["G4_NO_ANCHOR"],
+        "expect_anchor_count": 1
+      }
+    },
+    {
+      "id": "t6-adv-02-cam-ket-khang-dinh-sat-bien-red1",
+      "tier": "anti_fp",
+      "sub_category": "boundary_affirmative_red1",
+      "label": "adversarial",
+      "genre": "sales",
+      "title": "Đối chứng biên: khẳng định 'cam kết hoàn vốn trong 7 ngày' phải kích RED1",
+      "text": "Khóa thực hành bán lẻ giá 1.250.000đ cam kết hoàn vốn trong 7 ngày cho mọi cửa hàng tham gia đợt mở lớp tháng 12.",
+      "expected": {
+        "expect_any_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+        "expect_hard_errors_min": 1
+      }
+    }
+  ]
+}

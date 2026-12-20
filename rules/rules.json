@@ -1054,7 +1054,7 @@
         "micro_social"
       ],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
-      "pattern": "(?:cam kết|đảm bảo)\\s+(?:(?:giúp\\s+(?:bạn\\s+)?)?(?:tăng\\s+|đạt\\s+|tạo\\s+|có\\s+)?(?:ra đơn|lãi|lợi nhuận|doanh thu|doanh số|thu nhập|kiếm(?:\\s+được)?|thành công)\\s+(?:100%|ngay(?:\\s+lập tức|\\s+ngày đầu|\\s+trong\\s+ngày)?|x\\d+|gấp\\s+\\d+|\\d+(?:[.,]\\d+)?\\s*(?:triệu|tr|tỷ|nghìn|k)\\b)|hoàn vốn\\s+(?:100%|ngay(?:\\s+lập tức)?|trong\\s+\\d+\\s+(?:ngày|tuần)|sau\\s+\\d+\\s+(?:ngày|tuần))|(?:100%|x\\d+|gấp\\s+\\d+)\\s+(?:ra đơn|có lãi|lãi|lợi nhuận|doanh thu|doanh số|thành công|tăng doanh (?:thu|số))|không\\s+(?:bao giờ\\s+)?lỗ\\b)",
+      "pattern": "(?<!không\\s)(?<!chưa\\s)(?<!chẳng\\s)(?<!hề\\s)(?<!đừng\\s)(?<!cấm\\s)(?<!tránh\\s)(?<!không thể\\s)(?<!không dám\\s)(?<!bao giờ\\s)(?<!từ chối\\s)(?:cam kết|đảm bảo)\\s+(?:(?:giúp\\s+(?:bạn\\s+)?)?(?:tăng\\s+|đạt\\s+|tạo\\s+|có\\s+)?(?:ra đơn|lãi|lợi nhuận|doanh thu|doanh số|thu nhập|kiếm(?:\\s+được)?|thành công)\\s+(?:100%|ngay(?:\\s+lập tức|\\s+ngày đầu|\\s+trong\\s+ngày)?|x\\d+|gấp\\s+\\d+|\\d+(?:[.,]\\d+)?\\s*(?:triệu|tr|tỷ|nghìn|k)\\b)|hoàn vốn\\s+(?:100%|ngay(?:\\s+lập tức)?|trong\\s+\\d+\\s+(?:ngày|tuần)|sau\\s+\\d+\\s+(?:ngày|tuần))|(?:100%|x\\d+|gấp\\s+\\d+)\\s+(?:ra đơn|có lãi|lãi|lợi nhuận|doanh thu|doanh số|thành công|tăng doanh (?:thu|số))|không\\s+(?:bao giờ\\s+)?lỗ\\b)",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
     },
     {

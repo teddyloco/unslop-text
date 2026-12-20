@@ -186,8 +186,9 @@ TITLE_CASE_HEADING_RE = re.compile(
     rf"^[ \t]*#{{1,4}}[ \t]+([{_VI_UPPER}][{_VI_LOWER}]+(?:[ \t]+[{_VI_UPPER}][{_VI_LOWER}]+){{3,}})[ \t]*$",
     re.MULTILINE,
 )
+_GROUPED_NUM = r"(?:\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)"
 NUMBER_UNIT_RE = re.compile(
-    r"\b\d+(?:[.,]\d+)?\s*(?:%|(?:triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|ms|hz|kwh|v|a|h)(?![A-Za-zÀ-ỹ]))",
+    rf"\b{_GROUPED_NUM}\s*(?:%|(?:triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|ms|hz|kwh|v|a|h)(?![A-Za-zÀ-ỹ]))",
     re.IGNORECASE,
 )
 VI_CONCRETE_RE = re.compile(
@@ -219,9 +220,9 @@ def _has_concrete_anchor(text: str) -> bool:
 
 
 ANCHOR_PRICE_NUM_RE = re.compile(
-    r"(?<!\w)[$€£¥₫]\s*\d+(?:[.,]\d+)?(?:\s*[kKmMbB])?(?!\w)"
-    r"|\b\d+(?:[.,]\d+)?(?:tr\d*|k\d*|triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ)\b"
-    r"|\b\d+(?:[.,]\d+)?%?(?!\w)",
+    rf"(?<!\w)[$€£¥₫]\s*{_GROUPED_NUM}(?:\s*[kKmMbB])?(?!\w)"
+    rf"|\b{_GROUPED_NUM}\s*(?:tr\d*|k\d*|triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ)\b"
+    rf"|\b{_GROUPED_NUM}%?(?!\w)",
     FLAGS_IU,
 )
 ANCHOR_TIME_EXTRA_RE = re.compile(
@@ -753,22 +754,40 @@ def split_paragraphs(text: str) -> list[dict[str, Any]]:
 
 
 def split_sentences(text: str) -> list[dict[str, Any]]:
-    # Tách câu theo dấu kết thúc thực sự, tránh tách ./., số thập phân 4.0, ngày 01/7/2025
-    protected = DEC_PROTECT_RE.sub(r"\1,\2", text.replace("./.", " "))
+    # Tách câu theo dấu kết thúc thực sự, tránh tách ./., số thập phân 4.0, ngày 01/7/2025.
+    # Giữ nguyên độ dài 1-1 với `text` gốc để tính tọa độ tuyệt đối (line, col).
+    protected = DEC_PROTECT_RE.sub(r"\1,\2", text.replace("./.", "   "))
     sentences: list[dict[str, Any]] = []
     for para in split_paragraphs(protected):
         if para["is_heading"]:
             continue
-        for part in SENT_SPLIT_RE.split(para["text"]):
-            cleaned = SENT_LEAD_STRIP_RE.sub("", part).strip()
+        para_text = para["text"]
+        para_content_start = protected.find(para_text, para["start"])
+        if para_content_start == -1:
+            para_content_start = para["start"]
+        cursor = 0
+        for part in SENT_SPLIT_RE.split(para_text):
+            part_rel = para_text.find(part, cursor)
+            if part_rel == -1:
+                part_rel = cursor
+            cursor = part_rel + len(part)
+            lead_m = SENT_LEAD_STRIP_RE.match(part)
+            lead_len = lead_m.end() if lead_m else 0
+            after_lead = part[lead_len:]
+            ws_len = len(after_lead) - len(after_lead.lstrip())
+            cleaned = after_lead.strip()
             if not cleaned:
                 continue
             words = WORD_RE.findall(cleaned)
             if not words:
                 continue
+            abs_start = para_content_start + part_rel + lead_len + ws_len
+            s_line, s_col = line_col_from_offset(text, abs_start)
             sentences.append({
                 "paragraph": para["index"],
-                "line": para["line"],
+                "line": s_line,
+                "col": s_col,
+                "start": abs_start,
                 "text": cleaned,
                 "words": words,
                 "word_count": len(words),
@@ -1412,7 +1431,7 @@ def _extract_sentence_triad(sent_text: str) -> str | None:
     if "," not in cleaned:
         return None
     clause = re.split(r"[:;—–]", cleaned)[-1].strip()
-    parts = [p.strip() for p in re.split(r"\s*,\s*", clause) if p.strip()]
+    parts = [p.strip() for p in clause.split(",") if p.strip()]
     if len(parts) >= 3:
         a_raw, b_raw, c_raw = parts[-3], parts[-2], _G4_TRIAD_CONJ_LEAD_RE.sub("", parts[-1]).strip()
     elif len(parts) == 2:
@@ -1515,30 +1534,39 @@ def _analyze_g4_soft_slop(
             "suggestion": rule.get("suggestion", ""),
         })
 
+    def _sent_loc(sent: dict[str, Any], local_offset: int) -> tuple[int, int]:
+        base = sent.get("start")
+        if isinstance(base, int):
+            return line_col_from_offset(text, max(0, base + max(0, local_offset)))
+        return sent["line"], max(1, local_offset + 1)
+
     first_sent = sentences[0] if sentences else None
 
     if first_sent and "g4_sector_opener" in active_by_matcher:
         rule, eff_w = active_by_matcher["g4_sector_opener"]
         m = G4_SECTOR_OPENER_RE.search(first_sent["text"])
         if m:
-            _emit(rule, eff_w, snippet=first_sent["text"], line=first_sent["line"], col=m.start() + 1)
+            f_line, f_col = _sent_loc(first_sent, m.start())
+            _emit(rule, eff_w, snippet=first_sent["text"], line=f_line, col=f_col)
 
     if first_sent and "g4_scene_cliche" in active_by_matcher:
         rule, eff_w = active_by_matcher["g4_scene_cliche"]
         m = G4_SCENE_CLICHE_RE.search(first_sent["text"])
         if m:
-            _emit(rule, eff_w, snippet=m.group(0), line=first_sent["line"], col=m.start() + 1)
+            f_line, f_col = _sent_loc(first_sent, m.start())
+            _emit(rule, eff_w, snippet=m.group(0), line=f_line, col=f_col)
 
     if first_sent and "g4_abstract_opener" in active_by_matcher:
         rule, eff_w = active_by_matcher["g4_abstract_opener"]
         m = G4_ABSTRACT_NOUN_RE.search(first_sent["text"])
         if m and not _find_concrete_anchors(first_sent["text"]):
+            f_line, f_col = _sent_loc(first_sent, m.start())
             _emit(
                 rule,
                 eff_w,
                 snippet=first_sent["text"],
-                line=first_sent["line"],
-                col=m.start() + 1,
+                line=f_line,
+                col=f_col,
                 label=f"Soft-AI Gen-4 — Câu mở bài trừu tượng không có mốc cụ thể (chứa '{m.group(0).lower()}')",
             )
 
@@ -1548,7 +1576,8 @@ def _analyze_g4_soft_slop(
         in_first_two = False
         for idx, sent in enumerate(sentences):
             for m in G4_NOT_X_BUT_Y_RE.finditer(sent["text"]):
-                all_hits.append((sent["line"], m.start() + 1, m.group(0).strip()))
+                h_line, h_col = _sent_loc(sent, m.start())
+                all_hits.append((h_line, h_col, m.group(0).strip()))
                 if idx < 2:
                     in_first_two = True
         if len(all_hits) >= 2 or in_first_two:
@@ -1569,8 +1598,17 @@ def _analyze_g4_soft_slop(
         for sent in sentences:
             tri = _extract_sentence_triad(sent["text"])
             if tri:
-                pos = sent["text"].rfind(",")
-                triads.append((sent["line"], max(1, pos), tri))
+                stxt = sent["text"]
+                lead_frag = tri.split(",", 1)[0].strip()
+                clause_breaks = [m.end() for m in re.finditer(r"[:;—–]", stxt)]
+                clause_start = clause_breaks[-1] if clause_breaks else 0
+                local_pos = stxt.rfind(lead_frag, clause_start) if lead_frag else -1
+                if local_pos < 0:
+                    local_pos = stxt.rfind(",", clause_start)
+                if local_pos < 0:
+                    local_pos = 0
+                t_line, t_col = _sent_loc(sent, local_pos)
+                triads.append((t_line, t_col, tri))
         if len(triads) >= 2:
             t_line, t_col, t_snip = triads[0]
             _emit(

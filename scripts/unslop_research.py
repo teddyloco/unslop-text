@@ -14,15 +14,15 @@ from typing import Any
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 SECRET_REDACT_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?:"
-    r"sk-[A-Za-z0-9][A-Za-z0-9_-]{19,}|"
-    r"sk_(?:live|test)_[A-Za-z0-9]{20,}|"
-    r"gh[pousr]_[A-Za-z0-9]{20,}|"
-    r"github_pat_[A-Za-z0-9_]{20,}|"
-    r"AIza[0-9A-Za-z\-_]{30,}|"
-    r"AKIA[0-9A-Z]{16}|"
-    r"apify_api_[A-Za-z0-9]{20,}|"
-    r"xox[baprs]-[A-Za-z0-9-]{10,}"
-    r")(?![A-Za-z0-9_-])"
+    r"sk-[A-Za-z0-9][A-Za-z0-9_-]{19,}(?![A-Za-z0-9_])|"
+    r"sk_(?:live|test)_[A-Za-z0-9]{20,}(?![A-Za-z0-9_])|"
+    r"gh[pousr]_[A-Za-z0-9]{20,}(?![A-Za-z0-9_])|"
+    r"github_pat_[A-Za-z0-9_]{20,}(?![A-Za-z0-9_])|"
+    r"AIza[0-9A-Za-z\-_]{30,}(?![A-Za-z0-9_])|"
+    r"AKIA[0-9A-Z]{16}(?![A-Za-z0-9_])|"
+    r"apify_api_[A-Za-z0-9]{20,}(?![A-Za-z0-9_])|"
+    r"xox[baprs]-[A-Za-z0-9-]{10,}(?![A-Za-z0-9_])"
+    r")"
 )
 THINK_CLOSED_RE = re.compile(r"<think(?:ing)?>[\s\S]*?</think(?:ing)?>", re.IGNORECASE)
 THINK_UNCLOSED_RE = re.compile(r"<think(?:ing)?>[\s\S]*$", re.IGNORECASE)

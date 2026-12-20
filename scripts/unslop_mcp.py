@@ -629,6 +629,47 @@ def _matches_json_type(val: Any, expected: str) -> bool:
     return True
 
 
+def _validate_schema_node(
+    val: Any,
+    spec: dict[str, Any],
+    path: str,
+    missing: list[str],
+    invalid: list[str],
+) -> None:
+    expected = spec.get("type")
+    if expected and not _matches_json_type(val, expected):
+        invalid.append(f"{path}: cần kiểu {expected}")
+        return
+    if "enum" in spec and val not in spec["enum"]:
+        invalid.append(f"{path}: phải thuộc {spec['enum']}")
+        return
+    if expected == "array":
+        if "minItems" in spec and len(val) < spec["minItems"]:
+            invalid.append(f"{path}: cần tối thiểu {spec['minItems']} phần tử")
+        item_spec = spec.get("items") or {}
+        if isinstance(item_spec, dict) and item_spec:
+            for idx, it in enumerate(val):
+                _validate_schema_node(it, item_spec, f"{path}[{idx}]", missing, invalid)
+    elif expected == "object":
+        sub_props = spec.get("properties") or {}
+        sub_missing: set[str] = set()
+        for req_k in spec.get("required", []):
+            if req_k not in val or val[req_k] is None:
+                missing.append(f"{path}.{req_k}")
+                sub_missing.add(req_k)
+        for sub_k, sub_v in val.items():
+            if sub_k in sub_missing:
+                continue
+            sub_spec = sub_props.get(sub_k)
+            if isinstance(sub_spec, dict) and sub_spec:
+                _validate_schema_node(sub_v, sub_spec, f"{path}.{sub_k}", missing, invalid)
+    elif expected in {"integer", "number"}:
+        if "minimum" in spec and val < spec["minimum"]:
+            invalid.append(f"{path}: phải >= {spec['minimum']}")
+        if "maximum" in spec and val > spec["maximum"]:
+            invalid.append(f"{path}: phải <= {spec['maximum']}")
+
+
 def _validate_tool_arguments(name: str, arguments: Any) -> None:
     tool = _TOOLS_BY_NAME.get(name)
     if tool is None:
@@ -651,24 +692,7 @@ def _validate_tool_arguments(name: str, arguments: Any) -> None:
         spec = props.get(k)
         if not spec or k in missing:
             continue
-        expected = spec.get("type")
-        if expected and not _matches_json_type(val, expected):
-            invalid.append(f"{k}: cần kiểu {expected}")
-            continue
-        if "enum" in spec and val not in spec["enum"]:
-            invalid.append(f"{k}: phải thuộc {spec['enum']}")
-            continue
-        if expected == "array":
-            if "minItems" in spec and len(val) < spec["minItems"]:
-                invalid.append(f"{k}: cần tối thiểu {spec['minItems']} phần tử")
-            item_type = (spec.get("items") or {}).get("type")
-            if item_type and not all(_matches_json_type(it, item_type) for it in val):
-                invalid.append(f"{k}: mọi phần tử phải có kiểu {item_type}")
-        if expected in {"integer", "number"}:
-            if "minimum" in spec and val < spec["minimum"]:
-                invalid.append(f"{k}: phải >= {spec['minimum']}")
-            if "maximum" in spec and val > spec["maximum"]:
-                invalid.append(f"{k}: phải <= {spec['maximum']}")
+        _validate_schema_node(val, spec, k, missing, invalid)
     if missing or invalid:
         parts: list[str] = []
         if missing:

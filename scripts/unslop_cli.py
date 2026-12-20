@@ -338,9 +338,16 @@ def _lint_contract_payload(report: dict[str, Any], *, strict: bool = False) -> d
 
 
 def _gate_contract_payload(res: dict[str, Any]) -> dict[str, Any]:
-    findings = res.get("report", {}).get("findings", [])
+    out = dict(res)
+    report = out.get("report")
+    if isinstance(report, dict):
+        report = _normalize_report_json(report)
+        out["report"] = report
+        findings = report.get("findings", [])
+    else:
+        findings = []
     return {
-        **res,
+        **out,
         "violations": list(findings),
         "red_zones": _extract_red_zones(findings),
     }

@@ -5091,7 +5091,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "micro_social"
       ],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
-      "pattern": "(?:cam kết|đảm bảo)\\s+(?:(?:giúp\\s+(?:bạn\\s+)?)?(?:tăng\\s+|đạt\\s+|tạo\\s+|có\\s+)?(?:ra đơn|lãi|lợi nhuận|doanh thu|doanh số|thu nhập|kiếm(?:\\s+được)?|thành công)\\s+(?:100%|ngay(?:\\s+lập tức|\\s+ngày đầu|\\s+trong\\s+ngày)?|x\\d+|gấp\\s+\\d+|\\d+(?:[.,]\\d+)?\\s*(?:triệu|tr|tỷ|nghìn|k)\\b)|hoàn vốn\\s+(?:100%|ngay(?:\\s+lập tức)?|trong\\s+\\d+\\s+(?:ngày|tuần)|sau\\s+\\d+\\s+(?:ngày|tuần))|(?:100%|x\\d+|gấp\\s+\\d+)\\s+(?:ra đơn|có lãi|lãi|lợi nhuận|doanh thu|doanh số|thành công|tăng doanh (?:thu|số))|không\\s+(?:bao giờ\\s+)?lỗ\\b)",
+      "pattern": "(?<!không\\s)(?<!chưa\\s)(?<!chẳng\\s)(?<!hề\\s)(?<!đừng\\s)(?<!cấm\\s)(?<!tránh\\s)(?<!không thể\\s)(?<!không dám\\s)(?<!bao giờ\\s)(?<!từ chối\\s)(?:cam kết|đảm bảo)\\s+(?:(?:giúp\\s+(?:bạn\\s+)?)?(?:tăng\\s+|đạt\\s+|tạo\\s+|có\\s+)?(?:ra đơn|lãi|lợi nhuận|doanh thu|doanh số|thu nhập|kiếm(?:\\s+được)?|thành công)\\s+(?:100%|ngay(?:\\s+lập tức|\\s+ngày đầu|\\s+trong\\s+ngày)?|x\\d+|gấp\\s+\\d+|\\d+(?:[.,]\\d+)?\\s*(?:triệu|tr|tỷ|nghìn|k)\\b)|hoàn vốn\\s+(?:100%|ngay(?:\\s+lập tức)?|trong\\s+\\d+\\s+(?:ngày|tuần)|sau\\s+\\d+\\s+(?:ngày|tuần))|(?:100%|x\\d+|gấp\\s+\\d+)\\s+(?:ra đơn|có lãi|lãi|lợi nhuận|doanh thu|doanh số|thành công|tăng doanh (?:thu|số))|không\\s+(?:bao giờ\\s+)?lỗ\\b)",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
     },
     {
@@ -7618,9 +7618,16 @@ def _lint_contract_payload(report: dict[str, Any], *, strict: bool = False) -> d
 
 
 def _gate_contract_payload(res: dict[str, Any]) -> dict[str, Any]:
-    findings = res.get("report", {}).get("findings", [])
+    out = dict(res)
+    report = out.get("report")
+    if isinstance(report, dict):
+        report = _normalize_report_json(report)
+        out["report"] = report
+        findings = report.get("findings", [])
+    else:
+        findings = []
     return {
-        **res,
+        **out,
         "violations": list(findings),
         "red_zones": _extract_red_zones(findings),
     }
@@ -9389,8 +9396,9 @@ TITLE_CASE_HEADING_RE = re.compile(
     rf"^[ \t]*#{{1,4}}[ \t]+([{_VI_UPPER}][{_VI_LOWER}]+(?:[ \t]+[{_VI_UPPER}][{_VI_LOWER}]+){{3,}})[ \t]*$",
     re.MULTILINE,
 )
+_GROUPED_NUM = r"(?:\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)"
 NUMBER_UNIT_RE = re.compile(
-    r"\b\d+(?:[.,]\d+)?\s*(?:%|(?:triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|ms|hz|kwh|v|a|h)(?![A-Za-zÀ-ỹ]))",
+    rf"\b{_GROUPED_NUM}\s*(?:%|(?:triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|ms|hz|kwh|v|a|h)(?![A-Za-zÀ-ỹ]))",
     re.IGNORECASE,
 )
 VI_CONCRETE_RE = re.compile(
@@ -9422,9 +9430,9 @@ def _has_concrete_anchor(text: str) -> bool:
 
 
 ANCHOR_PRICE_NUM_RE = re.compile(
-    r"(?<!\w)[$€£¥₫]\s*\d+(?:[.,]\d+)?(?:\s*[kKmMbB])?(?!\w)"
-    r"|\b\d+(?:[.,]\d+)?(?:tr\d*|k\d*|triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ)\b"
-    r"|\b\d+(?:[.,]\d+)?%?(?!\w)",
+    rf"(?<!\w)[$€£¥₫]\s*{_GROUPED_NUM}(?:\s*[kKmMbB])?(?!\w)"
+    rf"|\b{_GROUPED_NUM}\s*(?:tr\d*|k\d*|triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ)\b"
+    rf"|\b{_GROUPED_NUM}%?(?!\w)",
     FLAGS_IU,
 )
 ANCHOR_TIME_EXTRA_RE = re.compile(
@@ -9956,22 +9964,40 @@ def split_paragraphs(text: str) -> list[dict[str, Any]]:
 
 
 def split_sentences(text: str) -> list[dict[str, Any]]:
-    # Tách câu theo dấu kết thúc thực sự, tránh tách ./., số thập phân 4.0, ngày 01/7/2025
-    protected = DEC_PROTECT_RE.sub(r"\1,\2", text.replace("./.", " "))
+    # Tách câu theo dấu kết thúc thực sự, tránh tách ./., số thập phân 4.0, ngày 01/7/2025.
+    # Giữ nguyên độ dài 1-1 với `text` gốc để tính tọa độ tuyệt đối (line, col).
+    protected = DEC_PROTECT_RE.sub(r"\1,\2", text.replace("./.", "   "))
     sentences: list[dict[str, Any]] = []
     for para in split_paragraphs(protected):
         if para["is_heading"]:
             continue
-        for part in SENT_SPLIT_RE.split(para["text"]):
-            cleaned = SENT_LEAD_STRIP_RE.sub("", part).strip()
+        para_text = para["text"]
+        para_content_start = protected.find(para_text, para["start"])
+        if para_content_start == -1:
+            para_content_start = para["start"]
+        cursor = 0
+        for part in SENT_SPLIT_RE.split(para_text):
+            part_rel = para_text.find(part, cursor)
+            if part_rel == -1:
+                part_rel = cursor
+            cursor = part_rel + len(part)
+            lead_m = SENT_LEAD_STRIP_RE.match(part)
+            lead_len = lead_m.end() if lead_m else 0
+            after_lead = part[lead_len:]
+            ws_len = len(after_lead) - len(after_lead.lstrip())
+            cleaned = after_lead.strip()
             if not cleaned:
                 continue
             words = WORD_RE.findall(cleaned)
             if not words:
                 continue
+            abs_start = para_content_start + part_rel + lead_len + ws_len
+            s_line, s_col = line_col_from_offset(text, abs_start)
             sentences.append({
                 "paragraph": para["index"],
-                "line": para["line"],
+                "line": s_line,
+                "col": s_col,
+                "start": abs_start,
                 "text": cleaned,
                 "words": words,
                 "word_count": len(words),
@@ -10615,7 +10641,7 @@ def _extract_sentence_triad(sent_text: str) -> str | None:
     if "," not in cleaned:
         return None
     clause = re.split(r"[:;—–]", cleaned)[-1].strip()
-    parts = [p.strip() for p in re.split(r"\s*,\s*", clause) if p.strip()]
+    parts = [p.strip() for p in clause.split(",") if p.strip()]
     if len(parts) >= 3:
         a_raw, b_raw, c_raw = parts[-3], parts[-2], _G4_TRIAD_CONJ_LEAD_RE.sub("", parts[-1]).strip()
     elif len(parts) == 2:
@@ -10718,30 +10744,39 @@ def _analyze_g4_soft_slop(
             "suggestion": rule.get("suggestion", ""),
         })
 
+    def _sent_loc(sent: dict[str, Any], local_offset: int) -> tuple[int, int]:
+        base = sent.get("start")
+        if isinstance(base, int):
+            return line_col_from_offset(text, max(0, base + max(0, local_offset)))
+        return sent["line"], max(1, local_offset + 1)
+
     first_sent = sentences[0] if sentences else None
 
     if first_sent and "g4_sector_opener" in active_by_matcher:
         rule, eff_w = active_by_matcher["g4_sector_opener"]
         m = G4_SECTOR_OPENER_RE.search(first_sent["text"])
         if m:
-            _emit(rule, eff_w, snippet=first_sent["text"], line=first_sent["line"], col=m.start() + 1)
+            f_line, f_col = _sent_loc(first_sent, m.start())
+            _emit(rule, eff_w, snippet=first_sent["text"], line=f_line, col=f_col)
 
     if first_sent and "g4_scene_cliche" in active_by_matcher:
         rule, eff_w = active_by_matcher["g4_scene_cliche"]
         m = G4_SCENE_CLICHE_RE.search(first_sent["text"])
         if m:
-            _emit(rule, eff_w, snippet=m.group(0), line=first_sent["line"], col=m.start() + 1)
+            f_line, f_col = _sent_loc(first_sent, m.start())
+            _emit(rule, eff_w, snippet=m.group(0), line=f_line, col=f_col)
 
     if first_sent and "g4_abstract_opener" in active_by_matcher:
         rule, eff_w = active_by_matcher["g4_abstract_opener"]
         m = G4_ABSTRACT_NOUN_RE.search(first_sent["text"])
         if m and not _find_concrete_anchors(first_sent["text"]):
+            f_line, f_col = _sent_loc(first_sent, m.start())
             _emit(
                 rule,
                 eff_w,
                 snippet=first_sent["text"],
-                line=first_sent["line"],
-                col=m.start() + 1,
+                line=f_line,
+                col=f_col,
                 label=f"Soft-AI Gen-4 — Câu mở bài trừu tượng không có mốc cụ thể (chứa '{m.group(0).lower()}')",
             )
 
@@ -10751,7 +10786,8 @@ def _analyze_g4_soft_slop(
         in_first_two = False
         for idx, sent in enumerate(sentences):
             for m in G4_NOT_X_BUT_Y_RE.finditer(sent["text"]):
-                all_hits.append((sent["line"], m.start() + 1, m.group(0).strip()))
+                h_line, h_col = _sent_loc(sent, m.start())
+                all_hits.append((h_line, h_col, m.group(0).strip()))
                 if idx < 2:
                     in_first_two = True
         if len(all_hits) >= 2 or in_first_two:
@@ -10772,8 +10808,17 @@ def _analyze_g4_soft_slop(
         for sent in sentences:
             tri = _extract_sentence_triad(sent["text"])
             if tri:
-                pos = sent["text"].rfind(",")
-                triads.append((sent["line"], max(1, pos), tri))
+                stxt = sent["text"]
+                lead_frag = tri.split(",", 1)[0].strip()
+                clause_breaks = [m.end() for m in re.finditer(r"[:;—–]", stxt)]
+                clause_start = clause_breaks[-1] if clause_breaks else 0
+                local_pos = stxt.rfind(lead_frag, clause_start) if lead_frag else -1
+                if local_pos < 0:
+                    local_pos = stxt.rfind(",", clause_start)
+                if local_pos < 0:
+                    local_pos = 0
+                t_line, t_col = _sent_loc(sent, local_pos)
+                triads.append((t_line, t_col, tri))
         if len(triads) >= 2:
             t_line, t_col, t_snip = triads[0]
             _emit(
@@ -13184,8 +13229,13 @@ def validate_label(label: str) -> str:
     return raw
 
 
+_MANAGED_CORPUS_FILES = frozenset({"docs.jsonl", "shingles.bin", "profile.json"})
+
+
 def _corpus_dir(label: str) -> pathlib.Path:
     root = unslop_home() / "corpora"
+    if root.is_symlink():
+        raise ValueError("Thư mục corpora không hợp lệ (không chấp nhận symlink).")
     safe = validate_label(label)
     cdir = root / safe
     if cdir.is_symlink():
@@ -13670,14 +13720,34 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
         _atomic_write(stage / "shingles.bin", arr.tobytes())
         _atomic_write(stage / "profile.json", profile_blob)
         backup: pathlib.Path | None = None
+        preserved_names: list[str] = []
         if cdir.exists():
+            preserved_names = [
+                entry.name for entry in cdir.iterdir()
+                if entry.name not in _MANAGED_CORPUS_FILES
+            ]
             backup = root / f".bak-{label}-{os.getpid()}-{secrets.token_hex(6)}"
             os.replace(cdir, backup)
+        moved_back: list[str] = []
         try:
             os.replace(stage, cdir)
+            if backup is not None and preserved_names:
+                for name in preserved_names:
+                    os.replace(backup / name, cdir / name)
+                    moved_back.append(name)
         except BaseException:
-            if backup is not None and backup.exists() and not cdir.exists():
-                os.replace(backup, cdir)
+            if backup is not None and backup.exists():
+                for name in moved_back:
+                    src_back = cdir / name
+                    if src_back.exists() or src_back.is_symlink():
+                        try:
+                            os.replace(src_back, backup / name)
+                        except OSError:
+                            pass
+                if cdir.exists():
+                    shutil.rmtree(cdir, ignore_errors=True)
+                if not cdir.exists():
+                    os.replace(backup, cdir)
             raise
         if backup is not None:
             shutil.rmtree(backup, ignore_errors=True)
@@ -15453,6 +15523,47 @@ def _matches_json_type(val: Any, expected: str) -> bool:
     return True
 
 
+def _validate_schema_node(
+    val: Any,
+    spec: dict[str, Any],
+    path: str,
+    missing: list[str],
+    invalid: list[str],
+) -> None:
+    expected = spec.get("type")
+    if expected and not _matches_json_type(val, expected):
+        invalid.append(f"{path}: cần kiểu {expected}")
+        return
+    if "enum" in spec and val not in spec["enum"]:
+        invalid.append(f"{path}: phải thuộc {spec['enum']}")
+        return
+    if expected == "array":
+        if "minItems" in spec and len(val) < spec["minItems"]:
+            invalid.append(f"{path}: cần tối thiểu {spec['minItems']} phần tử")
+        item_spec = spec.get("items") or {}
+        if isinstance(item_spec, dict) and item_spec:
+            for idx, it in enumerate(val):
+                _validate_schema_node(it, item_spec, f"{path}[{idx}]", missing, invalid)
+    elif expected == "object":
+        sub_props = spec.get("properties") or {}
+        sub_missing: set[str] = set()
+        for req_k in spec.get("required", []):
+            if req_k not in val or val[req_k] is None:
+                missing.append(f"{path}.{req_k}")
+                sub_missing.add(req_k)
+        for sub_k, sub_v in val.items():
+            if sub_k in sub_missing:
+                continue
+            sub_spec = sub_props.get(sub_k)
+            if isinstance(sub_spec, dict) and sub_spec:
+                _validate_schema_node(sub_v, sub_spec, f"{path}.{sub_k}", missing, invalid)
+    elif expected in {"integer", "number"}:
+        if "minimum" in spec and val < spec["minimum"]:
+            invalid.append(f"{path}: phải >= {spec['minimum']}")
+        if "maximum" in spec and val > spec["maximum"]:
+            invalid.append(f"{path}: phải <= {spec['maximum']}")
+
+
 def _validate_tool_arguments(name: str, arguments: Any) -> None:
     tool = _TOOLS_BY_NAME.get(name)
     if tool is None:
@@ -15475,24 +15586,7 @@ def _validate_tool_arguments(name: str, arguments: Any) -> None:
         spec = props.get(k)
         if not spec or k in missing:
             continue
-        expected = spec.get("type")
-        if expected and not _matches_json_type(val, expected):
-            invalid.append(f"{k}: cần kiểu {expected}")
-            continue
-        if "enum" in spec and val not in spec["enum"]:
-            invalid.append(f"{k}: phải thuộc {spec['enum']}")
-            continue
-        if expected == "array":
-            if "minItems" in spec and len(val) < spec["minItems"]:
-                invalid.append(f"{k}: cần tối thiểu {spec['minItems']} phần tử")
-            item_type = (spec.get("items") or {}).get("type")
-            if item_type and not all(_matches_json_type(it, item_type) for it in val):
-                invalid.append(f"{k}: mọi phần tử phải có kiểu {item_type}")
-        if expected in {"integer", "number"}:
-            if "minimum" in spec and val < spec["minimum"]:
-                invalid.append(f"{k}: phải >= {spec['minimum']}")
-            if "maximum" in spec and val > spec["maximum"]:
-                invalid.append(f"{k}: phải <= {spec['maximum']}")
+        _validate_schema_node(val, spec, k, missing, invalid)
     if missing or invalid:
         parts: list[str] = []
         if missing:
@@ -16383,6 +16477,8 @@ def atomic_write_bytes(path: pathlib.Path, data: bytes) -> None:
 def _persona_file_path(slug: str) -> pathlib.Path:
     safe_slug = sanitize_slug(slug)
     base_raw = get_personas_dir()
+    if base_raw.is_symlink():
+        raise ValueError("Thư mục personas không hợp lệ (không chấp nhận symlink).")
     raw_target = base_raw / f"{safe_slug}.json"
     if raw_target.is_symlink():
         raise ValueError(f"Hồ sơ persona '{safe_slug}' không hợp lệ (không chấp nhận symlink).")
@@ -16562,9 +16658,14 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
 def save_persona(persona_data: dict[str, Any], *, slug: str | None = None) -> tuple[dict[str, Any], pathlib.Path]:
     norm = normalize_persona(persona_data, slug=slug)
     norm["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    base_raw = get_personas_dir()
+    if base_raw.is_symlink():
+        raise ValueError("Thư mục personas không hợp lệ (không chấp nhận symlink).")
     fpath = _persona_file_path(norm["slug"])
-    fpath.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(fpath.parent, 0o700)
+    base_raw.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if base_raw.is_symlink():
+        raise ValueError("Thư mục personas không hợp lệ (không chấp nhận symlink).")
+    os.chmod(base_raw, 0o700)
     payload = (json.dumps(norm, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
     atomic_write_bytes(fpath, payload)
     return norm, fpath
@@ -17311,9 +17412,10 @@ def fetch_public_apify_facebook(
         f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?"
         + urllib.parse.urlencode({"clean": "true", "format": "json"})
     )
+    limit_val = 60 if max_posts is None else _safe_nonneg_int(max_posts)
     payload = json.dumps({
         "startUrls": [{"url": url_str}],
-        "resultsLimit": max(5, min(500, _safe_nonneg_int(max_posts) or 60)),
+        "resultsLimit": max(5, min(500, limit_val)),
     }).encode("utf-8")
     req = urllib.request.Request(
         endpoint,
@@ -17549,15 +17651,15 @@ from typing import Any
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 SECRET_REDACT_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?:"
-    r"sk-[A-Za-z0-9][A-Za-z0-9_-]{19,}|"
-    r"sk_(?:live|test)_[A-Za-z0-9]{20,}|"
-    r"gh[pousr]_[A-Za-z0-9]{20,}|"
-    r"github_pat_[A-Za-z0-9_]{20,}|"
-    r"AIza[0-9A-Za-z\-_]{30,}|"
-    r"AKIA[0-9A-Z]{16}|"
-    r"apify_api_[A-Za-z0-9]{20,}|"
-    r"xox[baprs]-[A-Za-z0-9-]{10,}"
-    r")(?![A-Za-z0-9_-])"
+    r"sk-[A-Za-z0-9][A-Za-z0-9_-]{19,}(?![A-Za-z0-9_])|"
+    r"sk_(?:live|test)_[A-Za-z0-9]{20,}(?![A-Za-z0-9_])|"
+    r"gh[pousr]_[A-Za-z0-9]{20,}(?![A-Za-z0-9_])|"
+    r"github_pat_[A-Za-z0-9_]{20,}(?![A-Za-z0-9_])|"
+    r"AIza[0-9A-Za-z\-_]{30,}(?![A-Za-z0-9_])|"
+    r"AKIA[0-9A-Z]{16}(?![A-Za-z0-9_])|"
+    r"apify_api_[A-Za-z0-9]{20,}(?![A-Za-z0-9_])|"
+    r"xox[baprs]-[A-Za-z0-9-]{10,}(?![A-Za-z0-9_])"
+    r")"
 )
 THINK_CLOSED_RE = re.compile(r"<think(?:ing)?>[\s\S]*?</think(?:ing)?>", re.IGNORECASE)
 THINK_UNCLOSED_RE = re.compile(r"<think(?:ing)?>[\s\S]*$", re.IGNORECASE)
@@ -18328,7 +18430,7 @@ SALES_PRICE_RE = re.compile(
     re.IGNORECASE | re.UNICODE,
 )
 SALES_CTA_RE = re.compile(
-    r"(?<![^\W_])(?:inbox|ib|đăng ký|đăng kí|mua|mua ngay|đặt mua|đặt hàng|chốt đơn|báo giá|giảm giá|ưu đãi|combo|freeship|đặt lịch|order)(?![^\W_])",
+    r"(?<![^\W_])(?:inbox|ib|đăng ký|đăng kí|mua ngay|mua hàng|đặt mua|đặt hàng|chốt đơn|báo giá|giảm giá|ưu đãi|combo|freeship|đặt lịch|order)(?![^\W_])",
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -18398,11 +18500,30 @@ def get_unslop_home() -> pathlib.Path:
 
 
 def _voice_pack_dir(label: str) -> pathlib.Path:
-    return get_unslop_home() / "voices" / corpus.validate_label(label)
+    root = get_unslop_home() / "voices"
+    if root.is_symlink():
+        raise ValueError("Thư mục voices không hợp lệ (không chấp nhận symlink).")
+    safe = corpus.validate_label(label)
+    vdir = root / safe
+    if vdir.is_symlink():
+        raise ValueError(f"Thư mục voice pack '{safe}' không hợp lệ (không chấp nhận symlink).")
+    resolved_root = root.resolve()
+    resolved_vdir = vdir.resolve()
+    if resolved_vdir == resolved_root or not resolved_vdir.is_relative_to(resolved_root):
+        raise ValueError("Đường dẫn voice pack nằm ngoài thư mục hợp lệ.")
+    return vdir
 
 
 def voice_pack_path(label: str) -> pathlib.Path:
-    return _voice_pack_dir(label) / "pack.json"
+    vdir = _voice_pack_dir(label)
+    pack_file = vdir / "pack.json"
+    if pack_file.is_symlink():
+        raise ValueError(f"Tệp voice pack '{label}' không hợp lệ (không chấp nhận symlink).")
+    resolved_vdir = vdir.resolve()
+    resolved_pack = pack_file.resolve()
+    if not resolved_pack.is_relative_to(resolved_vdir):
+        raise ValueError("Đường dẫn tệp voice pack nằm ngoài thư mục hợp lệ.")
+    return pack_file
 
 
 def _fmt_num(x: float) -> str:
@@ -18936,10 +19057,16 @@ def build_voice_pack(
     }
 
     vdir = _voice_pack_dir(label)
-    vdir.mkdir(parents=True, exist_ok=True)
+    pack_file = voice_pack_path(label)
+    vdir.parent.mkdir(parents=True, exist_ok=True)
+    if vdir.parent.is_symlink() or vdir.is_symlink() or pack_file.is_symlink():
+        raise ValueError(f"Đường dẫn voice pack '{label}' không hợp lệ (không chấp nhận symlink).")
+    vdir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if vdir.is_symlink():
+        raise ValueError(f"Thư mục voice pack '{label}' không hợp lệ (không chấp nhận symlink).")
     os.chmod(vdir, 0o700)
     payload = (json.dumps(pack, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
-    corpus._atomic_write(vdir / "pack.json", payload)
+    corpus._atomic_write(pack_file, payload)
     return pack
 
 
@@ -19038,23 +19165,33 @@ def build_write_prompt(brief: dict[str, Any], label: str, fmt: str, *, k: int = 
     """Dựng prompt viết bài tiếng Việt bám bài mẫu thật (exemplar-grounded) từ Voice Pack."""
     if not isinstance(brief, dict):
         raise ValueError("brief phải là một đối tượng JSON (dict).")
-    topic = str(brief.get("topic") or "").strip()
-    if not topic:
-        raise ValueError("brief thiếu trường bắt buộc 'topic'.")
+    raw_topic = brief.get("topic")
+    if raw_topic is None or not isinstance(raw_topic, str) or not raw_topic.strip():
+        raise ValueError("brief thiếu trường bắt buộc 'topic' (phải là chuỗi không rỗng).")
+    topic = raw_topic.strip()
     raw_facts = brief.get("facts")
-    if raw_facts is not None and not isinstance(raw_facts, (list, tuple)):
-        raise ValueError("brief['facts'] phải là danh sách chuỗi.")
-    facts = [str(f).strip() for f in (raw_facts or []) if str(f).strip()]
-    audience = str(brief.get("audience") or "").strip()
-    goal = str(brief.get("goal") or "").strip()
-    cta = str(brief.get("cta") or "").strip()
+    if raw_facts is not None:
+        if not isinstance(raw_facts, (list, tuple)) or not all(isinstance(f, str) for f in raw_facts):
+            raise ValueError("brief['facts'] phải là danh sách chuỗi.")
+    facts = [f.strip() for f in (raw_facts or []) if f.strip()]
+    for opt_field in ("audience", "goal", "cta"):
+        opt_val = brief.get(opt_field)
+        if opt_val is not None and not isinstance(opt_val, str):
+            raise ValueError(f"brief['{opt_field}'] phải là chuỗi.")
+    audience = (brief.get("audience") or "").strip()
+    goal = (brief.get("goal") or "").strip()
+    cta = (brief.get("cta") or "").strip()
     length_words_raw = brief.get("length_words")
     target_words: int | None = None
-    if length_words_raw is not None and str(length_words_raw).strip() != "":
-        try:
-            target_words = int(length_words_raw)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("brief['length_words'] phải là số nguyên dương.") from exc
+    if length_words_raw is not None and (not isinstance(length_words_raw, str) or length_words_raw.strip() != ""):
+        if isinstance(length_words_raw, bool) or isinstance(length_words_raw, float):
+            raise ValueError("brief['length_words'] phải là số nguyên dương.")
+        if isinstance(length_words_raw, int):
+            target_words = length_words_raw
+        elif isinstance(length_words_raw, str) and length_words_raw.strip().isdigit():
+            target_words = int(length_words_raw.strip())
+        else:
+            raise ValueError("brief['length_words'] phải là số nguyên dương.")
         if target_words <= 0:
             raise ValueError("brief['length_words'] phải là số nguyên dương.")
 

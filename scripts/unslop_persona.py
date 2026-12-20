@@ -218,6 +218,8 @@ def atomic_write_bytes(path: pathlib.Path, data: bytes) -> None:
 def _persona_file_path(slug: str) -> pathlib.Path:
     safe_slug = sanitize_slug(slug)
     base_raw = get_personas_dir()
+    if base_raw.is_symlink():
+        raise ValueError("Thư mục personas không hợp lệ (không chấp nhận symlink).")
     raw_target = base_raw / f"{safe_slug}.json"
     if raw_target.is_symlink():
         raise ValueError(f"Hồ sơ persona '{safe_slug}' không hợp lệ (không chấp nhận symlink).")
@@ -397,9 +399,14 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
 def save_persona(persona_data: dict[str, Any], *, slug: str | None = None) -> tuple[dict[str, Any], pathlib.Path]:
     norm = normalize_persona(persona_data, slug=slug)
     norm["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    base_raw = get_personas_dir()
+    if base_raw.is_symlink():
+        raise ValueError("Thư mục personas không hợp lệ (không chấp nhận symlink).")
     fpath = _persona_file_path(norm["slug"])
-    fpath.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(fpath.parent, 0o700)
+    base_raw.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if base_raw.is_symlink():
+        raise ValueError("Thư mục personas không hợp lệ (không chấp nhận symlink).")
+    os.chmod(base_raw, 0o700)
     payload = (json.dumps(norm, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
     atomic_write_bytes(fpath, payload)
     return norm, fpath
@@ -1146,9 +1153,10 @@ def fetch_public_apify_facebook(
         f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?"
         + urllib.parse.urlencode({"clean": "true", "format": "json"})
     )
+    limit_val = 60 if max_posts is None else _safe_nonneg_int(max_posts)
     payload = json.dumps({
         "startUrls": [{"url": url_str}],
-        "resultsLimit": max(5, min(500, _safe_nonneg_int(max_posts) or 60)),
+        "resultsLimit": max(5, min(500, limit_val)),
     }).encode("utf-8")
     req = urllib.request.Request(
         endpoint,

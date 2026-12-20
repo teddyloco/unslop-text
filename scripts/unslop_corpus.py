@@ -315,8 +315,13 @@ def validate_label(label: str) -> str:
     return raw
 
 
+_MANAGED_CORPUS_FILES = frozenset({"docs.jsonl", "shingles.bin", "profile.json"})
+
+
 def _corpus_dir(label: str) -> pathlib.Path:
     root = unslop_home() / "corpora"
+    if root.is_symlink():
+        raise ValueError("Thư mục corpora không hợp lệ (không chấp nhận symlink).")
     safe = validate_label(label)
     cdir = root / safe
     if cdir.is_symlink():
@@ -801,14 +806,34 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
         _atomic_write(stage / "shingles.bin", arr.tobytes())
         _atomic_write(stage / "profile.json", profile_blob)
         backup: pathlib.Path | None = None
+        preserved_names: list[str] = []
         if cdir.exists():
+            preserved_names = [
+                entry.name for entry in cdir.iterdir()
+                if entry.name not in _MANAGED_CORPUS_FILES
+            ]
             backup = root / f".bak-{label}-{os.getpid()}-{secrets.token_hex(6)}"
             os.replace(cdir, backup)
+        moved_back: list[str] = []
         try:
             os.replace(stage, cdir)
+            if backup is not None and preserved_names:
+                for name in preserved_names:
+                    os.replace(backup / name, cdir / name)
+                    moved_back.append(name)
         except BaseException:
-            if backup is not None and backup.exists() and not cdir.exists():
-                os.replace(backup, cdir)
+            if backup is not None and backup.exists():
+                for name in moved_back:
+                    src_back = cdir / name
+                    if src_back.exists() or src_back.is_symlink():
+                        try:
+                            os.replace(src_back, backup / name)
+                        except OSError:
+                            pass
+                if cdir.exists():
+                    shutil.rmtree(cdir, ignore_errors=True)
+                if not cdir.exists():
+                    os.replace(backup, cdir)
             raise
         if backup is not None:
             shutil.rmtree(backup, ignore_errors=True)

@@ -63,7 +63,7 @@ SALES_PRICE_RE = re.compile(
     re.IGNORECASE | re.UNICODE,
 )
 SALES_CTA_RE = re.compile(
-    r"(?<![^\W_])(?:inbox|ib|đăng ký|đăng kí|mua|mua ngay|đặt mua|đặt hàng|chốt đơn|báo giá|giảm giá|ưu đãi|combo|freeship|đặt lịch|order)(?![^\W_])",
+    r"(?<![^\W_])(?:inbox|ib|đăng ký|đăng kí|mua ngay|mua hàng|đặt mua|đặt hàng|chốt đơn|báo giá|giảm giá|ưu đãi|combo|freeship|đặt lịch|order)(?![^\W_])",
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -133,11 +133,30 @@ def get_unslop_home() -> pathlib.Path:
 
 
 def _voice_pack_dir(label: str) -> pathlib.Path:
-    return get_unslop_home() / "voices" / corpus.validate_label(label)
+    root = get_unslop_home() / "voices"
+    if root.is_symlink():
+        raise ValueError("Thư mục voices không hợp lệ (không chấp nhận symlink).")
+    safe = corpus.validate_label(label)
+    vdir = root / safe
+    if vdir.is_symlink():
+        raise ValueError(f"Thư mục voice pack '{safe}' không hợp lệ (không chấp nhận symlink).")
+    resolved_root = root.resolve()
+    resolved_vdir = vdir.resolve()
+    if resolved_vdir == resolved_root or not resolved_vdir.is_relative_to(resolved_root):
+        raise ValueError("Đường dẫn voice pack nằm ngoài thư mục hợp lệ.")
+    return vdir
 
 
 def voice_pack_path(label: str) -> pathlib.Path:
-    return _voice_pack_dir(label) / "pack.json"
+    vdir = _voice_pack_dir(label)
+    pack_file = vdir / "pack.json"
+    if pack_file.is_symlink():
+        raise ValueError(f"Tệp voice pack '{label}' không hợp lệ (không chấp nhận symlink).")
+    resolved_vdir = vdir.resolve()
+    resolved_pack = pack_file.resolve()
+    if not resolved_pack.is_relative_to(resolved_vdir):
+        raise ValueError("Đường dẫn tệp voice pack nằm ngoài thư mục hợp lệ.")
+    return pack_file
 
 
 def _fmt_num(x: float) -> str:
@@ -671,10 +690,16 @@ def build_voice_pack(
     }
 
     vdir = _voice_pack_dir(label)
-    vdir.mkdir(parents=True, exist_ok=True)
+    pack_file = voice_pack_path(label)
+    vdir.parent.mkdir(parents=True, exist_ok=True)
+    if vdir.parent.is_symlink() or vdir.is_symlink() or pack_file.is_symlink():
+        raise ValueError(f"Đường dẫn voice pack '{label}' không hợp lệ (không chấp nhận symlink).")
+    vdir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if vdir.is_symlink():
+        raise ValueError(f"Thư mục voice pack '{label}' không hợp lệ (không chấp nhận symlink).")
     os.chmod(vdir, 0o700)
     payload = (json.dumps(pack, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
-    corpus._atomic_write(vdir / "pack.json", payload)
+    corpus._atomic_write(pack_file, payload)
     return pack
 
 
@@ -773,23 +798,33 @@ def build_write_prompt(brief: dict[str, Any], label: str, fmt: str, *, k: int = 
     """Dựng prompt viết bài tiếng Việt bám bài mẫu thật (exemplar-grounded) từ Voice Pack."""
     if not isinstance(brief, dict):
         raise ValueError("brief phải là một đối tượng JSON (dict).")
-    topic = str(brief.get("topic") or "").strip()
-    if not topic:
-        raise ValueError("brief thiếu trường bắt buộc 'topic'.")
+    raw_topic = brief.get("topic")
+    if raw_topic is None or not isinstance(raw_topic, str) or not raw_topic.strip():
+        raise ValueError("brief thiếu trường bắt buộc 'topic' (phải là chuỗi không rỗng).")
+    topic = raw_topic.strip()
     raw_facts = brief.get("facts")
-    if raw_facts is not None and not isinstance(raw_facts, (list, tuple)):
-        raise ValueError("brief['facts'] phải là danh sách chuỗi.")
-    facts = [str(f).strip() for f in (raw_facts or []) if str(f).strip()]
-    audience = str(brief.get("audience") or "").strip()
-    goal = str(brief.get("goal") or "").strip()
-    cta = str(brief.get("cta") or "").strip()
+    if raw_facts is not None:
+        if not isinstance(raw_facts, (list, tuple)) or not all(isinstance(f, str) for f in raw_facts):
+            raise ValueError("brief['facts'] phải là danh sách chuỗi.")
+    facts = [f.strip() for f in (raw_facts or []) if f.strip()]
+    for opt_field in ("audience", "goal", "cta"):
+        opt_val = brief.get(opt_field)
+        if opt_val is not None and not isinstance(opt_val, str):
+            raise ValueError(f"brief['{opt_field}'] phải là chuỗi.")
+    audience = (brief.get("audience") or "").strip()
+    goal = (brief.get("goal") or "").strip()
+    cta = (brief.get("cta") or "").strip()
     length_words_raw = brief.get("length_words")
     target_words: int | None = None
-    if length_words_raw is not None and str(length_words_raw).strip() != "":
-        try:
-            target_words = int(length_words_raw)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("brief['length_words'] phải là số nguyên dương.") from exc
+    if length_words_raw is not None and (not isinstance(length_words_raw, str) or length_words_raw.strip() != ""):
+        if isinstance(length_words_raw, bool) or isinstance(length_words_raw, float):
+            raise ValueError("brief['length_words'] phải là số nguyên dương.")
+        if isinstance(length_words_raw, int):
+            target_words = length_words_raw
+        elif isinstance(length_words_raw, str) and length_words_raw.strip().isdigit():
+            target_words = int(length_words_raw.strip())
+        else:
+            raise ValueError("brief['length_words'] phải là số nguyên dương.")
         if target_words <= 0:
             raise ValueError("brief['length_words'] phải là số nguyên dương.")
 

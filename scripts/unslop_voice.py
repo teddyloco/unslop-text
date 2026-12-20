@@ -512,10 +512,9 @@ def _simplify_regex_branch(branch: str) -> str:
     prev = None
     while prev != s:
         prev = s
+        s = re.sub(r"\(\?(?:!|=|<!|<=)[^()]*\)", "", s)
+        s = re.sub(r"\(\?[a-zA-Z-]+:([^()]*)\)", r"\1", s)
         s = re.sub(r"\(\?:[^()]*\)\?", "", s)
-    prev = None
-    while prev != s:
-        prev = s
         s = re.sub(r"\(\?:([^()]*)\)", lambda m: m.group(1).split("|")[0], s)
     s = re.sub(r"\s+", " ", s).strip(" ,.;:!?^$")
     if re.search(r"[\\\[\]\{\}\(\)\*\+\?\^\$]", s):

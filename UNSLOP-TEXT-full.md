@@ -5496,6 +5496,140 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "micro_social",
         "sales"
       ]
+    },
+    {
+      "id": "G4_REVEAL",
+      "code": "G4-REVEAL",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Khung mở màn úp mở kiểu 'có một điều ... hơn ...:' / 'Điều đáng sợ/quan trọng nhất ...:' / 'Sự thật là' / 'Bí mật nằm ở'",
+      "pattern": "\\bcó\\s+một\\s+(?:chuyện|điều|thứ|vấn\\s+đề)\\s+[^.!?\\n:]{0,60}\\b(?:quan\\s+trọng\\s+hơn|hơn)\\b[^.!?\\n:]{0,60}:|\\bđiều\\s+(?:đáng\\s+sợ|quan\\s+trọng|thú\\s+vị)\\s+(?:nhất|là)[^.!?\\n:]{0,50}:|\\bsự\\s+thật\\s+là\\b|\\bbí\\s+mật\\s+nằm\\s+ở\\b",
+      "suggestion": "Bỏ vế rào đón úp mở trước dấu hai chấm; nêu thẳng nhận định hoặc sự việc chính ngay đầu câu."
+    },
+    {
+      "id": "G4_SECTOR_OPENER",
+      "code": "G4-SECTOR-OPENER",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 9,
+      "lang": "vi",
+      "matcher": "g4_sector_opener",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Mở bài khuôn ngành hàng 'Với tiệm/chủ/doanh nghiệp ... rất dễ/thường/hay ... lẫn/và/cũng như'",
+      "pattern": "^\\s*với\\s+(?:các\\s+|những\\s+)?(?:tiệm|chủ|doanh\\s+nghiệp|shop|người|anh\\s+chị)\\b[^.!?\\n]{1,220}?\\b(?:rất\\s+dễ|thường|hay)\\b[^.!?\\n]{1,120}?\\b(?:lẫn|và|cũng\\s+như)\\b",
+      "suggestion": "Bỏ khung mở bài khái quát theo ngành; kể thẳng một ca cụ thể đã xảy ra (ai, lúc mấy giờ, hụt bao nhiêu) thay vì nói chung."
+    },
+    {
+      "id": "G4_NOT_X_BUT_Y",
+      "code": "G4-NOT-X-BUT-Y",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "matcher": "g4_not_x_but_y",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Lặp khung đối lập 'không phải X mà Y' / 'không chỉ ... mà còn' (ở 2 câu đầu hoặc ≥ 2 lần/bài)",
+      "pattern": "\\b(?:không\\s+phải\\s+(?:là\\s+)?[^\\s.!?\\n,][^.!?\\n]{0,64}?,?\\s+mà\\s+(?:là\\s+)?\\w+|không\\s+chỉ\\s+[^\\s.!?\\n,][^.!?\\n]{0,79}?\\s+mà\\s+còn\\b)",
+      "suggestion": "Giảm khung đối lập hai vế; nói thẳng điều thật sự xảy ra hoặc chuyển sang nguyên nhân — kết quả cụ thể."
+    },
+    {
+      "id": "G4_TRIAD",
+      "code": "G4-TRIAD",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "matcher": "g4_triad",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Lặp khuôn liệt kê 3 cụm song song cuối câu (≥ 2 lần/bài)",
+      "pattern": "(?!)",
+      "suggestion": "Phá nhịp liệt kê 3 vế đều tăm tắp cuối câu: giữ lại 1–2 ý sắc nhất hoặc tách một vế thành câu riêng kèm dẫn chứng cụ thể."
+    },
+    {
+      "id": "G4_ABSTRACT_OPENER",
+      "code": "G4-ABSTRACT-OPENER",
+      "family": "G4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "matcher": "g4_abstract_opener",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Câu mở bài trừu tượng không có mốc cụ thể",
+      "pattern": "\\b(?:chuyển\\s+đổi|giải\\s+pháp|hành\\s+trình|giá\\s+trị|tối\\s+ưu|hiệu\\s+quả|trải\\s+nghiệm|câu\\s+chuyện|bài\\s+học|tư\\s+duy)\\b",
+      "suggestion": "Đưa ít nhất một mốc cụ thể (con số, thời gian, địa điểm, tên riêng hoặc lời thoại thật) vào ngay câu mở bài thay vì mở bằng danh từ trừu tượng."
+    },
+    {
+      "id": "G4_SCENE_CLICHE",
+      "code": "G4-SCENE-CLICHE",
+      "family": "G4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "matcher": "g4_scene_cliche",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Mở bài dựng cảnh/dẫn dắt sáo ('cảnh khách…', 'hình ảnh quen thuộc', 'chắc hẳn ai cũng', 'bạn có bao giờ')",
+      "pattern": "\\b(?:cảnh\\s+khách|hình\\s+ảnh\\s+quen\\s+thuộc|chắc\\s+hẳn\\s+ai\\s+cũng|bạn\\s+có\\s+bao\\s+giờ)\\b",
+      "suggestion": "Bỏ cụm dựng cảnh chung chung; vào thẳng một tình huống có thật kèm thời điểm, địa điểm hoặc câu nói cụ thể."
+    },
+    {
+      "id": "G4_NO_ANCHOR",
+      "code": "G4-NO-ANCHOR",
+      "family": "G4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "matcher": "g4_no_anchor",
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0,
+        "general": 0,
+        "visual_text": 0,
+        "english": 0
+      },
+      "label": "Soft-AI Gen-4 — Bài dài thiếu mốc cụ thể (anchor_density < 1.5/100 từ)",
+      "pattern": "(?!)",
+      "suggestion": "Bổ sung mốc cụ thể (con số, giá tiền, giờ/ngày, tên riêng, địa điểm, lời thoại trích dẫn hoặc hành động đã xảy ra ở ngôi thứ nhất) để đạt ≥ 1,5 mốc/100 từ."
     }
   ],
   "platform_signatures": {
@@ -7183,9 +7317,12 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import webbrowser
+import zipfile
+import zlib
 from typing import Any
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
@@ -7199,6 +7336,89 @@ import unslop_research as research_mod  # noqa: E402
 import unslop_voice as voice_mod  # noqa: E402
 
 STATE_PATH = pathlib.Path.home() / ".config" / "unslop-text" / "state.json"
+MAX_TEXT_BYTES = core.MAX_TEXT_CHARS * 4
+MAX_HTML_BYTES = 2 * 1024 * 1024
+MAX_DOCX_BYTES = 25 * 1024 * 1024
+HTML_EXTENSIONS = frozenset({".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte"})
+_HTML_SNIFF_RE = re.compile(r"<(?:html|body|section|main|div|h1|p)\b", re.IGNORECASE)
+
+
+class _CLIError(ValueError):
+    """Lỗi đầu vào/hệ thống có mã ổn định cho CLI (tương thích ValueError)."""
+
+    def __init__(self, message: str, *, code: str = "invalid_input") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _dump_json(payload: Any) -> str:
+    return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
+
+
+def _is_json_mode(args: argparse.Namespace) -> bool:
+    return bool(getattr(args, "json", False) or getattr(args, "format", None) == "json")
+
+
+def _normalize_report_json(rep: dict[str, Any]) -> dict[str, Any]:
+    out = dict(rep)
+    metrics = dict(out.get("metrics") or {})
+    metrics.setdefault("estimated_spoken_seconds", 0.0)
+    out["metrics"] = metrics
+    out.setdefault(
+        "score_breakdown",
+        {
+            "raw_score": 0,
+            "scale": 1.0,
+            "scaled_score": 0,
+            "human_bonus_raw": 0,
+            "human_bonus_applied": 0,
+            "final_score": out.get("slop_score", 0),
+        },
+    )
+    sev_order = {"error": 0, "warn": 1, "info": 2}
+    findings = list(out.get("findings") or [])
+    findings.sort(
+        key=lambda f: (
+            sev_order.get(str(f.get("severity", "")), 9),
+            int(f.get("line", 0)),
+            int(f.get("col", 0)),
+            str(f.get("rule_id", "")),
+            str(f.get("code", "")),
+            str(f.get("snippet", "")),
+        )
+    )
+    out["findings"] = findings
+    return out
+
+
+def _classify_error(exc: BaseException) -> str:
+    if isinstance(exc, _CLIError):
+        return exc.code
+    if isinstance(exc, FileNotFoundError):
+        return "not_found"
+    if isinstance(exc, PermissionError):
+        return "permission_denied"
+    if isinstance(exc, (IsADirectoryError, NotADirectoryError)):
+        return "invalid_path"
+    if isinstance(exc, UnicodeDecodeError):
+        return "invalid_utf8"
+    if isinstance(exc, (zipfile.BadZipFile, zlib.error, json.JSONDecodeError, ValueError)):
+        if "vượt giới hạn" in str(exc).lower():
+            return "input_too_large"
+        return "invalid_input"
+    return "io_error"
+
+
+def _emit_error(exc: BaseException, *, exit_code: int, json_mode: bool) -> None:
+    msg = str(exc)
+    print(f"Lỗi: {msg}", file=sys.stderr)
+    if json_mode:
+        print(_dump_json({
+            "ok": False,
+            "exit_code": exit_code,
+            "version": core.VERSION,
+            "error": {"code": _classify_error(exc), "message": msg},
+        }))
 
 DEMO_TEXT = """Chắc chắn rồi! Dưới đây là bài viết dành cho bạn:
 
@@ -7250,17 +7470,124 @@ def _maybe_print_star_nudge(args: argparse.Namespace) -> None:
     )
 
 
+def _check_text_length(text: str, label: str) -> None:
+    if len(text) > core.MAX_TEXT_CHARS:
+        raise _CLIError(
+            f"Văn bản vượt giới hạn an toàn {core.MAX_TEXT_CHARS:,} ký tự ({len(text):,}) tại {label}. Hãy chia nhỏ trước khi xử lý.",
+            code="input_too_large",
+        )
+
+
+def _decode_utf8_strict(raw_bytes: bytes, label: str) -> str:
+    try:
+        return raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise _CLIError(
+            f"Đầu vào không phải UTF-8 hợp lệ tại {label} (byte {exc.start}): {exc.reason}",
+            code="invalid_utf8",
+        ) from exc
+
+
+def _read_stdin_raw(max_bytes: int) -> str:
+    buf = getattr(sys.stdin, "buffer", None)
+    if buf is not None:
+        data = buf.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            raise _CLIError(
+                f"Đầu vào stdin vượt giới hạn dung lượng an toàn ({max_bytes:,} byte).",
+                code="input_too_large",
+            )
+        return _decode_utf8_strict(data, "stdin")
+    text = sys.stdin.read(max_bytes + 1)
+    if len(text) > max_bytes:
+        raise _CLIError(
+            f"Đầu vào stdin vượt giới hạn dung lượng an toàn ({max_bytes:,} ký tự).",
+            code="input_too_large",
+        )
+    return text
+
+
+def _read_file_raw(path: pathlib.Path, max_bytes: int) -> str:
+    st = path.stat()
+    if stat.S_ISDIR(st.st_mode):
+        raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {path}")
+    if stat.S_ISREG(st.st_mode) and st.st_size > max_bytes:
+        raise _CLIError(
+            f"Tệp '{path}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {max_bytes:,} byte).",
+            code="input_too_large",
+        )
+    with path.open("rb") as fh:
+        data = fh.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise _CLIError(
+            f"Tệp '{path}' vượt giới hạn dung lượng an toàn ({max_bytes:,} byte).",
+            code="input_too_large",
+        )
+    return _decode_utf8_strict(data, str(path))
+
+
 def _read_target(target: str) -> tuple[str, str | None, str]:
     if target == "-":
-        raw = sys.stdin.read()
-        is_html = bool(re.search(r"<(?:html|body|section|main|div|h1|p)\b", raw, re.IGNORECASE))
-        plain = core.extract_plain_text_from_html(raw) if is_html else raw
-        return plain, (raw if is_html else None), "stdin"
+        raw = _read_stdin_raw(MAX_HTML_BYTES)
+        is_html = bool(_HTML_SNIFF_RE.search(raw))
+        if is_html:
+            plain = core.extract_plain_text_from_html(raw)
+            _check_text_length(plain, "stdin")
+            return plain, raw, "stdin"
+        _check_text_length(raw, "stdin")
+        return raw, None, "stdin"
     p = pathlib.Path(target)
     if not p.exists():
         raise FileNotFoundError(f"Không tìm thấy đường dẫn: {target}")
-    plain, raw, is_html = core.read_document(p)
-    return plain, (raw if is_html else None), str(p)
+    ext = p.suffix.lower()
+    if ext == ".docx":
+        st = p.stat()
+        if stat.S_ISDIR(st.st_mode):
+            raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {p}")
+        if stat.S_ISREG(st.st_mode) and st.st_size > MAX_DOCX_BYTES:
+            raise _CLIError(
+                f"Tệp DOCX '{p}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {MAX_DOCX_BYTES:,} byte).",
+                code="input_too_large",
+            )
+        plain, raw, is_html = core.read_document(p)
+        _check_text_length(plain, str(p))
+        return plain, (raw if is_html else None), str(p)
+    if ext in HTML_EXTENSIONS:
+        raw = _read_file_raw(p, MAX_HTML_BYTES)
+        plain = core.extract_plain_text_from_html(raw)
+        _check_text_length(plain, str(p))
+        return plain, raw, str(p)
+    raw = _read_file_raw(p, MAX_TEXT_BYTES)
+    _check_text_length(raw, str(p))
+    return raw, None, str(p)
+
+
+def _load_config_arg(config_path: str | None) -> dict[str, Any]:
+    cfg = core.load_user_config(config_path) if config_path else core.load_user_config(None)
+    if not isinstance(cfg, dict):
+        raise ValueError("Tệp cấu hình (.unsloprc.json / --config) phải là JSON object.")
+    return cfg
+
+
+def _load_voice_arg(voice_path: str | None) -> dict[str, Any]:
+    if not voice_path:
+        return {}
+    vp = core.load_voice_profile(voice_path)
+    if not isinstance(vp, dict):
+        raise ValueError("Tệp hồ sơ giọng (--voice) phải là JSON object.")
+    return vp
+
+
+def _load_persona_arg(slug_or_path: str | None) -> dict[str, Any] | None:
+    if not slug_or_path:
+        return None
+    try:
+        persona = persona_mod.load_persona(slug_or_path)
+    except AttributeError as exc:
+        raise ValueError("Hồ sơ persona phải là JSON object hợp lệ.") from exc
+    if not isinstance(persona, dict):
+        raise ValueError("Hồ sơ persona phải là JSON object hợp lệ.")
+    return persona
 
 
 RED_ZONE_BY_RULE_ID: dict[str, str] = {
@@ -7301,12 +7628,20 @@ def _gate_contract_payload(res: dict[str, Any]) -> dict[str, Any]:
 
 def cmd_lint(args: argparse.Namespace) -> int:
     rules = core.load_rules()
-    cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    cfg = _load_config_arg(args.config)
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     dialect = getattr(args, "dialect", None)
     genre = args.genre or cfg.get("default_genre", "general")
-    fail_above = args.fail_above if args.fail_above is not None else int(cfg.get("fail_above", 40))
+    try:
+        raw_fail_above = args.fail_above if args.fail_above is not None else cfg.get("fail_above", 40)
+        if isinstance(raw_fail_above, bool):
+            raise ValueError
+        fail_above = int(raw_fail_above)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("fail_above phải là số nguyên trong khoảng 0..100.") from exc
+    if not (0 <= fail_above <= 100):
+        raise ValueError("--fail-above phải nằm trong khoảng 0..100.")
 
     reports: list[dict[str, Any]] = []
     raw_texts: list[str] = []
@@ -7321,6 +7656,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
         raw_texts.append(DEMO_TEXT)
     else:
         targets = args.targets or ["-"]
+        if targets.count("-") > 1:
+            raise ValueError("Không thể truyền trùng '-' (stdin) nhiều lần trong cùng một lệnh.")
         for t in targets:
             if t == "-":
                 plain, raw_html, label = _read_target("-")
@@ -7333,29 +7670,29 @@ def cmd_lint(args: argparse.Namespace) -> int:
                 continue
             p = pathlib.Path(t)
             if not p.exists():
-                print(f"Lỗi: không tìm thấy {t}", file=sys.stderr)
-                return 2
+                raise FileNotFoundError(f"Không tìm thấy đường dẫn: {t}")
             for fpath in core.collect_target_files(p):
-                plain, raw, is_html = core.read_document(fpath)
+                plain, raw_html, label = _read_target(str(fpath))
                 reports.append(core.analyze_text(
-                    plain, label=str(fpath), genre=genre, rules_data=rules,
+                    plain, label=label, genre=genre, rules_data=rules,
                     user_config=cfg, voice_profile=vp, persona_profile=persona,
-                    dialect=dialect, raw_html=(raw if is_html else None), fail_above=fail_above,
+                    dialect=dialect, raw_html=raw_html, fail_above=fail_above,
                 ))
                 raw_texts.append(plain)
 
     if not reports:
-        print("Không có tệp hợp lệ nào để kiểm tra.", file=sys.stderr)
-        return 2
+        raise ValueError("Không có tệp hợp lệ nào để kiểm tra.")
 
     if args.format == "json":
-        enriched = [_lint_contract_payload(r, strict=args.strict) for r in reports]
-        payload: Any = enriched[0] if len(enriched) == 1 else {"version": core.VERSION, "count": len(enriched), "reports": enriched}
+        enriched = [_lint_contract_payload(_normalize_report_json(r), strict=args.strict) for r in reports]
+        payload: dict[str, Any] = (
+            dict(enriched[0])
+            if len(enriched) == 1
+            else {"version": core.VERSION, "count": len(enriched), "reports": enriched}
+        )
         if args.prompt and reports:
-            prompt_text = core.build_rewrite_prompt(raw_texts[0], reports[0], voice_profile=vp or None)
-            if isinstance(payload, dict):
-                payload["rewrite_prompt"] = prompt_text
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
+            payload["rewrite_prompt"] = core.build_rewrite_prompt(raw_texts[0], reports[0], voice_profile=vp or None)
+        print(_dump_json(payload))
     elif args.format == "sarif":
         print(json.dumps(core.format_reports_sarif(reports), ensure_ascii=False, indent=2))
         if args.prompt and reports:
@@ -7384,9 +7721,9 @@ def cmd_lint(args: argparse.Namespace) -> int:
 
 def cmd_gate(args: argparse.Namespace) -> int:
     rules = core.load_rules()
-    cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    cfg = _load_config_arg(args.config)
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     plain, raw_html, label = _read_target(args.target)
     res = core.run_publish_gate(
         plain, label=label, genre=args.genre, raw_html=raw_html,
@@ -7396,7 +7733,10 @@ def cmd_gate(args: argparse.Namespace) -> int:
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
     )
     if args.format == "json":
-        print(json.dumps(_gate_contract_payload(res), ensure_ascii=False, indent=2))
+        gate_out = _gate_contract_payload(res)
+        if isinstance(gate_out.get("report"), dict):
+            gate_out["report"] = _normalize_report_json(gate_out["report"])
+        print(_dump_json(gate_out))
     elif args.format == "markdown":
         print(core.format_gate_markdown(res))
     else:
@@ -7555,23 +7895,32 @@ def cmd_write_prompt(args: argparse.Namespace) -> int:
 
 
 def cmd_clean(args: argparse.Namespace) -> int:
+    if args.in_place and args.out:
+        raise ValueError("Không thể dùng đồng thời --in-place và --out.")
     if args.target == "-":
-        raw = sys.stdin.read()
+        if args.in_place:
+            raise ValueError("Không thể dùng --in-place khi đọc từ stdin ('-').")
+        raw = _read_stdin_raw(MAX_TEXT_BYTES)
+        _check_text_length(raw, "stdin")
         cleaned, changes = core.clean_safe_artifacts(raw)
         if args.dry_run:
             print(json.dumps({"changes": changes, "changed": cleaned != raw}, ensure_ascii=False, indent=2))
+            return 0
+        if args.out:
+            out_p = pathlib.Path(args.out)
+            out_p.write_text(cleaned, encoding="utf-8")
+            print(f"Đã ghi {out_p} ({len(changes)} thay đổi).")
             return 0
         sys.stdout.write(cleaned)
         return 0
 
     p = pathlib.Path(args.target)
     if not p.exists():
-        print(f"Lỗi: không tìm thấy {p}", file=sys.stderr)
-        return 2
+        raise FileNotFoundError(f"Không tìm thấy đường dẫn: {p}")
     if not p.is_file() or p.suffix.lower() == ".docx":
-        print(f"Lỗi: clean chỉ hỗ trợ tệp văn bản thuần/Markdown/HTML, không hỗ trợ thư mục hoặc .docx: {p}", file=sys.stderr)
-        return 2
-    raw = p.read_text(encoding="utf-8")
+        raise ValueError(f"clean chỉ hỗ trợ tệp văn bản thuần/Markdown/HTML, không hỗ trợ thư mục hoặc .docx: {p}")
+    raw = _read_file_raw(p, MAX_TEXT_BYTES)
+    _check_text_length(raw, str(p))
     cleaned, changes = core.clean_safe_artifacts(raw)
     if args.dry_run:
         print(f"[DRY-RUN] {p}: {len(changes)} thay đổi")
@@ -7591,8 +7940,10 @@ def cmd_clean(args: argparse.Namespace) -> int:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    if args.before == "-" and args.after == "-":
+        raise ValueError("Không thể dùng '-' (stdin) cho cả hai tham số before và after.")
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     before_plain, _, _ = _read_target(args.before)
     after_plain, _, _ = _read_target(args.after)
     res = core.compare_before_after(
@@ -7601,7 +7952,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         dialect=getattr(args, "dialect", None),
     )
     if args.format == "json":
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        print(_dump_json(res))
     elif args.format == "markdown":
         print(core.format_compare_markdown(res))
     else:
@@ -8004,7 +8355,9 @@ def cmd_persona(args: argparse.Namespace) -> int:
         return 0
 
     if args.persona_cmd == "calibrate":
-        persona = persona_mod.load_persona(args.persona)
+        if args.ai_draft == "-" and args.user_edited == "-":
+            raise ValueError("Không thể dùng '-' (stdin) cho cả ai_draft và user_edited.")
+        persona = _load_persona_arg(args.persona)
         ai_plain, _, _ = _read_target(args.ai_draft)
         ed_plain, _, _ = _read_target(args.user_edited)
         res = persona_mod.calibrate_persona_from_edit(ai_plain, ed_plain, persona, save=args.save)
@@ -8823,10 +9176,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         rc = int(args.func(args))
-        _maybe_print_star_nudge(args)
+        if rc == 0:
+            _maybe_print_star_nudge(args)
         return rc
-    except (FileNotFoundError, IsADirectoryError, ValueError) as exc:
-        print(f"Lỗi: {exc}", file=sys.stderr)
+    except BrokenPipeError:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        try:
+            os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            os.close(devnull)
+        return 141
+    except (FileNotFoundError, IsADirectoryError, NotADirectoryError, PermissionError, zipfile.BadZipFile, zlib.error, ValueError, OSError) as exc:
+        _emit_error(exc, exit_code=2, json_mode=_is_json_mode(args))
         return 2
 
 
@@ -8993,6 +9354,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G4_TWO_SIDED_SAFETY_HEDGING": ("phản đối", "vẫn cần thiết", "vẫn quan trọng", "đồng nghĩa", "có thể", "một thước"),
     "G4_BLOAT_NOMINALIZATION": ("bằng việc", "cơ hội", "trò chuyện"),
     "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
+    "G4_REVEAL": ("có một ", "điều đáng sợ", "điều quan trọng", "điều thú vị", "sự thật là", "bí mật nằm ở"),
 }
 
 
@@ -9057,6 +9419,184 @@ def _has_concrete_anchor(text: str) -> bool:
         or QUOTE_RE.search(text)
         or VI_CONCRETE_RE.search(text)
     )
+
+
+ANCHOR_PRICE_NUM_RE = re.compile(
+    r"(?<!\w)[$€£¥₫]\s*\d+(?:[.,]\d+)?(?:\s*[kKmMbB])?(?!\w)"
+    r"|\b\d+(?:[.,]\d+)?(?:tr\d*|k\d*|triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ)\b"
+    r"|\b\d+(?:[.,]\d+)?%?(?!\w)",
+    FLAGS_IU,
+)
+ANCHOR_TIME_EXTRA_RE = re.compile(
+    r"\b(?:thứ\s+(?:hai|ba|tư|năm|sáu|bảy|[2-7])"
+    r"|hôm\s+kia|hôm\s+trước|bữa\s+trước|bữa\s+rồi|năm\s+ngoái|tháng\s+trước"
+    r"|hồi\s+(?:sáng|trưa|chiều|tối|nãy)|lúc\s+nãy|sáng\s+mai|chiều\s+mai|tối\s+mai)\b",
+    FLAGS_IU,
+)
+ANCHOR_FIRST_PERSON_PAST_RE = re.compile(
+    r"\b(?:tôi|mình|em|anh(?!\s+chị\b)|(?<!anh\s)chị|tui|tụi\s+mình|tụi\s+tui|bọn\s+mình|nhóm\s+mình|đội\s+mình|bên\s+mình)\s+"
+    r"(?:đã|vừa|mới(?!\s+là\b)|từng|hôm\s+qua|hôm\s+trước|hôm\s+kia|sáng\s+nay|trưa\s+nay|chiều\s+nay"
+    r"|tối\s+qua|đêm\s+qua|tuần\s+trước|tuần\s+rồi|tháng\s+trước|tháng\s+rồi|năm\s+ngoái"
+    r"|bữa\s+trước|bữa\s+rồi|hồi\s+(?:sáng|trưa|chiều|tối|nãy)|lúc\s+nãy)\b",
+    FLAGS_IU,
+)
+ANCHOR_PLACE_RE = re.compile(
+    rf"\b(?:tỉnh|thành\s+phố|TP\.?|tp\.?|quận|phường|xã|đường|phố|chợ|bến\s+xe|sân\s+bay|bệnh\s+viện|trường|cầu|ngã\s+tư|khu\s+công\s+nghiệp|KCN|kcn|chung\s+cư|tòa\s+nhà|công\s+viên|chùa|hồ|sông|quán|tiệm)\s+"
+    rf"(?!Tết\b)[{_VI_UPPER}][{_VI_LOWER}]+(?:\s+[{_VI_UPPER}][{_VI_LOWER}]+)*"
+    r"|\b(?:TP\.?\s*HCM|TPHCM|Sài\s+Gòn|Hà\s+Nội|Đà\s+Nẵng|Cần\s+Thơ|Hải\s+Phòng|Nha\s+Trang|Đà\s+Lạt|Vũng\s+Tàu"
+    r"|Bình\s+Dương|Đồng\s+Nai|Thủ\s+Đức|Bình\s+Thạnh|Tân\s+Bình|Gò\s+Vấp|Bình\s+Tân|Bình\s+Chánh|Phú\s+Nhuận"
+    r"|Cầu\s+Giấy|Đống\s+Đa|Hoàn\s+Kiếm|Hai\s+Bà\s+Trưng|Ba\s+Đình|Thanh\s+Xuân)\b",
+    FLAGS_U,
+)
+_ANCHOR_TOKEN_RE = re.compile(r"[^\W_]+", FLAGS_U)
+_ANCHOR_CLAUSE_BREAK_CHARS = frozenset(".!?…:;—–([{\"“'‘/•*\n")
+_ANCHOR_GENERIC_ACRONYMS = frozenset({
+    "AI", "ML", "DL", "IT", "HR", "PR", "UX", "UI", "BI", "QA", "QC", "AR", "VR", "XR", "EV", "OS", "IO",
+})
+_ANCHOR_LANG_NAMES = frozenset({"Việt", "Anh", "Pháp", "Đức", "Nga", "Trung", "Nhật", "Hàn"})
+
+G4_SECTOR_OPENER_RE = re.compile(
+    r"^\s*với\s+(?:các\s+|những\s+)?(?:tiệm|chủ|doanh\s+nghiệp|shop|người|anh\s+chị)\b"
+    r"[^\n]{1,220}?\b(?:rất\s+dễ|thường|hay)\b"
+    r"[^\n]{1,120}?\b(?:lẫn|và|cũng\s+như)\b",
+    FLAGS_IU,
+)
+G4_NOT_X_BUT_Y_RE = re.compile(
+    r"\b(?:không\s+phải\s+(?:là\s+)?[^\s.!?\n,][^.!?\n]{0,64}?,?\s+mà\s+(?:là\s+)?\w+"
+    r"|không\s+chỉ\s+[^\s.!?\n,][^.!?\n]{0,79}?\s+mà\s+còn\b)",
+    FLAGS_IU,
+)
+G4_ABSTRACT_NOUN_RE = re.compile(
+    r"\b(?:chuyển\s+đổi|giải\s+pháp|hành\s+trình|giá\s+trị|tối\s+ưu|hiệu\s+quả|trải\s+nghiệm|câu\s+chuyện|bài\s+học|tư\s+duy)\b",
+    FLAGS_IU,
+)
+G4_SCENE_CLICHE_RE = re.compile(
+    r"\b(?:cảnh\s+khách|hình\s+ảnh\s+quen\s+thuộc|chắc\s+hẳn\s+ai\s+cũng|bạn\s+có\s+bao\s+giờ)\b",
+    FLAGS_IU,
+)
+_G4_TRIAD_CONJ_LEAD_RE = re.compile(r"^(?:và|hay|hoặc|lẫn|cũng\s+như)\s+", FLAGS_IU)
+_G4_TRIAD_TAIL_CONJ_RE = re.compile(r"\s+(?:và|hay|hoặc|lẫn)\s+", FLAGS_IU)
+_G4_TRIAD_CONJ_STARTS = frozenset({
+    "rồi", "nhưng", "nhưng mà", "nên", "cho nên", "vì", "bởi", "bởi vì", "do", "mà", "thì",
+    "nếu", "khi", "còn", "tuy", "dù", "từ", "đến", "tới", "bằng", "nhờ", "để", "nói chung",
+    "nhất là", "đặc biệt", "thậm chí", "chứ", "xong", "tức là", "nghĩa là", "vậy", "thế là",
+    "sau đó", "trước đó", "cũng", "lại", "hoặc", "hay", "và", "đều",
+})
+_G4_TRIAD_LEAD_EXCLUDES = frozenset({
+    "thứ nhất", "thứ hai", "thứ ba", "đầu tiên", "ngoài ra", "bên cạnh đó", "tuy nhiên",
+    "do đó", "vì vậy", "tóm lại", "hôm qua", "hôm nay", "sáng nay", "trưa nay", "chiều nay",
+    "tối qua", "tuần trước", "tuần rồi", "tháng trước", "tháng rồi", "thực ra", "thật ra",
+    "nói chung", "cụ thể", "ví dụ", "chẳng hạn", "cuối cùng", "sau đó", "trước hết",
+    "hơn nữa", "mặt khác", "theo đó", "nhìn chung",
+})
+
+
+_ANCHOR_GENERIC_WEEK_PREFIX_RE = re.compile(r"\b(?:cuối|đầu|giữa|hết|mỗi|cả)\s+$", FLAGS_IU)
+
+
+def _find_concrete_anchors(text: str) -> list[tuple[int, int, str]]:
+    """Trả về danh sách span (start, end, kind) không chồng lấp của các mốc cụ thể trong `text`."""
+    raw: list[tuple[int, int, str]] = []
+    for rx, kind in (
+        (NUMBER_UNIT_RE, "number_unit"),
+        (TIME_DATE_RE, "time_date"),
+        (VI_CONCRETE_RE, "vi_concrete"),
+        (ANCHOR_PRICE_NUM_RE, "number_price"),
+        (ANCHOR_TIME_EXTRA_RE, "time_extra"),
+        (QUOTE_RE, "quote"),
+        (ANCHOR_FIRST_PERSON_PAST_RE, "first_person_past"),
+        (ANCHOR_PLACE_RE, "place"),
+    ):
+        for m in rx.finditer(text):
+            if kind == "vi_concrete" and m.group(0).lower() in {"tuần rồi", "tháng rồi"}:
+                if _ANCHOR_GENERIC_WEEK_PREFIX_RE.search(text[max(0, m.start() - 10):m.start()]):
+                    continue
+            raw.append((m.start(), m.end(), kind))
+
+    # Tên riêng: từ viết hoa kiểu Title Case không đứng đầu câu/mệnh đề (bỏ qua dòng tiêu đề/ALL CAPS/Title Case)
+    line_offset = 0
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if stripped and not stripped.startswith("#"):
+            tokens = list(_ANCHOR_TOKEN_RE.finditer(line))
+            alpha_tokens = [t.group(0) for t in tokens if any(ch.isalpha() for ch in t.group(0))]
+            upper_start = sum(1 for w in alpha_tokens if w[0].isupper())
+            is_title_or_caps_line = len(alpha_tokens) >= 3 and (upper_start / len(alpha_tokens)) >= 0.7
+            if not is_title_or_caps_line:
+                run_start = -1
+                run_end = -1
+                run_words: list[str] = []
+                run_prev_tok = ""
+                prev_tok = ""
+                prev_end = 0
+
+                def _flush_run() -> None:
+                    nonlocal run_start, run_end, run_words, run_prev_tok
+                    if run_words:
+                        is_lang_word = (
+                            len(run_words) == 1
+                            and run_prev_tok.lower() in {"tiếng", "chữ"}
+                            and run_words[0] in _ANCHOR_LANG_NAMES
+                        )
+                        if not is_lang_word:
+                            raw.append((line_offset + run_start, line_offset + run_end, "proper_name"))
+                    run_start = -1
+                    run_end = -1
+                    run_words = []
+                    run_prev_tok = ""
+
+                for idx, tm in enumerate(tokens):
+                    tok = tm.group(0)
+                    sep = line[prev_end:tm.start()]
+                    is_decimal_dot = sep == "." and prev_tok.isdigit() and tok.isdigit()
+                    at_start = (idx == 0) or (
+                        (not is_decimal_dot) and any(ch in _ANCHOR_CLAUSE_BREAK_CHARS for ch in sep)
+                    )
+                    if at_start and sep in {".", ". "} and prev_tok.upper() == "TP":
+                        at_start = False
+                    is_title = len(tok) >= 2 and tok[0].isupper() and any(ch.islower() for ch in tok[1:])
+                    after_generic_acronym = prev_tok in _ANCHOR_GENERIC_ACRONYMS and tok.isascii()
+                    if is_title and not at_start and not after_generic_acronym:
+                        can_extend = bool(run_words) and sep.strip() in {"", "-"}
+                        if can_extend:
+                            run_end = tm.end()
+                            run_words.append(tok)
+                        else:
+                            _flush_run()
+                            run_start = tm.start()
+                            run_end = tm.end()
+                            run_words = [tok]
+                            run_prev_tok = prev_tok
+                    else:
+                        _flush_run()
+                    prev_tok = tok
+                    prev_end = tm.end()
+                _flush_run()
+        line_offset += len(line)
+
+    raw.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+    kept: list[tuple[int, int, str]] = []
+    last_end = -1
+    for s, e, kind in raw:
+        if s < last_end:
+            continue
+        kept.append((s, e, kind))
+        last_end = e
+    return kept
+
+
+def compute_anchor_density(text: str, total_words: int | None = None) -> dict[str, Any]:
+    """Đo số mốc cụ thể và mật độ neo (anchor_density = số mốc trên 100 từ)."""
+    words_n = total_words if total_words is not None else len(WORD_RE.findall(text))
+    if words_n <= 0 or not text.strip():
+        return {"anchor_count": 0, "anchor_density": 0.0, "_raw_density": 0.0}
+    anchors = _find_concrete_anchors(text)
+    raw_density = (len(anchors) / float(words_n)) * 100.0
+    return {
+        "anchor_count": len(anchors),
+        "anchor_density": round(raw_density, 2),
+        "_raw_density": raw_density,
+    }
 
 
 def _opening_window(text: str, start: int) -> str:
@@ -9444,6 +9984,26 @@ def _is_exempt_span(text_low: str, start: int, end: int, admin_exempts: list[str
     return any(ex in window for ex in admin_exempts)
 
 
+def _effective_rule_weight(rule: dict[str, Any], genre: str) -> int | None:
+    """Trả về trọng số hiệu lực của luật cho `genre`, hoặc None nếu bị tắt bởi genre_overrides."""
+    overrides = rule.get("genre_overrides")
+    if isinstance(overrides, dict) and genre in overrides:
+        ov = overrides[genre]
+        w = int(ov["weight"]) if isinstance(ov, dict) else int(ov)
+        return w if w > 0 else None
+    return int(rule.get("weight", 5))
+
+
+def _matches_allowlist(matched: str, allowlist: set[str]) -> bool:
+    if not allowlist:
+        return False
+    ml = matched.lower()
+    return ml in allowlist or any(
+        len(p) >= 3 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml)
+        for p in allowlist
+    )
+
+
 def _get_rule_plan(rules_data: dict[str, Any], genre: str, lang: str) -> dict[str, Any]:
     key = (id(rules_data), genre, lang)
     cached = _RULE_PLAN_CACHE.get(key)
@@ -9452,8 +10012,12 @@ def _get_rule_plan(rules_data: dict[str, Any], genre: str, lang: str) -> dict[st
 
     indiv: list[tuple[dict[str, Any], re.Pattern[str], tuple[str, ...] | None]] = []
     for rule in rules_data.get("rules", []):
+        if rule.get("matcher"):
+            continue
         genres_only = rule.get("genres_only")
         if genres_only and genre not in genres_only:
+            continue
+        if _effective_rule_weight(rule, genre) is None:
             continue
         rlang = rule.get("lang", "any")
         if rlang != "any" and rlang != lang:
@@ -9494,17 +10058,16 @@ def _match_regex_rules(
 
     def _record(rule: dict[str, Any], m: re.Match[str]) -> None:
         rid = rule["id"]
-        if disabled and rid in disabled:
+        if disabled and (rid in disabled or rule.get("code") in disabled):
+            return
+        eff_weight = _effective_rule_weight(rule, genre)
+        if eff_weight is None:
             return
         matched = m.group(0).strip()
         if not matched:
             return
         if allowlist and rule.get("severity", "warn") != "error" and rule.get("dimension") != "artifacts":
-            ml = matched.lower()
-            if ml in allowlist or any(
-                len(p) >= 3 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml)
-                for p in allowlist
-            ):
+            if _matches_allowlist(matched, allowlist):
                 return
         if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
@@ -9541,7 +10104,7 @@ def _match_regex_rules(
             "code": rule.get("code", rid),
             "dimension": rule["dimension"],
             "severity": rule.get("severity", "warn"),
-            "weight": int(rule.get("weight", 5)),
+            "weight": eff_weight,
             "label": rule["label"],
             "snippet": matched[:100].replace("\n", " "),
             "line": line,
@@ -10046,6 +10609,196 @@ def _analyze_formatting(
     }
 
 
+def _extract_sentence_triad(sent_text: str) -> str | None:
+    """Phát hiện 3 cụm danh/động từ song song cùng cỡ độ dài ngăn bằng dấu phẩy ở cuối câu."""
+    cleaned = sent_text.strip().rstrip(".!?…\"'”’)]")
+    if "," not in cleaned:
+        return None
+    clause = re.split(r"[:;—–]", cleaned)[-1].strip()
+    parts = [p.strip() for p in re.split(r"\s*,\s*", clause) if p.strip()]
+    if len(parts) >= 3:
+        a_raw, b_raw, c_raw = parts[-3], parts[-2], _G4_TRIAD_CONJ_LEAD_RE.sub("", parts[-1]).strip()
+    elif len(parts) == 2:
+        conj_matches = list(_G4_TRIAD_TAIL_CONJ_RE.finditer(parts[1]))
+        if not conj_matches:
+            return None
+        last_m = conj_matches[-1]
+        a_raw = parts[0]
+        b_raw = parts[1][:last_m.start()].strip()
+        c_raw = parts[1][last_m.end():].strip()
+    else:
+        return None
+
+    for seg in (b_raw, c_raw):
+        if any(ch.isdigit() or ch in "\"“”()" for ch in seg):
+            return None
+    wa = WORD_RE.findall(a_raw)
+    wb = WORD_RE.findall(b_raw)
+    wc = WORD_RE.findall(c_raw)
+    if not (2 <= len(wb) <= 6 and 2 <= len(wc) <= 6):
+        return None
+    if abs(len(wb) - len(wc)) > 1:
+        return None
+    if len(wa) < max(2, min(len(wb), len(wc)) - 1):
+        return None
+    a_tail = wa[-max(len(wb), len(wc)):]
+    if any(any(ch.isdigit() for ch in w) for w in a_tail):
+        return None
+    if len(wa) <= 3 and " ".join(w.lower() for w in wa) in _G4_TRIAD_LEAD_EXCLUDES:
+        return None
+    if b_raw.lower() == c_raw.lower():
+        return None
+    for ws in (wb, wc):
+        w0 = ws[0].lower()
+        w01 = f"{w0} {ws[1].lower()}" if len(ws) >= 2 else w0
+        if w0 in _G4_TRIAD_CONJ_STARTS or w01 in _G4_TRIAD_CONJ_STARTS:
+            return None
+    return f"{' '.join(a_tail)}, {b_raw}, {c_raw}"
+
+
+def _analyze_g4_soft_slop(
+    text: str,
+    sentences: list[dict[str, Any]],
+    total_words: int,
+    rules_data: dict[str, Any],
+    genre: str,
+    lang: str,
+    allowlist: set[str],
+    disabled: set[str],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Chạy các luật cấu trúc Soft-AI Gen-4 (G4-*) đọc cấu hình từ rules/rules.json và tính anchor_density."""
+    ad = compute_anchor_density(text, total_words=total_words)
+    anchor_count = ad["anchor_count"]
+    anchor_density = ad["anchor_density"]
+    raw_density = ad["_raw_density"]
+    stats = {"anchor_count": anchor_count, "anchor_density": anchor_density}
+
+    active_by_matcher: dict[str, tuple[dict[str, Any], int]] = {}
+    for rule in rules_data.get("rules", []):
+        matcher = rule.get("matcher")
+        if not matcher or not str(matcher).startswith("g4_"):
+            continue
+        rid = rule["id"]
+        if disabled and (rid in disabled or rule.get("code") in disabled):
+            continue
+        genres_only = rule.get("genres_only")
+        if genres_only and genre not in genres_only:
+            continue
+        eff_w = _effective_rule_weight(rule, genre)
+        if eff_w is None:
+            continue
+        rlang = rule.get("lang", "any")
+        if rlang != "any" and rlang != lang:
+            continue
+        active_by_matcher[str(matcher)] = (rule, eff_w)
+
+    findings: list[dict[str, Any]] = []
+
+    def _emit(
+        rule: dict[str, Any],
+        eff_w: int,
+        *,
+        snippet: str,
+        line: int,
+        col: int,
+        label: str | None = None,
+    ) -> None:
+        if allowlist and rule.get("severity", "warn") != "error" and _matches_allowlist(snippet, allowlist):
+            return
+        findings.append({
+            "rule_id": rule["id"],
+            "code": rule.get("code", rule["id"]),
+            "dimension": rule["dimension"],
+            "severity": rule.get("severity", "warn"),
+            "weight": eff_w,
+            "label": label or rule["label"],
+            "snippet": snippet[:100].replace("\n", " "),
+            "line": max(1, line),
+            "col": max(1, col),
+            "suggestion": rule.get("suggestion", ""),
+        })
+
+    first_sent = sentences[0] if sentences else None
+
+    if first_sent and "g4_sector_opener" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_sector_opener"]
+        m = G4_SECTOR_OPENER_RE.search(first_sent["text"])
+        if m:
+            _emit(rule, eff_w, snippet=first_sent["text"], line=first_sent["line"], col=m.start() + 1)
+
+    if first_sent and "g4_scene_cliche" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_scene_cliche"]
+        m = G4_SCENE_CLICHE_RE.search(first_sent["text"])
+        if m:
+            _emit(rule, eff_w, snippet=m.group(0), line=first_sent["line"], col=m.start() + 1)
+
+    if first_sent and "g4_abstract_opener" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_abstract_opener"]
+        m = G4_ABSTRACT_NOUN_RE.search(first_sent["text"])
+        if m and not _find_concrete_anchors(first_sent["text"]):
+            _emit(
+                rule,
+                eff_w,
+                snippet=first_sent["text"],
+                line=first_sent["line"],
+                col=m.start() + 1,
+                label=f"Soft-AI Gen-4 — Câu mở bài trừu tượng không có mốc cụ thể (chứa '{m.group(0).lower()}')",
+            )
+
+    if sentences and "g4_not_x_but_y" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_not_x_but_y"]
+        all_hits: list[tuple[int, int, str]] = []
+        in_first_two = False
+        for idx, sent in enumerate(sentences):
+            for m in G4_NOT_X_BUT_Y_RE.finditer(sent["text"]):
+                all_hits.append((sent["line"], m.start() + 1, m.group(0).strip()))
+                if idx < 2:
+                    in_first_two = True
+        if len(all_hits) >= 2 or in_first_two:
+            h_line, h_col, h_snip = all_hits[0]
+            where = "ở 2 câu đầu" if in_first_two and len(all_hits) < 2 else f"{len(all_hits)} lần trong bài"
+            _emit(
+                rule,
+                eff_w,
+                snippet=h_snip,
+                line=h_line,
+                col=h_col,
+                label=f"Soft-AI Gen-4 — Khung đối lập 'không phải X mà Y' / 'không chỉ ... mà còn' ({where})",
+            )
+
+    if sentences and "g4_triad" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_triad"]
+        triads: list[tuple[int, int, str]] = []
+        for sent in sentences:
+            tri = _extract_sentence_triad(sent["text"])
+            if tri:
+                pos = sent["text"].rfind(",")
+                triads.append((sent["line"], max(1, pos), tri))
+        if len(triads) >= 2:
+            t_line, t_col, t_snip = triads[0]
+            _emit(
+                rule,
+                eff_w,
+                snippet=t_snip,
+                line=t_line,
+                col=t_col,
+                label=f"Soft-AI Gen-4 — Lặp khuôn liệt kê 3 cụm song song cuối câu ({len(triads)} câu)",
+            )
+
+    if "g4_no_anchor" in active_by_matcher and total_words > 60 and raw_density < 1.5:
+        rule, eff_w = active_by_matcher["g4_no_anchor"]
+        _emit(
+            rule,
+            eff_w,
+            snippet=f"{total_words} từ, {anchor_count} mốc cụ thể ({anchor_density:.2f}/100 từ)",
+            line=1,
+            col=1,
+            label=f"Soft-AI Gen-4 — Bài dài {total_words} từ thiếu mốc cụ thể (anchor_density={anchor_density:.2f}/100 từ < 1.5)",
+        )
+
+    return findings, stats
+
+
 def _compute_human_counterweight(
     text: str,
     rules_data: dict[str, Any],
@@ -10362,7 +11115,7 @@ def analyze_text(
             "findings": [],
             "skipped_rules": [],
             "human_signals": [],
-            "metrics": {"total_words": 0, "sentence_count": 0, "paragraph_count": 0},
+            "metrics": {"total_words": 0, "sentence_count": 0, "paragraph_count": 0, "anchor_count": 0, "anchor_density": 0.0},
             "platform_hint": _infer_platform([], rules),
         }
 
@@ -10383,6 +11136,11 @@ def analyze_text(
 
     fmt_findings, fmt_stats = _analyze_formatting(normalized, genre_cfg, vp, lang)
     findings.extend(fmt_findings)
+
+    g4_findings, g4_stats = _analyze_g4_soft_slop(
+        analysis_text, sentences, len(words), rules, genre, lang, allowlist, disabled
+    )
+    findings.extend(g4_findings)
 
     # Kiểm tra mở bài 3 giây cho social/sales/micro_social
     if genre_cfg.get("check_hook_3s") and paragraphs:
@@ -10474,6 +11232,7 @@ def analyze_text(
         **cad_stats,
         **red_stats,
         **fmt_stats,
+        **g4_stats,
         **dialect_stats,
         **loop_stats,
         **html_checks,
@@ -11125,7 +11884,7 @@ def format_report_text(report: dict[str, Any]) -> str:
     m = report["metrics"]
     if m.get("total_words"):
         lines.append(
-            f"   Thống kê: {m['total_words']} từ · {m.get('sentence_count', 0)} câu (TB {m.get('mean_sentence_words', 0)} từ, SD {m.get('sd_sentence_words', 0)}, CV {m.get('cv_sentence_words', 0)}) · Root-TTR {m.get('root_ttr', 0)} · nén zlib {m.get('compression_ratio', 1)}"
+            f"   Thống kê: {m['total_words']} từ · {m.get('sentence_count', 0)} câu (TB {m.get('mean_sentence_words', 0)} từ, SD {m.get('sd_sentence_words', 0)}, CV {m.get('cv_sentence_words', 0)}) · Root-TTR {m.get('root_ttr', 0)} · nén zlib {m.get('compression_ratio', 1)} · anchor_density {m.get('anchor_density', 0)} ({m.get('anchor_count', 0)} mốc)"
         )
     if report["human_signals"]:
         lines.append(f"   Tín hiệu người thật: {'; '.join(report['human_signals'])}")
@@ -14116,6 +14875,7 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
 from __future__ import annotations
 
 import json
+import math
 import os
 import pathlib
 import shutil
@@ -14650,6 +15410,109 @@ TOOLS: list[dict[str, Any]] = [
     },
 ]
 
+_TOOLS_BY_NAME: dict[str, dict[str, Any]] = {t["name"]: t for t in TOOLS}
+
+_CONDITIONAL_REQUIRED: dict[str, tuple[str, dict[str, tuple[str, ...]]]] = {
+    "unslop_tell_manage": ("action", {"add": ("pattern", "label"), "remove": ("tell_id",)}),
+}
+
+
+class _InvalidToolParamsError(ValueError):
+    """Lỗi tham số tools/call không khớp inputSchema (tương thích ValueError)."""
+
+    def __init__(
+        self,
+        tool: str,
+        message: str,
+        *,
+        missing: list[str] | None = None,
+        invalid: list[str] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.tool = tool
+        self.missing = list(missing or [])
+        self.invalid = list(invalid or [])
+
+    def to_data(self) -> dict[str, Any]:
+        return {"tool": self.tool, "missing": self.missing, "invalid": self.invalid}
+
+
+def _matches_json_type(val: Any, expected: str) -> bool:
+    if expected == "string":
+        return isinstance(val, str)
+    if expected == "boolean":
+        return isinstance(val, bool)
+    if expected == "integer":
+        return isinstance(val, int) and not isinstance(val, bool)
+    if expected == "number":
+        return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
+    if expected == "array":
+        return isinstance(val, list)
+    if expected == "object":
+        return isinstance(val, dict)
+    return True
+
+
+def _validate_tool_arguments(name: str, arguments: Any) -> None:
+    tool = _TOOLS_BY_NAME.get(name)
+    if tool is None:
+        raise ValueError(f"Không tồn tại tool MCP: {name}")
+    if not isinstance(arguments, dict):
+        raise _InvalidToolParamsError(name, f"Tham số cho {name} phải là JSON object.")
+    schema = tool.get("inputSchema") or {}
+    props = schema.get("properties") or {}
+    missing = [k for k in schema.get("required", []) if k not in arguments or arguments[k] is None]
+    cond = _CONDITIONAL_REQUIRED.get(name)
+    if cond is not None:
+        disc_key, mapping = cond
+        disc_val = arguments.get(disc_key)
+        if isinstance(disc_val, str):
+            for req_key in mapping.get(disc_val.strip().lower(), ()):
+                if req_key not in missing and (req_key not in arguments or arguments[req_key] is None):
+                    missing.append(req_key)
+    invalid: list[str] = []
+    for k, val in arguments.items():
+        spec = props.get(k)
+        if not spec or k in missing:
+            continue
+        expected = spec.get("type")
+        if expected and not _matches_json_type(val, expected):
+            invalid.append(f"{k}: cần kiểu {expected}")
+            continue
+        if "enum" in spec and val not in spec["enum"]:
+            invalid.append(f"{k}: phải thuộc {spec['enum']}")
+            continue
+        if expected == "array":
+            if "minItems" in spec and len(val) < spec["minItems"]:
+                invalid.append(f"{k}: cần tối thiểu {spec['minItems']} phần tử")
+            item_type = (spec.get("items") or {}).get("type")
+            if item_type and not all(_matches_json_type(it, item_type) for it in val):
+                invalid.append(f"{k}: mọi phần tử phải có kiểu {item_type}")
+        if expected in {"integer", "number"}:
+            if "minimum" in spec and val < spec["minimum"]:
+                invalid.append(f"{k}: phải >= {spec['minimum']}")
+            if "maximum" in spec and val > spec["maximum"]:
+                invalid.append(f"{k}: phải <= {spec['maximum']}")
+    if missing or invalid:
+        parts: list[str] = []
+        if missing:
+            parts.append(f"thiếu bắt buộc ({', '.join(missing)})")
+        if invalid:
+            parts.append("; ".join(invalid))
+        raise _InvalidToolParamsError(
+            name,
+            f"Tham số không hợp lệ cho {name}: {'; '.join(parts)}.",
+            missing=missing,
+            invalid=invalid,
+        )
+
+
+def _check_mcp_text_len(text: str, field: str = "text") -> None:
+    if len(text) > core.MAX_TEXT_CHARS:
+        raise ValueError(
+            f"Tham số '{field}' vượt giới hạn an toàn {core.MAX_TEXT_CHARS:,} ký tự ({len(text):,}). Hãy chia nhỏ trước khi xử lý."
+        )
+
 
 def _star_card() -> dict[str, Any]:
     return {
@@ -14674,6 +15537,7 @@ def _resolve_persona_arg(arguments: dict[str, Any], *, public_safe: bool) -> dic
 
 
 def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any]:
+    _validate_tool_arguments(name, arguments)
     if name == "unslop_lint":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
@@ -14734,8 +15598,10 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             res["support_project"] = _star_card()
         return res
     if name == "unslop_clean":
-        cleaned, changes = core.clean_safe_artifacts(str(arguments["text"]))
-        return {"cleaned_text": cleaned, "changes": changes, "changed": cleaned != str(arguments["text"])}
+        raw_text = str(arguments["text"])
+        _check_mcp_text_len(raw_text, "text")
+        cleaned, changes = core.clean_safe_artifacts(raw_text)
+        return {"cleaned_text": cleaned, "changes": changes, "changed": cleaned != raw_text}
     if name == "unslop_compare":
         res = core.compare_before_after(
             str(arguments["before_text"]),
@@ -14825,11 +15691,15 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         saved, path = persona_mod.save_persona(merged, slug=slug)
         return {"saved": True, "slug": saved["slug"], "path": str(path), "persona": saved}
     if name == "unslop_persona_calibrate":
+        ai_draft = str(arguments["ai_draft"])
+        user_edited = str(arguments["user_edited"])
+        _check_mcp_text_len(ai_draft, "ai_draft")
+        _check_mcp_text_len(user_edited, "user_edited")
         persona = _resolve_persona_arg(arguments, public_safe=public_safe) or persona_mod.normalize_persona({"slug": "ephemeral-author"})
         allow_save = bool(arguments.get("save", False)) and (not public_safe)
         return persona_mod.calibrate_persona_from_edit(
-            str(arguments["ai_draft"]),
-            str(arguments["user_edited"]),
+            ai_draft,
+            user_edited,
             persona,
             save=allow_save,
         )
@@ -15047,12 +15917,31 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
     raise ValueError(f"Không tồn tại tool MCP: {name}")
 
 
-def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any] | None:
-    method = req.get("method")
-    req_id = req.get("id")
-    params = req.get("params") or {}
+def _jsonrpc_error(req_id: Any, code: int, message: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
+    err: dict[str, Any] = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    return {"jsonrpc": "2.0", "id": req_id, "error": err}
 
-    if method == "notifications/initialized":
+
+def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any] | None:
+    has_id = "id" in req
+    raw_id = req.get("id")
+    if has_id and raw_id is not None and (isinstance(raw_id, bool) or not isinstance(raw_id, (str, int))):
+        return _jsonrpc_error(None, -32600, "Invalid Request: 'id' must be string, integer, or null")
+    req_id = raw_id if has_id else None
+    if req.get("jsonrpc") != "2.0":
+        return _jsonrpc_error(req_id, -32600, "Invalid Request: expected jsonrpc '2.0'")
+    method = req.get("method")
+    if not isinstance(method, str) or not method:
+        return _jsonrpc_error(req_id, -32600, "Invalid Request: 'method' must be a non-empty string")
+    is_notification = (not has_id) or method.startswith("notifications/")
+    raw_params = req.get("params")
+    if raw_params is not None and not isinstance(raw_params, dict):
+        return None if is_notification else _jsonrpc_error(req_id, -32602, "Invalid params: expected JSON object")
+    params = raw_params if raw_params is not None else {}
+
+    if is_notification:
         return None
     if method == "initialize":
         return {
@@ -15071,8 +15960,13 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
         tools_list = [t for t in TOOLS if t["name"] not in PUBLIC_SAFE_EXCLUDED_TOOLS] if public_safe else TOOLS
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools_list}}
     if method == "tools/call":
-        tname = params.get("name", "")
-        targs = params.get("arguments") or {}
+        tname = params.get("name")
+        if not isinstance(tname, str) or not tname.strip():
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'name' must be a non-empty string")
+        raw_args = params.get("arguments")
+        if raw_args is not None and not isinstance(raw_args, dict):
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'arguments' must be a JSON object")
+        targs = raw_args if raw_args is not None else {}
         if public_safe and tname in PUBLIC_SAFE_EXCLUDED_TOOLS:
             return {
                 "jsonrpc": "2.0",
@@ -15082,16 +15976,20 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                     "isError": True,
                 },
             }
+        if tname not in _TOOLS_BY_NAME:
+            return _jsonrpc_error(req_id, -32602, f"Unknown tool: {tname}", {"tool": tname})
         try:
             result = call_tool(tname, targs, public_safe=public_safe)
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2)}],
+                    "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)}],
                     "isError": False,
                 },
             }
+        except _InvalidToolParamsError as exc:
+            return _jsonrpc_error(req_id, -32602, str(exc), exc.to_data())
         except Exception as exc:
             return {
                 "jsonrpc": "2.0",
@@ -15101,13 +15999,34 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                     "isError": True,
                 },
             }
-    if req_id is None:
-        return None
-    return {
-        "jsonrpc": "2.0",
-        "id": req_id,
-        "error": {"code": -32601, "message": f"Method not found: {method}"},
-    }
+    return _jsonrpc_error(req_id, -32601, f"Method not found: {method}")
+
+
+class _ReadMessageError(ValueError):
+    """Lỗi đọc/giải mã khung MCP stdio kèm chế độ framing và cờ mất đồng bộ stream."""
+
+    def __init__(self, message: str, *, use_content_length: bool = False, fatal: bool = False) -> None:
+        super().__init__(message)
+        self.use_content_length = use_content_length
+        self.fatal = fatal
+
+
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"Hằng JSON không hợp lệ theo RFC 8259: {token}")
+
+
+def _loads_strict_json(raw_bytes: bytes, *, use_content_length: bool) -> Any:
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise _ReadMessageError(
+            f"Gói JSON-RPC không phải UTF-8 hợp lệ (byte {exc.start}): {exc.reason}",
+            use_content_length=use_content_length,
+        ) from exc
+    try:
+        return json.loads(text, parse_constant=_reject_json_constant)
+    except ValueError as exc:
+        raise _ReadMessageError(str(exc), use_content_length=use_content_length) from exc
 
 
 def _read_message(stream: Any) -> tuple[Any, bool]:
@@ -15122,44 +16041,85 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
                 chunk = stream.readline(max_line)
                 if not chunk or chunk.endswith(b"\n"):
                     break
-            raise ValueError(f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.")
+            raise _ReadMessageError(
+                f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.",
+                use_content_length=False,
+            )
         stripped = first.strip()
         if not stripped:
             continue
         if stripped.startswith(b"{") or stripped.startswith(b"["):
-            return json.loads(stripped.decode("utf-8")), False
+            return _loads_strict_json(stripped, use_content_length=False), False
+        if b":" not in first:
+            raise _ReadMessageError(
+                "Dòng đầu vào không phải JSON hoặc header Content-Length hợp lệ.",
+                use_content_length=False,
+            )
         headers: dict[str, str] = {}
         line = first
         header_lines = 0
         while True:
             if not line or line in {b"\r\n", b"\n"}:
                 break
+            if len(line) >= 4096 and not line.endswith(b"\n"):
+                raise _ReadMessageError(
+                    "Dòng header trong khung MCP stdio vượt quá 4096 byte.",
+                    use_content_length=True,
+                    fatal=True,
+                )
             header_lines += 1
             if header_lines > 16:
-                raise ValueError("Quá nhiều dòng header trong khung MCP stdio (> 16).")
+                raise _ReadMessageError(
+                    "Quá nhiều dòng header trong khung MCP stdio (> 16).",
+                    use_content_length=True,
+                    fatal=True,
+                )
             if b":" in line:
                 k, v = line.decode("ascii", errors="ignore").split(":", 1)
                 headers[k.strip().lower()] = v.strip()
             line = stream.readline(4096)
         if "content-length" not in headers:
-            raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
-        length = int(headers["content-length"])
+            raise _ReadMessageError(
+                "Thiếu header Content-Length trong gói MCP stdio.",
+                use_content_length=True,
+                fatal=True,
+            )
+        try:
+            length = int(headers["content-length"])
+        except ValueError as exc:
+            raise _ReadMessageError(
+                f"Content-Length không phải số nguyên hợp lệ: {headers['content-length']!r}",
+                use_content_length=True,
+                fatal=True,
+            ) from exc
         if length < 0 or length > MAX_CONTENT_LENGTH_BYTES:
-            raise ValueError(f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}")
+            raise _ReadMessageError(
+                f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}",
+                use_content_length=True,
+                fatal=True,
+            )
         body = stream.read(length)
         if len(body) < length:
             return None, True
-        return json.loads(body.decode("utf-8")), True
+        return _loads_strict_json(body, use_content_length=True), True
 
 
 def _write_message(stream: Any, payload: dict[str, Any], use_content_length: bool) -> None:
-    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    raw = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
     if use_content_length:
         header = f"Content-Length: {len(raw)}\r\n\r\n".encode("ascii")
         stream.write(header + raw)
     else:
         stream.write(raw + b"\n")
     stream.flush()
+
+
+def _safe_write_message(stream: Any, payload: dict[str, Any], use_content_length: bool) -> bool:
+    try:
+        _write_message(stream, payload, use_content_length)
+        return True
+    except BrokenPipeError:
+        return False
 
 
 def serve_stdio(public_safe: bool | None = None) -> int:
@@ -15171,19 +16131,25 @@ def serve_stdio(public_safe: bool | None = None) -> int:
         try:
             msg, use_cl = _read_message(in_buf)
         except Exception as exc:
-            _write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}, False)
+            err_cl = exc.use_content_length if isinstance(exc, _ReadMessageError) else False
+            if not _safe_write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}, err_cl):
+                break
+            if isinstance(exc, _ReadMessageError) and exc.fatal:
+                break
             continue
         if msg is None:
             break
         if not isinstance(msg, dict):
-            _write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request: expected JSON object"}}, use_cl)
+            if not _safe_write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request: expected JSON object"}}, use_cl):
+                break
             continue
         try:
             resp = handle_request(msg, public_safe=safe_mode)
         except Exception as exc:
             resp = {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32603, "message": f"Internal error: {exc}"}}
         if resp is not None:
-            _write_message(out_buf, resp, use_cl)
+            if not _safe_write_message(out_buf, resp, use_cl):
+                break
     return 0
 
 
@@ -17811,10 +18777,9 @@ def _simplify_regex_branch(branch: str) -> str:
     prev = None
     while prev != s:
         prev = s
+        s = re.sub(r"\(\?(?:!|=|<!|<=)[^()]*\)", "", s)
+        s = re.sub(r"\(\?[a-zA-Z-]+:([^()]*)\)", r"\1", s)
         s = re.sub(r"\(\?:[^()]*\)\?", "", s)
-    prev = None
-    while prev != s:
-        prev = s
         s = re.sub(r"\(\?:([^()]*)\)", lambda m: m.group(1).split("|")[0], s)
     s = re.sub(r"\s+", " ", s).strip(" ,.;:!?^$")
     if re.search(r"[\\\[\]\{\}\(\)\*\+\?\^\$]", s):
@@ -19197,6 +20162,173 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
       "input": "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp. Chúc bạn một ngày làm việc tràn đầy năng lượng!\n\nChúng tôi tự hào là đơn vị hàng đầu cung cấp dịch vụ in ấn. Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
       "expect": [
         "Bắt câu mở/kết cold email dịch máy kiểu AI ('hy vọng email này tìm đến bạn', 'tràn đầy năng lượng', 'tự hào là đơn vị hàng đầu', 'nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ')"
+      ]
+    },
+    {
+      "id": "g4-opener-ai-native-reveal",
+      "mode": "Chấm",
+      "genre": "social",
+      "min_score": 10,
+      "expect_rules": ["G4-REVEAL", "G4-ABSTRACT-OPENER"],
+      "input": "Chuyển đổi doanh nghiệp sang AI Native, có một chuyện khó hơn chuyện chọn công nghệ: Làm sao để mọi người thay đổi cách làm việc mỗi ngày.",
+      "expect": [
+        "Bắt khung mở màn úp mở G4-REVEAL và mở bài trừu tượng không mốc cụ thể G4-ABSTRACT-OPENER",
+        "Không còn trả SlopScore 0/100 cho câu mở bài tư vấn AI Native"
+      ]
+    },
+    {
+      "id": "g4-opener-spa-sector-scene",
+      "mode": "Chấm",
+      "genre": "social",
+      "min_score": 10,
+      "expect_rules": ["G4-SECTOR-OPENER", "G4-SCENE-CLICHE"],
+      "input": "Với tiệm spa và dịch vụ làm đẹp, cảnh khách hẹn cuối tuần rồi sát giờ không ghé rất dễ làm trống ca thợ lẫn lỡ doanh thu.",
+      "expect": [
+        "Bắt mở bài khuôn ngành hàng G4-SECTOR-OPENER và dựng cảnh sáo G4-SCENE-CLICHE",
+        "Không còn trả SlopScore 0/100 cho câu mở bài spa chung chung"
+      ]
+    },
+    {
+      "id": "g4-slop-reveal-su-that-la",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-REVEAL"],
+      "input": "Sự thật là nhiều cuộc họp kéo dài vì chưa ai ghi sẵn danh sách việc cần chốt trước khi vào phòng.",
+      "expect": [
+        "Bắt vế dẫn úp mở 'Sự thật là' (G4-REVEAL)"
+      ]
+    },
+    {
+      "id": "g4-slop-sector-opener-xuong-moc",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-SECTOR-OPENER"],
+      "input": "Với các chủ xưởng mộc nhỏ, đơn gấp sát lễ thường làm quá tải thợ cũng như trễ lịch giao.",
+      "expect": [
+        "Bắt mở bài khuôn ngành hàng 'Với các chủ ... thường ... cũng như' (G4-SECTOR-OPENER)"
+      ]
+    },
+    {
+      "id": "g4-slop-not-x-but-y",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-NOT-X-BUT-Y"],
+      "input": "Giữ quán sống lâu không phải là giảm giá liên tục mà là nấu đều tay mỗi ngày. Làm đều tay không chỉ đỡ mất khách cũ mà còn nhẹ công giới thiệu.",
+      "expect": [
+        "Bắt lặp khung đối lập 'không phải ... mà là' và 'không chỉ ... mà còn' (G4-NOT-X-BUT-Y)"
+      ]
+    },
+    {
+      "id": "g4-slop-triad-repeat",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-TRIAD"],
+      "input": "Bảng việc rõ giúp nhóm nắm chắc đầu mối, giảm bớt sai sót, rút ngắn chờ đợi.\n\nNhờ vậy cả tuần dễ theo dõi tiến độ, đối chiếu chi phí, chốt lại lịch mới.",
+      "expect": [
+        "Bắt lặp khuôn liệt kê 3 cụm song song cuối câu từ 2 lần trở lên (G4-TRIAD)"
+      ]
+    },
+    {
+      "id": "g4-slop-abstract-opener",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-ABSTRACT-OPENER"],
+      "input": "Hành trình giữ người mua quay lại luôn bắt đầu từ những điều chỉnh nhỏ trong cách hỏi thăm sau khi giao.",
+      "expect": [
+        "Bắt câu mở bài trừu tượng 'hành trình' không có mốc cụ thể (G4-ABSTRACT-OPENER)"
+      ]
+    },
+    {
+      "id": "g4-slop-scene-cliche",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-SCENE-CLICHE"],
+      "input": "Chắc hẳn ai cũng từng ngồi nhìn sổ hàng mà thở dài vì chẳng nhớ món nào còn, món nào hết.",
+      "expect": [
+        "Bắt câu mở bài sáo 'Chắc hẳn ai cũng' (G4-SCENE-CLICHE)"
+      ]
+    },
+    {
+      "id": "g4-slop-no-anchor-long",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-NO-ANCHOR"],
+      "input": "Làm chung lâu ngày ai cũng muốn mọi người hiểu ý nhau hơn để công việc bớt nặng đầu.\n\nThế nhưng khi việc dồn nhiều, mỗi người lại giữ một kiểu ghi chú riêng nên rất khó nhìn chung một hướng.\n\nMuốn bớt rối thì cả nhóm nên ngồi lại thống nhất cách báo tiến độ ngắn gọn, tránh để việc nhỏ trôi sang hôm sau rồi mới hỏi nhau.",
+      "expect": [
+        "Bắt bài dài trên 60 từ có anchor_density dưới 1.5 (G4-NO-ANCHOR)"
+      ]
+    },
+    {
+      "id": "g4-sach-abstract-co-moc-cu-the",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Bài học đắt nhất tháng 11 của mình tốn đúng 2,4 triệu tiền in lại 300 hộp giấy vì duyệt nhầm mã màu lúc 22h15.",
+      "expect": [
+        "Có danh từ 'bài học' nhưng đi kèm mốc cụ thể nên không bị G4-ABSTRACT-OPENER"
+      ]
+    },
+    {
+      "id": "g4-sach-quan-bun-quan-3-dai",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Sáng nay 7h10 mình ghé quán cô Hoa ở đường Lê Văn Sỹ ăn tô bún bò giá 48 nghìn.\n\nCô vừa múc nước lèo vừa cười bảo \"hôm nay xương ngọt hơn hôm qua\". Ngồi chừng 20 phút đã thấy 14 lượt khách ra vào.\n\nĂn xong mình chạy thẳng về kho ở quận 3 để kịp nhận 60 kiện hàng giao lúc 8h30.",
+      "expect": [
+        "Bài trên 60 từ giàu mốc cụ thể (giờ, tên riêng, giá, lời thoại, địa điểm) không dính G4"
+      ]
+    },
+    {
+      "id": "g4-sach-voi-tiem-ke-viec-that",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Với tiệm bánh nhỏ của mình ở Tân Bình, sáng thứ Bảy vừa rồi mở cửa lúc 6h30 đã bán hết 45 ổ pate trước 8h.",
+      "expect": [
+        "Mở bằng 'Với tiệm' nhưng kể sự việc thật, không có khung 'rất dễ/thường/hay ... lẫn/và'"
+      ]
+    },
+    {
+      "id": "g4-sach-khong-phai-mot-lan-cuoi-bai",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Sáng nay 8h mình giao 18 đơn hoa ở Thủ Đức.\n\nChuyến đầu mưa lớn nên tới trễ 12 phút so với giờ hẹn.\n\nMay mà chị Lan vẫn vui vẻ ký nhận và trả đủ 1,6 triệu.\n\nMình thấy giữ khách không phải là việc quá xa vời mà là gọi báo trước khi trễ.",
+      "expect": [
+        "Chỉ dùng 'không phải ... mà là' đúng 1 lần ở câu 4 nên không dính G4-NOT-X-BUT-Y"
+      ]
+    },
+    {
+      "id": "g4-sach-liet-ke-mot-lan-thoi",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Lúc 20h15 tối qua, mình cùng Nam sắp xếp kệ kho ở Bình Thạnh để dễ kiểm hàng, tránh ẩm mốc, đỡ thất lạc.\n\nLàm xong lúc 21h40, đếm thừa ra đúng 11 cuộn băng keo bị đẩy sâu trong góc từ tháng 9/2026.",
+      "expect": [
+        "Chỉ liệt kê 3 cụm đúng 1 câu nên không dính G4-TRIAD"
+      ]
+    },
+    {
+      "id": "g4-sach-hinh-anh-quen-giua-bai",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Lúc 17h45 chiều nay mình đi ngang bến xe Miền Đông thấy mưa tạt ướt cả hàng ghế ngoài sân.\n\nHai bác bảo vệ kéo bạt che giúp khách lên chuyến đi Vũng Tàu lúc 18h.\n\nĐó là hình ảnh quen thuộc mỗi mùa mưa ở góc đường này.",
+      "expect": [
+        "'hình ảnh quen thuộc' nằm ở câu 3, không phải câu mở bài, nên không dính G4-SCENE-CLICHE"
       ]
     }
   ]

@@ -680,5 +680,247 @@ class TestCorpusStyleEngine(unittest.TestCase):
                 else:
                     os.environ["UNSLOP_HOME"] = old_home
 
+class TestCorpusHardening(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+        self.home = self.tmp / "home"
+        self._old_home = os.environ.get("UNSLOP_HOME")
+        os.environ["UNSLOP_HOME"] = str(self.home)
+        self.sample_file = _write_jsonl(
+            self.tmp / "small.jsonl",
+            [
+                {"text": "sáng nay tui mở quán lúc 6h, pha cà phê cho 5 khách quen nha"},
+                {"text": "trưa trời mưa lớn quá, ngồi đóng 12 đơn hàng gửi đi Cần Thơ"},
+                {"text": "chiều dọn kho thấy còn 3 thùng áo len, chụp hình đăng bán thử"},
+            ],
+        )
+
+    def tearDown(self) -> None:
+        if self._old_home is None:
+            os.environ.pop("UNSLOP_HOME", None)
+        else:
+            os.environ["UNSLOP_HOME"] = self._old_home
+        self._tmp.cleanup()
+
+    def test_graft_rejects_traversal_symlink_and_corrupt_persona_and_corpus_symlink(self) -> None:
+        corpus.ingest("demo", [self.sample_file])
+        outside = self.tmp / "outside_secret.json"
+        outside.write_text(json.dumps({"slug": "leak", "display_name": "Bi Mat", "role": "CEO"}), encoding="utf-8")
+
+        for bad_slug in ("../outside_secret", "../../outside_secret", str(self.tmp / "outside_secret"), "a/b", "   "):
+            with self.assertRaises(ValueError, msg=bad_slug):
+                corpus.graft_persona_blueprint("demo", bad_slug)
+
+        pdir = self.home / "personas"
+        pdir.mkdir(parents=True, exist_ok=True)
+        (pdir / "real.json").write_text(json.dumps({"slug": "real", "display_name": "Real"}), encoding="utf-8")
+        (pdir / "link-out.json").symlink_to(outside)
+        (pdir / "link-in.json").symlink_to(pdir / "real.json")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "link-out")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "link-in")
+
+        (pdir / "bad-json.json").write_text("{broken", encoding="utf-8")
+        with self.assertRaises(ValueError) as ctx:
+            corpus.graft_persona_blueprint("demo", "bad-json")
+        self.assertNotIn(str(self.tmp), str(ctx.exception))
+
+        (pdir / "bad-type.json").write_text('["not-a-dict"]', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "bad-type")
+
+        (pdir / "bad-utf8.json").write_bytes(b"\xff\xfe")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "bad-utf8")
+
+        (pdir / "weird-fields.json").write_text(
+            json.dumps({"slug": 123, "name": "Legacy", "contrarian_beliefs": 99, "anchors": ["nha"], "never_use": "bad"}),
+            encoding="utf-8",
+        )
+        g = corpus.graft_persona_blueprint("demo", "weird-fields")
+        self.assertEqual(g["brand_persona"]["slug"], "weird-fields")
+        self.assertEqual(g["brand_persona"]["name"], "Legacy")
+        self.assertEqual(g["brand_persona"]["contrarian_beliefs"], [])
+        self.assertEqual(g["brand_persona"]["signature_phrases"], ["nha"])
+        self.assertEqual(g["brand_persona"]["never_say"], [])
+
+        # Valid missing slug still returns None
+        self.assertIsNone(corpus.graft_persona_blueprint("demo", "chua-ton-tai")["brand_persona"])
+
+        # Symlinked corpus directory is rejected (including remove)
+        outside_dir = self.tmp / "outside_corpus"
+        outside_dir.mkdir()
+        (outside_dir / "keep.txt").write_text("keep", encoding="utf-8")
+        (self.home / "corpora" / "sym").symlink_to(outside_dir)
+        with self.assertRaises(ValueError):
+            corpus.remove("sym")
+        self.assertTrue((outside_dir / "keep.txt").exists())
+        self.assertNotIn("sym", [c["label"] for c in corpus.list_corpora()])
+
+    def test_atomic_write_ignores_tmp_symlink_cleans_up_and_ingest_is_rollback_safe(self) -> None:
+        victim = self.tmp / "victim.txt"
+        victim.write_text("do-not-touch", encoding="utf-8")
+        out = self.tmp / "out.json"
+        out.with_name("out.json.tmp").symlink_to(victim)
+        corpus._atomic_write(out, b'{"ok": true}\n')
+        self.assertEqual(victim.read_text(encoding="utf-8"), "do-not-touch")
+        self.assertEqual(stat.S_IMODE(out.stat().st_mode), 0o600)
+        self.assertEqual(out.read_bytes(), b'{"ok": true}\n')
+
+        # Failure during os.replace leaves no leftover temp file and preserves existing target
+        with mock.patch("os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                corpus._atomic_write(out, b'{"new": true}\n')
+        self.assertEqual(out.read_bytes(), b'{"ok": true}\n')
+        leftovers = [p for p in self.tmp.iterdir() if p.name.startswith(".out.json.")]
+        self.assertEqual(leftovers, [])
+
+        # Partial failure while re-ingesting an existing corpus keeps old corpus intact
+        corpus.ingest("safe", [self.sample_file])
+        old_docs = (self.home / "corpora" / "safe" / "docs.jsonl").read_bytes()
+        old_prof = (self.home / "corpora" / "safe" / "profile.json").read_bytes()
+        old_shingles = (self.home / "corpora" / "safe" / "shingles.bin").read_bytes()
+
+        new_file = _write_jsonl(self.tmp / "new.jsonl", [{"text": "bài hoàn toàn mới thay thế kho cũ nha"}])
+        real_write = corpus._atomic_write
+        calls = 0
+
+        def fail_on_third(p: pathlib.Path, data: bytes) -> None:
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                raise OSError("boom")
+            real_write(p, data)
+
+        with mock.patch.object(corpus, "_atomic_write", side_effect=fail_on_third):
+            with self.assertRaises(OSError):
+                corpus.ingest("safe", [new_file])
+        self.assertEqual((self.home / "corpora" / "safe" / "docs.jsonl").read_bytes(), old_docs)
+        self.assertEqual((self.home / "corpora" / "safe" / "profile.json").read_bytes(), old_prof)
+        self.assertEqual((self.home / "corpora" / "safe" / "shingles.bin").read_bytes(), old_shingles)
+        self.assertEqual([p.name for p in (self.home / "corpora").iterdir()], ["safe"])
+
+    def test_corrupt_corpus_and_model_files_fail_cleanly_without_breaking_list(self) -> None:
+        corpus.ingest("good", [self.sample_file])
+        bad_dir = self.home / "corpora" / "badjson"
+        bad_dir.mkdir(parents=True)
+        (bad_dir / "profile.json").write_text("{corrupt", encoding="utf-8")
+
+        partial_dir = self.home / "corpora" / "partial"
+        partial_dir.mkdir(parents=True)
+        (partial_dir / "profile.json").write_text(json.dumps({"feature_names": list(corpus.FEATURE_NAMES)}), encoding="utf-8")
+
+        listed = {c["label"]: c for c in corpus.list_corpora()}
+        self.assertIn("good", listed)
+        self.assertEqual(listed["good"]["doc_count"], 3)
+        self.assertTrue(listed["badjson"].get("corrupt"))
+
+        # MCP list keeps healthy corpus and marks corrupt/partial ones stale instead of crashing
+        with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "good"}):
+            pub = mcp.handle_request(
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "unslop_corpus_list", "arguments": {}}},
+                public_safe=True,
+            )["result"]
+            self.assertFalse(pub["isError"])
+            self.assertEqual([c["label"] for c in json.loads(pub["content"][0]["text"])["corpora"]], ["good"])
+        priv = mcp.handle_request(
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "unslop_corpus_list", "arguments": {}}},
+            public_safe=False,
+        )["result"]
+        self.assertFalse(priv["isError"])
+        by_lbl = {c["label"]: c for c in json.loads(priv["content"][0]["text"])["corpora"]}
+        self.assertTrue(by_lbl["badjson"]["stale"])
+        self.assertTrue(by_lbl["partial"]["stale"])
+
+        with self.assertRaises(ValueError) as ctx_p:
+            corpus.corpus_fit("sáng nay tui đi pha cà phê", "partial")
+        self.assertNotIn(str(self.tmp), str(ctx_p.exception))
+
+        # Corrupt docs.jsonl (bad JSON, non-dict, bad engagement)
+        docs_path = self.home / "corpora" / "good" / "docs.jsonl"
+        orig_docs = docs_path.read_text(encoding="utf-8")
+        docs_path.write_text('{"id": 0, "text": "sáng nay tui mở quán cà phê ngon", "engagement": "oops"}\n', encoding="utf-8")
+        ex = corpus.retrieve_exemplars("cà phê", "good", k=1)
+        self.assertEqual(ex["exemplars"][0]["engagement"], 0.0)
+        docs_path.write_text('["not-a-dict"]\n', encoding="utf-8")
+        with self.assertRaises(ValueError) as ctx_d:
+            corpus.retrieve_exemplars("cà phê", "good", k=1)
+        self.assertNotIn(str(self.tmp), str(ctx_d.exception))
+        docs_path.write_bytes(b"\xff\xfe\n")
+        with self.assertRaises(ValueError):
+            corpus.retrieve_exemplars("cà phê", "good", k=1)
+        docs_path.write_text(orig_docs, encoding="utf-8")
+
+        # Corrupt shingles.bin (truncated & unsorted)
+        sh_path = self.home / "corpora" / "good" / "shingles.bin"
+        sh_path.write_bytes(b"\x01\x02\x03")
+        with self.assertRaises(ValueError) as ctx_s:
+            corpus.copy_risk("a b c d e f g h", "good")
+        self.assertNotIn(str(self.tmp), str(ctx_s.exception))
+        sh_path.write_bytes((20).to_bytes(8, "little") + (10).to_bytes(8, "little"))
+        with self.assertRaises(ValueError):
+            corpus.copy_risk("a b c d e f g h", "good")
+
+        # Missing default humanness model does not leak UNSLOP_HOME path
+        with self.assertRaises(FileNotFoundError) as ctx_m:
+            corpus.score_humanness("xin chào")
+        self.assertNotIn(str(self.tmp), str(ctx_m.exception))
+
+        # Unhashable / duplicate feature_names, negative std, bad UTF-8 humanness model -> ValueError
+        mpath = self.tmp / "bad_model.json"
+        for payload in (
+            {"schema": corpus.HUMANNESS_SCHEMA, "feature_names": [["x"]], "mean": [0], "std": [1], "weights": [0], "bias": 0, "threshold": 0.5},
+            {"schema": corpus.HUMANNESS_SCHEMA, "feature_names": ["words_log", "words_log"], "mean": [0, 0], "std": [1, 1], "weights": [0, 0], "bias": 0, "threshold": 0.5},
+            {"schema": corpus.HUMANNESS_SCHEMA, "feature_names": ["words_log"], "mean": [0], "std": [-1], "weights": [0], "bias": 0, "threshold": 0.5},
+        ):
+            mpath.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                corpus.score_humanness("xin chào", model_path=mpath)
+        mpath.write_bytes(b"\xff\xfe")
+        with self.assertRaises(ValueError) as ctx_u:
+            corpus.score_humanness("xin chào", model_path=mpath)
+        self.assertNotIn(str(self.tmp), str(ctx_u.exception))
+
+        # build_profile skips non-dict and non-string text entries
+        prof = corpus.build_profile(["bad", {"text": 123}, {"text": ["a"]}, {"text": "tui đi pha cà phê sáng nay"}])  # type: ignore[list-item]
+        self.assertEqual(prof["doc_count"], 1)
+
+    def test_calibrate_and_train_humanness_bounds_and_dedup_others(self) -> None:
+        h_file = _write_jsonl(self.tmp / "h.jsonl", [{"text": t} for t in _human_posts(41, 12)])
+        o_file = _write_jsonl(self.tmp / "o.jsonl", [{"text": t} for t in _other_author_posts(42, 12)])
+        a_file = _write_jsonl(self.tmp / "a.jsonl", [{"text": t} for t in _ai_posts(43, 12)])
+        corpus.ingest("h1", [h_file])
+        corpus.ingest("o1", [o_file])
+
+        for bad_folds in (0, 1, -2, 20):
+            with self.assertRaises(ValueError, msg=bad_folds):
+                corpus.calibrate("h1", [a_file], [], folds=bad_folds)
+
+        # Duplicate other_labels must not double-load or inflate dropped_duplicates
+        r1 = corpus.calibrate("h1", [], ["o1"], iterations=10)
+        r2 = corpus.calibrate("h1", [], ["o1", "o1", "o1"], iterations=10)
+        self.assertEqual(r1["metrics"]["dropped_duplicates"], r2["metrics"]["dropped_duplicates"])
+
+        # p_ref clamped strictly inside (0, 1) even if OOF quantile underflows to 0.0
+        with mock.patch.object(corpus, "_quantile", return_value=0.0):
+            corpus.calibrate("h1", [a_file], [], iterations=5)
+        loaded = corpus.load_profile("h1")
+        self.assertGreater(loaded["classifier"]["p_ref"], 0.0)
+        self.assertLess(loaded["classifier"]["p_ref"], 1.0)
+
+        for kwargs in (
+            {"val_ratio": 0.0},
+            {"test_ratio": 0.0},
+            {"val_ratio": 0.5, "test_ratio": 0.5},
+            {"val_ratio": 0.48, "test_ratio": 0.48},
+            {"max_fpr": 1.0},
+            {"max_fpr": -0.1},
+        ):
+            with self.assertRaises(ValueError, msg=kwargs):
+                corpus.train_humanness([h_file], [a_file], out=self.tmp / "m.json", iterations=5, **kwargs)
+
+
 if __name__ == "__main__":
     unittest.main()

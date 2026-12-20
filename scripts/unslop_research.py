@@ -12,8 +12,52 @@ import unicodedata
 from typing import Any
 
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
-SECRET_REDACT_RE = re.compile(r"\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{30,})\b")
+SECRET_REDACT_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:"
+    r"sk-[A-Za-z0-9][A-Za-z0-9_-]{19,}|"
+    r"sk_(?:live|test)_[A-Za-z0-9]{20,}|"
+    r"gh[pousr]_[A-Za-z0-9]{20,}|"
+    r"github_pat_[A-Za-z0-9_]{20,}|"
+    r"AIza[0-9A-Za-z\-_]{30,}|"
+    r"AKIA[0-9A-Z]{16}|"
+    r"apify_api_[A-Za-z0-9]{20,}|"
+    r"xox[baprs]-[A-Za-z0-9-]{10,}"
+    r")(?![A-Za-z0-9_-])"
+)
+THINK_CLOSED_RE = re.compile(r"<think(?:ing)?>[\s\S]*?</think(?:ing)?>", re.IGNORECASE)
+THINK_UNCLOSED_RE = re.compile(r"<think(?:ing)?>[\s\S]*$", re.IGNORECASE)
+VALID_DIALECTS = ("north", "central", "south", "neutral")
 DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
+
+
+def _sanitize_public_text(text: Any, *, replacement: str = "[REDACTED_SECRET]") -> str:
+    norm = unicodedata.normalize("NFC", str(text or "")).replace("\r\n", "\n").replace("\r", "\n")
+    cleaned = THINK_CLOSED_RE.sub("", norm)
+    cleaned = THINK_UNCLOSED_RE.sub("", cleaned)
+    cleaned = SECRET_REDACT_RE.sub(replacement, cleaned)
+    return cleaned.strip()
+
+
+def _normalize_dialect(dialect: Any) -> str:
+    d = str(dialect or "neutral").strip().lower()
+    return d if d in VALID_DIALECTS else "neutral"
+
+
+def _as_clean_str_list(items: Any) -> list[str]:
+    if items is None:
+        return []
+    if isinstance(items, str):
+        raw_items: list[Any] = [items]
+    elif isinstance(items, (list, tuple, set)):
+        raw_items = list(items)
+    else:
+        return []
+    out: list[str] = []
+    for item in raw_items:
+        s = _sanitize_public_text(item)
+        if s:
+            out.append(s)
+    return out
 
 # 10 Concept thực chiến trải đều toàn phổ độ dài: từ 5 chữ nền màu Facebook đến bài phân tích sâu & Video
 CONCEPT_CATALOG: list[dict[str, Any]] = [
@@ -216,23 +260,24 @@ def generate_hook_angles(
     audience: str = "người đọc mục tiêu",
 ) -> dict[str, Any]:
     """Sinh khung 4 góc mở bài khác tâm lý + biến thể siêu ngắn cho Status nền màu Facebook."""
-    t = unicodedata.normalize("NFC", str(topic or "")).strip()
+    t = _sanitize_public_text(topic)
     if not t:
         raise ValueError("Cần nhập chủ đề (topic) để sinh góc mở bài.")
-    fact_list = [str(f).strip() for f in (facts or []) if str(f).strip()]
+    fact_list = _as_clean_str_list(facts)
     anchor_fact = fact_list[0] if fact_list else "[chèn 1 con số / mốc giờ / bằng chứng thật]"
+    eff_dialect = _normalize_dialect(dialect)
 
     dialect_cue = {
         "north": "dùng nhịp gãy gọn, sắc, có thể đệm nhẹ 'đấy / nhé / thật ra' khi hợp ngữ cảnh",
         "central": "giữ ~90% từ phổ thông, mộc mạc thẳng thắn, tối đa 1 điểm nhấn nhẹ 'thiệt tình / nghe / chớ'",
         "south": "mở thẳng tự nhiên như ngồi cà phê, có thể dùng 'nói thiệt / thiệt ra / nha / nè' tiết chế",
         "neutral": "tiếng Việt phổ thông hiện đại, sắc gọn, 0 câu dọn họng",
-    }.get(dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
+    }.get(eff_dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
 
     return {
         "schema_version": "6.4.0",
         "topic": t,
-        "dialect": dialect,
+        "dialect": eff_dialect,
         "dialect_note": dialect_cue,
         "angles": [
             {
@@ -285,16 +330,16 @@ def build_viral_research_brief(
     Lập Viral Market Research Brief + Chọn Concept đa độ dài (từ 5 chữ nền màu FB đến Ảnh Visualize
     + Caption và Bài sâu) trước khi viết, giúp agent nghiên cứu sóng thị trường thật rồi bẻ góc hay hơn.
     """
-    t = unicodedata.normalize("NFC", str(topic or "")).strip()
+    t = _sanitize_public_text(topic)
     if not t:
         raise ValueError("Cần nhập chủ đề (topic) để lập bản nghiên cứu viral.")
     g = (goal or "viral_reach").strip().lower()
     if g not in GOAL_TO_CONCEPTS:
         g = "viral_reach"
 
-    signals = [str(s).strip() for s in (market_signals or []) if str(s).strip()]
-    p = persona or {}
-    eff_dialect = str(p.get("dialect") or dialect or "neutral").strip().lower()
+    signals = _as_clean_str_list(market_signals)
+    p = persona if isinstance(persona, dict) else {}
+    eff_dialect = _normalize_dialect(p.get("dialect") or dialect)
     eff_audience = str(p.get("audience_icp") or audience).strip()
     common_enemy = str(p.get("common_enemy") or "cách làm sáo rỗng, nói suông thiếu kiểm chứng").strip()
 
@@ -463,9 +508,13 @@ def build_content_bundle(
       - video_beats[] (cho plugin Reels / Shorts / Remotion kèm dialect 3 miền)
       - social_variants (facebook_post, fb_bg_oneliner, threads_chain, tiktok_caption, pinned_comment, zalo_message)
     """
-    normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").strip()
-    safe_text = SECRET_REDACT_RE.sub("[REDACTED_SECRET]", normalized)
-    safe_text = re.sub(r"<think>.*?</think>", "", safe_text, flags=re.S | re.I).strip()
+    normalized = unicodedata.normalize("NFC", str(text or "")).replace("\r\n", "\n").replace("\r", "\n").strip()
+    raw_topic = unicodedata.normalize("NFC", str(topic or "")).replace("\r\n", "\n").replace("\r", "\n").strip()
+    had_text_secret = bool(SECRET_REDACT_RE.search(normalized))
+    had_topic_secret = bool(SECRET_REDACT_RE.search(raw_topic))
+    safe_text = _sanitize_public_text(normalized)
+    safe_topic = _sanitize_public_text(raw_topic)
+    eff_dialect = _normalize_dialect(dialect)
     paras = [p.strip() for p in re.split(r"\n+", safe_text) if p.strip()]
     protected = DEC_PROTECT_RE.sub(r"\1<DEC>\2", safe_text)
     sents = [s.replace("<DEC>", ".").strip() for s in re.split(r"(?<=[.!?…])\s+|\n+", protected) if s.strip()]
@@ -501,7 +550,12 @@ def build_content_bundle(
         "visual_cue": "Tiêu đề nổi bật ở tâm điểm, 0 chữ vụn quanh mép.",
         "data_slots": [],
     }]
-    body_paras = paras[1:] if len(paras) > 1 else sents[1:]
+    if len(paras) > 2:
+        body_paras = paras[1:-1]
+    elif len(paras) > 1:
+        body_paras = paras[1:]
+    else:
+        body_paras = sents[1:]
     for idx, bp in enumerate(body_paras[:4], 2):
         sh = _clean_short_line(bp, 8)
         rest = bp[len(sh):].lstrip(" .,;:-–—") if bp.startswith(sh) and len(bp) > len(sh) + 12 else bp
@@ -552,7 +606,7 @@ def build_content_bundle(
             "role": "hook_3s" if b_idx == 1 else ("closing" if b_idx == len(sents[:8]) else "body"),
             "spoken_line": spoken,
             "tts_text": _to_tts_text(spoken),
-            "dialect": dialect,
+            "dialect": eff_dialect,
             "aspect_ratio": "9:16",
             "on_screen_text": _clean_short_line(spoken, 7),
             "visual_action": (
@@ -574,7 +628,7 @@ def build_content_bundle(
     zalo_msg = _clean_short_line(" ".join(paras[:2]), 80)
 
     # Dựng image_prompt_en chuẩn Art Director (tách riêng chữ Việt để render overlay sắc nét, tránh AI vẽ sai dấu!)
-    topic_hint = SECRET_REDACT_RE.sub("", (topic or headline)).strip()
+    topic_hint = _sanitize_public_text(raw_topic, replacement="") or headline.replace("[REDACTED_SECRET]", "").strip()
     image_prompt_en = (
         f"{vis_spec['prompt_style']}. Visual theme: {topic_hint}. "
         f"Aspect ratio {vis_spec['aspect_ratio']}. "
@@ -582,23 +636,27 @@ def build_content_bundle(
         "do NOT bake messy distorted text into the pixels unless explicitly rendering clean minimal vector graphics."
     )
 
-    p = persona or {}
-    bundle_id = hashlib.sha256(f"{safe_text}|{dialect}|{vis_spec['concept_type']}".encode("utf-8")).hexdigest()[:12]
-    has_red3 = any(f.get("rule_id") == "RED3_SECRET_LEAK" for f in gate_result.get("report", {}).get("findings", []))
+    p = persona if isinstance(persona, dict) else {}
+    gr = gate_result if isinstance(gate_result, dict) else {}
+    report = gr.get("report") if isinstance(gr.get("report"), dict) else {}
+    findings = report.get("findings") if isinstance(report.get("findings"), list) else []
+    bundle_id = hashlib.sha256(f"{safe_text}|{eff_dialect}|{vis_spec['concept_type']}".encode("utf-8")).hexdigest()[:12]
+    has_red3 = any(isinstance(f, dict) and f.get("rule_id") == "RED3_SECRET_LEAK" for f in findings)
+    had_secret = has_red3 or had_text_secret or had_topic_secret
     tts_preset = {
         "south": "vn_south_warm_conversational",
         "north": "vn_north_crisp_editorial",
         "central": "vn_central_natural_warm",
-    }.get(dialect, "vn_neutral_clear")
+    }.get(eff_dialect, "vn_neutral_clear")
 
     return {
         "schema": "unslop.content_bundle.v1",
         "bundle_minor": "1.1",
         "schema_version": "6.4.0",
         "bundle_id": bundle_id,
-        "export_ready": bool(gate_result["passed"]) and (not has_red3),
-        "topic": topic or headline,
-        "dialect": dialect,
+        "export_ready": bool(gr.get("passed")) and (not had_secret),
+        "topic": safe_topic or headline,
+        "dialect": eff_dialect,
         "persona_slug": p.get("slug") if p else None,
         "recommended_format": {
             "length_bucket": length_bucket,
@@ -606,11 +664,11 @@ def build_content_bundle(
             "prefer_fb_background": total_words <= 28,
         },
         "gate_verdict": {
-            "passed": gate_result["passed"],
-            "verdict": gate_result["verdict"],
-            "slop_score": gate_result["slop_score"],
-            "humanity_score": gate_result["humanity_score"],
-            "genre": gate_result["genre"],
+            "passed": gr.get("passed", False),
+            "verdict": gr.get("verdict"),
+            "slop_score": gr.get("slop_score"),
+            "humanity_score": gr.get("humanity_score"),
+            "genre": gr.get("genre"),
         },
         "source_text": safe_text,
         "fb_background_card": {
@@ -646,7 +704,7 @@ def build_content_bundle(
         "tts_profile": {
             "engine": "vieneu-tts",
             "voice_preset": tts_preset,
-            "dialect": dialect,
+            "dialect": eff_dialect,
             "ref_audio_uri": None,
             "ref_text": None,
             "speed": 1.0,

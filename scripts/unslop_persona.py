@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import datetime as dt
 import difflib
+import hashlib
 import json
+import math
 import os
 import pathlib
 import re
+import tempfile
 import unicodedata
 from typing import Any
 
@@ -185,11 +188,42 @@ def sanitize_slug(slug: str) -> str:
     return cleaned
 
 
+def atomic_write_bytes(path: pathlib.Path, data: bytes) -> None:
+    """Ghi tệp nguyên tử với tên tạm ngẫu nhiên (O_EXCL, quyền 0600 ngay từ lúc tạo)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp = pathlib.Path(tmp_name)
+    closed = False
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            closed = True
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    except BaseException:
+        if not closed:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
 def _persona_file_path(slug: str) -> pathlib.Path:
     safe_slug = sanitize_slug(slug)
-    base = get_personas_dir().resolve()
-    target = (base / f"{safe_slug}.json").resolve()
-    if not str(target).startswith(str(base) + os.sep):
+    base_raw = get_personas_dir()
+    raw_target = base_raw / f"{safe_slug}.json"
+    if raw_target.is_symlink():
+        raise ValueError(f"Hồ sơ persona '{safe_slug}' không hợp lệ (không chấp nhận symlink).")
+    base = base_raw.resolve()
+    target = raw_target.resolve()
+    if target == base or not target.is_relative_to(base):
         raise ValueError("Đường dẫn persona nằm ngoài thư mục hợp lệ.")
     return target
 
@@ -221,9 +255,60 @@ def _as_list(val: Any) -> list[str]:
     return _dedup_list([str(val)])
 
 
+def _safe_finite_float(val: Any, default: float) -> float:
+    if val is None or isinstance(val, bool):
+        return default
+    try:
+        num = float(val)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return num if math.isfinite(num) else default
+
+
+def _safe_nonneg_float(val: Any) -> float:
+    return max(0.0, _safe_finite_float(val, 0.0))
+
+
+def _safe_nonneg_int(val: Any) -> int:
+    return int(_safe_nonneg_float(val))
+
+
+def _record_raw_text(rec: Any) -> str | None:
+    if isinstance(rec, str):
+        return rec
+    if isinstance(rec, dict):
+        for k in ("text", "content", "body"):
+            v = rec.get(k)
+            if isinstance(v, str) and v.strip():
+                return v
+    return None
+
+
+def _record_engagement(rec: dict[str, Any]) -> tuple[int, int, int, float]:
+    raw_react = rec.get("reactions") if rec.get("reactions") not in (None, "") else rec.get("likes")
+    r = _safe_nonneg_int(raw_react)
+    c = _safe_nonneg_int(rec.get("comments"))
+    s = _safe_nonneg_int(rec.get("shares"))
+    raw_eng = rec.get("engagement")
+    eng_val = _safe_nonneg_float(raw_eng) if raw_eng not in (None, "") else 0.0
+    eng = eng_val if eng_val > 0 else float(r + c * 2 + s * 3)
+    return r, c, s, eng
+
+
+def _is_secret_like_token(word: str) -> bool:
+    if len(word) >= 24:
+        return True
+    if word.startswith(("AKIA", "ASIA", "REDACTED")) and len(word) >= 8:
+        return True
+    return len(word) >= 12 and any(ch.isdigit() for ch in word) and any(ch.isalpha() for ch in word)
+
+
 def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[str, Any]:
     """Chuẩn hóa đối tượng Persona v6.4.0 với các giá trị mặc định sạch và an toàn."""
-    resolved_slug = sanitize_slug(slug or data.get("slug") or "default-author")
+    if not isinstance(data, dict):
+        raise ValueError("Dữ liệu persona phải là đối tượng JSON.")
+    raw_data_slug = data.get("slug") if isinstance(data.get("slug"), str) else None
+    resolved_slug = sanitize_slug(slug or raw_data_slug or "default-author")
     dialect = str(data.get("dialect") or "neutral").strip().lower()
     if dialect not in VALID_DIALECTS:
         dialect = "neutral"
@@ -240,7 +325,8 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
     else:
         pronouns = {"self": "mình", "audience": "bạn"}
 
-    sp_bank_raw = data.get("story_proof_bank") or []
+    sp_bank_val = data.get("story_proof_bank")
+    sp_bank_raw = sp_bank_val if isinstance(sp_bank_val, list) else []
     story_proof_bank: list[dict[str, Any]] = []
     for idx, item in enumerate(sp_bank_raw, 1):
         if isinstance(item, str) and item.strip():
@@ -259,13 +345,16 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
         "cautious_hedged": _as_list(cz_raw.get("cautious_hedged") if isinstance(cz_raw, dict) else []),
     }
 
-    vm_raw = data.get("voice_metrics") or {}
-    emoji_budget = int(data.get("emoji_budget", vm_raw.get("max_emoji_total", 1)))
-    emoji_budget = max(0, min(6, emoji_budget))
+    vm_val = data.get("voice_metrics")
+    vm_raw = vm_val if isinstance(vm_val, dict) else {}
+    eb_raw = data.get("emoji_budget")
+    if eb_raw is None:
+        eb_raw = vm_raw.get("max_emoji_total", 1)
+    emoji_budget = max(0, min(6, int(round(_safe_finite_float(eb_raw, 1.0)))))
     voice_metrics = {
-        "avg_sentence_words": round(float(vm_raw.get("avg_sentence_words", 15.0)), 2),
-        "max_para_words": max(15, min(140, int(vm_raw.get("max_para_words", 45)))),
-        "min_cv_cadence": round(max(0.12, min(0.65, float(vm_raw.get("min_cv_cadence", 0.28)))), 3),
+        "avg_sentence_words": round(max(0.0, min(300.0, _safe_finite_float(vm_raw.get("avg_sentence_words", 15.0), 15.0))), 2),
+        "max_para_words": max(15, min(140, int(round(_safe_finite_float(vm_raw.get("max_para_words", 45), 45.0))))),
+        "min_cv_cadence": round(max(0.12, min(0.65, _safe_finite_float(vm_raw.get("min_cv_cadence", 0.28), 0.28))), 3),
         "max_emoji_total": emoji_budget,
     }
 
@@ -299,8 +388,8 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
         "story_proof_bank": story_proof_bank[:40],
         "confidence_zones": confidence_zones,
         "voice_metrics": voice_metrics,
-        "stylometry_blueprint": dict(data.get("stylometry_blueprint") or {}),
-        "calibration_history": list(data.get("calibration_history") or [])[-30:],
+        "stylometry_blueprint": dict(data["stylometry_blueprint"]) if isinstance(data.get("stylometry_blueprint"), dict) else {},
+        "calibration_history": list(data["calibration_history"])[-30:] if isinstance(data.get("calibration_history"), list) else [],
         "updated_at": str(data.get("updated_at") or now_iso),
     }
 
@@ -309,8 +398,10 @@ def save_persona(persona_data: dict[str, Any], *, slug: str | None = None) -> tu
     norm = normalize_persona(persona_data, slug=slug)
     norm["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     fpath = _persona_file_path(norm["slug"])
-    fpath.parent.mkdir(parents=True, exist_ok=True)
-    fpath.write_text(json.dumps(norm, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    fpath.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(fpath.parent, 0o700)
+    payload = (json.dumps(norm, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    atomic_write_bytes(fpath, payload)
     return norm, fpath
 
 
@@ -319,14 +410,21 @@ def load_persona(slug_or_path: str) -> dict[str, Any]:
     if not raw:
         raise ValueError("Thiếu slug hoặc đường dẫn persona.")
     candidate = pathlib.Path(raw)
-    if candidate.suffix.lower() == ".json" and candidate.exists():
-        data = json.loads(candidate.read_text(encoding="utf-8"))
+    if candidate.suffix.lower() == ".json" and candidate.is_file():
+        try:
+            data = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError("Tệp persona không đọc được hoặc không phải JSON hợp lệ.") from None
         return normalize_persona(data)
     fpath = _persona_file_path(raw)
-    if not fpath.exists():
-        raise FileNotFoundError(f"Chưa tìm thấy hồ sơ persona '{raw}' tại {fpath}.")
-    data = json.loads(fpath.read_text(encoding="utf-8"))
-    return normalize_persona(data, slug=raw)
+    safe_slug = sanitize_slug(raw)
+    if not fpath.is_file():
+        raise FileNotFoundError(f"Chưa tìm thấy hồ sơ persona '{safe_slug}'.")
+    try:
+        data = json.loads(fpath.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError(f"Hồ sơ persona '{safe_slug}' bị hỏng hoặc không phải JSON hợp lệ.") from None
+    return normalize_persona(data, slug=safe_slug)
 
 
 def list_personas() -> list[dict[str, Any]]:
@@ -335,6 +433,8 @@ def list_personas() -> list[dict[str, Any]]:
         return []
     items: list[dict[str, Any]] = []
     for f in sorted(pdir.glob("*.json")):
+        if f.is_symlink():
+            continue
         try:
             d = normalize_persona(json.loads(f.read_text(encoding="utf-8")), slug=f.stem)
             items.append({
@@ -598,24 +698,36 @@ def _validate_tell_pattern(pattern: str) -> None:
         raise ValueError(f"Regex không hợp lệ: {exc}") from exc
 
 
-def load_custom_tells() -> list[dict[str, Any]]:
+def _load_custom_tells_strict() -> list[dict[str, Any]]:
     path = get_custom_tells_path()
+    if path.is_symlink():
+        raise ValueError("Tệp custom_tells.json không hợp lệ (không chấp nhận symlink).")
     if not path.exists():
         return []
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        tells = data.get("tells", []) if isinstance(data, dict) else []
-        valid: list[dict[str, Any]] = []
-        for t in tells:
-            if not isinstance(t, dict) or not t.get("id") or not t.get("pattern"):
-                continue
-            try:
-                _validate_tell_pattern(str(t["pattern"]))
-                valid.append(t)
-            except ValueError:
-                continue
-        return valid
-    except Exception:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError("Tệp custom_tells.json bị hỏng hoặc không phải JSON hợp lệ; từ chối ghi đè.") from None
+    if not isinstance(data, dict) or not isinstance(data.get("tells", []), list):
+        raise ValueError("Cấu trúc custom_tells.json không hợp lệ; từ chối ghi đè.")
+    valid: list[dict[str, Any]] = []
+    for t in data.get("tells", []):
+        if not isinstance(t, dict) or not isinstance(t.get("id"), str) or not t["id"].strip():
+            continue
+        if not isinstance(t.get("pattern"), str) or not t["pattern"].strip():
+            continue
+        try:
+            _validate_tell_pattern(t["pattern"])
+            valid.append(t)
+        except ValueError:
+            continue
+    return valid
+
+
+def load_custom_tells() -> list[dict[str, Any]]:
+    try:
+        return _load_custom_tells_strict()
+    except ValueError:
         return []
 
 
@@ -638,7 +750,7 @@ def add_custom_tell(
         raise ValueError(f"severity không hợp lệ: {severity}")
     weight = max(1, min(20, int(weight)))
 
-    tells = load_custom_tells()
+    tells = _load_custom_tells_strict()
     existing_ids = {t["id"] for t in tells}
     if tell_id:
         tid = re.sub(r"[^A-Z0-9_]", "_", tell_id.strip().upper())
@@ -668,26 +780,20 @@ def add_custom_tell(
 
     tells = [t for t in tells if t["id"] != tid] + [entry]
     path = get_custom_tells_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps({"schema_version": "6.4.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    payload = (json.dumps({"schema_version": "6.4.0", "tells": tells}, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    atomic_write_bytes(path, payload)
     return {"added": entry, "total_custom_tells": len(tells), "path": str(path)}
 
 
 def remove_custom_tell(tell_id: str) -> dict[str, Any]:
-    tells = load_custom_tells()
+    tells = _load_custom_tells_strict()
     target = tell_id.strip().upper()
     kept = [t for t in tells if t["id"].upper() != target]
     removed = len(kept) != len(tells)
     path = get_custom_tells_path()
     if removed:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps({"schema_version": "6.4.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        payload = (json.dumps({"schema_version": "6.4.0", "tells": kept}, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        atomic_write_bytes(path, payload)
     return {"removed": removed, "tell_id": target, "total_custom_tells": len(kept), "path": str(path)}
 
 
@@ -735,21 +841,22 @@ def clone_persona_from_records(
     cleaned_texts: list[str] = []
     engagements: list[tuple[float, str]] = []
     pii_redacted = 0
+    duplicates_skipped = 0
+    seen_keys: set[str] = set()
 
     for rec in records:
-        if isinstance(rec, str):
-            raw_txt = rec
-            eng = 0.0
-        elif isinstance(rec, dict):
-            raw_txt = str(rec.get("text") or rec.get("content") or rec.get("body") or "")
-            eng = float(rec.get("engagement") or (
-                int(rec.get("reactions") or rec.get("likes") or 0)
-                + int(rec.get("comments") or 0) * 2
-                + int(rec.get("shares") or 0) * 3
-            ))
-        else:
+        raw_txt = _record_raw_text(rec)
+        if raw_txt is None:
             continue
-        raw_txt = unicodedata.normalize("NFC", raw_txt).replace("\r\n", "\n").strip()
+        eng = _record_engagement(rec)[3] if isinstance(rec, dict) else 0.0
+        raw_txt = unicodedata.normalize("NFC", raw_txt).replace("\r\n", "\n").replace("\r", "\n").strip()
+        if not raw_txt:
+            continue
+        dedup_key = hashlib.sha256(raw_txt.encode("utf-8")).hexdigest()
+        if dedup_key in seen_keys:
+            duplicates_skipped += 1
+            continue
+        seen_keys.add(dedup_key)
         if sanitize_fn is not None:
             raw_txt, r_cnt = sanitize_fn(raw_txt)
             pii_redacted += int(r_cnt)
@@ -815,7 +922,7 @@ def clone_persona_from_records(
             if len(letters) >= 12 and len(WORD_RE.findall(ln)) >= 4 and all(ch.isupper() for ch in letters):
                 allcaps_full_lines += 1
             for w in WORD_RE.findall(ln):
-                if len(w) >= 2 and w.isupper() and any(ch.isalpha() for ch in w):
+                if len(w) >= 2 and w.isupper() and any(ch.isalpha() for ch in w) and not _is_secret_like_token(w):
                     emphasis_caps[w] += 1
 
         ems = EMOJI_RE.findall(txt)
@@ -914,6 +1021,7 @@ def clone_persona_from_records(
     per_100 = {k: round((v / total_words_all) * 100.0, 2) for k, v in punct_totals.items()}
     blueprint = {
         "sample_count": n,
+        "duplicates_skipped": duplicates_skipped,
         "pii_tokens_redacted": pii_redacted,
         "length_profile": {
             "median_words": med_words,
@@ -994,10 +1102,13 @@ def clone_persona_from_records(
         "slug": norm["slug"],
         "saved": bool(save),
         "saved_path": saved_path,
-        "privacy": {"anonymized": True, "pii_tokens_redacted": pii_redacted, "raw_quotes_stored": 0},
+        "privacy": {"anonymized": sanitize_fn is not None, "pii_tokens_redacted": pii_redacted, "raw_quotes_stored": 0},
         "persona": norm,
         "stylometry_blueprint": blueprint,
     }
+
+
+_APIFY_MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 
 
 def fetch_public_apify_facebook(
@@ -1012,47 +1123,82 @@ def fetch_public_apify_facebook(
     import urllib.parse
     import urllib.request
 
-    token = apify_token.strip()
+    token = str(apify_token or "").strip()
     if not token:
         raise ValueError("Thiếu APIFY_TOKEN để gọi Apify facebook-posts-scraper.")
+    if any(ord(ch) < 32 or ch == "\x7f" for ch in token):
+        raise ValueError("APIFY_TOKEN chứa ký tự điều khiển không hợp lệ.")
+    url_str = str(page_url or "").strip()
+    parsed = urllib.parse.urlsplit(url_str)
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc or any(c.isspace() or ord(c) < 32 for c in url_str):
+        raise ValueError("page_url phải là URL http/https hợp lệ.")
+
+    quoted_token = urllib.parse.quote(token, safe="")
+
+    def _scrub(msg: str) -> str:
+        out_msg = msg.replace(token, "[REDACTED]")
+        if quoted_token and quoted_token != token:
+            out_msg = out_msg.replace(quoted_token, "[REDACTED]")
+        return out_msg
+
     actor = "apify~facebook-posts-scraper"
     endpoint = (
         f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?"
-        + urllib.parse.urlencode({"token": token, "clean": "true", "format": "json"})
+        + urllib.parse.urlencode({"clean": "true", "format": "json"})
     )
     payload = json.dumps({
-        "startUrls": [{"url": page_url}],
-        "resultsLimit": max(5, min(500, int(max_posts))),
+        "startUrls": [{"url": url_str}],
+        "resultsLimit": max(5, min(500, _safe_nonneg_int(max_posts) or 60)),
     }).encode("utf-8")
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.4.0"},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {token}",
+            "User-Agent": "unslop-text/6.4.0",
+        },
         method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
+            raw_bytes = resp.read(_APIFY_MAX_RESPONSE_BYTES + 1)
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")[:200]
-        raise RuntimeError(f"Apify HTTP {exc.code}: {body}") from exc
-    data = json.loads(raw)
+        try:
+            body = exc.read(4096).decode("utf-8", errors="replace")[:200]
+        finally:
+            exc.close()
+        raise RuntimeError(f"Apify HTTP {exc.code}: {_scrub(body)}") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"Lỗi kết nối Apify: {_scrub(str(exc))}") from None
+    if len(raw_bytes) > _APIFY_MAX_RESPONSE_BYTES:
+        raise RuntimeError("Phản hồi Apify vượt quá giới hạn kích thước an toàn (20 MB).")
+    try:
+        data = json.loads(raw_bytes.decode("utf-8", errors="replace"))
+    except (json.JSONDecodeError, ValueError):
+        raise RuntimeError("Phản hồi Apify không phải JSON hợp lệ.") from None
     if not isinstance(data, list):
         return []
     out: list[dict[str, Any]] = []
     for it in data:
         if not isinstance(it, dict):
             continue
-        txt = str(it.get("text") or "").strip()
+        raw_text = it.get("text")
+        if not isinstance(raw_text, str):
+            continue
+        txt = raw_text.strip()
         if not txt:
             continue
+        raw_react = it.get("likes") if it.get("likes") not in (None, "") else it.get("reactions")
+        raw_time = it.get("time")
+        created = str(raw_time) if isinstance(raw_time, (str, int, float)) and not isinstance(raw_time, bool) else ""
         out.append({
             "text": txt,
-            "reactions": int(it.get("likes") or it.get("reactions") or 0),
-            "comments": int(it.get("comments") or 0),
-            "shares": int(it.get("shares") or 0),
+            "reactions": _safe_nonneg_int(raw_react),
+            "comments": _safe_nonneg_int(it.get("comments")),
+            "shares": _safe_nonneg_int(it.get("shares")),
             "has_image": bool(it.get("media")),
-            "created_at": str(it.get("time") or ""),
+            "created_at": created,
         })
     return out
 
@@ -1088,17 +1234,26 @@ def spy_analyze_records(
 
     # Phân tầng tương tác TOP 20% vs BOTTOM 50% (nếu tập bài có số liệu tương tác)
     scored_rows: list[dict[str, Any]] = []
+    seen_spy: set[str] = set()
     for rec in records:
         if not isinstance(rec, dict):
             continue
-        txt = str(rec.get("text") or rec.get("content") or rec.get("body") or "").strip()
+        raw_txt = _record_raw_text(rec)
+        if raw_txt is None:
+            continue
+        txt = unicodedata.normalize("NFC", raw_txt).replace("\r\n", "\n").replace("\r", "\n").strip()
+        if not txt:
+            continue
+        dedup_key = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+        if dedup_key in seen_spy:
+            continue
+        seen_spy.add(dedup_key)
+        if sanitize_fn is not None:
+            txt, _ = sanitize_fn(txt)
         ws = WORD_RE.findall(txt)
         if len(ws) < 4:
             continue
-        r = int(rec.get("reactions") or rec.get("likes") or 0)
-        c = int(rec.get("comments") or 0)
-        s = int(rec.get("shares") or 0)
-        eng = float(rec.get("engagement") or (r + c * 2 + s * 3))
+        r, c, s, eng = _record_engagement(rec)
         if eng > 0:
             lines = [ln for ln in txt.splitlines() if ln.strip()]
             scored_rows.append({

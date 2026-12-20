@@ -678,6 +678,250 @@ class TestV6Features(unittest.TestCase):
         self.assertFalse(aud2["passed"])
         self.assertTrue(any("Fake colloquial" in g for g in aud2["global_flags"]))
 
+    def test_22_persona_and_tells_atomic_private_writes_and_no_corrupt_wipe(self) -> None:
+        import stat
+        from unittest import mock
+
+        _, fpath = persona_mod.save_persona({"slug": "priv-user", "display_name": "Riêng tư"})
+        self.assertEqual(stat.S_IMODE(fpath.parent.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE(fpath.stat().st_mode), 0o600)
+        before = fpath.read_text(encoding="utf-8")
+        with mock.patch("os.replace", side_effect=OSError("fail-replace")):
+            with self.assertRaises(OSError):
+                persona_mod.save_persona({"slug": "priv-user", "display_name": "Bị lỗi"})
+        self.assertEqual(fpath.read_text(encoding="utf-8"), before)
+        self.assertEqual([p.name for p in fpath.parent.iterdir()], ["priv-user.json"])
+
+        # Symlink inside personas/ is rejected on save & load
+        sym = fpath.parent / "alias.json"
+        sym.symlink_to(fpath)
+        with self.assertRaises(ValueError):
+            persona_mod.load_persona("alias")
+        with self.assertRaises(ValueError):
+            persona_mod.save_persona({"slug": "alias"})
+
+        # custom_tells.json created with 0o600 and atomic write
+        persona_mod.add_custom_tell(pattern="mẫu thử an toàn", label="Safe")
+        tpath = persona_mod.get_custom_tells_path()
+        self.assertEqual(stat.S_IMODE(tpath.stat().st_mode), 0o600)
+
+        # Corrupted custom_tells.json must NOT be silently wiped by add/remove
+        corrupt_payload = "{truncated json"
+        tpath.write_text(corrupt_payload, encoding="utf-8")
+        self.assertEqual(persona_mod.load_custom_tells(), [])
+        with self.assertRaises(ValueError) as ctx:
+            persona_mod.add_custom_tell(pattern="mẫu mới", label="New")
+        self.assertNotIn(self._tmpdir.name, str(ctx.exception))
+        self.assertEqual(tpath.read_text(encoding="utf-8"), corrupt_payload)
+        with self.assertRaises(ValueError):
+            persona_mod.remove_custom_tell("TELL_001")
+
+    def test_23_apify_fetch_hides_token_and_handles_errors_safely(self) -> None:
+        import urllib.error
+        from unittest import mock
+
+        secret_tok = "apify_tok_" + "s" * 20
+        captured: dict[str, object] = {}
+
+        class _FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                self.close()
+                return False
+
+        def fake_urlopen(req, timeout=0):
+            captured["url"] = req.full_url
+            captured["auth"] = req.get_header("Authorization")
+            return _FakeResp(
+                json.dumps([
+                    {"text": "bài mẫu hợp lệ nha", "likes": "1.2K", "comments": {"total": 3}, "shares": -5, "media": [1]},
+                    {"text": ["not-a-str"], "likes": 10},
+                    {"text": "bài hai ổn định", "reactions": 12.9, "comments": True, "shares": "4"},
+                    "skip-me",
+                ]).encode("utf-8")
+            )
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            items = persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+        self.assertNotIn(secret_tok, str(captured["url"]))
+        self.assertNotIn("token=", str(captured["url"]))
+        self.assertEqual(captured["auth"], f"Bearer {secret_tok}")
+        self.assertEqual(len(items), 2)
+        self.assertEqual((items[0]["reactions"], items[0]["comments"], items[0]["shares"]), (0, 0, 0))
+        self.assertEqual((items[1]["reactions"], items[1]["comments"], items[1]["shares"]), (12, 0, 4))
+
+        # HTTPError echoing token must scrub token and NOT chain original exception
+        http_err = urllib.error.HTTPError(
+            f"https://api.apify.com/v2?token={secret_tok}",
+            401,
+            "Unauthorized",
+            {},  # type: ignore[arg-type]
+            io.BytesIO(f"bad token {secret_tok}".encode("utf-8")),
+        )
+        with mock.patch("urllib.request.urlopen", side_effect=http_err):
+            with self.assertRaises(RuntimeError) as ctx_h:
+                persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+        self.assertNotIn(secret_tok, str(ctx_h.exception))
+        self.assertIsNone(ctx_h.exception.__cause__)
+
+        # URLError and invalid JSON raise RuntimeError without leaking token
+        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError(f"boom {secret_tok}")):
+            with self.assertRaises(RuntimeError) as ctx_u:
+                persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+        self.assertNotIn(secret_tok, str(ctx_u.exception))
+        self.assertIsNone(ctx_u.exception.__cause__)
+
+        with mock.patch("urllib.request.urlopen", return_value=_FakeResp(b"<html>not json</html>")):
+            with self.assertRaises(RuntimeError):
+                persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+
+        # Reject header injection in token and invalid URL schemes
+        with self.assertRaises(ValueError):
+            persona_mod.fetch_public_apify_facebook("https://example.com/p", apify_token="abc\r\nX-Evil: 1")
+        for bad_url in ("", "file:///etc/passwd", "javascript:alert(1)", "not-a-url"):
+            with self.assertRaises(ValueError, msg=bad_url):
+                persona_mod.fetch_public_apify_facebook(bad_url, apify_token=secret_tok)
+
+    def test_24_persona_load_normalize_clone_and_spy_hardening(self) -> None:
+        # load_persona missing slug must not leak UNSLOP_HOME path
+        with self.assertRaises(FileNotFoundError) as ctx_miss:
+            persona_mod.load_persona("khong-ton-tai")
+        self.assertNotIn(self._tmpdir.name, str(ctx_miss.exception))
+
+        # load_persona rejects corrupt JSON, bad UTF-8, and non-dict JSON cleanly with ValueError
+        pdir = persona_mod.get_personas_dir()
+        pdir.mkdir(parents=True, exist_ok=True)
+        (pdir / "broken.json").write_text("{oops", encoding="utf-8")
+        (pdir / "badutf8.json").write_bytes(b"\xff\xfe")
+        (pdir / "arr.json").write_text('["not-a-dict"]', encoding="utf-8")
+        for slug in ("broken", "badutf8", "arr"):
+            with self.assertRaises(ValueError, msg=slug) as ctx_b:
+                persona_mod.load_persona(slug)
+            self.assertNotIn(self._tmpdir.name, str(ctx_b.exception))
+
+        # Directory ending in .json is not opened as a file
+        dir_json = pathlib.Path(self._tmpdir.name) / "folder.json"
+        dir_json.mkdir()
+        with self.assertRaises(ValueError):
+            persona_mod.load_persona(str(dir_json))
+
+        # normalize_persona tolerates corrupted field types and clamps NaN/Inf to finite JSON
+        with self.assertRaises(ValueError):
+            persona_mod.normalize_persona(["not-a-dict"])  # type: ignore[arg-type]
+        norm = persona_mod.normalize_persona({
+            "slug": "clean-me",
+            "story_proof_bank": 123,
+            "voice_metrics": {"avg_sentence_words": float("nan"), "max_para_words": "bad", "min_cv_cadence": float("inf")},
+            "emoji_budget": None,
+            "stylometry_blueprint": "not-a-dict",
+            "calibration_history": 999,
+        })
+        json.dumps(norm, allow_nan=False)
+        self.assertEqual(norm["emoji_budget"], 1)
+        self.assertEqual(norm["voice_metrics"]["avg_sentence_words"], 15.0)
+        self.assertEqual(norm["voice_metrics"]["max_para_words"], 45)
+        self.assertEqual(norm["story_proof_bank"], [])
+        self.assertEqual(norm["stylometry_blueprint"], {})
+        self.assertEqual(norm["calibration_history"], [])
+
+        # clone_persona_from_records: anonymized=False when sanitize_fn is None, deduplicates,
+        # ignores non-string text / bad engagement, and filters secret-like ALL-CAPS tokens
+        fake_aws = "AKIA" + "IOSFODNN7EXAMPLE"
+        dup_text = f"Sáng nay tui kiểm tra KPI và {fake_aws} cho 10 đơn hàng nha."
+        recs = [
+            {"text": dup_text, "reactions": "bad", "comments": {"x": 1}, "shares": float("nan")},
+            {"text": dup_text, "reactions": 500},  # duplicate
+            {"text": ["not", "a", "string", "here"], "reactions": 999},
+            {"text": "Chiều nay tui đóng 12 đơn hàng gửi khách Cần Thơ gọn ơ nha.", "engagement": float("inf")},
+        ]
+        cloned_raw = persona_mod.clone_persona_from_records(recs, slug="no-san")
+        self.assertFalse(cloned_raw["privacy"]["anonymized"])
+        self.assertEqual(cloned_raw["stylometry_blueprint"]["sample_count"], 2)
+        self.assertEqual(cloned_raw["stylometry_blueprint"]["duplicates_skipped"], 1)
+        caps = cloned_raw["stylometry_blueprint"]["casing_profile"]["top_emphasis_words"]
+        self.assertIn("KPI", caps)
+        self.assertNotIn(fake_aws, caps)
+        json.dumps(cloned_raw, allow_nan=False)
+
+        # spy_analyze_records deduplicates & produces finite JSON with corrupted engagement
+        spy_rows = [
+            {"text": f"Bài phân tích thực tế số {i} giúp đội giảm 30 phút mỗi ngày.", "reactions": 100 * (i + 1)}
+            for i in range(6)
+        ] + [
+            {"text": "Bài phân tích thực tế số 0 giúp đội giảm 30 phút mỗi ngày.", "reactions": 99999},
+            {"text": "Bài có tương tác vô cực để thử lỗi JSON.", "engagement": "Infinity", "likes": "abc"},
+        ]
+        spy_res = persona_mod.spy_analyze_records(spy_rows, slug="spy-clean", sanitize_fn=core.sanitize_for_learning)
+        self.assertTrue(spy_res["privacy"]["anonymized"])
+        self.assertEqual(spy_res["stylometry_blueprint"]["sample_count"], 7)
+        self.assertEqual(spy_res["viral_stratification"]["sample_with_engagement"], 6)
+        json.dumps(spy_res, allow_nan=False)
+
+    def test_25_research_bundle_redacts_topic_think_and_avoids_dup_slide(self) -> None:
+        tok_proj = "sk-proj-" + "a" * 24
+        tok_gh = "github_pat_" + "b" * 24
+        tok_apify = "apify_api_" + "c" * 24
+        tok_aws = "AKIA" + "IOSFODNN7EXAMPLE"
+        ok_gate = {
+            "passed": True,
+            "verdict": "PASS",
+            "slop_score": 0,
+            "humanity_score": 100,
+            "genre": "english",
+            "report": {"findings": []},
+        }
+
+        # 1. Secret only in topic (or on genre like 'english' where RED3_SECRET_LEAK is skipped) must be redacted and block export_ready
+        b_topic = research_mod.build_content_bundle(
+            "Clean three-paragraph post.\n\nSecond point with 15 minutes saved.\n\nFinal takeaway line.",
+            gate_result=ok_gate,
+            visual_gate_fn=lambda _: {"passed": True, "slop_score": 0, "verdict": "PASS"},
+            topic=f"Release note {tok_proj} <think>secret thought",
+            dialect="SOUTH ",
+        )
+        self.assertFalse(b_topic["export_ready"])
+        self.assertNotIn(tok_proj, b_topic["topic"])
+        self.assertNotIn("secret thought", b_topic["topic"])
+        self.assertNotIn(tok_proj, b_topic["visualize_image_brief"]["image_prompt_en"])
+        self.assertEqual(b_topic["dialect"], "south")
+
+        # 2. Unclosed <think> and extended secret formats inside text are stripped and block export_ready
+        b_text = research_mod.build_content_bundle(
+            f"Summary uses {tok_gh}, {tok_apify}, {tok_aws}.\n<think>unclosed internal chain of thought",
+            gate_result=ok_gate,
+            visual_gate_fn=lambda _: {"passed": True, "slop_score": 0, "verdict": "PASS"},
+        )
+        self.assertFalse(b_text["export_ready"])
+        for leak in (tok_gh, tok_apify, tok_aws, "unclosed internal"):
+            self.assertNotIn(leak, b_text["source_text"])
+            self.assertNotIn(leak, json.dumps(b_text, ensure_ascii=False))
+
+        # 3. 3-paragraph post must NOT duplicate the final paragraph as both 'point' and 'closing' slide
+        roles = [s["role"] for s in b_topic["visual_slides"]]
+        self.assertEqual(roles, ["cover", "point", "closing"])
+        headlines = [s["headline"] for s in b_topic["visual_slides"]]
+        self.assertEqual(len(headlines), len(set(headlines)))
+
+        # 4. generate_hook_angles & build_viral_research_brief accept bare string (not split into chars),
+        # normalize dialect, tolerate non-dict persona, and redact secrets from queries/signals
+        hooks = research_mod.generate_hook_angles(f"Chủ đề {tok_proj}", facts="12 đơn mỗi ngày", dialect="North ")
+        self.assertEqual(hooks["dialect"], "north")
+        self.assertIn("12 đơn mỗi ngày", hooks["angles"][1]["skeleton"])
+        self.assertNotIn(tok_proj, json.dumps(hooks, ensure_ascii=False))
+
+        brief = research_mod.build_viral_research_brief(
+            f"Tối ưu {tok_gh}",
+            market_signals=f"Phí tăng 3% kèm {tok_apify}",  # type: ignore[arg-type]
+            dialect="unknown-dialect",
+            persona="not-a-dict",  # type: ignore[arg-type]
+        )
+        self.assertEqual(brief["dialect"], "neutral")
+        self.assertEqual(len(brief["market_research_gate"]["captured_signals"]), 1)
+        self.assertNotIn(tok_gh, json.dumps(brief, ensure_ascii=False))
+        self.assertNotIn(tok_apify, json.dumps(brief, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     unittest.main()

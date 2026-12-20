@@ -849,6 +849,7 @@
       ]
     },
     {
+<<<<<<< HEAD
       "id": "script-chi-dan-canh-khong-dinh-g4",
       "mode": "Chấm",
       "genre": "script",
@@ -972,6 +973,172 @@
       "input": "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp. Chúc bạn một ngày làm việc tràn đầy năng lượng!\n\nChúng tôi tự hào là đơn vị hàng đầu cung cấp dịch vụ in ấn. Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
       "expect": [
         "Bắt câu mở/kết cold email dịch máy kiểu AI ('hy vọng email này tìm đến bạn', 'tràn đầy năng lượng', 'tự hào là đơn vị hàng đầu', 'nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ')"
+=======
+      "id": "g4-opener-ai-native-reveal",
+      "mode": "Chấm",
+      "genre": "social",
+      "min_score": 10,
+      "expect_rules": ["G4-REVEAL", "G4-ABSTRACT-OPENER"],
+      "input": "Chuyển đổi doanh nghiệp sang AI Native, có một chuyện khó hơn chuyện chọn công nghệ: Làm sao để mọi người thay đổi cách làm việc mỗi ngày.",
+      "expect": [
+        "Bắt khung mở màn úp mở G4-REVEAL và mở bài trừu tượng không mốc cụ thể G4-ABSTRACT-OPENER",
+        "Không còn trả SlopScore 0/100 cho câu mở bài tư vấn AI Native"
+      ]
+    },
+    {
+      "id": "g4-opener-spa-sector-scene",
+      "mode": "Chấm",
+      "genre": "social",
+      "min_score": 10,
+      "expect_rules": ["G4-SECTOR-OPENER", "G4-SCENE-CLICHE"],
+      "input": "Với tiệm spa và dịch vụ làm đẹp, cảnh khách hẹn cuối tuần rồi sát giờ không ghé rất dễ làm trống ca thợ lẫn lỡ doanh thu.",
+      "expect": [
+        "Bắt mở bài khuôn ngành hàng G4-SECTOR-OPENER và dựng cảnh sáo G4-SCENE-CLICHE",
+        "Không còn trả SlopScore 0/100 cho câu mở bài spa chung chung"
+      ]
+    },
+    {
+      "id": "g4-slop-reveal-su-that-la",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-REVEAL"],
+      "input": "Sự thật là nhiều cuộc họp kéo dài vì chưa ai ghi sẵn danh sách việc cần chốt trước khi vào phòng.",
+      "expect": [
+        "Bắt vế dẫn úp mở 'Sự thật là' (G4-REVEAL)"
+      ]
+    },
+    {
+      "id": "g4-slop-sector-opener-xuong-moc",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-SECTOR-OPENER"],
+      "input": "Với các chủ xưởng mộc nhỏ, đơn gấp sát lễ thường làm quá tải thợ cũng như trễ lịch giao.",
+      "expect": [
+        "Bắt mở bài khuôn ngành hàng 'Với các chủ ... thường ... cũng như' (G4-SECTOR-OPENER)"
+      ]
+    },
+    {
+      "id": "g4-slop-not-x-but-y",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-NOT-X-BUT-Y"],
+      "input": "Giữ quán sống lâu không phải là giảm giá liên tục mà là nấu đều tay mỗi ngày. Làm đều tay không chỉ đỡ mất khách cũ mà còn nhẹ công giới thiệu.",
+      "expect": [
+        "Bắt lặp khung đối lập 'không phải ... mà là' và 'không chỉ ... mà còn' (G4-NOT-X-BUT-Y)"
+      ]
+    },
+    {
+      "id": "g4-slop-triad-repeat",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-TRIAD"],
+      "input": "Bảng việc rõ giúp nhóm nắm chắc đầu mối, giảm bớt sai sót, rút ngắn chờ đợi.\n\nNhờ vậy cả tuần dễ theo dõi tiến độ, đối chiếu chi phí, chốt lại lịch mới.",
+      "expect": [
+        "Bắt lặp khuôn liệt kê 3 cụm song song cuối câu từ 2 lần trở lên (G4-TRIAD)"
+      ]
+    },
+    {
+      "id": "g4-slop-abstract-opener",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-ABSTRACT-OPENER"],
+      "input": "Hành trình giữ người mua quay lại luôn bắt đầu từ những điều chỉnh nhỏ trong cách hỏi thăm sau khi giao.",
+      "expect": [
+        "Bắt câu mở bài trừu tượng 'hành trình' không có mốc cụ thể (G4-ABSTRACT-OPENER)"
+      ]
+    },
+    {
+      "id": "g4-slop-scene-cliche",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-SCENE-CLICHE"],
+      "input": "Chắc hẳn ai cũng từng ngồi nhìn sổ hàng mà thở dài vì chẳng nhớ món nào còn, món nào hết.",
+      "expect": [
+        "Bắt câu mở bài sáo 'Chắc hẳn ai cũng' (G4-SCENE-CLICHE)"
+      ]
+    },
+    {
+      "id": "g4-slop-no-anchor-long",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4-NO-ANCHOR"],
+      "input": "Làm chung lâu ngày ai cũng muốn mọi người hiểu ý nhau hơn để công việc bớt nặng đầu.\n\nThế nhưng khi việc dồn nhiều, mỗi người lại giữ một kiểu ghi chú riêng nên rất khó nhìn chung một hướng.\n\nMuốn bớt rối thì cả nhóm nên ngồi lại thống nhất cách báo tiến độ ngắn gọn, tránh để việc nhỏ trôi sang hôm sau rồi mới hỏi nhau.",
+      "expect": [
+        "Bắt bài dài trên 60 từ có anchor_density dưới 1.5 (G4-NO-ANCHOR)"
+      ]
+    },
+    {
+      "id": "g4-sach-abstract-co-moc-cu-the",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Bài học đắt nhất tháng 11 của mình tốn đúng 2,4 triệu tiền in lại 300 hộp giấy vì duyệt nhầm mã màu lúc 22h15.",
+      "expect": [
+        "Có danh từ 'bài học' nhưng đi kèm mốc cụ thể nên không bị G4-ABSTRACT-OPENER"
+      ]
+    },
+    {
+      "id": "g4-sach-quan-bun-quan-3-dai",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Sáng nay 7h10 mình ghé quán cô Hoa ở đường Lê Văn Sỹ ăn tô bún bò giá 48 nghìn.\n\nCô vừa múc nước lèo vừa cười bảo \"hôm nay xương ngọt hơn hôm qua\". Ngồi chừng 20 phút đã thấy 14 lượt khách ra vào.\n\nĂn xong mình chạy thẳng về kho ở quận 3 để kịp nhận 60 kiện hàng giao lúc 8h30.",
+      "expect": [
+        "Bài trên 60 từ giàu mốc cụ thể (giờ, tên riêng, giá, lời thoại, địa điểm) không dính G4"
+      ]
+    },
+    {
+      "id": "g4-sach-voi-tiem-ke-viec-that",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Với tiệm bánh nhỏ của mình ở Tân Bình, sáng thứ Bảy vừa rồi mở cửa lúc 6h30 đã bán hết 45 ổ pate trước 8h.",
+      "expect": [
+        "Mở bằng 'Với tiệm' nhưng kể sự việc thật, không có khung 'rất dễ/thường/hay ... lẫn/và'"
+      ]
+    },
+    {
+      "id": "g4-sach-khong-phai-mot-lan-cuoi-bai",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Sáng nay 8h mình giao 18 đơn hoa ở Thủ Đức.\n\nChuyến đầu mưa lớn nên tới trễ 12 phút so với giờ hẹn.\n\nMay mà chị Lan vẫn vui vẻ ký nhận và trả đủ 1,6 triệu.\n\nMình thấy giữ khách không phải là việc quá xa vời mà là gọi báo trước khi trễ.",
+      "expect": [
+        "Chỉ dùng 'không phải ... mà là' đúng 1 lần ở câu 4 nên không dính G4-NOT-X-BUT-Y"
+      ]
+    },
+    {
+      "id": "g4-sach-liet-ke-mot-lan-thoi",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Lúc 20h15 tối qua, mình cùng Nam sắp xếp kệ kho ở Bình Thạnh để dễ kiểm hàng, tránh ẩm mốc, đỡ thất lạc.\n\nLàm xong lúc 21h40, đếm thừa ra đúng 11 cuộn băng keo bị đẩy sâu trong góc từ tháng 9/2026.",
+      "expect": [
+        "Chỉ liệt kê 3 cụm đúng 1 câu nên không dính G4-TRIAD"
+      ]
+    },
+    {
+      "id": "g4-sach-hinh-anh-quen-giua-bai",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G4-REVEAL", "G4-SECTOR-OPENER", "G4-NOT-X-BUT-Y", "G4-TRIAD", "G4-ABSTRACT-OPENER", "G4-SCENE-CLICHE", "G4-NO-ANCHOR"],
+      "input": "Lúc 17h45 chiều nay mình đi ngang bến xe Miền Đông thấy mưa tạt ướt cả hàng ghế ngoài sân.\n\nHai bác bảo vệ kéo bạt che giúp khách lên chuyến đi Vũng Tàu lúc 18h.\n\nĐó là hình ảnh quen thuộc mỗi mùa mưa ở góc đường này.",
+      "expect": [
+        "'hình ảnh quen thuộc' nằm ở câu 3, không phải câu mở bài, nên không dính G4-SCENE-CLICHE"
+>>>>>>> origin/hands/20261217T012920Z-0c625c
       ]
     }
   ]

@@ -151,6 +151,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G4_TWO_SIDED_SAFETY_HEDGING": ("phản đối", "vẫn cần thiết", "vẫn quan trọng", "đồng nghĩa", "có thể", "một thước"),
     "G4_BLOAT_NOMINALIZATION": ("bằng việc", "cơ hội", "trò chuyện"),
     "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
+    "G4_REVEAL": ("có một ", "điều đáng sợ", "điều quan trọng", "điều thú vị", "sự thật là", "bí mật nằm ở"),
 }
 
 
@@ -215,6 +216,184 @@ def _has_concrete_anchor(text: str) -> bool:
         or QUOTE_RE.search(text)
         or VI_CONCRETE_RE.search(text)
     )
+
+
+ANCHOR_PRICE_NUM_RE = re.compile(
+    r"(?<!\w)[$€£¥₫]\s*\d+(?:[.,]\d+)?(?:\s*[kKmMbB])?(?!\w)"
+    r"|\b\d+(?:[.,]\d+)?(?:tr\d*|k\d*|triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ)\b"
+    r"|\b\d+(?:[.,]\d+)?%?(?!\w)",
+    FLAGS_IU,
+)
+ANCHOR_TIME_EXTRA_RE = re.compile(
+    r"\b(?:thứ\s+(?:hai|ba|tư|năm|sáu|bảy|[2-7])"
+    r"|hôm\s+kia|hôm\s+trước|bữa\s+trước|bữa\s+rồi|năm\s+ngoái|tháng\s+trước"
+    r"|hồi\s+(?:sáng|trưa|chiều|tối|nãy)|lúc\s+nãy|sáng\s+mai|chiều\s+mai|tối\s+mai)\b",
+    FLAGS_IU,
+)
+ANCHOR_FIRST_PERSON_PAST_RE = re.compile(
+    r"\b(?:tôi|mình|em|anh(?!\s+chị\b)|(?<!anh\s)chị|tui|tụi\s+mình|tụi\s+tui|bọn\s+mình|nhóm\s+mình|đội\s+mình|bên\s+mình)\s+"
+    r"(?:đã|vừa|mới(?!\s+là\b)|từng|hôm\s+qua|hôm\s+trước|hôm\s+kia|sáng\s+nay|trưa\s+nay|chiều\s+nay"
+    r"|tối\s+qua|đêm\s+qua|tuần\s+trước|tuần\s+rồi|tháng\s+trước|tháng\s+rồi|năm\s+ngoái"
+    r"|bữa\s+trước|bữa\s+rồi|hồi\s+(?:sáng|trưa|chiều|tối|nãy)|lúc\s+nãy)\b",
+    FLAGS_IU,
+)
+ANCHOR_PLACE_RE = re.compile(
+    rf"\b(?:tỉnh|thành\s+phố|TP\.?|tp\.?|quận|phường|xã|đường|phố|chợ|bến\s+xe|sân\s+bay|bệnh\s+viện|trường|cầu|ngã\s+tư|khu\s+công\s+nghiệp|KCN|kcn|chung\s+cư|tòa\s+nhà|công\s+viên|chùa|hồ|sông|quán|tiệm)\s+"
+    rf"(?!Tết\b)[{_VI_UPPER}][{_VI_LOWER}]+(?:\s+[{_VI_UPPER}][{_VI_LOWER}]+)*"
+    r"|\b(?:TP\.?\s*HCM|TPHCM|Sài\s+Gòn|Hà\s+Nội|Đà\s+Nẵng|Cần\s+Thơ|Hải\s+Phòng|Nha\s+Trang|Đà\s+Lạt|Vũng\s+Tàu"
+    r"|Bình\s+Dương|Đồng\s+Nai|Thủ\s+Đức|Bình\s+Thạnh|Tân\s+Bình|Gò\s+Vấp|Bình\s+Tân|Bình\s+Chánh|Phú\s+Nhuận"
+    r"|Cầu\s+Giấy|Đống\s+Đa|Hoàn\s+Kiếm|Hai\s+Bà\s+Trưng|Ba\s+Đình|Thanh\s+Xuân)\b",
+    FLAGS_U,
+)
+_ANCHOR_TOKEN_RE = re.compile(r"[^\W_]+", FLAGS_U)
+_ANCHOR_CLAUSE_BREAK_CHARS = frozenset(".!?…:;—–([{\"“'‘/•*\n")
+_ANCHOR_GENERIC_ACRONYMS = frozenset({
+    "AI", "ML", "DL", "IT", "HR", "PR", "UX", "UI", "BI", "QA", "QC", "AR", "VR", "XR", "EV", "OS", "IO",
+})
+_ANCHOR_LANG_NAMES = frozenset({"Việt", "Anh", "Pháp", "Đức", "Nga", "Trung", "Nhật", "Hàn"})
+
+G4_SECTOR_OPENER_RE = re.compile(
+    r"^\s*với\s+(?:các\s+|những\s+)?(?:tiệm|chủ|doanh\s+nghiệp|shop|người|anh\s+chị)\b"
+    r"[^\n]{1,220}?\b(?:rất\s+dễ|thường|hay)\b"
+    r"[^\n]{1,120}?\b(?:lẫn|và|cũng\s+như)\b",
+    FLAGS_IU,
+)
+G4_NOT_X_BUT_Y_RE = re.compile(
+    r"\b(?:không\s+phải\s+(?:là\s+)?[^\s.!?\n,][^.!?\n]{0,64}?,?\s+mà\s+(?:là\s+)?\w+"
+    r"|không\s+chỉ\s+[^\s.!?\n,][^.!?\n]{0,79}?\s+mà\s+còn\b)",
+    FLAGS_IU,
+)
+G4_ABSTRACT_NOUN_RE = re.compile(
+    r"\b(?:chuyển\s+đổi|giải\s+pháp|hành\s+trình|giá\s+trị|tối\s+ưu|hiệu\s+quả|trải\s+nghiệm|câu\s+chuyện|bài\s+học|tư\s+duy)\b",
+    FLAGS_IU,
+)
+G4_SCENE_CLICHE_RE = re.compile(
+    r"\b(?:cảnh\s+khách|hình\s+ảnh\s+quen\s+thuộc|chắc\s+hẳn\s+ai\s+cũng|bạn\s+có\s+bao\s+giờ)\b",
+    FLAGS_IU,
+)
+_G4_TRIAD_CONJ_LEAD_RE = re.compile(r"^(?:và|hay|hoặc|lẫn|cũng\s+như)\s+", FLAGS_IU)
+_G4_TRIAD_TAIL_CONJ_RE = re.compile(r"\s+(?:và|hay|hoặc|lẫn)\s+", FLAGS_IU)
+_G4_TRIAD_CONJ_STARTS = frozenset({
+    "rồi", "nhưng", "nhưng mà", "nên", "cho nên", "vì", "bởi", "bởi vì", "do", "mà", "thì",
+    "nếu", "khi", "còn", "tuy", "dù", "từ", "đến", "tới", "bằng", "nhờ", "để", "nói chung",
+    "nhất là", "đặc biệt", "thậm chí", "chứ", "xong", "tức là", "nghĩa là", "vậy", "thế là",
+    "sau đó", "trước đó", "cũng", "lại", "hoặc", "hay", "và", "đều",
+})
+_G4_TRIAD_LEAD_EXCLUDES = frozenset({
+    "thứ nhất", "thứ hai", "thứ ba", "đầu tiên", "ngoài ra", "bên cạnh đó", "tuy nhiên",
+    "do đó", "vì vậy", "tóm lại", "hôm qua", "hôm nay", "sáng nay", "trưa nay", "chiều nay",
+    "tối qua", "tuần trước", "tuần rồi", "tháng trước", "tháng rồi", "thực ra", "thật ra",
+    "nói chung", "cụ thể", "ví dụ", "chẳng hạn", "cuối cùng", "sau đó", "trước hết",
+    "hơn nữa", "mặt khác", "theo đó", "nhìn chung",
+})
+
+
+_ANCHOR_GENERIC_WEEK_PREFIX_RE = re.compile(r"\b(?:cuối|đầu|giữa|hết|mỗi|cả)\s+$", FLAGS_IU)
+
+
+def _find_concrete_anchors(text: str) -> list[tuple[int, int, str]]:
+    """Trả về danh sách span (start, end, kind) không chồng lấp của các mốc cụ thể trong `text`."""
+    raw: list[tuple[int, int, str]] = []
+    for rx, kind in (
+        (NUMBER_UNIT_RE, "number_unit"),
+        (TIME_DATE_RE, "time_date"),
+        (VI_CONCRETE_RE, "vi_concrete"),
+        (ANCHOR_PRICE_NUM_RE, "number_price"),
+        (ANCHOR_TIME_EXTRA_RE, "time_extra"),
+        (QUOTE_RE, "quote"),
+        (ANCHOR_FIRST_PERSON_PAST_RE, "first_person_past"),
+        (ANCHOR_PLACE_RE, "place"),
+    ):
+        for m in rx.finditer(text):
+            if kind == "vi_concrete" and m.group(0).lower() in {"tuần rồi", "tháng rồi"}:
+                if _ANCHOR_GENERIC_WEEK_PREFIX_RE.search(text[max(0, m.start() - 10):m.start()]):
+                    continue
+            raw.append((m.start(), m.end(), kind))
+
+    # Tên riêng: từ viết hoa kiểu Title Case không đứng đầu câu/mệnh đề (bỏ qua dòng tiêu đề/ALL CAPS/Title Case)
+    line_offset = 0
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if stripped and not stripped.startswith("#"):
+            tokens = list(_ANCHOR_TOKEN_RE.finditer(line))
+            alpha_tokens = [t.group(0) for t in tokens if any(ch.isalpha() for ch in t.group(0))]
+            upper_start = sum(1 for w in alpha_tokens if w[0].isupper())
+            is_title_or_caps_line = len(alpha_tokens) >= 3 and (upper_start / len(alpha_tokens)) >= 0.7
+            if not is_title_or_caps_line:
+                run_start = -1
+                run_end = -1
+                run_words: list[str] = []
+                run_prev_tok = ""
+                prev_tok = ""
+                prev_end = 0
+
+                def _flush_run() -> None:
+                    nonlocal run_start, run_end, run_words, run_prev_tok
+                    if run_words:
+                        is_lang_word = (
+                            len(run_words) == 1
+                            and run_prev_tok.lower() in {"tiếng", "chữ"}
+                            and run_words[0] in _ANCHOR_LANG_NAMES
+                        )
+                        if not is_lang_word:
+                            raw.append((line_offset + run_start, line_offset + run_end, "proper_name"))
+                    run_start = -1
+                    run_end = -1
+                    run_words = []
+                    run_prev_tok = ""
+
+                for idx, tm in enumerate(tokens):
+                    tok = tm.group(0)
+                    sep = line[prev_end:tm.start()]
+                    is_decimal_dot = sep == "." and prev_tok.isdigit() and tok.isdigit()
+                    at_start = (idx == 0) or (
+                        (not is_decimal_dot) and any(ch in _ANCHOR_CLAUSE_BREAK_CHARS for ch in sep)
+                    )
+                    if at_start and sep in {".", ". "} and prev_tok.upper() == "TP":
+                        at_start = False
+                    is_title = len(tok) >= 2 and tok[0].isupper() and any(ch.islower() for ch in tok[1:])
+                    after_generic_acronym = prev_tok in _ANCHOR_GENERIC_ACRONYMS and tok.isascii()
+                    if is_title and not at_start and not after_generic_acronym:
+                        can_extend = bool(run_words) and sep.strip() in {"", "-"}
+                        if can_extend:
+                            run_end = tm.end()
+                            run_words.append(tok)
+                        else:
+                            _flush_run()
+                            run_start = tm.start()
+                            run_end = tm.end()
+                            run_words = [tok]
+                            run_prev_tok = prev_tok
+                    else:
+                        _flush_run()
+                    prev_tok = tok
+                    prev_end = tm.end()
+                _flush_run()
+        line_offset += len(line)
+
+    raw.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+    kept: list[tuple[int, int, str]] = []
+    last_end = -1
+    for s, e, kind in raw:
+        if s < last_end:
+            continue
+        kept.append((s, e, kind))
+        last_end = e
+    return kept
+
+
+def compute_anchor_density(text: str, total_words: int | None = None) -> dict[str, Any]:
+    """Đo số mốc cụ thể và mật độ neo (anchor_density = số mốc trên 100 từ)."""
+    words_n = total_words if total_words is not None else len(WORD_RE.findall(text))
+    if words_n <= 0 or not text.strip():
+        return {"anchor_count": 0, "anchor_density": 0.0, "_raw_density": 0.0}
+    anchors = _find_concrete_anchors(text)
+    raw_density = (len(anchors) / float(words_n)) * 100.0
+    return {
+        "anchor_count": len(anchors),
+        "anchor_density": round(raw_density, 2),
+        "_raw_density": raw_density,
+    }
 
 
 def _opening_window(text: str, start: int) -> str:
@@ -602,6 +781,26 @@ def _is_exempt_span(text_low: str, start: int, end: int, admin_exempts: list[str
     return any(ex in window for ex in admin_exempts)
 
 
+def _effective_rule_weight(rule: dict[str, Any], genre: str) -> int | None:
+    """Trả về trọng số hiệu lực của luật cho `genre`, hoặc None nếu bị tắt bởi genre_overrides."""
+    overrides = rule.get("genre_overrides")
+    if isinstance(overrides, dict) and genre in overrides:
+        ov = overrides[genre]
+        w = int(ov["weight"]) if isinstance(ov, dict) else int(ov)
+        return w if w > 0 else None
+    return int(rule.get("weight", 5))
+
+
+def _matches_allowlist(matched: str, allowlist: set[str]) -> bool:
+    if not allowlist:
+        return False
+    ml = matched.lower()
+    return ml in allowlist or any(
+        len(p) >= 3 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml)
+        for p in allowlist
+    )
+
+
 def _get_rule_plan(rules_data: dict[str, Any], genre: str, lang: str) -> dict[str, Any]:
     key = (id(rules_data), genre, lang)
     cached = _RULE_PLAN_CACHE.get(key)
@@ -610,8 +809,12 @@ def _get_rule_plan(rules_data: dict[str, Any], genre: str, lang: str) -> dict[st
 
     indiv: list[tuple[dict[str, Any], re.Pattern[str], tuple[str, ...] | None]] = []
     for rule in rules_data.get("rules", []):
+        if rule.get("matcher"):
+            continue
         genres_only = rule.get("genres_only")
         if genres_only and genre not in genres_only:
+            continue
+        if _effective_rule_weight(rule, genre) is None:
             continue
         rlang = rule.get("lang", "any")
         if rlang != "any" and rlang != lang:
@@ -652,17 +855,16 @@ def _match_regex_rules(
 
     def _record(rule: dict[str, Any], m: re.Match[str]) -> None:
         rid = rule["id"]
-        if disabled and rid in disabled:
+        if disabled and (rid in disabled or rule.get("code") in disabled):
+            return
+        eff_weight = _effective_rule_weight(rule, genre)
+        if eff_weight is None:
             return
         matched = m.group(0).strip()
         if not matched:
             return
         if allowlist and rule.get("severity", "warn") != "error" and rule.get("dimension") != "artifacts":
-            ml = matched.lower()
-            if ml in allowlist or any(
-                len(p) >= 3 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml)
-                for p in allowlist
-            ):
+            if _matches_allowlist(matched, allowlist):
                 return
         if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
@@ -699,7 +901,7 @@ def _match_regex_rules(
             "code": rule.get("code", rid),
             "dimension": rule["dimension"],
             "severity": rule.get("severity", "warn"),
-            "weight": int(rule.get("weight", 5)),
+            "weight": eff_weight,
             "label": rule["label"],
             "snippet": matched[:100].replace("\n", " "),
             "line": line,
@@ -1204,6 +1406,196 @@ def _analyze_formatting(
     }
 
 
+def _extract_sentence_triad(sent_text: str) -> str | None:
+    """Phát hiện 3 cụm danh/động từ song song cùng cỡ độ dài ngăn bằng dấu phẩy ở cuối câu."""
+    cleaned = sent_text.strip().rstrip(".!?…\"'”’)]")
+    if "," not in cleaned:
+        return None
+    clause = re.split(r"[:;—–]", cleaned)[-1].strip()
+    parts = [p.strip() for p in re.split(r"\s*,\s*", clause) if p.strip()]
+    if len(parts) >= 3:
+        a_raw, b_raw, c_raw = parts[-3], parts[-2], _G4_TRIAD_CONJ_LEAD_RE.sub("", parts[-1]).strip()
+    elif len(parts) == 2:
+        conj_matches = list(_G4_TRIAD_TAIL_CONJ_RE.finditer(parts[1]))
+        if not conj_matches:
+            return None
+        last_m = conj_matches[-1]
+        a_raw = parts[0]
+        b_raw = parts[1][:last_m.start()].strip()
+        c_raw = parts[1][last_m.end():].strip()
+    else:
+        return None
+
+    for seg in (b_raw, c_raw):
+        if any(ch.isdigit() or ch in "\"“”()" for ch in seg):
+            return None
+    wa = WORD_RE.findall(a_raw)
+    wb = WORD_RE.findall(b_raw)
+    wc = WORD_RE.findall(c_raw)
+    if not (2 <= len(wb) <= 6 and 2 <= len(wc) <= 6):
+        return None
+    if abs(len(wb) - len(wc)) > 1:
+        return None
+    if len(wa) < max(2, min(len(wb), len(wc)) - 1):
+        return None
+    a_tail = wa[-max(len(wb), len(wc)):]
+    if any(any(ch.isdigit() for ch in w) for w in a_tail):
+        return None
+    if len(wa) <= 3 and " ".join(w.lower() for w in wa) in _G4_TRIAD_LEAD_EXCLUDES:
+        return None
+    if b_raw.lower() == c_raw.lower():
+        return None
+    for ws in (wb, wc):
+        w0 = ws[0].lower()
+        w01 = f"{w0} {ws[1].lower()}" if len(ws) >= 2 else w0
+        if w0 in _G4_TRIAD_CONJ_STARTS or w01 in _G4_TRIAD_CONJ_STARTS:
+            return None
+    return f"{' '.join(a_tail)}, {b_raw}, {c_raw}"
+
+
+def _analyze_g4_soft_slop(
+    text: str,
+    sentences: list[dict[str, Any]],
+    total_words: int,
+    rules_data: dict[str, Any],
+    genre: str,
+    lang: str,
+    allowlist: set[str],
+    disabled: set[str],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Chạy các luật cấu trúc Soft-AI Gen-4 (G4-*) đọc cấu hình từ rules/rules.json và tính anchor_density."""
+    ad = compute_anchor_density(text, total_words=total_words)
+    anchor_count = ad["anchor_count"]
+    anchor_density = ad["anchor_density"]
+    raw_density = ad["_raw_density"]
+    stats = {"anchor_count": anchor_count, "anchor_density": anchor_density}
+
+    active_by_matcher: dict[str, tuple[dict[str, Any], int]] = {}
+    for rule in rules_data.get("rules", []):
+        matcher = rule.get("matcher")
+        if not matcher or not str(matcher).startswith("g4_"):
+            continue
+        rid = rule["id"]
+        if disabled and (rid in disabled or rule.get("code") in disabled):
+            continue
+        genres_only = rule.get("genres_only")
+        if genres_only and genre not in genres_only:
+            continue
+        eff_w = _effective_rule_weight(rule, genre)
+        if eff_w is None:
+            continue
+        rlang = rule.get("lang", "any")
+        if rlang != "any" and rlang != lang:
+            continue
+        active_by_matcher[str(matcher)] = (rule, eff_w)
+
+    findings: list[dict[str, Any]] = []
+
+    def _emit(
+        rule: dict[str, Any],
+        eff_w: int,
+        *,
+        snippet: str,
+        line: int,
+        col: int,
+        label: str | None = None,
+    ) -> None:
+        if allowlist and rule.get("severity", "warn") != "error" and _matches_allowlist(snippet, allowlist):
+            return
+        findings.append({
+            "rule_id": rule["id"],
+            "code": rule.get("code", rule["id"]),
+            "dimension": rule["dimension"],
+            "severity": rule.get("severity", "warn"),
+            "weight": eff_w,
+            "label": label or rule["label"],
+            "snippet": snippet[:100].replace("\n", " "),
+            "line": max(1, line),
+            "col": max(1, col),
+            "suggestion": rule.get("suggestion", ""),
+        })
+
+    first_sent = sentences[0] if sentences else None
+
+    if first_sent and "g4_sector_opener" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_sector_opener"]
+        m = G4_SECTOR_OPENER_RE.search(first_sent["text"])
+        if m:
+            _emit(rule, eff_w, snippet=first_sent["text"], line=first_sent["line"], col=m.start() + 1)
+
+    if first_sent and "g4_scene_cliche" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_scene_cliche"]
+        m = G4_SCENE_CLICHE_RE.search(first_sent["text"])
+        if m:
+            _emit(rule, eff_w, snippet=m.group(0), line=first_sent["line"], col=m.start() + 1)
+
+    if first_sent and "g4_abstract_opener" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_abstract_opener"]
+        m = G4_ABSTRACT_NOUN_RE.search(first_sent["text"])
+        if m and not _find_concrete_anchors(first_sent["text"]):
+            _emit(
+                rule,
+                eff_w,
+                snippet=first_sent["text"],
+                line=first_sent["line"],
+                col=m.start() + 1,
+                label=f"Soft-AI Gen-4 — Câu mở bài trừu tượng không có mốc cụ thể (chứa '{m.group(0).lower()}')",
+            )
+
+    if sentences and "g4_not_x_but_y" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_not_x_but_y"]
+        all_hits: list[tuple[int, int, str]] = []
+        in_first_two = False
+        for idx, sent in enumerate(sentences):
+            for m in G4_NOT_X_BUT_Y_RE.finditer(sent["text"]):
+                all_hits.append((sent["line"], m.start() + 1, m.group(0).strip()))
+                if idx < 2:
+                    in_first_two = True
+        if len(all_hits) >= 2 or in_first_two:
+            h_line, h_col, h_snip = all_hits[0]
+            where = "ở 2 câu đầu" if in_first_two and len(all_hits) < 2 else f"{len(all_hits)} lần trong bài"
+            _emit(
+                rule,
+                eff_w,
+                snippet=h_snip,
+                line=h_line,
+                col=h_col,
+                label=f"Soft-AI Gen-4 — Khung đối lập 'không phải X mà Y' / 'không chỉ ... mà còn' ({where})",
+            )
+
+    if sentences and "g4_triad" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_triad"]
+        triads: list[tuple[int, int, str]] = []
+        for sent in sentences:
+            tri = _extract_sentence_triad(sent["text"])
+            if tri:
+                pos = sent["text"].rfind(",")
+                triads.append((sent["line"], max(1, pos), tri))
+        if len(triads) >= 2:
+            t_line, t_col, t_snip = triads[0]
+            _emit(
+                rule,
+                eff_w,
+                snippet=t_snip,
+                line=t_line,
+                col=t_col,
+                label=f"Soft-AI Gen-4 — Lặp khuôn liệt kê 3 cụm song song cuối câu ({len(triads)} câu)",
+            )
+
+    if "g4_no_anchor" in active_by_matcher and total_words > 60 and raw_density < 1.5:
+        rule, eff_w = active_by_matcher["g4_no_anchor"]
+        _emit(
+            rule,
+            eff_w,
+            snippet=f"{total_words} từ, {anchor_count} mốc cụ thể ({anchor_density:.2f}/100 từ)",
+            line=1,
+            col=1,
+            label=f"Soft-AI Gen-4 — Bài dài {total_words} từ thiếu mốc cụ thể (anchor_density={anchor_density:.2f}/100 từ < 1.5)",
+        )
+
+    return findings, stats
+
+
 def _compute_human_counterweight(
     text: str,
     rules_data: dict[str, Any],
@@ -1520,7 +1912,7 @@ def analyze_text(
             "findings": [],
             "skipped_rules": [],
             "human_signals": [],
-            "metrics": {"total_words": 0, "sentence_count": 0, "paragraph_count": 0},
+            "metrics": {"total_words": 0, "sentence_count": 0, "paragraph_count": 0, "anchor_count": 0, "anchor_density": 0.0},
             "platform_hint": _infer_platform([], rules),
         }
 
@@ -1541,6 +1933,11 @@ def analyze_text(
 
     fmt_findings, fmt_stats = _analyze_formatting(normalized, genre_cfg, vp, lang)
     findings.extend(fmt_findings)
+
+    g4_findings, g4_stats = _analyze_g4_soft_slop(
+        analysis_text, sentences, len(words), rules, genre, lang, allowlist, disabled
+    )
+    findings.extend(g4_findings)
 
     # Kiểm tra mở bài 3 giây cho social/sales/micro_social
     if genre_cfg.get("check_hook_3s") and paragraphs:
@@ -1632,6 +2029,7 @@ def analyze_text(
         **cad_stats,
         **red_stats,
         **fmt_stats,
+        **g4_stats,
         **dialect_stats,
         **loop_stats,
         **html_checks,
@@ -2240,7 +2638,7 @@ def format_report_text(report: dict[str, Any]) -> str:
     m = report["metrics"]
     if m.get("total_words"):
         lines.append(
-            f"   Thống kê: {m['total_words']} từ · {m.get('sentence_count', 0)} câu (TB {m.get('mean_sentence_words', 0)} từ, SD {m.get('sd_sentence_words', 0)}, CV {m.get('cv_sentence_words', 0)}) · Root-TTR {m.get('root_ttr', 0)} · nén zlib {m.get('compression_ratio', 1)}"
+            f"   Thống kê: {m['total_words']} từ · {m.get('sentence_count', 0)} câu (TB {m.get('mean_sentence_words', 0)} từ, SD {m.get('sd_sentence_words', 0)}, CV {m.get('cv_sentence_words', 0)}) · Root-TTR {m.get('root_ttr', 0)} · nén zlib {m.get('compression_ratio', 1)} · anchor_density {m.get('anchor_density', 0)} ({m.get('anchor_count', 0)} mốc)"
         )
     if report["human_signals"]:
         lines.append(f"   Tín hiệu người thật: {'; '.join(report['human_signals'])}")

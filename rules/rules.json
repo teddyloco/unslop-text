@@ -1459,6 +1459,140 @@
         "micro_social",
         "sales"
       ]
+    },
+    {
+      "id": "G4_REVEAL",
+      "code": "G4-REVEAL",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Khung mở màn úp mở kiểu 'có một điều ... hơn ...:' / 'Điều đáng sợ/quan trọng nhất ...:' / 'Sự thật là' / 'Bí mật nằm ở'",
+      "pattern": "\\bcó\\s+một\\s+(?:chuyện|điều|thứ|vấn\\s+đề)\\s+[^.!?\\n:]{0,60}\\b(?:quan\\s+trọng\\s+hơn|hơn)\\b[^.!?\\n:]{0,60}:|\\bđiều\\s+(?:đáng\\s+sợ|quan\\s+trọng|thú\\s+vị)\\s+(?:nhất|là)[^.!?\\n:]{0,50}:|\\bsự\\s+thật\\s+là\\b|\\bbí\\s+mật\\s+nằm\\s+ở\\b",
+      "suggestion": "Bỏ vế rào đón úp mở trước dấu hai chấm; nêu thẳng nhận định hoặc sự việc chính ngay đầu câu."
+    },
+    {
+      "id": "G4_SECTOR_OPENER",
+      "code": "G4-SECTOR-OPENER",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 9,
+      "lang": "vi",
+      "matcher": "g4_sector_opener",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Mở bài khuôn ngành hàng 'Với tiệm/chủ/doanh nghiệp ... rất dễ/thường/hay ... lẫn/và/cũng như'",
+      "pattern": "^\\s*với\\s+(?:các\\s+|những\\s+)?(?:tiệm|chủ|doanh\\s+nghiệp|shop|người|anh\\s+chị)\\b[^.!?\\n]{1,220}?\\b(?:rất\\s+dễ|thường|hay)\\b[^.!?\\n]{1,120}?\\b(?:lẫn|và|cũng\\s+như)\\b",
+      "suggestion": "Bỏ khung mở bài khái quát theo ngành; kể thẳng một ca cụ thể đã xảy ra (ai, lúc mấy giờ, hụt bao nhiêu) thay vì nói chung."
+    },
+    {
+      "id": "G4_NOT_X_BUT_Y",
+      "code": "G4-NOT-X-BUT-Y",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "matcher": "g4_not_x_but_y",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Lặp khung đối lập 'không phải X mà Y' / 'không chỉ ... mà còn' (ở 2 câu đầu hoặc ≥ 2 lần/bài)",
+      "pattern": "\\b(?:không\\s+phải\\s+(?:là\\s+)?[^\\s.!?\\n,][^.!?\\n]{0,64}?,?\\s+mà\\s+(?:là\\s+)?\\w+|không\\s+chỉ\\s+[^\\s.!?\\n,][^.!?\\n]{0,79}?\\s+mà\\s+còn\\b)",
+      "suggestion": "Giảm khung đối lập hai vế; nói thẳng điều thật sự xảy ra hoặc chuyển sang nguyên nhân — kết quả cụ thể."
+    },
+    {
+      "id": "G4_TRIAD",
+      "code": "G4-TRIAD",
+      "family": "G4",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "matcher": "g4_triad",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Lặp khuôn liệt kê 3 cụm song song cuối câu (≥ 2 lần/bài)",
+      "pattern": "(?!)",
+      "suggestion": "Phá nhịp liệt kê 3 vế đều tăm tắp cuối câu: giữ lại 1–2 ý sắc nhất hoặc tách một vế thành câu riêng kèm dẫn chứng cụ thể."
+    },
+    {
+      "id": "G4_ABSTRACT_OPENER",
+      "code": "G4-ABSTRACT-OPENER",
+      "family": "G4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "matcher": "g4_abstract_opener",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Câu mở bài trừu tượng không có mốc cụ thể",
+      "pattern": "\\b(?:chuyển\\s+đổi|giải\\s+pháp|hành\\s+trình|giá\\s+trị|tối\\s+ưu|hiệu\\s+quả|trải\\s+nghiệm|câu\\s+chuyện|bài\\s+học|tư\\s+duy)\\b",
+      "suggestion": "Đưa ít nhất một mốc cụ thể (con số, thời gian, địa điểm, tên riêng hoặc lời thoại thật) vào ngay câu mở bài thay vì mở bằng danh từ trừu tượng."
+    },
+    {
+      "id": "G4_SCENE_CLICHE",
+      "code": "G4-SCENE-CLICHE",
+      "family": "G4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "matcher": "g4_scene_cliche",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Mở bài dựng cảnh/dẫn dắt sáo ('cảnh khách…', 'hình ảnh quen thuộc', 'chắc hẳn ai cũng', 'bạn có bao giờ')",
+      "pattern": "\\b(?:cảnh\\s+khách|hình\\s+ảnh\\s+quen\\s+thuộc|chắc\\s+hẳn\\s+ai\\s+cũng|bạn\\s+có\\s+bao\\s+giờ)\\b",
+      "suggestion": "Bỏ cụm dựng cảnh chung chung; vào thẳng một tình huống có thật kèm thời điểm, địa điểm hoặc câu nói cụ thể."
+    },
+    {
+      "id": "G4_NO_ANCHOR",
+      "code": "G4-NO-ANCHOR",
+      "family": "G4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "matcher": "g4_no_anchor",
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0,
+        "general": 0,
+        "visual_text": 0,
+        "english": 0
+      },
+      "label": "Soft-AI Gen-4 — Bài dài thiếu mốc cụ thể (anchor_density < 1.5/100 từ)",
+      "pattern": "(?!)",
+      "suggestion": "Bổ sung mốc cụ thể (con số, giá tiền, giờ/ngày, tên riêng, địa điểm, lời thoại trích dẫn hoặc hành động đã xảy ra ở ngôi thứ nhất) để đạt ≥ 1,5 mốc/100 từ."
     }
   ],
   "platform_signatures": {

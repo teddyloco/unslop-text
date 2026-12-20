@@ -1,3 +1,9 @@
+## [Unreleased]
+### Bộ phát hiện Soft-Slop Gen-4 (`G4-*`) & chỉ số `anchor_density` (v7 lát cắt 1)
+- **Họ luật Soft-AI Gen-4 tương thích 7 chiều (`rules/rules.json` + `scripts/unslop_core.py`):** bổ sung `G4-REVEAL` (khung úp mở trước dấu `:`, *"Sự thật là"*, *"Bí mật nằm ở"*), `G4-SECTOR-OPENER` (mở bài khuôn ngành hàng *"Với tiệm/chủ/doanh nghiệp … rất dễ/thường/hay … lẫn/và/cũng như"*), `G4-NOT-X-BUT-Y` (*"không phải X mà Y"* / *"không chỉ … mà còn"* ở 2 câu đầu hoặc ≥ 2 lần/bài), `G4-TRIAD` (lặp 3 cụm song song cuối câu ≥ 2 lần/bài), `G4-ABSTRACT-OPENER` (câu mở bài trừu tượng không có mốc cụ thể), và `G4-SCENE-CLICHE` (*"cảnh khách…"*, *"hình ảnh quen thuộc"*, *"chắc hẳn ai cũng"*, *"bạn có bao giờ"* ở câu mở bài). Hỗ trợ `genre_overrides` tắt phạt cho `academic`, `administrative` và `technical`.
+- **Chỉ số `anchor_density` & cảnh báo `G4-NO-ANCHOR`:** báo cáo `anchor_density` (số mốc cụ thể trên 100 từ: số/giá/giờ/ngày, tên riêng giữa câu, lời thoại trích dẫn, hành động ngôi thứ nhất quá khứ, địa điểm cụ thể) và `anchor_count` trong `metrics` (và báo cáo text). Ở các thể loại `social`, `micro_social`, `sales`, `script`, bài dài hơn 60 từ có `anchor_density < 1.5` phát sinh cảnh báo `G4-NO-ANCHOR`.
+- **Kiểm định & tài liệu kiến trúc v7:** nối thêm 15 ca eval mới vào `evals/evals.json` (gồm 2 câu mở bài thực tế, 7 ca slop theo từng luật G4 và 6 bài người thật có mốc cụ thể gắn `forbid_rules`), thêm bộ test `tests/test_g4_soft_slop.py` và ghi nhận quyết định kiến trúc v7 trong `docs/decisions/2026-12-17-v7-generate-judge-loop.md`.
+
 ## [6.4.0] — 2026-12-15
 ### Nâng Cấp Khung Cấu Trúc (`writing_blueprint`), Nối Gate 6 vào MCP `unslop_gate` & Chặn Soft-AI Nhật Ký (`G3O..G3Q`)
 - **90 luật tích hợp (`17` luật Lá Chắn Soft-AI Thế Hệ 3 `G3A..G3Q`):**

@@ -72,18 +72,34 @@ OPENER_LABELS: dict[str, str] = {
 }
 
 PRONOUN_KEYS: tuple[str, ...] = (
-    "mình", "tôi", "em", "anh", "chị", "tui", "bạn", "các bạn", "anh chị",
-    "anh em", "mọi người", "cả nhà", "tụi mình", "bọn mình", "chúng ta",
+    "mình", "tôi", "tui", "tớ", "em", "anh", "chị", "thầy", "cô", "ta",
+    "tụi mình", "tụi tui", "bọn mình", "chúng mình", "chúng ta",
+    "bạn", "cậu", "các bạn", "mấy bạn", "các em", "mấy đứa",
+    "anh chị", "anh em", "anh chị em", "các bác", "bà con",
+    "mọi người", "cả nhà", "bạn ơi", "các bạn ơi", "người anh em",
 )
-SELF_PRONOUNS: frozenset[str] = frozenset({"mình", "tôi", "em", "anh", "chị", "tui", "tụi mình", "bọn mình", "chúng ta"})
-AUDIENCE_PRONOUNS: frozenset[str] = frozenset({"bạn", "các bạn", "anh chị", "anh em", "mọi người", "cả nhà"})
+SELF_PRONOUNS: frozenset[str] = frozenset({
+    "mình", "tôi", "tui", "tớ", "em", "anh", "chị", "thầy", "cô", "ta",
+    "tụi mình", "tụi tui", "bọn mình", "chúng mình", "chúng ta",
+})
+AUDIENCE_PRONOUNS: frozenset[str] = frozenset({
+    "bạn", "cậu", "các bạn", "mấy bạn", "các em", "mấy đứa",
+    "anh chị", "anh em", "anh chị em", "các bác", "bà con",
+    "mọi người", "cả nhà", "bạn ơi", "các bạn ơi", "người anh em",
+})
 
-# Ưu tiên khớp cụm dài trước; chặn danh từ ghép không phải đại từ xưng hô ("bạn bè", "bạn hàng", "một mình", "Tiếng Anh", "anh trai"...)
+# Ưu tiên khớp cụm dài trước; chặn danh từ ghép không phải đại từ xưng hô ("bạn bè", "bạn hàng", "một mình", "Tiếng Anh", "anh trai", "người ta", "cô gái", "cậu bé"...)
 _PRONOUN_RE = re.compile(
     r"(?<![^\W_])(?:"
-    r"các\s+bạn|anh\s+chị|anh\s+em|mọi\s+người|cả\s+nhà|tụi\s+mình|bọn\s+mình|chúng\s+ta"
+    r"các\s+bạn\s+ơi|người\s+anh\s+em|anh\s+chị\s+em"
+    r"|các\s+bạn|mấy\s+bạn|các\s+em|mấy\s+đứa|anh\s+chị|anh\s+em|các\s+bác|bà\s+con"
+    r"|mọi\s+người|cả\s+nhà|bạn\s+ơi|tụi\s+mình|tụi\s+tui|bọn\s+mình|chúng\s+mình|chúng\s+ta"
     r"|(?<!một\s)(?<!hết\s)(?<!giật\s)(?<!chuyển\s)(?<!của\s)mình(?!\s+(?:mẩy|hạc))"
-    r"|tôi|tui"
+    r"|tôi|tui|tớ"
+    r"|(?<!người\s)(?<!anh\s)(?<!chị\s)(?<!cô\s)(?<!ông\s)(?<!hắn\s)(?<!chúng\s)ta(?!\s+(?:ấy|đó))"
+    r"|(?<!ông\s)(?<!bà\s)thầy(?!\s+(?:bói|cúng|mo|đồ))"
+    r"|(?<!cái\s)cô(?!\s+(?:gái|ấy|ta|đơn|lập|chủ|bé|dâu|nàng))"
+    r"|cậu(?!\s+(?:bé|ấy|ta|ấm|mợ))"
     r"|(?<!trẻ\s)(?<!trai\s)em(?!\s+(?:bé|út|trai|gái))"
     r"|(?<!tiếng\s)(?<!nước\s)(?<!người\s)(?<!chữ\s)anh(?!\s+(?:trai|hùng|ấy|ta))"
     r"|chị(?!\s+(?:gái|ấy|ta))"
@@ -459,10 +475,16 @@ def _format_moves_bullets(moves: dict[str, Any]) -> list[str]:
 
     pron_shares: dict[str, float] = moves["pronoun_shares"]
     ranked_prons = sorted(((k, v) for k, v in pron_shares.items() if v > 0), key=lambda kv: (-kv[1], kv[0]))
+    pair_info = moves.get("pronoun_pair") if isinstance(moves.get("pronoun_pair"), dict) else None
     if ranked_prons:
         top_prons = ranked_prons[:3]
         p_str = ", ".join(f"'{k}' ({v:.0%})" for k, v in top_prons)
-        bullets.append(f"Xưng hô: dùng chính {p_str}; giữ nhất quán suốt bài.")
+        if pair_info and pair_info.get("pair_label"):
+            bullets.append(
+                f"Xưng hô (khóa cứng cặp '{pair_info['pair_label']}'): dùng chính {p_str}; giữ nhất quán suốt bài, không trượt ngôi giữa chừng."
+            )
+        else:
+            bullets.append(f"Xưng hô: dùng chính {p_str}; giữ nhất quán suốt bài.")
     else:
         bullets.append("Xưng hô: hạn chế xưng ngôi thứ nhất/hai, kể thẳng sự việc.")
 
@@ -578,6 +600,13 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
     opener_types = {k: round(_safe_div(opener_counts[k], n_docs), 4) for k in OPENER_TYPES}
     total_prons = sum(pron_counts.values())
     pronoun_shares = {k: round(_safe_div(pron_counts[k], total_prons), 4) for k in PRONOUN_KEYS}
+    best_self = max(((k, pron_counts[k]) for k in SELF_PRONOUNS if pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
+    best_aud = max(((k, pron_counts[k]) for k in AUDIENCE_PRONOUNS if pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
+    pronoun_pair: dict[str, str | None] = {
+        "self": best_self[0] if best_self else None,
+        "audience": best_aud[0] if best_aud else None,
+        "pair_label": (f"{best_self[0]} – {best_aud[0]}" if (best_self and best_aud) else (best_self[0] if best_self else (best_aud[0] if best_aud else None))),
+    }
 
     n_sents = len(all_sent_lens)
     raw_particles = [
@@ -603,6 +632,7 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
     moves: dict[str, Any] = {
         "opener_types": opener_types,
         "pronoun_shares": pronoun_shares,
+        "pronoun_pair": pronoun_pair,
         "particles_per_100_sentences": particles_per_100,
         "english_code_mix_rate": round(_safe_div(english_words, total_alpha_words), 4),
         "emoji_per_100_words": round(_safe_div(total_emojis * 100.0, total_words), 2),
@@ -718,9 +748,12 @@ def _format_spacing_bullets(sd: dict[str, Any]) -> list[str]:
         m_hint = f" (ưu tiên `{marker}`)" if marker else ""
         bullets.append(f"Danh sách / Bullet: dùng rất tiết chế (~{b_rate:.0%} bài mẫu{m_hint}).")
 
+    div_rate = _safe_float(sd.get("section_divider_rate"), 0.0)
+    div_mark = sd.get("preferred_section_divider")
+    div_note = f"; ngắt hồi bằng `{div_mark}` đứng riêng 1 dòng (~{div_rate:.0%} bài mẫu)" if (div_rate >= 0.15 and div_mark) else ""
     pat = sd["rhythm_archetype_pattern"]
     bullets.append(
-        f"Khuôn nhịp tổng thể: {_RHYTHM_LABELS.get(pat, pat)}; khối kết bài dài khoảng {_fmt_num(sd['closing_block_words_p50'])} từ."
+        f"Khuôn nhịp tổng thể: {_RHYTHM_LABELS.get(pat, pat)}{div_note}; khối kết bài dài khoảng {_fmt_num(sd['closing_block_words_p50'])} từ."
     )
     return bullets
 
@@ -741,6 +774,8 @@ def _measure_spacing_dna(docs: list[dict[str, Any]]) -> dict[str, Any]:
     standalone_hits = 0
     list_posts = 0
     bullet_markers: Counter[str] = Counter()
+    divider_posts = 0
+    divider_markers: Counter[str] = Counter()
     rhythm_counts: Counter[str] = Counter()
 
     for d in docs:
@@ -758,6 +793,11 @@ def _measure_spacing_dna(docs: list[dict[str, Any]]) -> dict[str, Any]:
         if nonempty:
             hook_words.append(float(len(core.WORD_RE.findall(nonempty[0]))))
             hook_chars.append(float(len(nonempty[0])))
+
+        doc_dividers = [ln.strip() for ln in nonempty if core.SEP_LINE_RE.match(ln.strip())]
+        if doc_dividers:
+            divider_posts += 1
+            divider_markers.update(doc_dividers)
 
         blocks = [b for b in norm.split("\n\n") if b and not core.SEP_LINE_RE.match(b)]
         d_bw: list[int] = []
@@ -824,6 +864,7 @@ def _measure_spacing_dna(docs: list[dict[str, Any]]) -> dict[str, Any]:
     if rhythm_counts:
         rhythm_pattern = sorted(rhythm_counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
 
+    pref_divider = sorted(divider_markers.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if divider_markers else None
     n_docs = len(docs)
     spacing_dna: dict[str, Any] = {
         "newline_style": newline_style,
@@ -843,6 +884,8 @@ def _measure_spacing_dna(docs: list[dict[str, Any]]) -> dict[str, Any]:
         "standalone_hook_rate": round(_safe_div(standalone_hits, elig_standalone), 4),
         "bullet_post_rate": round(_safe_div(list_posts, n_docs), 4),
         "preferred_bullet_marker": pref_marker,
+        "section_divider_rate": round(_safe_div(divider_posts, n_docs), 4),
+        "preferred_section_divider": pref_divider,
         "punchline_block_rate": round(_safe_div(sum(1 for w in all_bw if 1 <= w <= 10), len(all_bw)), 4),
         "wall_block_rate": round(_safe_div(sum(1 for w in all_bw if w >= 45), len(all_bw)), 4),
         "opening_short_run_p50": round(_q(opening_runs, 0.50), 1),

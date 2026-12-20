@@ -875,6 +875,30 @@ class TestV71UserDNAAndShowcase(unittest.TestCase):
         loop_res = judge_mod.evaluate_rewrite_loop([d1_ban, d2_clean], genre="social", voice_pack=pack_ban)
         self.assertEqual(loop_res["best_round"], 2)
 
+        # Pronoun pair ('tui – bạn', 'thầy – các bạn'), section_divider_rate ('...'), and reaction_count
+        vp_pair_src = self.tmp_dir / "pair_div.json"
+        vp_pair_src.write_text(json.dumps([
+            {
+                "text": "Hôm nay thầy chia sẻ với các bạn 3 nguyên tắc kiểm kho 18 thùng.\n\n...\n\nCác bạn nhớ chốt sổ 17h30 cho gọn nhé.",
+                "reaction_count": 850,
+                "comment_count": 40,
+                "share_count": 120,
+            },
+            {
+                "text": "Thầy dặn các bạn kiểm kỹ 12 mã hàng trước khi đóng thùng.\n\n...\n\nLàm gọn vậy các bạn đỡ sai hẳn.",
+                "reaction_count": 620,
+                "comment_count": 20,
+                "share_count": 80,
+            },
+        ], ensure_ascii=False), encoding="utf-8")
+        p_mentor = voice_mod.learn_voice_pack_from_sources("mentor-pair", [vp_pair_src])
+        self.assertEqual(p_mentor["moves"]["pronoun_pair"]["pair_label"], "thầy – các bạn")
+        self.assertGreater(p_mentor["spacing_dna"]["section_divider_rate"], 0.9)
+        self.assertEqual(p_mentor["spacing_dna"]["preferred_section_divider"], "...")
+        # Verify reaction_count was parsed as engagement (> 0)
+        ex_list = [e for grp in p_mentor["exemplars"].values() for e in grp]
+        self.assertGreater(ex_list[0]["engagement"], 500.0)
+
 
 if __name__ == "__main__":
     unittest.main()

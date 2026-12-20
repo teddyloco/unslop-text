@@ -47,7 +47,7 @@ _RULE_PLAN_CACHE: dict[tuple[int, str, str], dict[str, Any]] = {}
 FLAGS_IU = re.IGNORECASE | re.UNICODE
 FLAGS_U = re.UNICODE
 PARA_SPLIT_RE = re.compile(r"\n+")
-SEP_LINE_RE = re.compile(r"^[-=*_]{3,}$")
+SEP_LINE_RE = re.compile(r"^(?:[-=*_+]{2,}|\.{3,}|…)$")
 DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])(?:[\"'”’)\]]+)?\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
@@ -2087,7 +2087,7 @@ def analyze_text(
     if genre == "social":
         eff_arch = (target_archetype or "").strip().upper()
         if eff_arch in {"AR-14", "AR-04"}:
-            genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), 62)
+            genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), 72)
         if persona:
             p_max_para = int(persona.get("voice_metrics", {}).get("max_para_words") or 0)
             if p_max_para > 45:
@@ -3130,7 +3130,7 @@ def _extract_engagement(row: dict[str, Any]) -> float:
     likes = 0.0
     comments = 0.0
     shares = 0.0
-    for k in ("reactions", "likes", "like_count", "reactions_count"):
+    for k in ("reactions", "reaction_count", "likes", "like_count", "reactions_count"):
         if k in row and row[k] not in (None, ""):
             try:
                 likes = float(row[k])

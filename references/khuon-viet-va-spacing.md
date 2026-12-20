@@ -81,7 +81,21 @@ python3 scripts/unslop_cli.py voice-pack learn my-voice ./bai-viet-that/
 
 ### 3.7. Học trực tiếp Spacing & Typography DNA từ bài của chính tác giả (`Voice Pack v2`)
 - Chạy `unslop voice-pack learn <label> <tệp_hoặc_thư_mục>` để tự trích xuất `spacing_dna` (`newline_style`, `blank_line_ratio`, `block_words p25/p50/p75`, `bSD`, `hook_line_words`, `bullet_style`, `rhythm_archetype_pattern`) và `typography_dna` theo từng định dạng `micro/short/long/sales`.
+- Hỗ trợ tách sạch nhận diện ngôn ngữ Việt/Anh (`_is_vi_text` dựa trên ký tự đặc trưng tiếng Việt + ngưỡng mật độ dấu `>= 3%`): khóa cứng 31 đại từ tiếng Việt cho kho mẫu Việt và khóa `I – you` / `we – you` cho kho mẫu tiếng Anh (không nhầm từ vay mượn Latin có dấu hay từ rút gọn tiếng Anh).
 - Mỗi lần tác giả tự tay sửa bản nháp AI, chạy `unslop voice-pack learn-edit <label> --before ai.md --after user.md` để cập nhật `spacing_deltas`, `punctuation_deltas`, `pronoun_shifts` và chấm ngược lại bằng `unslop voice-pack fidelity <file> --voice <label>` / `unslop judge <file> --voice <label>`.
+
+### 3.8. Hiệu chuẩn định lượng Mega-Corpus 13.210 bài (8,13 triệu từ · 37 nguồn ẩn danh)
+Đo trực tiếp trên tập hợp chuẩn hóa `13.210` bài sạch không trùng lặp (`0` PII) gồm `24` nguồn tiếng Việt (`9.358` bài · `4,68 triệu` từ · `7.467` bài có chỉ số tương tác thật) và `13` nguồn quốc tế (`3.852` bài · `3,46 triệu` từ):
+
+| Chỉ số nhịp & cấu trúc thực đo | Nhóm Việt Nam (`24` nguồn · `9.358` bài) | Nhóm Quốc tế (`13` nguồn · `3.852` bài) | Hàm ý biên tập |
+|---|---:|---:|---|
+| Trung vị độ dài câu | **`14,5` từ/câu** | **`11,0` từ/câu** | Tiếng Việt kể tự nhiên dài hơn tiếng Anh ~30%; không chặt cụt gượng kiểu dịch máy. |
+| Biến thiên độ dài câu (`sentence_cv`) | **`0,524`** | **`0,590`** | Giữ biên độ câu ngắn–dài biến thiên `>= 0,50` để thoát nhịp đều tăm tắp của AI. |
+| Độ dài dòng mở bài (`hook`) | **`15` từ** (Top 20%: `15` từ) | **`11` từ** (Top 20%: `11` từ) | Vào thẳng sự việc hoặc nhận định cụ thể ngay dòng 1. |
+| Tỷ lệ đoạn 1 câu | **`51,3%`** | **`62,9%`** | Xen kẽ đoạn neo 1 câu với khối lập luận 2–4 câu, không biến toàn bài thành danh sách rời rạc. |
+| Tỷ lệ kết bài bằng dấu `?` | **`1,67%`** (Top 20%: **`1,52%`**) | **`1,67%`** (Top 20%: **`0,0%`**) | Tuyệt đại đa số bài hiệu quả chốt bằng câu khẳng định/hệ quả, không kết bằng câu hỏi gợi tương tác sáo rỗng. |
+| Độ dài Top 20% tương tác vs Bottom 50% | **`167` vs `139` từ (`+20,1%`)** | **`37` vs `51` từ** (nhóm bài ngắn) | Ở Việt Nam, bài có chi tiết/lập luận sâu hơn thắng về tương tác; với bài siêu ngắn quốc tế, nén gọn hơn thắng. |
+| Phân bố cặp xưng hô chủ đạo | `mình – bạn` (`15`), `tôi – bạn` (`4`), `tui – bạn` (`2`), `mình – mọi người` (`1`), `em – bạn` (`1`), `em – anh chị` (`1`) | `I – you` (`13/13` = `100%`) | Khóa cứng đúng 1 cặp xưng hô xuyên suốt từ dòng đầu tới dòng cuối; cấm trượt ngôi giữa bài. |
 
 ---
 

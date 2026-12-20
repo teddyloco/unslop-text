@@ -88,6 +88,29 @@ AUDIENCE_PRONOUNS: frozenset[str] = frozenset({
     "mọi người", "cả nhà", "bạn ơi", "các bạn ơi", "người anh em",
 })
 
+EN_PRONOUN_KEYS: tuple[str, ...] = ("I", "we", "you")
+EN_SELF_PRONOUNS: frozenset[str] = frozenset({"I", "we"})
+EN_AUDIENCE_PRONOUNS: frozenset[str] = frozenset({"you"})
+_EN_SELF_I_RE = re.compile(r"(?<![A-Za-z0-9_'])I(?:(?='(?:m|ve|d|ll)\b)|(?![A-Za-z0-9_']))")
+_EN_SELF_WE_RE = re.compile(r"(?<![A-Za-z0-9_'])(?:we|we'(?:re|ve|d|ll))(?![A-Za-z0-9_'])", re.IGNORECASE)
+_EN_AUD_YOU_RE = re.compile(r"(?<![A-Za-z0-9_'])(?:you|you'(?:re|ve|d|ll))(?![A-Za-z0-9_'])", re.IGNORECASE)
+
+
+_VI_UNIQUE_RE = re.compile(
+    r"[ăâđêôơưĂÂĐÊÔƠƯảãạắằẳẵặấầẩẫậẻẽẹếềểễệỉĩịỏõọốồổỗộớờởỡợủũụứừửữựỳỷỹỵ"
+    r"ẢÃẠẮẰẲẴẶẤẦẨẪẬẺẼẸẾỀỂỄỆỈĨỊỎÕỌỐỒỔỖỘỚỜỞỠỢỦŨỤỨỪỬỮỰỲỶỸỴ]"
+)
+
+
+def _is_vi_text(text: str) -> bool:
+    if len(_VI_UNIQUE_RE.findall(text)) >= 2:
+        return True
+    vi_hits = len(core.VI_CHAR_RE.findall(text))
+    if vi_hits < 3:
+        return False
+    alpha = sum(1 for ch in text if ch.isalpha())
+    return (vi_hits / max(1, alpha)) >= 0.03
+
 # Ưu tiên khớp cụm dài trước; chặn danh từ ghép không phải đại từ xưng hô ("bạn bè", "bạn hàng", "một mình", "Tiếng Anh", "anh trai", "người ta", "cô gái", "cậu bé"...)
 _PRONOUN_RE = re.compile(
     r"(?<![^\W_])(?:"
@@ -473,7 +496,8 @@ def _format_moves_bullets(moves: dict[str, Any]) -> list[str]:
     else:
         bullets.append("Mở bài: vào thẳng chi tiết hoặc nhận định cụ thể, không rào đón.")
 
-    pron_shares: dict[str, float] = moves["pronoun_shares"]
+    lang = str(moves.get("language") or "vi")
+    pron_shares: dict[str, float] = moves.get("en_pronoun_shares") or {} if lang == "en" else moves["pronoun_shares"]
     ranked_prons = sorted(((k, v) for k, v in pron_shares.items() if v > 0), key=lambda kv: (-kv[1], kv[0]))
     pair_info = moves.get("pronoun_pair") if isinstance(moves.get("pronoun_pair"), dict) else None
     if ranked_prons:
@@ -488,13 +512,14 @@ def _format_moves_bullets(moves: dict[str, Any]) -> list[str]:
     else:
         bullets.append("Xưng hô: hạn chế xưng ngôi thứ nhất/hai, kể thẳng sự việc.")
 
-    particles: dict[str, float] = moves["particles_per_100_sentences"]
-    top_part = sorted(((k, v) for k, v in particles.items() if v > 0), key=lambda kv: (-kv[1], kv[0]))[:4]
-    if top_part:
-        pt_str = ", ".join(f"'{k}' (~{_fmt_num(v)}/100 câu)" for k, v in top_part)
-        bullets.append(f"Trợ từ cuối câu: thỉnh thoảng chốt câu bằng {pt_str}; không rải đều mọi câu.")
-    else:
-        bullets.append("Trợ từ cuối câu: không rải trợ từ cuối câu (nha/nhé/á/nè/đấy/nhỉ/ạ/hen).")
+    if lang != "en":
+        particles: dict[str, float] = moves["particles_per_100_sentences"]
+        top_part = sorted(((k, v) for k, v in particles.items() if v > 0), key=lambda kv: (-kv[1], kv[0]))[:4]
+        if top_part:
+            pt_str = ", ".join(f"'{k}' (~{_fmt_num(v)}/100 câu)" for k, v in top_part)
+            bullets.append(f"Trợ từ cuối câu: thỉnh thoảng chốt câu bằng {pt_str}; không rải đều mọi câu.")
+        else:
+            bullets.append("Trợ từ cuối câu: không rải trợ từ cuối câu (nha/nhé/á/nè/đấy/nhỉ/ạ/hen).")
 
     med_s = moves["median_sentence_words"]
     bullets.append(f"Độ dài câu: trung vị khoảng {_fmt_num(med_s)} từ/câu; xen câu ngắn gãy gọn với câu kể dài hơn.")
@@ -513,13 +538,17 @@ def _format_moves_bullets(moves: dict[str, Any]) -> list[str]:
         bullets.append(f"Đoạn 1 câu: khoảng {one_share:.0%} số đoạn chỉ dài 1 câu để ngắt nhịp hoặc nhấn ý.")
 
     cm_rate = moves["english_code_mix_rate"]
-    if cm_rate < 0.02:
+    if lang == "en":
+        bullets.append("Ngôn ngữ bài mẫu: tiếng Anh — giữ nhịp/cấu trúc đặc trưng khi viết tiếng Anh hoặc bản địa hóa tự nhiên khi chuyển ngữ sang tiếng Việt.")
+    elif cm_rate < 0.02:
         cm_note = "giữ thuần Việt, chỉ dùng từ tiếng Anh khi là thuật ngữ bắt buộc"
+        bullets.append(f"Pha tiếng Anh (code-mix): ~{cm_rate:.1%} số từ — {cm_note}.")
     elif cm_rate <= 0.12:
         cm_note = "chêm tự nhiên đúng mức như bài mẫu, không dịch gượng"
+        bullets.append(f"Pha tiếng Anh (code-mix): ~{cm_rate:.1%} số từ — {cm_note}.")
     else:
         cm_note = "pha tiếng Anh khá thoáng theo ngữ cảnh chuyên môn"
-    bullets.append(f"Pha tiếng Anh (code-mix): ~{cm_rate:.1%} số từ — {cm_note}.")
+        bullets.append(f"Pha tiếng Anh (code-mix): ~{cm_rate:.1%} số từ — {cm_note}.")
 
     emoji_p100 = moves["emoji_per_100_words"]
     if emoji_p100 == 0.0:
@@ -541,7 +570,9 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
     n_docs = len(docs)
     opener_counts: Counter[str] = Counter()
     pron_counts: Counter[str] = Counter()
+    en_pron_counts: Counter[str] = Counter()
     particle_counts: Counter[str] = Counter()
+    vi_docs = 0
     all_sent_lens: list[int] = []
     all_para_sents: list[int] = []
     total_words = 0
@@ -552,7 +583,9 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
 
     for d in docs:
         text = _nfc(d["text"])
-        has_vi = bool(core.VI_CHAR_RE.search(text))
+        has_vi = _is_vi_text(text)
+        if has_vi:
+            vi_docs += 1
         toks = d.get("_tokens") or corpus._tokens(text)
         total_words += int(d.get("word_count") or _word_count(text))
         total_emojis += len(core.EMOJI_RE.findall(text))
@@ -563,22 +596,28 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
                     english_words += 1
 
         masked = core._mask_quoted_text(text)
-        for m in _PRONOUN_RE.finditer(masked):
-            raw_m = m.group(0)
-            # Tránh bắt danh từ riêng "Anh" viết hoa giữa câu (vd "nước Anh", "tiếng Anh")
-            if raw_m == "Anh" and m.start() > 0 and masked[m.start() - 1] not in "\n.!?…(":
-                continue
-            key = re.sub(r"\s+", " ", raw_m.lower()).strip()
-            if key in PRONOUN_KEYS:
-                pron_counts[key] += 1
+        if has_vi:
+            for m in _PRONOUN_RE.finditer(masked):
+                raw_m = m.group(0)
+                # Tránh bắt danh từ riêng "Anh" viết hoa giữa câu (vd "nước Anh", "tiếng Anh")
+                if raw_m == "Anh" and m.start() > 0 and masked[m.start() - 1] not in "\n.!?…(":
+                    continue
+                key = re.sub(r"\s+", " ", raw_m.lower()).strip()
+                if key in PRONOUN_KEYS:
+                    pron_counts[key] += 1
+        else:
+            en_pron_counts["I"] += len(_EN_SELF_I_RE.findall(masked))
+            en_pron_counts["we"] += len(_EN_SELF_WE_RE.findall(masked))
+            en_pron_counts["you"] += len(_EN_AUD_YOU_RE.findall(masked))
 
         sents = core.split_sentences(text)
         opener_counts[_classify_opener(text, sents)] += 1
         for s in sents:
             all_sent_lens.append(int(s["word_count"]))
-            part = _extract_sentence_end_particle(s["words"])
-            if part:
-                particle_counts[part] += 1
+            if has_vi:
+                part = _extract_sentence_end_particle(s["words"])
+                if part:
+                    particle_counts[part] += 1
 
         norm_layout = _clean_layout_text(text)
         paras = [blk.strip() for blk in norm_layout.split("\n\n") if blk.strip()] if norm_layout else []
@@ -598,10 +637,18 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
                 ending_candidates.append((not is_cta, -float(d.get("engagement") or 0.0), str(d.get("_key") or ""), clipped))
 
     opener_types = {k: round(_safe_div(opener_counts[k], n_docs), 4) for k in OPENER_TYPES}
+    is_en_corpus = (n_docs > 0) and (vi_docs < max(1, n_docs // 3))
+    lang_code = "en" if is_en_corpus else "vi"
     total_prons = sum(pron_counts.values())
     pronoun_shares = {k: round(_safe_div(pron_counts[k], total_prons), 4) for k in PRONOUN_KEYS}
-    best_self = max(((k, pron_counts[k]) for k in SELF_PRONOUNS if pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
-    best_aud = max(((k, pron_counts[k]) for k in AUDIENCE_PRONOUNS if pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
+    total_en_prons = sum(en_pron_counts.values())
+    en_pronoun_shares = {k: round(_safe_div(en_pron_counts[k], total_en_prons), 4) for k in EN_PRONOUN_KEYS}
+    if is_en_corpus:
+        best_self = max(((k, en_pron_counts[k]) for k in EN_SELF_PRONOUNS if en_pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
+        best_aud = max(((k, en_pron_counts[k]) for k in EN_AUDIENCE_PRONOUNS if en_pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
+    else:
+        best_self = max(((k, pron_counts[k]) for k in SELF_PRONOUNS if pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
+        best_aud = max(((k, pron_counts[k]) for k in AUDIENCE_PRONOUNS if pron_counts[k] > 0), key=lambda kv: (kv[1], kv[0]), default=None)
     pronoun_pair: dict[str, str | None] = {
         "self": best_self[0] if best_self else None,
         "audience": best_aud[0] if best_aud else None,
@@ -630,8 +677,10 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
 
     n_paras = len(all_para_sents)
     moves: dict[str, Any] = {
+        "language": lang_code,
         "opener_types": opener_types,
         "pronoun_shares": pronoun_shares,
+        "en_pronoun_shares": en_pronoun_shares,
         "pronoun_pair": pronoun_pair,
         "particles_per_100_sentences": particles_per_100,
         "english_code_mix_rate": round(_safe_div(english_words, total_alpha_words), 4),
@@ -2348,6 +2397,8 @@ def learn_edit_into_voice_pack(
 
     def _count_prons(txt: str) -> Counter[str]:
         c: Counter[str] = Counter()
+        if not _is_vi_text(txt):
+            return c
         masked = core._mask_quoted_text(txt)
         for m in _PRONOUN_RE.finditer(masked):
             raw_m = m.group(0)
@@ -3264,8 +3315,9 @@ def score_voice_fidelity(
         suggestions.append("Điều chỉnh độ dài câu trung vị và trộn câu ngắn/dài sát hơn với nhịp bài mẫu.")
 
     # 4. voice_signature_fit (0.20)
-    ref_prons = moves.get("pronoun_shares") or {}
-    draft_prons = d_moves["pronoun_shares"]
+    is_both_en = (moves.get("language") == "en" and d_moves.get("language") == "en")
+    ref_prons = (moves.get("en_pronoun_shares") or {}) if is_both_en else (moves.get("pronoun_shares") or {})
+    draft_prons = (d_moves.get("en_pronoun_shares") or {}) if is_both_en else d_moves["pronoun_shares"]
     has_ref_prons = sum(_safe_float(v) for v in ref_prons.values()) > 0.0
     has_draft_prons = sum(_safe_float(v) for v in draft_prons.values()) > 0.0
     if has_ref_prons and has_draft_prons:

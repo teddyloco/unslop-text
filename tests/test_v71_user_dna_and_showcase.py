@@ -899,6 +899,28 @@ class TestV71UserDNAAndShowcase(unittest.TestCase):
         ex_list = [e for grp in p_mentor["exemplars"].values() for e in grp]
         self.assertGreater(ex_list[0]["engagement"], 500.0)
 
+        # English corpus must NOT trigger VN pronouns ('em', 'ta') or VN particles ('ha', 'hen')
+        en_src = self.tmp_dir / "en_creator.jsonl"
+        en_posts = [
+            {"text": "I built a $120k solo business in 14 months. Tell 'em ta-da at the café, drop the résumé cliché, and move on, because you only need 3 repeatable systems that compound every morning, ha."},
+            {"text": "If you want leverage, I suggest writing 500 words before 8am. Give 'em proof instead of noise, and you will never chase cold clients again."},
+            {"text": "I stopped booking 18 calls a week. You can ship one sharp essay on Saturday and let 'em read your best thinking while you sleep."},
+        ]
+        en_src.write_text("\n".join(json.dumps(x) for x in en_posts), encoding="utf-8")
+        p_en = voice_mod.learn_voice_pack_from_sources("en-creator", [en_src])
+        self.assertEqual(p_en["moves"]["language"], "en")
+        self.assertEqual(p_en["moves"]["pronoun_pair"]["pair_label"], "I – you")
+        self.assertEqual(sum(p_en["moves"]["pronoun_shares"].values()), 0.0)
+        self.assertEqual(sum(p_en["moves"]["particles_per_100_sentences"].values()), 0.0)
+        self.assertGreater(p_en["moves"]["en_pronoun_shares"]["I"], 0.2)
+        self.assertGreater(p_en["moves"]["en_pronoun_shares"]["you"], 0.2)
+        # EN fidelity should work cleanly for both EN drafts and VN localized drafts without false VN pronoun clash
+        fid_en = voice_mod.score_voice_fidelity(
+            "I cut 9 meetings this week.\n\nYou get 12 focused hours back when you protect your morning block.",
+            p_en,
+        )
+        self.assertGreaterEqual(fid_en["axes"]["voice_signature_fit"]["score"], 80.0)
+
 
 if __name__ == "__main__":
     unittest.main()

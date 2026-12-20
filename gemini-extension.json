@@ -1,10 +1,10 @@
 {
   "name": "unslop-text",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "author": "AgentSea",
   "repository": "https://github.com/teddyloco/unslop-text",
   "license": "Apache-2.0",
-  "description": "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine v7 (Apache-2.0): 112 rules, 10 genres, 82 voices, 14 archetypes (AR-01..AR-14), 27 templates, Voice Pack + Write Prompt, 6-Axis Craft Judge, Blind Pairwise Judge, 120-case Micro-Content Benchmark & 36-tool MCP server.",
+  "description": "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine v7.1 (Apache-2.0): 115 rules, 10 genres, 82 voices, 14 archetypes (AR-01..AR-14), 27 templates, Voice Pack v2 User-DNA + Write Prompt, 6-Axis Craft Judge + Voice Fidelity, Blind Pairwise Judge, 120-case Micro-Content Benchmark & 38-tool MCP server.",
   "mcpServers": {
     "unslop-text": {
       "command": "python3",

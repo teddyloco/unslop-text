@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,
@@ -576,8 +576,10 @@ def _doc_structure_meta(text: str, feats: dict[str, float]) -> dict[str, Any]:
     one_sent_ratio = sum(1 for c in sent_cnts if c <= 1) / n_para if sent_cnts else 0.0
     two_sent_ratio = sum(1 for c in sent_cnts if c == 2) / n_para if sent_cnts else 0.0
     multi_sent_ratio = sum(1 for c in sent_cnts if c >= 3) / n_para if sent_cnts else 0.0
-    n_single_nl = len(re.findall(r"(?<!\n)\n(?!\n)", norm))
-    n_double_nl = len(re.findall(r"\n\s*\n+", norm))
+    clean_nl = re.sub(r"[ \t]+\n", "\n", norm)
+    clean_nl = re.sub(r"\n[ \t]+", "\n", clean_nl)
+    n_single_nl = len(re.findall(r"(?<!\n)\n(?!\n)", clean_nl))
+    n_double_nl = len(re.findall(r"\n{2,}", clean_nl))
     tot_nl = max(1, n_single_nl + n_double_nl)
     return {
         "fmt": fmt,
@@ -843,37 +845,28 @@ def compute_slop_hygiene(
     }
 
 
-def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field: str = "text") -> dict[str, Any]:
-    """Nạp (thay thế toàn bộ) corpus `label` từ các tệp JSONL; mỗi dòng 1 bài + likes/comments/shares."""
+def _ingest_prepared_docs(
+    label: str,
+    docs: list[dict[str, Any]],
+    *,
+    skipped: int = 0,
+    duplicates: int = 0,
+    slop_hygiene: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Ghi nguyên tử danh sách `docs` đã chuẩn hóa vào `$UNSLOP_HOME/corpora/<label>/` (bảo toàn file ngoài `_MANAGED_CORPUS_FILES`)."""
     label = validate_label(label)
-    docs: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    skipped = 0
-    duplicates = 0
-    for obj in _read_jsonl(jsonl_paths):
-        text = _record_text(obj, text_field)
-        if not text or not core.WORD_RE.search(text):
-            skipped += 1
-            continue
-        key = hashlib.sha256(text.encode("utf-8")).hexdigest()
-        if key in seen:
-            duplicates += 1
-            continue
-        seen.add(key)
-        docs.append({"text": text, "engagement": _engagement(obj)})
     if not docs:
-        raise ValueError(f"Không có bài hợp lệ (trường '{text_field}') trong nguồn đã cho.")
-
+        raise ValueError("Danh sách bài nạp rỗng.")
     profile = build_profile(docs, label=label)
     profile["created_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    profile["slop_hygiene"] = compute_slop_hygiene(docs)
+    profile["slop_hygiene"] = slop_hygiene if slop_hygiene is not None else compute_slop_hygiene(docs)
     shingles = sorted({h for d in docs for h in _shingle_hashes(_tokens(d["text"]))})
 
     cdir = _corpus_dir(label)
     root = cdir.parent
     root.mkdir(parents=True, exist_ok=True)
     docs_blob = "".join(
-        json.dumps({"id": i, "text": d["text"], "engagement": d["engagement"]}, ensure_ascii=False, allow_nan=False) + "\n"
+        json.dumps({"id": i, "text": d["text"], "engagement": float(d.get("engagement") or 0.0)}, ensure_ascii=False, allow_nan=False) + "\n"
         for i, d in enumerate(docs)
     )
     arr = array.array("Q", shingles)
@@ -934,6 +927,29 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
         "shingle_count": len(shingles),
         "slop_hygiene": profile["slop_hygiene"],
     }
+
+
+def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field: str = "text") -> dict[str, Any]:
+    """Nạp (thay thế toàn bộ) corpus `label` từ các tệp JSONL; mỗi dòng 1 bài + likes/comments/shares."""
+    label = validate_label(label)
+    docs: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    skipped = 0
+    duplicates = 0
+    for obj in _read_jsonl(jsonl_paths):
+        text = _record_text(obj, text_field)
+        if not text or not core.WORD_RE.search(text):
+            skipped += 1
+            continue
+        key = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        if key in seen:
+            duplicates += 1
+            continue
+        seen.add(key)
+        docs.append({"text": text, "engagement": _engagement(obj)})
+    if not docs:
+        raise ValueError(f"Không có bài hợp lệ (trường '{text_field}') trong nguồn đã cho.")
+    return _ingest_prepared_docs(label, docs, skipped=skipped, duplicates=duplicates)
 
 
 def _is_nonneg_int(x: Any) -> bool:

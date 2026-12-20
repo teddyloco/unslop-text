@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
-  2. Throughput & Latency: Uncached 62-regex baseline vs Compiled Rule Plan + C-Prefilter (1,100 docs)
+  2. Throughput & Latency: Baseline Full 7-Dim chưa tối ưu vs Compiled Rule Plan + C-Prefilter
   3. Fact-Preservation Guard: 10 cặp Trước → Sau (5 bảo toàn số liệu + 5 đánh rơi/tự bịa số liệu)
-  4. Anonymous Corpus Learner (`unslop learn`): 100 bài viết mẫu kèm 400 PII tokens & 10 bài slop nhiễu
+  4. Anonymous Corpus Learner (`unslop learn`): 100 bài viết mẫu kèm PII tokens & 10 bài slop nhiễu
 
 Dùng:
   python3 scripts/unslop_bench.py
@@ -145,7 +145,7 @@ def _score_keyword_baseline(text: str) -> int:
 
 
 def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]) -> dict[str, Any]:
-    """So sánh 3 phương pháp trên cùng 44 ca evals/evals.json."""
+    """So sánh 3 phương pháp trên cùng tập evals/evals.json."""
     methods: dict[str, dict[str, Any]] = {}
 
     # 1. Keyword-Only Baseline
@@ -367,6 +367,7 @@ def run_full_benchmark(rounds: int = 25) -> dict[str, Any]:
             "dependencies": 0,
         },
         "eval_case_count": len(cases),
+        "rule_count": len(rules.get("rules", [])),
         "accuracy_comparison": _eval_accuracy_comparison(cases, rules),
         "performance": _eval_performance(cases, rules, rounds=rounds),
         "fact_preservation": _eval_fact_preservation(),
@@ -450,7 +451,7 @@ def render_benchmark_svg(data: dict[str, Any], theme: str = "dark") -> str:
   <!-- Panel 2: Performance Throughput -->
   <rect x="488" y="82" width="440" height="224" rx="12" fill="{card}" stroke="{border}" stroke-width="1"/>
   <text x="508" y="108" class="t" font-size="13.5" font-weight="700" fill="{fg}">2. Thông lượng &amp; Tối ưu tốc độ ({perf['total_docs_measured']:,} lượt đo)</text>
-  <text x="508" y="125" class="t" font-size="11" fill="{muted}">Compiled Rule Plan + C-Prefilter vs Quét tuần tự 62 regex</text>
+  <text x="508" y="125" class="t" font-size="11" fill="{muted}">Compiled Rule Plan + C-Prefilter vs Quét tuần tự {data.get('rule_count', 115)} luật</text>
 
   <!-- Opt bar -->
   <text x="508" y="162" class="t" font-size="12" font-weight="700" fill="{fg}">unslop-text v{core.VERSION} (Full 7-Dim Engine)</text>
@@ -549,7 +550,7 @@ def render_benchmark_markdown(data: dict[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Chạy bộ benchmark 4 trục & sinh biểu đồ SVG (dark/light) từ số liệu thật.")
-    p.add_argument("--rounds", type=int, default=25, help="Số vòng lặp đo throughput (mặc định 25 × 44 = 1,100 lượt)")
+    p.add_argument("--rounds", type=int, default=25, help="Số vòng lặp đo throughput (mặc định 25 vòng trên toàn bộ bộ eval)")
     p.add_argument("--export-md", default=None, help="Đường dẫn xuất báo cáo Markdown (VD: benchmarks/BENCHMARK.md)")
     p.add_argument("--export-svg-dir", default=None, help="Thư mục xuất benchmark-dark.svg và benchmark-light.svg")
     p.add_argument("--json", action="store_true", help="In kết quả JSON đầy đủ ra stdout")

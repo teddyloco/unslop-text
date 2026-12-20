@@ -1,3 +1,22 @@
+## [7.1.0] — 2026-12-20
+### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập
+- **Voice Pack v2 (`unslop.voice_pack.v2` — tương thích ngược 100% `v1`, `scripts/unslop_voice.py`):**
+  - **Học 1 lệnh đa nguồn (`unslop voice-pack learn <label> <file|folder>...`):** nuốt trực tiếp `.jsonl`, `.json`, `.csv` (UTF-8 BOM/đa dòng), `.md` (bảo toàn YAML frontmatter, code fence, Setext H2, bảng Markdown), `.txt` hoặc thư mục hỗn hợp; khóa chặn symlink/FIFO/tệp nhị phân.
+  - **Học sâu toàn diện DNA người viết:** `spacing_dna` (dòng đơn `\n` vs dòng trống `\n\n`, nhịp đoạn, danh sách, kiểu bố cục), `typography_dna` (`...`, `—`/`–`, `(...)`, `:`, `!`, `?`, viết thường đầu câu, emoticon văn bản `:))`/`:v`), `signature_phrases` (4 vai + lọc phân tán chủ đề + cổng anti-slop) kèm tự đề xuất `protect_candidates`, và `moves_by_format` tách riêng theo `micro`/`short`/`long`/`sales`.
+  - **Học trực tiếp từ tay người dùng sửa bài (`unslop voice-pack learn-edit` & MCP `voice_pack_learn_edit`):** rút `edit_bans`, `edit_replacements`, `spacing_deltas`, `punctuation_deltas`, `pronoun_shifts` và `contrastive_pairs` (SHA-256 dedup + MMR, khử PII/secret trước khi diff, không học nhầm con số dữ kiện thành cụm cấm); tự bảo toàn `edit_memory` qua các lần rebuild (trừ khi bật `--reset-edits`).
+  - **Nâng cấp `write-prompt` & `build_rewrite_prompt`:** tự bơm 5 chỉ dẫn spacing, typography, cụm cửa miệng, cụm cấm học được và cặp đối chiếu `contrastive_pairs` theo định dạng & độ trùng chủ đề.
+- **Tích hợp `voice_fidelity` (0–100) vào Judge, Pairwise & Rewrite Loop (`scripts/unslop_judge.py`):**
+  - 5 trục con liên tục không điểm gãy (`spacing_layout`, `typography_punctuation`, `cadence_rhythm`, `voice_markers`, `ban_and_edit_discipline`) + bộ gác chép nguyên văn 8-gram (`copy_guard`) ngay trong bộ nhớ.
+  - Nối `--voice <label>` vào `unslop judge`, `unslop pairwise`, và `voice_label` vào MCP `unslop_judge`, `unslop_pairwise_judge`, `unslop_rewrite_loop`; bổ sung `unslop voice-pack fidelity` và MCP `unslop_voice_fidelity`.
+- **115 luật (+3 luật 2026 0%-FPR) & vá toàn diện lõi từ audit 10 subagent:**
+  - Thêm 3 luật mới 0%-FPR: `G4_STAGED_SELF_QA_PIVOT_2026`, `G4_META_THESIS_COLON_2026`, `A8_SAVE_BOOKMARK_BAIT_2026`.
+  - Vá dấu nháy cong Unicode `’` (`\u2019`) ở bộ luật tiếng Anh; vá chuẩn hóa Unicode NFC toàn hệ thống (chống trượt trên macOS NFD); vá `PII_PHONE_RE` không nuốt số tiền tỷ (`20.000.000.000`) và không gộp xuống dòng `\n`; vá `split_sentences` không làm hỏng `"v2.0"`; vá `EN_SLOP_WORDS` miễn mã kỹ thuật (`mutex.unlock()`, `Keycloak realm`) & `IMG_SLASH_FRAME` miễn đường dẫn `/healthcheck/`; vá lỗ hổng 1-từ trong `protect_list`; vá 4 lỗi phân loại trục & điểm gãy tại 85.0 trong `unslop_judge.py`; vá `_doc_structure_meta` trong `unslop_corpus.py`.
+- **Bảo mật MCP `--public-safe` (vá 2 lỗ hổng P1 + 1 P2, 38 tool / 33 trong `--public-safe`):**
+  - Khóa chặt `unslop_corpus_list(persona_slug=...)` theo `UNSLOP_PUBLIC_PERSONAS`; `_resolve_persona_arg` chặn đường dẫn `.json`/`/` và fail-closed; truyền `include_custom_tells=(not public_safe)` cho `unslop_match_archetype`; lọc sạch exemplar/CTA/copy_guard trong `unslop_voice_fidelity` và `unslop_judge(..., include_rewrite_prompt=True)` khi chưa mở `UNSLOP_PUBLIC_EXEMPLARS`.
+- **Kho 12 Bài Viết Mẫu Chuẩn Xịn (`references/bai-viet-chuan-xin.md`):**
+  - 12 bài sáng tác gốc 100% bởi AgentSea (Zero-Leak) phủ đủ `micro_social`, `AR-01`, `AR-06`, `AR-11`, `AR-13`, `AR-14`, `TPL-26` Email 1-1, `TPL-27` Landing 5s, `AR-09` Reels 45s, `AR-10` Carousel 5 thẻ, `TPL-20` Copy 2 lớp và bài luận kỹ sư tiếng Anh — **12/12 bài đạt `SlopScore=0`, `Judge Grade S`, `Gate PASS 5/5`, `0` cờ Gen-5**; đồng thời cập nhật Ví dụ 5 (`references/vi-du-mau.md`) và Bản 2 `AR-03` (`references/vi-du-1-chu-de-5-goc.md`) lên chuẩn Grade S.
+- **Kiểm định mở rộng:** `evals/evals.json` **105/105 ca** (`F1=100.0%`, `FPR=0.0%`), `benchmarks/content_craft_corpus.json` **120/120 ca**, `benchmarks/gen_eval_prompts.json` **18/18 cặp**, kiểm thử E2E User-DNA & 12 bài mẫu chuẩn xịn trên cả Python 3.9 và Python 3.11.
+
 ## [7.0.0] — 2026-12-20
 ### Hoàn Thiện Trọn Vẹn Kiến Trúc v7 (`Learn → Write → Judge` — Đủ 4 Lát Cắt), 112 Luật, 120-Case Craft Benchmark & 18-Pair Fixed Gen-Eval
 - **Lát cắt 1 — Bộ phát hiện Soft-Slop Gen-4 (`G4-*`), `anchor_density` & No AI Slop Manifesto 2026 (`112` luật):**

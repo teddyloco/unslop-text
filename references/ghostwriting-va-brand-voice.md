@@ -10,11 +10,16 @@
 1. Gom 3–100 bài viết, email, tin nhắn hoặc bản ghi giọng nói do chính tác giả tạo ra.
 2. Chạy trích xuất định lượng ẩn danh:
    ```bash
-   # Tập nhỏ (1–15 mẫu)
-   unslop voice-extract ./mau-bai-cu/ --name brand-voice --out ./voice-profile.json
+   # 1-lệnh học trọn gói Voice Pack v2 (User-DNA: text, spacing, dấu câu, chữ ký từ vựng) từ thư mục/tệp bất kỳ
+   unslop voice-pack learn brand-voice ./bai-viet-that/ --ai-samples ./ai.jsonl
+   unslop write-prompt --brief ./brief.json --voice brand-voice --format short --k 3
 
-   # Tập lớn (20–100+ bài kèm tương tác)
+   # Tập nhỏ (1–15 mẫu) xuất nhanh Voice Profile
+   unslop voice extract ./mau-bai-cu/s1.md --name brand-voice --out ./voice-profile.json
+
+   # Tập lớn (20–100+ bài kèm tương tác) hoặc Clone thành Living Persona
    unslop learn ./corpus.jsonl --name brand-style --out-voice ./voice-profile.json --out-archetype ./brand-archetype.json
+   unslop persona clone ./corpus.jsonl --slug brand-voice --save
    ```
 3. Kiểm tra 5 chỉ số xương sống trong `voice-profile.json`: độ dài câu trung bình, độ lệch nhịp câu (`CV`), tiểu từ quen dùng, mật độ emoji/dấu gạch dài, và mẫu mở/kết bài.
 
@@ -47,9 +52,9 @@ Trước khi viết bất kỳ bài ghostwrite nào, tách dữ liệu đầu v�
 
 ## 3. Sáu chế độ tác chiến Ghostwriting 1-Cửa
 
-1. **`interview` (Đào nguyên liệu):** hỏi từng bước lấy 1 câu chuyện thật, 1 con số thật, 1 sai lầm thật và 1 bài học rút ra từ 5–10 phút trao đổi/ghi âm.
-2. **`outline` (Khóa dàn ý & góc viết):** dùng `unslop template compose --topic "..." --facts "..."` tách 1 chất liệu thô thành 3–5 góc triển khai khác nhau.
-3. **`ghostwrite` (Chấp bút 2 lượt):** Lượt 1 viết bám Fact Ledger + Voice Bible; Lượt 2 soi và cắt sạch AI slop theo 7 chiều.
-4. **`review` (Soát bài trước xuất bản):** chạy `unslop lint --voice voice-profile.json` + `unslop gate` (yêu cầu PASS 5/5, 0 lỗi cứng) + `unslop compare` (`FACT_DRIFT = 0`).
-5. **`repurpose` (Nhân bản đa kênh từ 1 text gốc sạch):** từ 1 bài gốc đã PASS 5/5 → chuyển thể sang bài ngắn, kịch bản video (`--genre script`), thẻ chữ trên ảnh (`--genre visual_text`) và email (`--genre sales`).
-6. **`voice-calibration` (Hiệu chỉnh định kỳ):** mỗi khi tác giả tự sửa bản nháp, đối chiếu diff những chỗ tác giả gạch/đổi để cập nhật lại Voice Bible thay vì lặp lỗi ở bài sau.
+1. **`interview` (Đào nguyên liệu):** dùng `unslop persona interview --mode quick|deep` hỏi từng bước lấy 1 câu chuyện thật, 1 con số thật, 1 sai lầm thật và 1 bài học rút ra từ 5–10 phút trao đổi/ghi âm.
+2. **`outline` (Khóa dàn ý & góc viết):** dùng `unslop research "<chủ đề>"` và `unslop template compose --topic "..." --facts "..."` tách 1 chất liệu thô thành 3–5 góc triển khai khác nhau.
+3. **`ghostwrite` (Chấp bút 2 lượt bám bài mẫu thật):** chạy `unslop write-prompt --brief brief.json --voice brand-voice --format short` → Lượt 1 viết bám Fact Ledger + Voice Pack v2; Lượt 2 soi từng dòng qua `unslop judge --voice brand-voice` (MCP `unslop_humanize_audit` + `unslop_judge`).
+4. **`review` (Soát bài trước xuất bản):** chạy `unslop voice-pack fidelity draft.md --voice brand-voice` + `unslop gate --corpus brand-voice --humanness` (PASS 5/5 hoặc 6/6) + `unslop pairwise before.md after.md --before-after --voice brand-voice` (`FACT_DRIFT = 0`).
+5. **`repurpose` (Nhân bản đa kênh từ 1 text gốc sạch):** từ 1 bài gốc đã PASS → chạy `unslop bundle post.md --dialect south --out bundle.json` (`ContentBundle v1.1`) để chuyển thể sang `micro_social`, kịch bản video (`--genre script`), thẻ chữ trên ảnh (`--genre visual_text`) và email (`--genre sales`).
+6. **`voice-calibration` (Hiệu chỉnh định kỳ từ bản sửa tay):** mỗi khi tác giả tự sửa bản nháp, chạy `unslop voice-pack learn-edit brand-voice --before ai.md --after author.md` (và `unslop persona calibrate ai.md author.md --persona <slug> --save`) để học thẳng cụm xóa, cụm thay thế, spacing/dấu câu và cặp đối chiếu vào Voice Pack v2.

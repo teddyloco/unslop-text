@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unslop-text"
-version = "7.0.0"
-description = "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine v7 (Apache-2.0): 112 rules (incl. Gen-3/4/5 Soft-AI Shield & 2026 Manifesto), 10 genres, Voice Pack + Write Prompt, 6-Axis Craft Judge, Blind Pairwise Judge, 3-Round Rewrite Loop, 120-case Micro-Content Benchmark & 18-pair Fixed Gen-Eval (28 CLI + 36-tool MCP server)."
+version = "7.1.0"
+description = "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine v7.1 (Apache-2.0): 115 rules (Gen-3/4/5 + 2026), 10 genres, Voice Pack v2 User-DNA (Spacing/Typography/Signature/Edit-Diff) + Write Prompt, 6-Axis Craft Judge + Voice Fidelity, Blind Pairwise Judge, 3-Round Rewrite Loop, 12-Article Gold Showcase & 38-tool MCP server."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"

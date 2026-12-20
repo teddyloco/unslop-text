@@ -4,7 +4,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -33,7 +33,7 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "7.0.0"
+VERSION = "7.1.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddyloco/unslop-text"
 REPO_URL = "https://github.com/teddyloco/unslop-text"
@@ -49,7 +49,7 @@ FLAGS_U = re.UNICODE
 PARA_SPLIT_RE = re.compile(r"\n+")
 SEP_LINE_RE = re.compile(r"^[-=*_]{3,}$")
 DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
-SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
+SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])(?:[\"'”’)\]]+)?\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
 STRUCTURAL_LABEL_PREFIX_RE = re.compile(
     r"^(?:thẻ|slide|card|bước|phần|mục|điểm|cảnh|khung|chương|điều|khoản|ngày|tuần|tháng|step|part|rule|item|tip|day)\s+\d+\s*[:.)\-–—]\s*",
@@ -109,22 +109,22 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "A8_CLICHE_ENDING": ("bắt đầu hành trình", "vươn tới thành công", "thành công rực rỡ", "rộng mở phía trước", "đừng bỏ lỡ cơ hội"),
     "A8_ENGAGEMENT_BAIT": ("bạn nghĩ sao", "bình luận", "chia sẻ", "còn bạn thì sao", "bạn có đồng ý"),
     "A8_INBOX_URGENCY": ("inbox ngay", "số lượng có hạn", "nhanh tay đăng ký"),
-    "SYN_NEG_PARALLEL_VI": ("không",),
+    "SYN_NEG_PARALLEL_VI": ("không chỉ", "không đơn thuần"),
     "SYN_NOT_X_BUT_Y_VI": ("không phải",),
     "SYN_CONTRASTIVE_REFRAME_2026": ("không nằm ở", "không đến từ", "không bắt đầu bằng", "không dừng ở", "không giúp", "trước khi hỏi", "câu hỏi", "thay vì chỉ"),
     "SYN_LEGAL_DISCLAIMER_AI": ("ví dụ minh họa", "lời bảo đảm", "chứng minh rằng mọi", "không đồng nghĩa hệ thống"),
     "LEX_IMAGINE_OPENER": ("tưởng tượng", "hình dung"),
     "A7_RHETORICAL_TITLE_HOOK": ("sẽ làm gì?", "sẵn sàng", "thay thế"),
     "FMT_RAW_URL_IN_SOCIAL_BODY": ("http://", "https://"),
-    "SYN_RULE_OF_THREE_VI": (",",),
+    "SYN_RULE_OF_THREE_VI": ("nhanh chóng,", "dễ dàng,", "thông minh,", "tiện lợi,", "sâu sắc,", "an toàn,", "sinh động,"),
     "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu"),
-    "SYN_FALSE_AGENCY_VI": ("này",),
+    "SYN_FALSE_AGENCY_VI": ("này khám phá", "này nỗ lực", "này hứa hẹn", "này kể câu chuyện"),
     "SYN_EMPTY_AGREE_A9": ("đúng", "chính xác", "chuẩn luôn", "điểm này"),
     "SYN_PSEUDO_PROFOUND_A3": ("suy cho cùng", "xét đến cùng", "câu hỏi thật sự", "điều thực sự quan trọng", "đó mới là điều quan trọng"),
     "SYN_STRAWMAN_A5": ("không có nghĩa là", "không nói rằng", "nhiều người sẽ nghĩ"),
     "SYN_DASH_CHAIN": (" - ",),
     "SYN_PARTICIPLE_TAIL_C8": ("góp phần",),
-    "SYN_MORE_THAN_EVER": ("hơn bao giờ hết", "yếu tố quan trọng nhất", "nói một cách đơn giản"),
+    "SYN_MORE_THAN_EVER": ("hơn bao giờ hết", "yếu tố quan trọng nhất"),
     "SYN_CORRECTIVE_FRAME_2026": ("thay vì", "rather than"),
     "SYN_MT_VI_N9": ("là quan trọng", "là cần thiết", "là hữu ích", "bởi"),
     "EN_SIGNPOST_ANNOUNCE": ("here's", "here is", "break it down", "break this down", "in this section"),
@@ -142,7 +142,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
         "matters",
     ),
     "IMG_SLASH_FRAME": ("/",),
-    "IMG_MORAL_SLOGAN": ("đừng",),
+    "IMG_MORAL_SLOGAN": ("mà hãy",),
     "SCR_OPEN_CLICHE": ("chào", "trong video", "bao giờ"),
     "SCR_WRITTEN_CONNECTORS": ("bên cạnh đó", "mặt khác", "hơn nữa", "ngoài ra", "tuy nhiên", "do đó", "nhìn chung", "tóm lại", "qua đó"),
     "SCR_OUTRO_CLICHE": ("đừng quên", "chuông", "cảm ơn"),
@@ -189,6 +189,13 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
         "bài viết rất ",
         "như của bạn,",
     ),
+    "A7_CLICKBAIT_EMPTY_HOOK": ("%", "đọc xong", "ít ai dám nói", "không ai nói", "chấn động", "đừng bỏ qua"),
+    "A8_COMMENT_KEYWORD_BAIT_VN": ("comment", "bình luận", "nhắn", "chấm", "tag ngay", "ai đồng ý"),
+    "G4_SOFT_TRANSITION_FILLER_VN": ("quan trọng hơn cả", "dừng lại ở đó", "đằng sau mỗi", "có vẻ đơn giản", "ít người để ý"),
+    "G3_FRAMED_CLOSING_CLICHE": ("nằm ở", "thắng ở chỗ", "còn nóng"),
+    "G4_STAGED_SELF_QA_PIVOT_2026": ("và kết quả?", "và kết quả là gì?", "kết quả thì sao?", "và đoán xem?", "câu trả lời", "đơn giản vậy thôi"),
+    "G4_META_THESIS_COLON_2026": ("điểm mấu chốt", "vấn đề cốt lõi", "điểm khác biệt", "bài toán thực sự", "bài toán cốt lõi"),
+    "A8_SAVE_BOOKMARK_BAIT_2026": ("lưu ngay bài", "lưu bài này lại", "lưu bài viết này lại", "xương máu"),
 }
 
 
@@ -216,7 +223,14 @@ VI_CHAR_RE = re.compile(
 _VI_UPPER = "A-ZĂÂĐÊÔƠƯÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴ"
 _VI_LOWER = "a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
-EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+_EMOJI_ATOM = r"(?:[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B50\u2B55\u23E9-\u23FA\u25AA-\u25FE])"
+EMOJI_RE = re.compile(
+    rf"(?:[0-9#*]\ufe0f?\u20e3"
+    rf"|[\U0001F1E6-\U0001F1FF]{{2}}"
+    rf"|{_EMOJI_ATOM}(?:[\U0001F3FB-\U0001F3FF]|\ufe0f)?(?:\u200d{_EMOJI_ATOM}(?:[\U0001F3FB-\U0001F3FF]|\ufe0f)?)*)"
+)
+_CODE_BLOCK_OR_INLINE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]{1,120}`|\b[A-Za-z_]\w*\.[A-Za-z_]\w*\([^)\n]{0,60}\)")
+_TECH_POLYSEMOUS_EN_SLOP = frozenset({"unlock", "unlocking", "harness", "harnessing", "beacon", "realm", "underscore", "underscores", "underscored", "elevate"})
 BOLD_MID_RE = re.compile(r"[^\s*#>\-•]\s+\*\*[^*\n]{2,45}\*\*\s+[^\s*]")
 BOLD_BULLET_RE = re.compile(r"^\s*(?:[-*•]|\d+\.)\s+\*\*[^*\n]{2,40}:?\*\*", re.MULTILINE)
 TITLE_CASE_HEADING_RE = re.compile(
@@ -422,10 +436,11 @@ def _find_concrete_anchors(text: str) -> list[tuple[int, int, str]]:
 
 def compute_anchor_density(text: str, total_words: int | None = None) -> dict[str, Any]:
     """Đo số mốc cụ thể và mật độ neo (anchor_density = số mốc trên 100 từ)."""
-    words_n = total_words if total_words is not None else len(WORD_RE.findall(text))
-    if words_n <= 0 or not text.strip():
+    norm = unicodedata.normalize("NFC", text)
+    words_n = total_words if total_words is not None else len(WORD_RE.findall(norm))
+    if words_n <= 0 or not norm.strip():
         return {"anchor_count": 0, "anchor_density": 0.0, "_raw_density": 0.0}
-    anchors = _find_concrete_anchors(text)
+    anchors = _find_concrete_anchors(norm)
     raw_density = (len(anchors) / float(words_n)) * 100.0
     return {
         "anchor_count": len(anchors),
@@ -560,19 +575,21 @@ def compose_multi_angle_brief(
     }
 
 
-def match_archetype(text: str, target_id: str | None = None) -> dict[str, Any]:
-    """Đo spacing, độ dài đoạn, nhịp câu, emoji và kết bài để đối chiếu với 8 Archetype (AR-01..AR-08)."""
+def match_archetype(text: str, target_id: str | None = None, *, include_custom_tells: bool = True) -> dict[str, Any]:
+    """Đo spacing, độ dài đoạn, nhịp câu, emoji và kết bài để đối chiếu với 14 Archetype (AR-01..AR-14)."""
+    norm_text = unicodedata.normalize("NFC", text)
     data = load_archetypes()
     archetypes = data.get("archetypes", [])
-    rep = analyze_text(text, label="archetype-check", genre="social")
-    has_double_nl = bool(re.search(r"\n\s*\n", text))
+    rep = analyze_text(norm_text, label="archetype-check", genre="social", include_custom_tells=include_custom_tells)
+    has_double_nl = bool(re.search(r"\n\s*\n", norm_text))
     if has_double_nl:
-        blocks = [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip() and not re.match(r"^[-=*_]{3,}$", b.strip())]
+        blocks = [b.strip() for b in re.split(r"\n\s*\n", norm_text) if b.strip() and not re.match(r"^[-=*_]{3,}$", b.strip())]
         paras = [{"text": b, "word_count": len(WORD_RE.findall(b))} for b in blocks]
     else:
-        paras = split_paragraphs(text)
+        paras = split_paragraphs(norm_text)
     words = rep["metrics"].get("total_words", 0)
     avg_pw = round(words / max(1, len(paras)), 1)
+    block_sd = round(_fast_pstdev([p["word_count"] for p in paras]), 2) if len(paras) >= 2 else 0.0
     avg_sw = rep["metrics"].get("mean_sentence_words", 0.0)
     cv = rep["metrics"].get("cv_sentence_words", 0.0)
     emojis = rep["metrics"].get("emoji_count", 0)
@@ -646,6 +663,7 @@ def match_archetype(text: str, target_id: str | None = None) -> dict[str, Any]:
             "words": words,
             "paragraphs": len(paras),
             "avg_para_words": avg_pw,
+            "block_sd": block_sd,
             "avg_sentence_words": avg_sw,
             "cv": cv,
             "double_newline_spacing": has_double_nl,
@@ -763,11 +781,12 @@ def line_col_from_offset(text: str, offset: int) -> tuple[int, int]:
 
 
 def split_paragraphs(text: str) -> list[dict[str, Any]]:
+    norm = unicodedata.normalize("NFC", text)
     paras: list[dict[str, Any]] = []
     idx = 0
     offset = 0
-    for block in PARA_SPLIT_RE.split(text):
-        pos = text.find(block, offset)
+    for block in PARA_SPLIT_RE.split(norm):
+        pos = norm.find(block, offset)
         if pos == -1:
             pos = offset
         offset = pos + len(block)
@@ -778,7 +797,7 @@ def split_paragraphs(text: str) -> list[dict[str, Any]]:
             continue
         idx += 1
         words = WORD_RE.findall(stripped)
-        line, _ = line_col_from_offset(text, pos)
+        line, _ = line_col_from_offset(norm, pos)
         paras.append({
             "index": idx,
             "line": line,
@@ -792,8 +811,9 @@ def split_paragraphs(text: str) -> list[dict[str, Any]]:
 
 def split_sentences(text: str) -> list[dict[str, Any]]:
     # Tách câu theo dấu kết thúc thực sự, tránh tách ./., số thập phân 4.0, ngày 01/7/2025.
-    # Giữ nguyên độ dài 1-1 với `text` gốc để tính tọa độ tuyệt đối (line, col).
-    protected = DEC_PROTECT_RE.sub(r"\1,\2", text.replace("./.", "   "))
+    # Giữ nguyên độ dài 1-1 với `norm` gốc và trích nguyên văn từ `norm` để không làm méo "v2.0" thành "v2,0".
+    norm = unicodedata.normalize("NFC", text)
+    protected = DEC_PROTECT_RE.sub(r"\1,\2", norm.replace("./.", "   "))
     sentences: list[dict[str, Any]] = []
     for para in split_paragraphs(protected):
         if para["is_heading"]:
@@ -812,14 +832,15 @@ def split_sentences(text: str) -> list[dict[str, Any]]:
             lead_len = lead_m.end() if lead_m else 0
             after_lead = part[lead_len:]
             ws_len = len(after_lead) - len(after_lead.lstrip())
-            cleaned = after_lead.strip()
+            abs_start = para_content_start + part_rel + lead_len + ws_len
+            raw_end = para_content_start + part_rel + len(part)
+            cleaned = norm[abs_start:raw_end].strip()
             if not cleaned:
                 continue
             words = WORD_RE.findall(cleaned)
             if not words:
                 continue
-            abs_start = para_content_start + part_rel + lead_len + ws_len
-            s_line, s_col = line_col_from_offset(text, abs_start)
+            s_line, s_col = line_col_from_offset(norm, abs_start)
             sentences.append({
                 "paragraph": para["index"],
                 "line": s_line,
@@ -847,14 +868,29 @@ def _effective_rule_weight(rule: dict[str, Any], genre: str) -> int | None:
     return int(rule.get("weight", 5))
 
 
-def _matches_allowlist(matched: str, allowlist: set[str]) -> bool:
+def _matches_allowlist(matched: str, allowlist: set[str], *, structural: bool = False) -> bool:
     if not allowlist:
         return False
-    ml = matched.lower()
-    return ml in allowlist or any(
-        len(p) >= 3 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml)
-        for p in allowlist
-    )
+    ml = unicodedata.normalize("NFC", matched).lower()
+    if ml in allowlist:
+        return True
+    for p in allowlist:
+        if len(p) < 3:
+            continue
+        if re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml):
+            if not structural:
+                return True
+            if len(p) / max(1, len(ml)) >= 0.60:
+                return True
+    return False
+
+
+def _mask_code_spans(text: str) -> str:
+    """Che khối code Markdown, inline code và lời gọi hàm dạng obj.method() cùng độ dài để giữ nguyên line/col."""
+    def _blank(m: re.Match[str]) -> str:
+        s = m.group(0)
+        return "".join("\n" if ch == "\n" else " " for ch in s)
+    return _CODE_BLOCK_OR_INLINE_RE.sub(_blank, text)
 
 
 def _get_rule_plan(rules_data: dict[str, Any], genre: str, lang: str) -> dict[str, Any]:
@@ -904,8 +940,11 @@ def _match_regex_rules(
     genre_cfg = rules_data["genres"][genre]
     plan = _get_rule_plan(rules_data, genre, lang)
     admin_exempts = plan["admin_exempts"] if genre_cfg.get("exempt_admin_formulas") else []
-    low = text.lower()
-    has_tricky_unicode = any(ch in TRICKY_UNICODE_CASEFOLD_CHARS for ch in text)
+    # Chuẩn hóa dấu nháy cong ’ (U+2019) -> ' (1-1 cùng độ dài, không lệch line/col) để bắt trọn EN_* & H4_*
+    scan_text = text.replace("\u2019", "'")
+    code_masked_text: str | None = None
+    low = scan_text.lower()
+    has_tricky_unicode = any(ch in TRICKY_UNICODE_CASEFOLD_CHARS for ch in scan_text)
     pref_haystack = "" if has_tricky_unicode else PREFILTER_SPACE_RE.sub(" ", low)
     raw_hits: list[dict[str, Any]] = []
 
@@ -919,8 +958,11 @@ def _match_regex_rules(
         matched = m.group(0).strip()
         if not matched:
             return
+        if rid == "EN_SLOP_WORDS" and (lang == "vi" or genre == "technical") and matched.lower() in _TECH_POLYSEMOUS_EN_SLOP:
+            return
         if allowlist and rule.get("severity", "warn") != "error" and rule.get("dimension") != "artifacts":
-            if _matches_allowlist(matched, allowlist):
+            is_struct = rule.get("dimension") in {"syntax", "discourse"} or rid.startswith(("G3_", "G4_"))
+            if _matches_allowlist(matched, allowlist, structural=is_struct):
                 return
         if admin_exempts and rule["dimension"] in {"lexical", "syntax", "discourse"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
@@ -977,7 +1019,12 @@ def _match_regex_rules(
                     continue
             elif not any(tok in pref_haystack for tok in pref):
                 continue
-        for m in rx.finditer(text):
+        target_str = scan_text
+        if rule["id"] == "EN_SLOP_WORDS":
+            if code_masked_text is None:
+                code_masked_text = _mask_code_spans(scan_text)
+            target_str = code_masked_text
+        for m in rx.finditer(target_str):
             _record(rule, m)
 
     # 2. Custom user rules (nếu có trong .unsloprc.json)
@@ -1129,9 +1176,11 @@ def _analyze_cadence(
             else:
                 streak = 1
 
-    # 4. Đoạn đều gạch (Slop thế hệ 2: >= 4 đoạn văn xuôi dài đều tăm tắp)
-    prose_paras = [p for p in paragraphs if not p["is_heading"] and p["word_count"] >= 12]
-    para_sd = _fast_pstdev([p["word_count"] for p in prose_paras]) if len(prose_paras) >= 4 else None
+    # 4. Đoạn đều gạch (Slop thế hệ 2: >= 4 đoạn văn xuôi dài đều tăm tắp — tính cả câu neo ngắn <12 từ để không phạt oan AR-14)
+    _bullet_lead_re = re.compile(r"^(?:[-•*+–—]|(?:\d{1,2}[.)/]))\s+\S")
+    non_list_paras = [p for p in paragraphs if not p["is_heading"] and not _bullet_lead_re.match(p["text"])]
+    long_prose_paras = [p for p in non_list_paras if p["word_count"] >= 12]
+    para_sd = _fast_pstdev([p["word_count"] for p in non_list_paras]) if len(long_prose_paras) >= 4 else None
     if para_sd is not None and para_sd < 3.5 and not genre_cfg.get("exempt_short_steps"):
         findings.append({
             "rule_id": "CAD_UNIFORM_PARAGRAPHS",
@@ -1139,9 +1188,9 @@ def _analyze_cadence(
             "dimension": "cadence",
             "severity": "info",
             "weight": 5,
-            "label": f"Độ dài các đoạn văn quá đều (SD đoạn={para_sd:.1f} trên {len(prose_paras)} đoạn)",
-            "snippet": ", ".join(f"{p['word_count']} từ" for p in prose_paras[:6]),
-            "line": prose_paras[0]["line"],
+            "label": f"Độ dài các đoạn văn quá đều (SD đoạn={para_sd:.1f} trên {len(non_list_paras)} đoạn)",
+            "snippet": ", ".join(f"{p['word_count']} từ" for p in non_list_paras[:6]),
+            "line": non_list_paras[0]["line"],
             "col": 1,
             "suggestion": "Phá khuôn 'đoạn đều gạch': cho có đoạn kể chi tiết dài hơn và đoạn chốt đứng riêng 1–2 câu.",
         })
@@ -1340,7 +1389,7 @@ def _analyze_formatting(
 
         # 2. Gạch đầu dòng nhãn đậm dày (D2)
         bold_bullets = list(BOLD_BULLET_RE.finditer(text))
-        if len(bold_bullets) >= 3:
+        if len(bold_bullets) >= 3 and not genre_cfg.get("exempt_short_steps"):
             line, col = line_col_from_offset(text, bold_bullets[0].start())
             findings.append({
                 "rule_id": "FMT_BOLD_LABEL_BULLETS",
@@ -1526,6 +1575,9 @@ def _analyze_g4_soft_slop(
     lang: str,
     allowlist: set[str],
     disabled: set[str],
+    *,
+    voice_profile: dict[str, Any] | None = None,
+    existing_findings: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Chạy các luật cấu trúc Soft-AI Gen-4 (G4-*) đọc cấu hình từ rules/rules.json và tính anchor_density."""
     ad = compute_anchor_density(text, total_words=total_words)
@@ -1533,6 +1585,12 @@ def _analyze_g4_soft_slop(
     anchor_density = ad["anchor_density"]
     raw_density = ad["_raw_density"]
     stats = {"anchor_count": anchor_count, "anchor_density": anchor_density}
+    vp = voice_profile or {}
+    existing_not_x_lines = {
+        int(f.get("line", -1))
+        for f in (existing_findings or [])
+        if f.get("rule_id") in {"SYN_NOT_X_BUT_Y_VI", "SYN_NEG_PARALLEL_VI"}
+    }
 
     active_by_matcher: dict[str, tuple[dict[str, Any], int]] = {}
     for rule in rules_data.get("rules", []):
@@ -1564,7 +1622,7 @@ def _analyze_g4_soft_slop(
         col: int,
         label: str | None = None,
     ) -> None:
-        if allowlist and rule.get("severity", "warn") != "error" and _matches_allowlist(snippet, allowlist):
+        if allowlist and rule.get("severity", "warn") != "error" and _matches_allowlist(snippet, allowlist, structural=True):
             return
         findings.append({
             "rule_id": rule["id"],
@@ -1625,17 +1683,21 @@ def _analyze_g4_soft_slop(
                 all_hits.append((h_line, h_col, m.group(0).strip()))
                 if idx < 2:
                     in_first_two = True
-        if len(all_hits) >= 2 or in_first_two:
+        # Ở thể loại micro_social (status nền màu 1-2 câu), tránh phạt kép nếu đã dính SYN_NOT_X_BUT_Y_VI/SYN_NEG_PARALLEL_VI ở câu đầu
+        micro_short = (genre == "micro_social")
+        should_emit = (len(all_hits) >= 2) or (in_first_two and not micro_short)
+        if should_emit and all_hits:
             h_line, h_col, h_snip = all_hits[0]
-            where = "ở 2 câu đầu" if in_first_two and len(all_hits) < 2 else f"{len(all_hits)} lần trong bài"
-            _emit(
-                rule,
-                eff_w,
-                snippet=h_snip,
-                line=h_line,
-                col=h_col,
-                label=f"Soft-AI Gen-4 — Khung đối lập 'không phải X mà Y' / 'không chỉ ... mà còn' ({where})",
-            )
+            if not (len(all_hits) == 1 and h_line in existing_not_x_lines and micro_short):
+                where = "ở 2 câu đầu" if in_first_two and len(all_hits) < 2 else f"{len(all_hits)} lần trong bài"
+                _emit(
+                    rule,
+                    eff_w,
+                    snippet=h_snip,
+                    line=h_line,
+                    col=h_col,
+                    label=f"Soft-AI Gen-4 — Khung đối lập 'không phải X mà Y' / 'không chỉ ... mà còn' ({where})",
+                )
 
     if sentences and "g4_triad" in active_by_matcher:
         rule, eff_w = active_by_matcher["g4_triad"]
@@ -1676,43 +1738,54 @@ def _analyze_g4_soft_slop(
             label=f"Soft-AI Gen-4 — Bài dài {total_words} từ thiếu mốc cụ thể (anchor_density={anchor_density:.2f}/100 từ < 1.5)",
         )
 
-    if "g4_broetry_layout" in active_by_matcher:
+    if "g4_broetry_layout" in active_by_matcher and float(vp.get("one_sentence_paragraph_share") or 0.0) < 0.45:
         rule, eff_w = active_by_matcher["g4_broetry_layout"]
         norm_text = text.replace("\r\n", "\n")
         cur_line = 1
         cur_len = 0
         cur_first_line = 1
         cur_samples: list[str] = []
+        cur_run_texts: list[str] = []
         best_len = 0
         best_first_line = 1
         best_samples: list[str] = []
+        best_run_texts: list[str] = []
         block_lines: list[str] = []
         block_start_line = 1
+        _broetry_list_re = re.compile(
+            r"^(?:\d{1,2}[\.\):/]|[-•*+–—]|->|→|👉|✅|✔|📌|"
+            r"(?:thẻ|slide|card|bước|phần|mục|điểm|ngày|tuần|tháng)\s+\d+)\s",
+            re.I,
+        )
 
         def _flush_block() -> None:
-            nonlocal cur_len, cur_first_line, cur_samples, best_len, best_first_line, best_samples
+            nonlocal cur_len, cur_first_line, cur_samples, cur_run_texts, best_len, best_first_line, best_samples, best_run_texts
             if not block_lines:
                 return
             is_single_line = len(block_lines) == 1
             btxt = block_lines[0].strip() if is_single_line else ""
             if is_single_line and btxt and not btxt.startswith("#"):
-                is_list_item = bool(re.match(r"^(?:\d+[\.\):]|[-•*+]|thẻ\s+\d+|slide\s+\d+|bước\s+\d+)\s", btxt, re.I))
+                is_list_item = bool(_broetry_list_re.match(btxt))
                 bwc = len(WORD_RE.findall(btxt))
                 sent_breaks = len(re.findall(r"[.!?…]+(?:\s+|$)", btxt))
                 if (not is_list_item) and sent_breaks <= 1 and (4 <= bwc <= 18):
                     if cur_len == 0:
                         cur_first_line = block_start_line
                         cur_samples = []
+                        cur_run_texts = []
                     cur_len += 1
+                    cur_run_texts.append(btxt)
                     if len(cur_samples) < 3:
                         cur_samples.append(btxt[:32])
                     if cur_len > best_len:
                         best_len = cur_len
                         best_first_line = cur_first_line
                         best_samples = list(cur_samples)
+                        best_run_texts = list(cur_run_texts)
                     return
             cur_len = 0
             cur_samples = []
+            cur_run_texts = []
 
         for raw_ln in norm_text.split("\n"):
             if raw_ln.strip():
@@ -1853,6 +1926,19 @@ def _analyze_dialect(
     masked = _mask_quoted_text(text)
     findings: list[dict[str, Any]] = []
 
+    # Tính các vùng bảo vệ (protected spans) từ cụm dài trong allowlist (vd "nói thiệt là" bảo vệ "nói thiệt")
+    protected_spans: list[tuple[int, int]] = []
+    if allowlist:
+        masked_low = masked.lower()
+        for phrase in allowlist:
+            if len(phrase) >= 3 and phrase in masked_low:
+                prx = _compile_cached(rf"(?<!\w){re.escape(phrase)}(?!\w)", FLAGS_IU)
+                for pm in prx.finditer(masked):
+                    protected_spans.append((pm.start(), pm.end()))
+
+    def _in_protected_span(s: int, e: int) -> bool:
+        return any(ps <= s and e <= pe for ps, pe in protected_spans)
+
     # 1. DIALECT_MIX_CLASH: phát hiện trộn tiểu từ/khẩu ngữ đối lập với miền đã chọn
     clash_hits: list[str] = []
     for marker in d_cfg.get("forbidden_clash_markers", []):
@@ -1861,6 +1947,8 @@ def _analyze_dialect(
             continue
         rx = _compile_cached(rf"(?<!\w){re.escape(ml)}(?!\w)", FLAGS_IU)
         for m in rx.finditer(masked):
+            if _in_protected_span(m.start(), m.end()):
+                continue
             line, col = line_col_from_offset(text, m.start())
             clash_hits.append(ml)
             if len(clash_hits) <= 5:
@@ -1998,21 +2086,26 @@ def analyze_text(
     genre_cfg = dict(rules["genres"][genre])
     if genre == "social":
         eff_arch = (target_archetype or "").strip().upper()
-        if eff_arch == "AR-14":
+        if eff_arch in {"AR-14", "AR-04"}:
             genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), 62)
         if persona:
             p_max_para = int(persona.get("voice_metrics", {}).get("max_para_words") or 0)
-            if 45 < p_max_para <= 68:
-                genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), p_max_para)
+            if p_max_para > 45:
+                genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), min(p_max_para, 120))
+        vp_max_para = int(vp.get("max_para_words") or 0)
+        if vp_max_para > 45:
+            genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), min(vp_max_para, 120))
     lang = "en" if genre == "english" else detect_language(analysis_text)
     words = WORD_RE.findall(analysis_text)
     paragraphs = split_paragraphs(analysis_text)
     sentences = split_sentences(analysis_text)
 
-    allowlist = {w.lower() for w in cfg.get("allowlist", [])} | {w.lower() for w in vp.get("allowlist", [])}
+    allowlist = {unicodedata.normalize("NFC", w).lower() for w in cfg.get("allowlist", [])} | {
+        unicodedata.normalize("NFC", w).lower() for w in vp.get("allowlist", [])
+    }
     if persona:
-        allowlist |= {w.lower() for w in persona.get("protect_list", []) if w.strip()}
-        allowlist |= {w.lower() for w in persona.get("signature_phrases", []) if w.strip()}
+        allowlist |= {unicodedata.normalize("NFC", w).lower() for w in persona.get("protect_list", []) if w.strip()}
+        allowlist |= {unicodedata.normalize("NFC", w).lower() for w in persona.get("signature_phrases", []) if w.strip()}
 
     disabled = set(cfg.get("disable_rules", []))
     extra_rules: list[dict[str, Any]] = list(cfg.get("custom_rules", []))
@@ -2077,7 +2170,16 @@ def analyze_text(
     findings.extend(fmt_findings)
 
     g4_findings, g4_stats = _analyze_g4_soft_slop(
-        analysis_text, sentences, len(words), rules, genre, lang, allowlist, disabled
+        analysis_text,
+        sentences,
+        len(words),
+        rules,
+        genre,
+        lang,
+        allowlist,
+        disabled,
+        voice_profile=vp,
+        existing_findings=findings,
     )
     findings.extend(g4_findings)
 
@@ -2406,9 +2508,10 @@ def run_publish_gate(
     hook_hits = [
         f for f in findings
         if f["rule_id"] in {
-            "GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK",
+            "GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "A7_CLICKBAIT_EMPTY_HOOK",
             "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL",
-            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER", "G3_VAGUE_PLURAL_OPENER",
+            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER", "G3_VAGUE_PLURAL_OPENER", "G3_SAFE_DIARY_OPENER",
+            "G4_SECTOR_OPENER", "G4_ABSTRACT_OPENER", "G4_SCENE_CLICHE",
         }
         and f.get("line", 99) <= opening_max_line
     ]
@@ -2786,7 +2889,16 @@ def build_rewrite_prompt(
                     ex_pool.append((float(item.get("engagement") or 0.0), str(item["text"]).strip()))
                 elif isinstance(item, str) and item.strip():
                     ex_pool.append((0.0, item.strip()))
-        ex_pool.sort(key=lambda pair: (-pair[0], pair[1]))
+        # Ưu tiên bài mẫu gần chủ đề văn bản đang sửa (BM25 overlap đơn giản + engagement)
+        draft_terms = {w.lower() for w in WORD_RE.findall(text) if len(w) >= 3}
+        def _ex_rank(pair: tuple[float, str]) -> tuple[float, float, str]:
+            eng, txt = pair
+            if not draft_terms:
+                return (0.0, -eng, txt)
+            ex_terms = {w.lower() for w in WORD_RE.findall(txt) if len(w) >= 3}
+            ov = len(draft_terms & ex_terms) / max(1, len(draft_terms | ex_terms))
+            return (-ov, -eng, txt)
+        ex_pool.sort(key=_ex_rank)
         chosen_ex: list[str] = []
         seen_ex: set[str] = set()
         for _, ex_txt in ex_pool:
@@ -2803,6 +2915,31 @@ def build_rewrite_prompt(
             else []
         )
         bullets = [str(b).strip() for b in (move_bullets or []) if str(b).strip()][:10]
+        spacing_bullets = [
+            str(b).strip()
+            for b in ((voice_pack.get("spacing_dna") or {}).get("spacing_bullets") or [])
+            if str(b).strip()
+        ][:5]
+        typo_directives = [
+            str(b).strip()
+            for b in ((voice_pack.get("typography_dna") or {}).get("directives") or [])
+            if str(b).strip()
+        ][:4]
+        ban_phrases: list[str] = []
+        edit_mem = voice_pack.get("edit_memory") if isinstance(voice_pack.get("edit_memory"), dict) else {}
+        for eb in (edit_mem.get("edit_bans") or []):
+            if isinstance(eb, dict) and eb.get("phrase") and (eb.get("confidence") == "high" or int(eb.get("count") or 0) >= 2):
+                ban_phrases.append(str(eb["phrase"]).strip())
+        for lb in (voice_pack.get("learned_bans") or []):
+            ph = str(lb["phrase"]).strip() if isinstance(lb, dict) and lb.get("phrase") else (str(lb).strip() if isinstance(lb, str) else "")
+            if ph and ph not in ban_phrases:
+                ban_phrases.append(ph)
+        ban_phrases = ban_phrases[:24]
+        replacements = [
+            r for r in (edit_mem.get("edit_replacements") or [])
+            if isinstance(r, dict) and r.get("before") and r.get("after")
+        ][:6]
+
         if chosen_ex:
             lines.extend(["", "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu"])
             for idx, ex_txt in enumerate(chosen_ex, 1):
@@ -2812,6 +2949,21 @@ def build_rewrite_prompt(
             lines.extend(["", "## THÓI QUEN VIẾT TỪ VOICE PACK"])
             for b in bullets:
                 lines.append(f"- {b}")
+        if spacing_bullets:
+            lines.extend(["", "## NHỊP SPACING & BỐ CỤC TỪ BÀI THẬT"])
+            for b in spacing_bullets:
+                lines.append(f"- {b}")
+        if typo_directives:
+            lines.extend(["", "## DẤU CÂU & VIẾT HOA TỪ BÀI THẬT"])
+            for b in typo_directives:
+                lines.append(f"- {b}")
+        if ban_phrases:
+            lines.extend(["", "## CỤM KHÔNG DÙNG (HỌC TỪ VOICE PACK & SỬA TAY)"])
+            lines.append("- " + " · ".join(ban_phrases))
+        if replacements:
+            lines.extend(["", "## ĐỔI CÁCH DIỄN ĐẠT THEO LỊCH SỬ SỬA TAY"])
+            for rep_item in replacements:
+                lines.append(f"- Tránh `{rep_item['before']}` → dùng kiểu `{rep_item['after']}`")
     return "\n".join(lines)
 
 
@@ -2941,19 +3093,30 @@ def format_reports_sarif(reports: list[dict[str, Any]]) -> dict[str, Any]:
 
 PII_URL_RE = re.compile(r"https?://\S+|www\.\S+|(?:fb|facebook|instagram|tiktok|youtube|youtu|linkedin|x|t)\.(?:com|me|be)/\S+", re.IGNORECASE)
 PII_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-PII_PHONE_RE = re.compile(r"(?:\+?84|0)(?:[\s.\-]?\d){8,10}\b")
+# Không dùng \s (tránh nuốt \n phá spacing), vẫn bắt SĐT đứng sát dấu câu ('Liên hệ,0912345678') nhưng không khớp số tiền hàng tỷ kiểu 20.000.000.000
+PII_PHONE_RE = re.compile(r"(?<!\d)(?<!\d[.,])(?<!\+)(?:\+?84[ \t.\-]?[235789]|0[235789])(?:[ \t.\-]?\d){7,9}\b(?![.,]\d)")
 PII_HANDLE_RE = re.compile(r"(?<!\w)@[A-Za-z0-9._-]{2,40}\b")
-PII_PATH_RE = re.compile(r"(?:/Users/[A-Za-z0-9._/-]+|/home/[A-Za-z0-9._/-]+|/root/[A-Za-z0-9._/-]+|/srv/[A-Za-z0-9._/-]+)")
+PII_PATH_RE = re.compile(
+    r"(?:/Users/[A-Za-z0-9._/-]+|/home/[A-Za-z0-9._/-]+|/root/[A-Za-z0-9._/-]+|/srv/[A-Za-z0-9._/-]+|[A-Za-z]:\\Users\\[^\s\"']+)"
+)
+PII_SECRET_RE = re.compile(
+    r"\b(?:sk-[A-Za-z0-9_\-]{16,}|gh[pou]_[A-Za-z0-9_]{16,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{20,}|xox[baprs]-[A-Za-z0-9\-]{12,})\b"
+)
+PII_THINK_RE = re.compile(r"<think>[\s\S]*?(?:</think>|$)", re.IGNORECASE)
 
 
 def sanitize_for_learning(text: str) -> tuple[str, int]:
-    """Ẩn danh hóa URL, handle, email, số điện thoại và đường dẫn cục bộ trước khi học corpus."""
+    """Ẩn danh hóa URL, handle, email, số điện thoại, token bí mật, <think> và đường dẫn cục bộ trước khi học corpus."""
     cleaned = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
     redactions = 0
-    for rx in (PII_URL_RE, PII_EMAIL_RE, PII_PHONE_RE, PII_HANDLE_RE, PII_PATH_RE):
+    for rx in (PII_THINK_RE, PII_SECRET_RE, PII_URL_RE, PII_EMAIL_RE, PII_PHONE_RE, PII_HANDLE_RE, PII_PATH_RE):
         cleaned, n = rx.subn(" ", cleaned)
         redactions += n
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
+    cleaned = re.sub(r"\n[ \t]+", "\n", cleaned)
+    # Gộp dòng trống dôi dư sinh ra khi xóa URL/handle đứng riêng 1 dòng, bảo toàn spacing thật
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
     return cleaned.strip(), redactions
 
 
@@ -3594,7 +3757,7 @@ _BLOAT_PHRASES_RE = re.compile(
     FLAGS_IU,
 )
 _COLLOQUIAL_ALIVE_RE = re.compile(
-    r"(?:\b(?:ko|đc|hông|hem|hơm|chớ|dồi|thiệt|vãi|sml|kkkk|keke|haha|hihi|huhu|hén|nhen|mấy\s+bồ|quí\s+dị|trời\s+ơi|bỏ\s+mẹ)\b|:\)|:D|:\)\)|\([^()]{6,65}\))",
+    r"(?:\b(?:ko|đc|hông|hem|hơm|chớ|dồi|thiệt|vãi|sml|kkkk|keke|haha|hihi|huhu|hén|nhen|nghen|mấy\s+bồ|quí\s+dị|trời\s+ơi|bỏ\s+mẹ|bữa|nè|nha|gọn\s+ơ|quá\s+trời|mấy\s+(?:đứa|anh|chị|bạn|hôm|tháng|năm|lần|đơn|cái)|hồi\s+(?:đó|trước|sáng|chiều|tối|mới))\b|:\)|:D|:\)\)|\([^()]{6,65}\))",
     FLAGS_IU,
 )
 
@@ -3642,6 +3805,9 @@ def gen5_depolish_scan(text: str, *, raw_notes: str | None = None) -> dict[str, 
     """Quét 4 dấu vân tay Gen-5 AI Slop (G5A..G5D, FPR <0.8% trên 5.020 bài người thật) & kiểm tra giữ hồn ghi chú thô."""
     import statistics as _stats
 
+    text = unicodedata.normalize("NFC", text)
+    if raw_notes is not None:
+        raw_notes = unicodedata.normalize("NFC", raw_notes)
     paras = [p.strip() for p in re.split(r"\n\s*\n", text.replace("\r\n", "\n").strip()) if p.strip()]
     words = WORD_RE.findall(text)
     wc_total = len(words)
@@ -3740,13 +3906,27 @@ def humanize_line_audit(
     corpus_label: str | None = None,
     raw_notes: str | None = None,
     include_custom_tells: bool = True,
+    target_archetype: str | None = None,
+    dialect: str | None = None,
+    report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Phân tích từng dòng/từng đoạn để phẫu thuật Humanizer: chỉ rõ chữ thừa, văn giáo trình, truyện bịa & fake khẩu ngữ."""
-    rep = analyze_text(text, genre=genre, include_custom_tells=include_custom_tells)
-    lines = [ln.strip() for ln in text.replace("\r\n", "\n").split("\n") if ln.strip()]
+    norm_text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
+    rep = report if report is not None else analyze_text(
+        norm_text,
+        genre=genre,
+        dialect=dialect,
+        target_archetype=target_archetype,
+        include_custom_tells=include_custom_tells,
+    )
+    raw_lines = norm_text.split("\n")
+    numbered_lines = [(orig_idx, ln.strip()) for orig_idx, ln in enumerate(raw_lines, 1) if ln.strip()]
     line_issues: list[dict[str, Any]] = []
     bloat_hits_total = 0
-    for idx, ln in enumerate(lines, 1):
+    total_wc = len(WORD_RE.findall(norm_text))
+    eff_arch = (target_archetype or "").strip().upper()
+    allow_deep_para = eff_arch in {"AR-14", "AR-04"}
+    for orig_line, ln in numbered_lines:
         wc = len(WORD_RE.findall(ln))
         flags: list[str] = []
         cuts: list[str] = []
@@ -3765,12 +3945,12 @@ def humanize_line_audit(
                     sug = f.get("suggestion") or f.get("fix")
                     if sug:
                         cuts.append(str(sug))
-        if genre in ("social", "micro_social") and wc > 32 and len(WORD_RE.findall(text)) < 260:
+        if genre in ("social", "micro_social") and (not allow_deep_para) and wc > 32 and total_wc < 260:
             flags.append(f"dòng dài ({wc} chữ) khó thở trên mobile")
             cuts.append("chẻ thành 2 câu ngắn hoặc cắt bỏ 25% chữ giải thích")
         if flags:
             line_issues.append({
-                "line": idx,
+                "line": orig_line,
                 "words": wc,
                 "text": ln[:140],
                 "flags": list(dict.fromkeys(flags)),
@@ -3778,11 +3958,11 @@ def humanize_line_audit(
             })
 
     # Global fake-colloquial cosplay check (sticks 1 "tui" into stiff textbook prose without any real spoken voice)
-    low_all = text.lower()
+    low_all = norm_text.lower()
     tui_cnt = len(re.findall(r"\btui\b", low_all))
-    alive_cnt = len(_COLLOQUIAL_ALIVE_RE.findall(text))
+    alive_cnt = len(_COLLOQUIAL_ALIVE_RE.findall(norm_text))
     global_flags: list[str] = []
-    if tui_cnt >= 1 and alive_cnt == 0 and genre in ("social", "micro_social"):
+    if tui_cnt >= 1 and alive_cnt == 0 and genre in ("social", "micro_social") and not _has_concrete_anchor(norm_text):
         global_flags.append(
             "Fake colloquial cosplay: có gắn chữ 'tui' nhưng 0 khẩu ngữ sống/tự giễu/ngoặc đơn/cười nhẹ — đọc vẫn như văn giáo trình dịch."
         )
@@ -3795,7 +3975,7 @@ def humanize_line_audit(
     if corpus_label:
         try:
             import unslop_corpus as corpus_mod
-            corpus_fit = corpus_mod.corpus_fit(text, corpus_label)
+            corpus_fit = corpus_mod.corpus_fit(norm_text, corpus_label)
             if not corpus_fit.get("passed", False):
                 score_fit = corpus_fit.get("fit_score", 0)
                 global_flags.append(
@@ -3805,18 +3985,18 @@ def humanize_line_audit(
             corpus_fit = {"label": corpus_label, "passed": False, "error": str(exc)}
             global_flags.append(f"Không kiểm tra được corpus '{corpus_label}': {exc}")
 
-    g5 = gen5_depolish_scan(text, raw_notes=raw_notes)
+    g5 = gen5_depolish_scan(norm_text, raw_notes=raw_notes)
     for gf in g5["gen5_flags"]:
         global_flags.append(f"{gf['code']}: {gf['detail']} -> {gf['cut_action']}")
 
-    tot_lines = max(1, len(lines))
+    tot_lines = max(1, len(numbered_lines))
     clean_ratio = max(0.0, 1.0 - (len(line_issues) / tot_lines))
     readiness = max(0, min(100, round(100 - rep["slop_score"] * 1.3 - len(line_issues) * 7 - len(global_flags) * 15)))
     return {
         "humanizer_readiness": readiness,
         "passed": (readiness >= 80 and len(global_flags) == 0 and rep["hard_errors"] == 0),
         "slop_score": rep["slop_score"],
-        "total_lines": len(lines),
+        "total_lines": len(numbered_lines),
         "flagged_lines": len(line_issues),
         "bloat_hits": bloat_hits_total,
         "clean_line_ratio": round(clean_ratio, 3),

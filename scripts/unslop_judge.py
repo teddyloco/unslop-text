@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_judge.py — Bộ chấm đa chiều 6 trục Craft, Blind Pairwise Judge & bộ điều khiển
-vòng lặp viết lại tối đa 3 vòng cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
+vòng lặp viết lại tối đa 3 vòng cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Hoàn thiện Lát cắt 3 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
   1. analyze_craft_axes(): chấm tách bạch 6 trục vi mô:
@@ -30,6 +30,7 @@ import pathlib
 import re
 import sys
 import tempfile
+import unicodedata
 from typing import Any
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
@@ -66,12 +67,14 @@ CRAFT_AXIS_WEIGHTS: dict[str, float] = {
 }
 
 _HOOK_RULE_IDS: frozenset[str] = frozenset({
+    "GATE_WEAK_HOOK_3S",
     "A7_DIGITAL_ERA",
     "A7_ERA_40",
     "A7_TODAY_WORLD",
     "A7_MOST_PEOPLE",
     "A7_RHETORICAL_TITLE_HOOK",
     "A7_CLICKBAIT_EMPTY_HOOK",
+    "A8_SAVE_BOOKMARK_BAIT_2026",
     "LEX_IMAGINE_OPENER",
     "SCR_OPEN_CLICHE",
     "VIS_HEADLINE_TOO_LONG",
@@ -88,11 +91,26 @@ _HOOK_RULE_IDS: frozenset[str] = frozenset({
     "H4_ASSISTANT_OPENING",
 })
 
+_HOOK_OPENING_SCOPED_IDS: frozenset[str] = frozenset({
+    "G4_REVEAL",
+    "A7_DIGITAL_ERA",
+    "A7_ERA_40",
+    "A7_TODAY_WORLD",
+    "A7_MOST_PEOPLE",
+    "A7_RHETORICAL_TITLE_HOOK",
+    "A7_CLICKBAIT_EMPTY_HOOK",
+    "A8_SAVE_BOOKMARK_BAIT_2026",
+    "G3_IMAGINE_SCENE_CUE",
+    "LEX_IMAGINE_OPENER",
+})
+
 _BAIT_CTA_RULE_IDS: frozenset[str] = frozenset({
     "A8_CLICHE_ENDING",
     "A8_ENGAGEMENT_BAIT",
     "A8_INBOX_URGENCY",
     "A8_COMMENT_KEYWORD_BAIT_VN",
+    "A8_SAVE_BOOKMARK_BAIT_2026",
+    "EN_REASSURANCE_KICKER",
     "LEX_ENGAGEMENT_HOLLOW_PROMPT",
     "SCR_OUTRO_CLICHE",
     "H4_ASSISTANT_CLOSING",
@@ -141,8 +159,15 @@ _FORMAT_RULE_IDS: frozenset[str] = frozenset({
     "IMG_SLASH_FRAME",
     "IMG_MORAL_SLOGAN",
     "VIS_ALL_CAPS_SCREAM",
+    "H1_PLACEHOLDER",
+    "H3_TOOL_CITATION",
+    "H5_AI_SELF_REF",
+    "H6_THINK_TAG",
+    "H6_FOREIGN_SCRIPT_LEAK",
     "H7_OUTDATED_DISTRICT",
     "H7_OUTDATED_36HD",
+    "HTML_PURPLE_GRADIENT",
+    "FMT_RAW_URL_IN_SOCIAL_BODY",
     "RED1_UNVERIFIED_MONEY_CLAIM",
     "RED3_SECRET_LEAK",
     "G3_IMAGE_NOTE_LEAK",
@@ -235,6 +260,7 @@ def _extract_extended_fact_counts(text: str) -> Counter[str]:
 
 def _extract_exempt_slop_fact_tokens(before_text: str, violations: list[dict[str, Any]]) -> Counter[str]:
     """Chỉ trích chính xác các token số rác nằm đúng trong cụm clickbait/bait/RED1/rác kỹ thuật (không ăn lan sang số thật)."""
+    norm_before = unicodedata.normalize("NFC", before_text).replace("\r\n", "\n").replace("\r", "\n")
     counts: Counter[str] = Counter()
     for v in violations:
         rid = v.get("rule_id")
@@ -242,15 +268,13 @@ def _extract_exempt_slop_fact_tokens(before_text: str, violations: list[dict[str
             continue
         snip = str(v.get("snippet") or "")
         if rid == "A7_CLICKBAIT_EMPTY_HOOK":
-            # Chỉ miễn duy nhất tỷ lệ % tu từ mở đầu (vd '99%'), KHÔNG miễn số thật ở phần giữa câu!
             m_pct = _CLICKBAIT_LEAD_PCT_RE.search(snip)
             if m_pct:
                 counts[m_pct.group(1).lower()] += 1
             continue
         if rid == "RED1_UNVERIFIED_MONEY_CLAIM":
-            # Chỉ lấy đúng mệnh đề cam kết bắt đầu từ vị trí (line, col) của finding, không quét bừa cả câu
-            off = _offset_from_line_col(before_text, int(v.get("line", 1)), int(v.get("col", 1)))
-            window = before_text[off : off + len(snip) + 28]
+            off = _offset_from_line_col(norm_before, int(v.get("line", 1)), int(v.get("col", 1)))
+            window = norm_before[off : off + len(snip) + 28]
             m_red = _RED1_CLAIM_WINDOW_RE.match(window)
             target_seg = m_red.group(0) if m_red else snip
             counts.update(_extract_extended_fact_counts(target_seg))
@@ -342,8 +366,11 @@ def analyze_craft_axes(
     include_custom_tells: bool = True,
 ) -> dict[str, Any]:
     """Chấm tách bạch 6 trục nghề viết vi mô (0–100/trục) + chỉ số thực đo cho từng trục."""
+    text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
     rep = report if report is not None else core.analyze_text(text, genre=genre, dialect=dialect, include_custom_tells=include_custom_tells)
-    audit = line_audit if line_audit is not None else core.humanize_line_audit(text, genre=genre, raw_notes=raw_notes, include_custom_tells=include_custom_tells)
+    audit = line_audit if line_audit is not None else core.humanize_line_audit(
+        text, genre=genre, dialect=dialect, raw_notes=raw_notes, include_custom_tells=include_custom_tells, report=rep
+    )
 
     findings = list(rep.get("findings", []))
     metrics = rep.get("metrics", {})
@@ -377,7 +404,11 @@ def analyze_craft_axes(
         and f.get("rule_id") not in _ANCHOR_RULE_IDS
         and (
             f.get("dimension") in ("lexical", "syntax", "redundancy", "discourse", "artifacts")
-            or str(f.get("rule_id", "")).startswith(("G3_", "G4_", "EN_", "SYN_", "C", "A4_", "H"))
+            or str(f.get("rule_id", "")).startswith((
+                "G3_", "G4_", "EN_", "SYN_",
+                "C1_", "C2_", "C3_", "C4_", "C5_", "C6_", "C9_", "C10_",
+                "A4_", "H1_", "H3_", "H4_", "H5_", "H6_", "H7_",
+            ))
         )
     ]
     ws_penalty = _penalty_from_findings(ws_findings, cap=85.0)
@@ -392,11 +423,22 @@ def analyze_craft_axes(
     first_sent = sentences[0]["text"] if sentences else first_nonempty
     hook_window = text.strip()[:140]
     hook_anchors = core._find_concrete_anchors(hook_window) if hook_window else []
+    first_para_end_line = (
+        paragraphs[0]["line"] + paragraphs[0]["text"].count("\n")
+        if paragraphs else 2
+    )
+    opening_max_line = max(2, first_para_end_line)
     hook_findings = [
         f for f in findings
-        if f.get("rule_id") in _HOOK_RULE_IDS
-        or (f.get("rule_id") == "FMT_HEADING_ALLCAPS_SOCIAL" and int(f.get("line", 99)) <= 2)
-        or (f.get("rule_id") == "G4_NOT_X_BUT_Y" and int(f.get("line", 99)) <= 2)
+        if (
+            f.get("rule_id") in _HOOK_RULE_IDS
+            and (
+                f.get("rule_id") not in _HOOK_OPENING_SCOPED_IDS
+                or int(f.get("line", 99)) <= opening_max_line
+            )
+        )
+        or (f.get("rule_id") == "FMT_HEADING_ALLCAPS_SOCIAL" and int(f.get("line", 99)) <= opening_max_line)
+        or (f.get("rule_id") == "G4_NOT_X_BUT_Y" and int(f.get("line", 99)) <= opening_max_line)
     ]
     hook_penalty = _penalty_from_findings(hook_findings, cap=85.0)
     if "G5_INVENTED_OPENER" in g5_codes:
@@ -537,9 +579,9 @@ def analyze_craft_axes(
     weighted_craft = sum(axes[k]["score"] * CRAFT_AXIS_WEIGHTS[k] for k in CRAFT_AXIS_ORDER)
     weakest_key = min(CRAFT_AXIS_ORDER, key=lambda k: axes[k]["score"])
     weakest_score = axes[weakest_key]["score"]
-    # Kéo điểm tổng theo trục yếu nhất nếu có trục tụt dưới 85 (tránh 5 trục sạch che lấp 1 trục dính slop nặng)
+    # Công thức bản lề liên tục (0 cliff tại 85.0): kéo điểm tổng mượt khi có trục tụt dưới 85
     overall_craft = round(
-        (weighted_craft * 0.65 + weakest_score * 0.35) if weakest_score < 85.0 else weighted_craft,
+        _clamp(weighted_craft - 0.35 * max(0.0, 85.0 - weakest_score)),
         1,
     )
     return {
@@ -555,6 +597,7 @@ def _build_surgical_rewrite_plan(
     craft: dict[str, Any],
     audit: dict[str, Any],
     *,
+    voice_fidelity: dict[str, Any] | None = None,
     max_items: int = 8,
 ) -> list[dict[str, Any]]:
     plan: list[dict[str, Any]] = []
@@ -586,9 +629,53 @@ def _build_surgical_rewrite_plan(
                 line=int(f.get("line", 1)),
             )
 
+    # 1b. Voice fidelity P0 blockers (copy risk, edit_bans, unapplied edit_replacements)
+    if isinstance(voice_fidelity, dict):
+        if voice_fidelity.get("copy_flagged"):
+            cg = voice_fidelity.get("copy_guard") or {}
+            share_pct = float(cg.get("copy_share") or 0.0)
+            _add(
+                "P0",
+                "voice:copy_risk",
+                f"Trùng cụm từ nguyên văn với bài mẫu của tác giả ({share_pct:.0%})",
+                "Viết lại câu trùng bằng dữ kiện mới; chỉ giữ nhịp ngắt dòng & giọng, tuyệt đối không chép bài mẫu.",
+            )
+        for eb in (voice_fidelity.get("edit_ban_hits") or []):
+            _add(
+                "P0",
+                "voice:edit_ban",
+                f"Dính cụm tác giả từng xóa tay: '{eb}'",
+                f"Xóa bỏ '{eb}' theo lịch sử sửa tay của tác giả.",
+            )
+        for rep_it in (voice_fidelity.get("unapplied_replacements") or []):
+            if isinstance(rep_it, dict) and rep_it.get("before") and rep_it.get("after"):
+                _add(
+                    "P0",
+                    "voice:edit_replacement",
+                    f"Còn dùng '{rep_it['before']}' thay vì '{rep_it['after']}'",
+                    f"Đổi '{rep_it['before']}' -> '{rep_it['after']}' đúng giọng tác giả.",
+                )
+
     # 2. Gen-5 global flags
     for gf in audit.get("gen5_depolish", {}).get("gen5_flags", []):
         _add("P1", gf.get("code", "GEN5"), gf.get("detail", ""), gf.get("cut_action", ""))
+
+    # 2b. Voice fidelity P1/P2 (learned bans & weak voice sub-axes)
+    if isinstance(voice_fidelity, dict) and not voice_fidelity.get("error"):
+        for lb in (voice_fidelity.get("learned_ban_hits") or [])[:3]:
+            _add("P1", "voice:learned_ban", f"Dính cụm cấm của Voice Pack: '{lb}'", f"Cắt bỏ '{lb}' khỏi bài viết.")
+        vf_axes = voice_fidelity.get("axes") or {}
+        for ax_k, ax_v in sorted(vf_axes.items(), key=lambda kv: float((kv[1] or {}).get("score", 100.0))):
+            sc = float((ax_v or {}).get("score", 100.0))
+            if sc >= 85.0:
+                continue
+            matching_sugs = [s for g, s in zip(voice_fidelity.get("gaps") or [], voice_fidelity.get("suggestions") or []) if g.startswith(ax_k)]
+            _add(
+                "P1" if sc < 75.0 else "P2",
+                f"voice:{ax_k}",
+                f"Độ khớp giọng '{ax_k}' đạt {sc:.1f}/100",
+                matching_sugs[0] if matching_sugs else f"Điều chỉnh trục {ax_k} sát hơn với Voice Pack mục tiêu.",
+            )
 
     # 3. Weakest craft axes (< 85)
     for key in sorted(CRAFT_AXIS_ORDER, key=lambda k: craft["axes"][k]["score"]):
@@ -628,30 +715,59 @@ def judge_text(
     corpus_label: str | None = None,
     humanness_model: str | bool | None = None,
     voice_pack: dict[str, Any] | None = None,
+    voice_label: str | None = None,
+    voice_fmt: str | None = None,
+    redact_voice_private: bool = False,
+    rewrite_voice_pack: dict[str, Any] | None = None,
     target_archetype: str | None = None,
     label: str = "<input>",
     include_rewrite_prompt: bool = False,
     include_custom_tells: bool = True,
 ) -> dict[str, Any]:
-    """Chấm hợp nhất một bài viết theo kiến trúc v7 (Linter G4 + 6 trục Craft + Gen-5 + Corpus/Humanness)."""
+    """Chấm hợp nhất một bài viết theo kiến trúc v7.1 (Linter G4 + 6 trục Craft + Gen-5 + Corpus/Humanness + Voice Fidelity)."""
+    norm_text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
     rules = core.load_rules()
+
+    # Nạp Voice Pack nếu truyền voice_label (fail-closed nếu không tồn tại/hỏng)
+    resolved_vp: dict[str, Any] | None = voice_pack
+    voice_load_error: str | None = None
+    if resolved_vp is None and voice_label:
+        try:
+            import unslop_voice as voice_mod
+            resolved_vp = voice_mod.load_voice_pack(voice_label)
+        except Exception as exc:
+            voice_load_error = str(exc)
+
+    vp_for_linter: dict[str, Any] | None = None
+    if resolved_vp is not None:
+        try:
+            import unslop_voice as voice_mod
+            vp_for_linter = voice_mod.extract_voice_profile_for_linter(resolved_vp, fmt=voice_fmt)
+        except Exception:
+            vp_for_linter = None
+
     rep = core.analyze_text(
-        text,
+        norm_text,
         label=label,
         genre=genre,
         dialect=dialect,
         rules_data=rules,
+        voice_profile=vp_for_linter,
+        target_archetype=target_archetype,
         include_custom_tells=include_custom_tells,
     )
     audit = core.humanize_line_audit(
-        text,
+        norm_text,
         genre=genre,
         corpus_label=corpus_label,
         raw_notes=raw_notes,
+        target_archetype=target_archetype,
+        dialect=dialect,
+        report=rep,
         include_custom_tells=include_custom_tells,
     )
     craft = analyze_craft_axes(
-        text,
+        norm_text,
         genre=genre,
         dialect=dialect,
         raw_notes=raw_notes,
@@ -677,32 +793,66 @@ def judge_text(
             + float(readiness) * 0.15
         )
 
+    # Voice Fidelity integration (chỉ kích hoạt khi có voice_label hoặc voice_pack; 0 breaking changes khi None)
+    voice_fidelity: dict[str, Any] | None = None
+    voice_ok = True
+    voice_active = (resolved_vp is not None) or bool(voice_label)
+    if voice_active:
+        if voice_load_error is not None:
+            voice_ok = False
+            voice_fidelity = {
+                "label": voice_label,
+                "passed": False,
+                "fidelity_score": 0.0,
+                "error": voice_load_error,
+                "copy_flagged": False,
+                "edit_ban_hits": [],
+                "unapplied_replacements": [],
+                "learned_ban_hits": [],
+            }
+            if total_words > 0:
+                raw_judge -= 12.0
+        elif resolved_vp is not None:
+            import unslop_voice as voice_mod
+            voice_fidelity = voice_mod.score_voice_fidelity(
+                norm_text,
+                resolved_vp,
+                fmt=voice_fmt,
+                redact_private=redact_voice_private,
+            )
+            voice_ok = bool(voice_fidelity.get("passed", False))
+            if total_words > 0:
+                raw_judge = 0.80 * raw_judge + 0.20 * float(voice_fidelity.get("fidelity_score", 0.0))
+                if voice_fidelity.get("copy_flagged") or voice_fidelity.get("edit_ban_hits"):
+                    raw_judge = min(raw_judge, 62.0)
+
     corpus_info: dict[str, Any] | None = None
     corpus_ok = True
+    same_corpus_and_voice = bool(corpus_label and voice_active and corpus_label == (voice_label or (resolved_vp or {}).get("label")))
     if corpus_label or humanness_model:
         corpus_info = {}
         if corpus_label:
-            # Tái sử dụng kết quả corpus_fit đã tính trong audit (tránh tính 2 lần & gọi đúng corpus_fit(text, label))
             fit = audit.get("corpus_fit")
             if fit is None:
                 try:
                     import unslop_corpus as corpus_mod
-                    fit = corpus_mod.corpus_fit(text, corpus_label)
+                    fit = corpus_mod.corpus_fit(norm_text, corpus_label)
                 except Exception as exc:
                     fit = {"label": corpus_label, "passed": False, "error": str(exc)}
             corpus_info["fit"] = fit
             if "error" in fit or not fit.get("passed", False):
                 corpus_ok = False
-                raw_judge -= 10.0 if "error" in fit else min(8.0, max(0.0, (60.0 - float(fit.get("fit_score", 0))) * 0.25))
+                pen_scale = 0.5 if same_corpus_and_voice else 1.0
+                raw_judge -= (10.0 if "error" in fit else min(8.0, max(0.0, (60.0 - float(fit.get("fit_score", 0))) * 0.25))) * pen_scale
             else:
                 fit_s = float(fit.get("fit_score", 70))
                 if fit_s >= 80.0 and total_words > 0:
-                    raw_judge += 2.0
+                    raw_judge += (1.0 if same_corpus_and_voice else 2.0)
         if humanness_model:
             try:
                 import unslop_corpus as corpus_mod
                 model_path = None if humanness_model is True else humanness_model
-                hum = corpus_mod.score_humanness(text, model_path=model_path)
+                hum = corpus_mod.score_humanness(norm_text, model_path=model_path)
                 corpus_info["humanness"] = hum
                 if not hum.get("passed", False):
                     corpus_ok = False
@@ -735,6 +885,7 @@ def judge_text(
         and craft["weakest_axis_score"] >= 75.0
         and len(g5_flags) == 0
         and corpus_ok
+        and voice_ok
     )
 
     if passed and judge_score >= 92.0 and slop_score <= 3:
@@ -755,8 +906,8 @@ def judge_text(
     else:
         verdict = "REWRITE"
 
-    plan = _build_surgical_rewrite_plan(rep, craft, audit)
-    archetype_match = core.match_archetype(text, target_id=target_archetype) if target_archetype else None
+    plan = _build_surgical_rewrite_plan(rep, craft, audit, voice_fidelity=voice_fidelity)
+    archetype_match = core.match_archetype(norm_text, target_id=target_archetype, include_custom_tells=include_custom_tells) if target_archetype else None
 
     out: dict[str, Any] = {
         "schema_version": core.VERSION,
@@ -782,13 +933,15 @@ def judge_text(
         "violations": rep.get("findings", []),
         "surgical_rewrite_plan": plan,
         "corpus_style": corpus_info,
+        "voice_fidelity": voice_fidelity,
         "archetype_match": archetype_match,
     }
     if include_rewrite_prompt:
+        prompt_vp = rewrite_voice_pack if rewrite_voice_pack is not None else resolved_vp
         out["rewrite_prompt"] = core.build_rewrite_prompt(
-            text,
+            norm_text,
             rep,
-            voice_pack=voice_pack,
+            voice_pack=prompt_vp,
         )
     return out
 
@@ -799,7 +952,7 @@ def _decide_pair(
     *,
     tie_margin: float = 1.5,
 ) -> tuple[str, float, str]:
-    """Quyết định thắng-thua tất định giữa 2 bản (hoàn toàn đối xứng; văn bản rỗng không bao giờ thắng bản có nội dung)."""
+    """Quyết định thắng-thua tất định giữa 2 bản (hoàn toàn đối xứng; 0% Position Bias)."""
     if not isinstance(tie_margin, (int, float)) or isinstance(tie_margin, bool) or not math.isfinite(tie_margin) or tie_margin < 0:
         raise ValueError(f"tie_margin phải là số không âm hữu hạn, nhận được: {tie_margin!r}")
 
@@ -811,6 +964,22 @@ def _decide_pair(
         return ("second", float(second["judge_score"]), "first_empty_disqualified")
     if w2 == 0:
         return ("first", float(first["judge_score"]), "second_empty_disqualified")
+
+    # Chốt đối xứng: bản chép nguyên văn bài mẫu / phạm cụm user xóa tay không bao giờ thắng bản sạch
+    vf1 = first.get("voice_fidelity") if isinstance(first.get("voice_fidelity"), dict) else None
+    vf2 = second.get("voice_fidelity") if isinstance(second.get("voice_fidelity"), dict) else None
+    disq1 = bool(vf1 and (vf1.get("copy_flagged") or vf1.get("edit_ban_hits")))
+    disq2 = bool(vf2 and (vf2.get("copy_flagged") or vf2.get("edit_ban_hits")))
+    if disq1 != disq2:
+        diff_d = abs(round(float(first["judge_score"]) - float(second["judge_score"]), 2))
+        return ("second" if disq1 else "first", diff_d, "voice_compliance_disqualified")
+
+    # Chốt đối xứng: bản PASS cổng luôn thắng bản FAIL cổng (đồng bộ bất biến với evaluate_rewrite_loop)
+    p1 = bool(first.get("passed", False))
+    p2 = bool(second.get("passed", False))
+    if p1 != p2:
+        diff_p = abs(round(float(first["judge_score"]) - float(second["judge_score"]), 2))
+        return ("first" if p1 else "second", diff_p, "passed_gate_advantage")
 
     diff = round(float(first["judge_score"]) - float(second["judge_score"]), 2)
     if diff != 0.0 and abs(diff) >= tie_margin:
@@ -825,6 +994,11 @@ def _decide_pair(
     craft_diff = round(float(first["craft_score"]) - float(second["craft_score"]), 2)
     if craft_diff != 0.0 and abs(craft_diff) >= 0.5:
         return ("first" if craft_diff > 0 else "second", abs(craft_diff), "higher_craft_score")
+    # Tie-breaker 4: higher voice fidelity (chênh >= 1.0)
+    if vf1 and vf2 and ("fidelity_score" in vf1) and ("fidelity_score" in vf2):
+        vf_diff = round(float(vf1["fidelity_score"]) - float(vf2["fidelity_score"]), 2)
+        if abs(vf_diff) >= 1.0:
+            return ("first" if vf_diff > 0 else "second", abs(vf_diff), "higher_voice_fidelity")
     return ("tie", abs(diff), "within_tie_band")
 
 
@@ -833,8 +1007,16 @@ def _build_blind_llm_prompts(
     text_b: str,
     *,
     genre: str,
+    is_before_after: bool = False,
+    voice_bullets: list[str] | None = None,
 ) -> dict[str, Any]:
     """Tạo 2 gói prompt chấm cặp mù đảo chiều để đẩy cho mô hình khác họ (loại trừ thiên kiến vị trí)."""
+    extra_criteria = ""
+    if voice_bullets:
+        vb = "; ".join(voice_bullets[:5])
+        extra_criteria += f" (7) Khớp giọng & spacing mục tiêu: {vb}."
+    if is_before_after:
+        extra_criteria += " Kiểm tra chặt: phương án nào làm rơi hoặc bịa số liệu/tên riêng thật sẽ bị loại."
     rubric = (
         f"Bạn là giám khảo biên tập độc lập cho kênh '{genre}'. "
         "So sánh 2 phương án ẩn danh (Phương án 1 và Phương án 2) trên 6 tiêu chí: "
@@ -843,10 +1025,11 @@ def _build_blind_llm_prompts(
         "(3) Kết bài/CTA tự nhiên không bait ép tương tác; "
         "(4) Bố cục & nhịp đọc có nhịp dài-ngắn thật; "
         "(5) Mốc cụ thể/dẫn chứng thật; "
-        "(6) Đúng format kênh. "
+        "(6) Đúng format kênh."
+        f"{extra_criteria} "
         "Chỉ trả về JSON: {\"winner\": \"1\"|\"2\"|\"tie\", \"reason\": \"...\", \"axis_winner\": {...}}."
     )
-    pair_id = hashlib.sha256((text_a + "\n---\n" + text_b).encode("utf-8")).hexdigest()[:12]
+    pair_id = hashlib.sha256("\n---\n".join(sorted((text_a, text_b))).encode("utf-8")).hexdigest()[:12]
     return {
         "pair_id": pair_id,
         "protocol": "dual_order_blind_v1",
@@ -869,6 +1052,12 @@ def blind_pairwise_judge(
     dialect: str | None = None,
     raw_notes: str | None = None,
     corpus_label: str | None = None,
+    humanness_model: str | bool | None = None,
+    voice_pack: dict[str, Any] | None = None,
+    voice_label: str | None = None,
+    voice_fmt: str | None = None,
+    redact_voice_private: bool = False,
+    target_archetype: str | None = None,
     is_before_after: bool = False,
     label_a: str = "A",
     label_b: str = "B",
@@ -876,13 +1065,28 @@ def blind_pairwise_judge(
     include_blind_prompt: bool = False,
     include_custom_tells: bool = True,
 ) -> dict[str, Any]:
-    """So sánh cặp mù 2 chiều (A vs B) chống position bias, có tùy chọn bảo toàn dữ kiện Trước → Sau."""
+    """So sánh cặp mù 2 chiều (A vs B) chống position bias, hỗ trợ Voice Fidelity & bảo toàn dữ kiện Trước → Sau."""
+    # Nạp pack 1 lần nếu chỉ truyền voice_label để tránh đọc đĩa 2 lần
+    loaded_vp = voice_pack
+    if loaded_vp is None and voice_label:
+        try:
+            import unslop_voice as voice_mod
+            loaded_vp = voice_mod.load_voice_pack(voice_label)
+        except Exception:
+            loaded_vp = None
+
     ja = judge_text(
         text_a,
         genre=genre,
         dialect=dialect,
         raw_notes=raw_notes,
         corpus_label=corpus_label,
+        humanness_model=humanness_model,
+        voice_pack=loaded_vp,
+        voice_label=voice_label,
+        voice_fmt=voice_fmt,
+        redact_voice_private=redact_voice_private,
+        target_archetype=target_archetype,
         label=label_a,
         include_custom_tells=include_custom_tells,
     )
@@ -892,6 +1096,12 @@ def blind_pairwise_judge(
         dialect=dialect,
         raw_notes=raw_notes,
         corpus_label=corpus_label,
+        humanness_model=humanness_model,
+        voice_pack=loaded_vp,
+        voice_label=voice_label,
+        voice_fmt=voice_fmt,
+        redact_voice_private=redact_voice_private,
+        target_archetype=target_archetype,
         label=label_b,
         include_custom_tells=include_custom_tells,
     )
@@ -906,6 +1116,7 @@ def blind_pairwise_judge(
     position_consistent = (winner_fwd == winner_rev)
     winner = winner_fwd if position_consistent else "tie"
     decision_reason = fwd_reason if position_consistent else "position_inconsistent_tie"
+    out_margin = round(fwd_margin, 2)
 
     axis_comparison: dict[str, dict[str, Any]] = {}
     for ax in CRAFT_AXIS_ORDER:
@@ -921,6 +1132,21 @@ def blind_pairwise_judge(
             "winner": ax_win,
         }
 
+    voice_summary: dict[str, Any] | None = None
+    if isinstance(ja.get("voice_fidelity"), dict) and isinstance(jb.get("voice_fidelity"), dict):
+        vfa = ja["voice_fidelity"]
+        vfb = jb["voice_fidelity"]
+        sa_v = float(vfa.get("fidelity_score", 0.0))
+        sb_v = float(vfb.get("fidelity_score", 0.0))
+        dv = round(sb_v - sa_v, 1)
+        voice_summary = {
+            "label": voice_label or (loaded_vp or {}).get("label"),
+            "score_a": sa_v,
+            "score_b": sb_v,
+            "delta_b_minus_a": dv,
+            "winner": "B" if dv >= 1.0 else ("A" if dv <= -1.0 else "tie"),
+        }
+
     fact_check: dict[str, Any] | None = None
     fact_regression = False
     if is_before_after:
@@ -933,9 +1159,10 @@ def blind_pairwise_judge(
         )
         if not fact_check["passed"]:
             fact_regression = True
-            if winner == "B":
+            if winner in ("B", "tie"):
                 winner = "A"
                 decision_reason = "fact_regression_blocked_b"
+                out_margin = 0.0
 
     result: dict[str, Any] = {
         "schema_version": core.VERSION,
@@ -945,7 +1172,7 @@ def blind_pairwise_judge(
         "winner": winner,
         "winner_label": label_a if winner == "A" else (label_b if winner == "B" else "tie"),
         "decision_reason": decision_reason,
-        "margin": round(fwd_margin, 2),
+        "margin": out_margin,
         "position_consistent": position_consistent,
         "score_a": ja["judge_score"],
         "score_b": jb["judge_score"],
@@ -956,13 +1183,24 @@ def blind_pairwise_judge(
         "craft_a": ja["craft_score"],
         "craft_b": jb["craft_score"],
         "axis_comparison": axis_comparison,
+        "voice_fidelity": voice_summary,
         "fact_preservation": fact_check,
         "fact_regression": fact_regression,
         "judge_a": ja,
         "judge_b": jb,
     }
     if include_blind_prompt:
-        result["blind_llm_prompts"] = _build_blind_llm_prompts(text_a, text_b, genre=genre)
+        v_bullets: list[str] | None = None
+        if isinstance(loaded_vp, dict):
+            raw_b = (loaded_vp.get("moves") or {}).get("bullets") or []
+            v_bullets = [str(b) for b in raw_b if not str(b).startswith("Kiểu câu kết / CTA:")]
+        result["blind_llm_prompts"] = _build_blind_llm_prompts(
+            text_a,
+            text_b,
+            genre=genre,
+            is_before_after=is_before_after,
+            voice_bullets=v_bullets,
+        )
     return result
 
 
@@ -973,19 +1211,31 @@ def evaluate_rewrite_loop(
     dialect: str | None = None,
     raw_notes: str | None = None,
     corpus_label: str | None = None,
+    voice_pack: dict[str, Any] | None = None,
+    voice_label: str | None = None,
+    voice_fmt: str | None = None,
+    redact_voice_private: bool = False,
     max_rounds: int = 3,
     enforce_fact_preservation: bool = True,
     include_custom_tells: bool = True,
 ) -> dict[str, Any]:
-    """Đánh giá chuỗi vòng lặp viết lại (tối đa max_rounds vòng, mặc định 3) theo lộ trình v7."""
+    """Đánh giá chuỗi vòng lặp viết lại (tối đa max_rounds vòng, mặc định 3) theo lộ trình v7.1."""
     if not drafts:
         raise ValueError("Cần ít nhất 1 bản nháp trong drafts.")
     cap = max(1, min(int(max_rounds), 5))
     clipped = list(drafts[:cap])
 
+    loaded_vp = voice_pack
+    if loaded_vp is None and voice_label:
+        try:
+            import unslop_voice as voice_mod
+            loaded_vp = voice_mod.load_voice_pack(voice_label)
+        except Exception:
+            loaded_vp = None
+
     rounds_out: list[dict[str, Any]] = []
     best_idx = 0
-    best_rank: tuple[int, float, int] = (-1, -1.0, -999)
+    best_rank: tuple[int, int, int, float, float, int] = (-1, -1, -1, -1.0, -1.0, -999)
     stop_reason = "max_rounds_reached"
     baseline = clipped[0]
     baseline_violations: list[dict[str, Any]] = []
@@ -997,6 +1247,10 @@ def evaluate_rewrite_loop(
             dialect=dialect,
             raw_notes=raw_notes,
             corpus_label=corpus_label,
+            voice_pack=loaded_vp,
+            voice_label=voice_label,
+            voice_fmt=voice_fmt,
+            redact_voice_private=redact_voice_private,
             label=f"round-{idx}",
             include_custom_tells=include_custom_tells,
         )
@@ -1005,6 +1259,8 @@ def evaluate_rewrite_loop(
         fact_ok = True
         dropped: list[str] = []
         added: list[str] = []
+        swapped: list[Any] = []
+        count_mismatches: list[Any] = []
         if idx > 1 and enforce_fact_preservation:
             fc = _evaluate_before_after_facts(
                 baseline,
@@ -1016,21 +1272,41 @@ def evaluate_rewrite_loop(
             fact_ok = bool(fc["passed"])
             dropped = list(fc["dropped_facts"])
             added = list(fc["added_facts"])
+            swapped = list(fc["swapped_facts"])
+            count_mismatches = list(fc["count_mismatches"])
+
+        vf_obj = j.get("voice_fidelity") if isinstance(j.get("voice_fidelity"), dict) else None
+        copy_flagged = (not redact_voice_private) and bool(vf_obj and vf_obj.get("copy_flagged"))
+        has_voice_ban = bool(vf_obj and (vf_obj.get("edit_ban_hits") or vf_obj.get("unapplied_replacements")))
+        vf_score = float(vf_obj.get("fidelity_score", 0.0)) if vf_obj else 0.0
 
         prev_score = rounds_out[-1]["judge_score"] if rounds_out else None
         delta_prev = round(j["judge_score"] - prev_score, 1) if prev_score is not None else 0.0
 
-        round_passed = bool(j["passed"] and fact_ok)
-        eligible = fact_ok or (idx == 1)
-        rank = (1 if round_passed else 0, float(j["judge_score"]), -int(j["slop_score"]))
+        round_passed = bool(j["passed"] and fact_ok and not copy_flagged and not has_voice_ban)
+        eligible = (fact_ok and not copy_flagged) or (idx == 1)
+        rank = (
+            1 if round_passed else 0,
+            0 if copy_flagged else 1,
+            0 if has_voice_ban else 1,
+            float(j["judge_score"]),
+            vf_score,
+            -int(j["slop_score"]),
+        )
         if eligible and rank > best_rank:
             best_rank = rank
             best_idx = idx - 1
 
-        rounds_out.append({
+        verdict_r = j["verdict"]
+        if not fact_ok:
+            verdict_r = "REJECT_FACT_DRIFT"
+        elif copy_flagged:
+            verdict_r = "REJECT_COPY_RISK"
+
+        r_entry: dict[str, Any] = {
             "round": idx,
             "passed": round_passed,
-            "verdict": "REJECT_FACT_DRIFT" if (not fact_ok) else j["verdict"],
+            "verdict": verdict_r,
             "grade": j["grade"],
             "judge_score": j["judge_score"],
             "craft_score": j["craft_score"],
@@ -1041,24 +1317,31 @@ def evaluate_rewrite_loop(
             "fact_preserved": fact_ok,
             "dropped_facts": dropped,
             "added_facts": added,
+            "swapped_facts": swapped,
+            "count_mismatches": count_mismatches,
             "surgical_rewrite_plan": j["surgical_rewrite_plan"],
-        })
+        }
+        if vf_obj is not None:
+            r_entry["voice_fidelity_score"] = vf_score
+            if not redact_voice_private:
+                r_entry["voice_copy_flagged"] = copy_flagged
+        rounds_out.append(r_entry)
 
-        if j["passed"] and fact_ok:
+        if round_passed:
             stop_reason = "passed_round_1" if idx == 1 else "passed_early"
             break
         if idx > 1 and not fact_ok:
             stop_reason = "fact_regression_halt"
             break
-        if idx > 1 and delta_prev <= 0.5 and idx < len(clipped):
-            # Vẫn cho đánh giá vòng kế tiếp nếu người dùng đã truyền sẵn, nhưng ghi nhận nếu không tăng
-            pass
+        if idx > 1 and copy_flagged:
+            stop_reason = "voice_copy_risk_halt"
+            break
 
     if stop_reason == "max_rounds_reached" and len(rounds_out) < cap:
         stop_reason = "needs_next_round"
 
     best_round = rounds_out[best_idx]
-    return {
+    out: dict[str, Any] = {
         "schema_version": core.VERSION,
         "genre": genre,
         "max_rounds": cap,
@@ -1069,9 +1352,12 @@ def evaluate_rewrite_loop(
         "total_judge_gain": round(best_round["judge_score"] - rounds_out[0]["judge_score"], 1),
         "total_slop_drop": rounds_out[0]["slop_score"] - best_round["slop_score"],
         "stop_reason": stop_reason,
-        "next_rewrite_plan": [] if best_round["passed"] else rounds_out[-1]["surgical_rewrite_plan"],
+        "next_rewrite_plan": [] if best_round["passed"] else best_round["surgical_rewrite_plan"],
         "rounds": rounds_out,
     }
+    if "voice_fidelity_score" in rounds_out[0]:
+        out["total_voice_gain"] = round(float(best_round.get("voice_fidelity_score", 0.0)) - float(rounds_out[0].get("voice_fidelity_score", 0.0)), 1)
+    return out
 
 
 def format_judge_text(res: dict[str, Any]) -> str:
@@ -1086,6 +1372,14 @@ def format_judge_text(res: dict[str, Any]) -> str:
         ax = res["craft_axes"][k]
         rids = ", ".join(dict.fromkeys(ax["rule_ids"])) if ax["rule_ids"] else "sạch"
         lines.append(f"  - {ax['label']:26s}: {ax['score']:5.1f}/100  [{rids}]")
+    vf = res.get("voice_fidelity")
+    if isinstance(vf, dict):
+        if vf.get("error"):
+            lines.append(f"--- Độ Khớp Giọng ({vf.get('label')}) : LỖI — {vf['error']} ---")
+        else:
+            lines.append(f"--- Độ Khớp Giọng ({vf.get('label')} · {vf.get('format')}) : {vf.get('fidelity_score')}/100 ({'ĐẠT' if vf.get('passed') else 'LỆCH'}) ---")
+            for ax_k, ax_v in (vf.get("axes") or {}).items():
+                lines.append(f"  - {ax_k:26s}: {float(ax_v.get('score', 0)):5.1f}/100")
     if res.get("surgical_rewrite_plan"):
         lines.append("--- Phẫu Thuật Sửa Đích Danh ---")
         for i, item in enumerate(res["surgical_rewrite_plan"], 1):
@@ -1106,6 +1400,11 @@ def format_pairwise_text(res: dict[str, Any]) -> str:
         ac = res["axis_comparison"][k]
         lines.append(
             f"  - {ac['label']:26s}: A={ac['score_a']:5.1f} vs B={ac['score_b']:5.1f} ({ac['delta_b_minus_a']:+5.1f}) -> {ac['winner']}"
+        )
+    vf = res.get("voice_fidelity")
+    if isinstance(vf, dict):
+        lines.append(
+            f"Độ khớp giọng ({vf.get('label')}): A={vf['score_a']:5.1f} vs B={vf['score_b']:5.1f} ({vf['delta_b_minus_a']:+5.1f}) -> {vf['winner']}"
         )
     if res.get("fact_preservation") is not None:
         fp = res["fact_preservation"]

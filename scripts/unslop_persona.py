@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v7.0.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v7.1.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -234,7 +234,7 @@ def _dedup_list(items: list[str], *, limit: int = 80) -> list[str]:
     seen: set[str] = set()
     out: list[str] = []
     for raw in items:
-        s = re.sub(r"\s+", " ", str(raw or "").strip())
+        s = unicodedata.normalize("NFC", re.sub(r"\s+", " ", str(raw or "").strip()))
         if not s:
             continue
         k = s.lower()
@@ -555,25 +555,36 @@ def calibrate_persona_from_edit(
     never_say (cụm user xóa), signature_phrases & protect_list (cụm user thêm) và nhịp câu/đoạn/emoji.
     """
     norm_p = normalize_persona(persona)
-    ai_clean = unicodedata.normalize("NFC", ai_draft).strip()
-    ed_clean = unicodedata.normalize("NFC", user_edited).strip()
+    # Khử PII & secret trước khi chạy diff để không bao giờ học nhầm SĐT/email/URL/token vào never_say hay protect_list
+    try:
+        import unslop_core as _core_mod
+        ai_clean, _ = _core_mod.sanitize_for_learning(ai_draft)
+        ed_clean, _ = _core_mod.sanitize_for_learning(user_edited)
+    except Exception:
+        ai_clean = unicodedata.normalize("NFC", ai_draft).strip()
+        ed_clean = unicodedata.normalize("NFC", user_edited).strip()
     if not ai_clean or not ed_clean:
         raise ValueError("Cần cả ai_draft và user_edited không rỗng để hiệu chỉnh persona.")
 
     ai_words = WORD_RE.findall(ai_clean.lower())
     ed_words = WORD_RE.findall(ed_clean.lower())
-    seq = difflib.SequenceMatcher(None, ai_words, ed_words)
+    seq = difflib.SequenceMatcher(None, ai_words, ed_words, autojunk=False)
+
+    def _has_digit_token(toks: list[str]) -> bool:
+        return any(any(ch.isdigit() for ch in t) for t in toks)
 
     removed_chunks: list[str] = []
     added_chunks: list[str] = []
     for tag, i1, i2, j1, j2 in seq.get_opcodes():
         if tag in {"delete", "replace"} and (i2 - i1) >= 2:
-            chunk = " ".join(ai_words[i1:min(i2, i1 + 5)]).strip()
-            if chunk and len(chunk) >= 6 and not all(w in _STOPWORDS_DIFF for w in ai_words[i1:min(i2, i1 + 5)]):
+            span = ai_words[i1:min(i2, i1 + 5)]
+            chunk = " ".join(span).strip()
+            if chunk and len(chunk) >= 6 and (not _has_digit_token(span)) and not all(w in _STOPWORDS_DIFF for w in span):
                 removed_chunks.append(chunk)
         if tag in {"insert", "replace"} and (j2 - j1) >= 2:
-            chunk = " ".join(ed_words[j1:min(j2, j1 + 4)]).strip()
-            if chunk and len(chunk) >= 5 and not all(w in _STOPWORDS_DIFF for w in ed_words[j1:min(j2, j1 + 4)]):
+            span = ed_words[j1:min(j2, j1 + 4)]
+            chunk = " ".join(span).strip()
+            if chunk and len(chunk) >= 5 and (not _has_digit_token(span)) and not all(w in _STOPWORDS_DIFF for w in span):
                 added_chunks.append(chunk)
 
     # Bắt thêm từ/tiểu từ đơn đặc trưng miền/khẩu ngữ user cố ý thêm vào hoặc xóa đi
@@ -596,14 +607,20 @@ def calibrate_persona_from_edit(
     para_lens = [len(WORD_RE.findall(p)) for p in ed_paras if WORD_RE.findall(p)]
     ed_avg_sent = (sum(sent_lens) / len(sent_lens)) if sent_lens else norm_p["voice_metrics"]["avg_sentence_words"]
     ed_max_para = max(para_lens) if para_lens else norm_p["voice_metrics"]["max_para_words"]
+    ai_emojis = len(EMOJI_RE.findall(ai_clean))
     ed_emojis = len(EMOJI_RE.findall(ed_clean))
 
-    # Cập nhật trung bình động EMA (70% cũ + 30% mới) để không bị lệch đột ngột chỉ sau 1 bài
+    # Cập nhật trung bình động EMA (70% cũ + 30% mới); nếu user xóa sạch emoji từ bản AI thì hạ ngay về 0, vẫn hồi lại được nếu sau này user thêm emoji
     vm = dict(norm_p["voice_metrics"])
     vm["avg_sentence_words"] = round(vm["avg_sentence_words"] * 0.7 + ed_avg_sent * 0.3, 2)
     vm["max_para_words"] = max(18, min(90, int(round(vm["max_para_words"] * 0.7 + max(20, ed_max_para) * 0.3))))
-    if ed_emojis < vm["max_emoji_total"]:
-        vm["max_emoji_total"] = ed_emojis
+    prev_emoji = int(vm.get("max_emoji_total", 2))
+    if ed_emojis == 0 and ai_emojis > 0:
+        vm["max_emoji_total"] = 0
+    elif ed_emojis != prev_emoji:
+        vm["max_emoji_total"] = max(0, min(10, int(round(prev_emoji * 0.65 + ed_emojis * 0.35))))
+        if ed_emojis > 0 and prev_emoji == 0:
+            vm["max_emoji_total"] = max(1, vm["max_emoji_total"])
 
     updated = dict(norm_p)
     updated["never_say"] = _dedup_list(norm_p["never_say"] + learned_never, limit=80)
@@ -1164,7 +1181,7 @@ def fetch_public_apify_facebook(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
-            "User-Agent": "unslop-text/7.0.0",
+            "User-Agent": "unslop-text/7.1.0",
         },
         method="POST",
     )

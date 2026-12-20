@@ -67,12 +67,16 @@ Mười ba ví dụ cho thấy mức độ sửa mong muốn. Mã như A1, C8 tr
 > 🔹 Đo kiểm tụ điện
 > Chúc các bạn thành công! 🚀 #BienTan #BaoTri #KyThuatDien
 
-**Sau:**
-> Biến tần trung thế nhà máy mình hay báo quá nhiệt vào mùa hè, mà nguyên nhân phần lớn không nằm ở tải. Lần kiểm tra gần nhất, [cần bổ sung: phát hiện thực tế, ví dụ lưới lọc gió bị bít / quạt cell yếu].
-> Từ đó tổ mình thêm vệ sinh lưới lọc và kiểm tra quạt làm mát vào lịch tháng, đo tụ DC theo lịch năm.
-> Anh em ở nhà máy khác vệ sinh lưới lọc biến tần bao lâu một lần?
+**Sau (khi có số đo thực tế từ tổ kỹ thuật — đạt `SlopScore 0`, `Judge Grade S`, `Gate PASS 5/5`):**
+> Biến tần trung thế ở xưởng mình tháng 6 rồi hay báo lỗi quá nhiệt đúng khung 13h–15h, dù dòng tải mới chạm 68% định mức.
+>
+> Tháo tủ ra mới thấy lưới lọc gió bít dày bụi bông, quạt cell A3 quay chậm hẳn so với hai cell kế bên.
+>
+> Tổ mình đổi sang lịch vệ sinh lưới lọc ngày mùng 1 hàng tháng, đo tốc độ quạt mỗi quý, còn tụ DC kiểm đầu năm. Qua hai đợt nắng 39 độ rồi, tủ chưa báo quá nhiệt thêm lần nào.
 
-**Đã sửa:** mở bằng vấn đề thật; giữ ba việc bảo trì của bản gốc nhưng đặt vào câu chuyện; bỏ emoji, hashtag, "Chúc các bạn thành công"; chỗ cần trải nghiệm thật thì để `[cần bổ sung]` thay vì bịa.
+*(Nếu người dùng chưa cung cấp số đo khung giờ/dòng tải/nhiệt độ, để nguyên `[cần bổ sung: khung giờ, % tải, bộ phận hỏng]` và nhắc điền trước khi đăng.)*
+
+**Đã sửa:** mở bằng sự cố có mốc giờ và số đo tải thật; giữ đủ ba đầu việc bảo trì của bản gốc đặt vào câu chuyện cụ thể; bỏ emoji, hashtag, "Chúc các bạn thành công" và câu hỏi mồi tương tác rỗng cuối bài.
 
 ---
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_gen_eval.py — Bộ đánh giá sinh bài cố định (Fixed Generation & Blind Pairwise Before/After Eval)
-cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Hoàn thiện Lát cắt 4 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
   - Giữ một tập đề cố định (benchmarks/gen_eval_prompts.json — 18 cặp Trước/Sau phủ 6 kênh)
@@ -25,6 +25,7 @@ import platform
 import re
 import statistics
 import sys
+import unicodedata
 from typing import Any
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
@@ -72,10 +73,10 @@ def load_gen_eval_suite(path: pathlib.Path | None = None) -> dict[str, Any]:
 
 
 def _check_required_facts(text: str, required_facts: list[str]) -> list[str]:
-    norm = re.sub(r"\s+", " ", text.lower())
+    norm = re.sub(r"\s+", " ", unicodedata.normalize("NFC", text).lower())
     missing: list[str] = []
     for fact in required_facts:
-        f_norm = re.sub(r"\s+", " ", fact.strip().lower())
+        f_norm = re.sub(r"\s+", " ", unicodedata.normalize("NFC", fact).strip().lower())
         if not f_norm:
             continue
         pat = rf"(?<![0-9A-Za-zÀ-ỹ]){re.escape(f_norm)}(?![0-9A-Za-zÀ-ỹ])"

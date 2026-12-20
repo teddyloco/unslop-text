@@ -6,25 +6,29 @@ Chạy đo tự động bằng CLI:
 
 ```bash
 python3 scripts/unslop_cli.py lint <file> --genre <thể_loại>
+python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voice <label>]
+python3 scripts/unslop_cli.py pairwise before.md after.md --genre <thể_loại> --before-after [--voice <label>]
 python3 scripts/unslop_cli.py platform <file>
 ```
 
 ## 1. Cách tính SlopScore (0–100, càng thấp càng tự nhiên)
 
-1. Quét văn bản trên **7 chiều** theo `rules/rules.json`, `dau-hieu-ai.md`, `dau-hieu-nen-tang.md` và mục "Dấu hiệu AI trong …" của file giọng tương ứng.
+1. Quét văn bản bằng **115 luật định lượng** trên **7 chiều gốc + chiều `discourse` (Tropes 2026)** và **10 hồ sơ thể loại** (gồm `micro_social` 5–28 từ) theo `rules/rules.json`, `dau-hieu-ai.md`, `dau-hieu-nen-tang.md`.
 2. Miễn phạt tự động theo **Hồ sơ thể loại (`--genre`)**:
-   - Bỏ qua trích dẫn, tên riêng, thuật ngữ chuyên ngành.
+   - Bỏ qua trích dẫn, tên riêng, thuật ngữ chuyên ngành và khối code kỹ thuật.
    - Với `administrative`: miễn phạt công thức chuẩn của văn bản hành chính và tổ chức (ví dụ *chủ trì, phối hợp*, *theo dõi, đôn đốc, tổng hợp*, *bảo đảm thiết thực, tiết kiệm, hiệu quả*, `./.`). Văn bản hành chính thật thường đạt dưới 20 điểm.
    - Với `technical`: miễn phạt chuỗi câu mệnh lệnh ngắn trong phiếu thao tác an toàn.
+   - Với `micro_social`: chấp nhận bài 1 khối 5–28 từ, không phạt oan thiếu đoạn dài.
 3. Trọng số cơ sở theo chiều:
    - `artifacts` (nhóm H & Vùng Đỏ): 8–15 điểm/lần.
-   - `lexical` (nhóm A/C/E/EN mạnh): 5–7 điểm/lần; mức nhẹ 3 điểm.
-   - `syntax` (phủ định song song, bộ ba, A9, false agency, dash chain): 4–6 điểm/lần.
-   - `cadence` (nhịp đều CV/SD, bro-poetry, anaphora, đoạn đều gạch, đoạn mobile > 45 từ): 5–8 điểm/lần.
+   - `lexical` (nhóm A/C/E/EN mạnh): 5–8 điểm/lần; mức nhẹ 3 điểm.
+   - `syntax` (phủ định song song, bộ ba, A9, false agency, dash chain): 4–9 điểm/lần.
+   - `discourse` (Tropes diễn ngôn 2026: crowning line, stapled afterthought, soft transition filler, self-Q&A pivot, meta-thesis colon): 7 điểm/lần.
+   - `cadence` (nhịp đều CV/SD, bro-poetry, LinkedIn Broetry, anaphora, đoạn đều gạch, đoạn mobile > 45 từ): 5–8 điểm/lần.
    - `redundancy` (lặp 3-gram, tỉ lệ nén zlib thấp bất thường): 5 điểm/lần.
    - `formatting` (in đậm giữa câu, bullet nhãn đậm, em-dash lặp, dấu hai chấm dày, emoji công nghiệp): 3–6 điểm/lần.
-4. Quy về mật độ chuẩn 300 từ (bài dưới 100 từ giới hạn hệ số khuếch đại tối đa `1.5×` để không phóng đại oan).
-5. Trừ điểm thưởng `human_counterweight` (tối đa `-18` điểm) khi bài có dữ kiện đo được kèm đơn vị/mốc thời gian, trích dẫn trực tiếp, tiểu từ tình thái tiếng Việt tự nhiên (trong văn phi hành chính) và từ láy tiếng Việt.
+4. Quy về mật độ chuẩn 300 từ với hệ số khóa biên `scale = max(0.65, min(1.5, 300 / max(100, word_count)))` (giữ sàn `0.65×` để bài dài 800–1.500 từ không pha loãng lỗi slop).
+5. Trừ điểm thưởng `human_counterweight` (thô tối đa `-18`, **khóa trần bù thực tế ≤ 35% điểm slop đã quy chuẩn**) khi bài có dữ kiện đo được kèm đơn vị/mốc thời gian, trích dẫn trực tiếp, tiểu từ tình thái tiếng Việt tự nhiên và từ láy tiếng Việt.
 6. Giữ kết quả trong `[0, 100]` và tính `HumanityScore = 100 - SlopScore`.
 
 **Tuyên bố giới hạn:** Đây là thước đo mật độ khuôn mẫu công nghiệp để định hướng biên tập, **không phải** máy dò chứng minh tác giả và không dùng để buộc tội bất kỳ ai.
@@ -42,7 +46,7 @@ python3 scripts/unslop_cli.py platform <file>
 
 ```
 SlopScore: 58/100 (Giọng máy rõ) | HumanityScore: 42/100 | Thể loại: general
-7 chiều: artifacts=0 · lexical=24 · syntax=12 · cadence=8 · redundancy=0 · formatting=6 · human_counterweight=-4
+7 chiều: artifacts=0 · lexical=24 · syntax=12 · cadence=8 · redundancy=0 · formatting=6 · discourse=0 · human_counterweight=-4
 
 Bằng chứng tìm thấy (mạnh trước):
 - L1:1 [A7/lexical] mở bài thời đại hóa: "Trong bối cảnh xã hội hiện đại ngày nay"
@@ -72,6 +76,9 @@ Lưu ý: đây là ước lượng theo thói quen trình bày và cú pháp, kh
 ai đã viết hay dùng công cụ nào; không dùng để buộc tội.
 ```
 
-## 5. Chế độ "lặp đến khi sạch"
+## 5. Kiến trúc chấm v7.1 (`Judge 6 Trục + Voice Fidelity + Pairwise + Rewrite Loop 3 vòng`)
 
-Chấm → sửa 2 lượt → chấm lại bản sửa bằng `unslop lint`. Dừng khi `SlopScore ≤ 20` và `0 lỗi cứng`, hoặc tối đa 3 vòng. Báo điểm từng vòng trên một dòng, rồi trả bản cuối.
+1. **Judge 6 trục Craft (`unslop judge` · `JudgeScore 0–100`, hạng `S/A/B/C/D`):** chấm tách bạch `word_sentence` (24%), `hook` (20%), `bait_cta` (14%), `layout_cadence` (16%), `anchor_specificity` (14%), `format_fit` (12%) + Gen-5 De-Polish + kế hoạch phẫu thuật từng dòng (`surgical_rewrite_plan`).
+2. **Voice & Spacing Fidelity (`--voice <label>` / `unslop voice-pack fidelity`):** chấm thêm 5 sub-axes (`spacing_fit`, `typography_fit`, `cadence_fit`, `voice_signature_fit`, `ban_and_edit_compliance` + 8-gram copy guard) đối chiếu thẳng với Voice Pack v2 của tác giả.
+3. **Blind Pairwise 2 chiều A↔B (`unslop pairwise --before-after`):** so sánh đảo chiều chống Position Bias (0%), khóa bảo toàn 100% số liệu thật và xuất sẵn 2 gói prompt mù cho model khác họ chấm chéo.
+4. **Vòng lặp sửa tối đa 3 vòng (`unslop_rewrite_loop`):** chấm → phẫu thuật dòng → chấm lại, tự chọn vòng tốt nhất và dừng sớm ngay khi đạt `PASS` hoặc phát hiện tụt/lệch số liệu hay đạo văn bài mẫu.

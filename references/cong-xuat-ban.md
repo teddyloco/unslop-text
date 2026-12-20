@@ -5,8 +5,9 @@ Dùng khi nội dung không dừng ở văn bản mà đi ra ngoài thành bài 
 Chạy kiểm định tự động bằng lệnh:
 
 ```bash
-python3 scripts/unslop_cli.py gate <file> --genre social
-python3 scripts/unslop_cli.py gate <file> --genre sales
+python3 scripts/unslop_cli.py gate <file> --genre social --archetype AR-06
+python3 scripts/unslop_cli.py gate <file> --genre sales --corpus my-voice --humanness
+python3 scripts/unslop_cli.py judge <file> --genre social --voice my-voice
 ```
 
 ## 1. Bốn module sản xuất tài sản nội dung
@@ -38,13 +39,14 @@ Cấu trúc 3–8 slide:
 
 Một ý một cảnh. 3 giây đầu (≤ 8 chữ) là câu giữ người xem bằng nghịch lý, con số hoặc tình huống cụ thể — không chào hỏi rườm rà. Lời thoại viết theo nhịp nói tự nhiên, không theo nhịp văn hành chính; đọc thành tiếng thấy vấp chỗ nào sửa ngay chỗ đó.
 
-## 2. Năm cổng kiểm trước khi xuất bản
+## 2. Năm / Sáu cổng kiểm trước khi xuất bản
 
 Thứ tự bắt buộc, trượt cổng nào sửa cổng đó rồi mới đi tiếp:
 
 ```
-CỔNG 1: NGUYÊN LIỆU THẬT  →  CỔNG 2: BỘ LỌC SLOP 7 CHIỀU  →  CỔNG 3: MỞ BÀI 3 GIÂY
-                          →  CỔNG 4: KỸ THUẬT & 3 VÙNG ĐỎ  →  CỔNG 5: PHÁN QUYẾT
+CỔNG 1: NGUYÊN LIỆU THẬT  →  CỔNG 2: BỘ LỌC SLOP (115 LUẬT)  →  CỔNG 3: MỞ BÀI 3 GIÂY
+                          →  CỔNG 4: KỸ THUẬT & 3 VÙNG ĐỎ    →  CỔNG 5: PHÁN QUYẾT (5/5)
+                          →  [TÙY CHỌN] CỔNG 6: VĂN PHONG NGƯỜI THẬT (--corpus / --humanness · 6/6)
 ```
 
 **Cổng 1 — Nguyên liệu thật.** Bài có trải nghiệm sống thật, con số kèm đơn vị, mốc thời gian, trích dẫn hoặc ca cụ thể không? Không còn chỗ trống `[Tên...]` (H1). Viết từ lý thuyết suông là trượt; thiếu dữ kiện thật thì đánh dấu `[cần bổ sung: …]` và đi lấy, tuyệt đối không bịa.
@@ -58,7 +60,9 @@ CỔNG 1: NGUYÊN LIỆU THẬT  →  CỔNG 2: BỘ LỌC SLOP 7 CHIỀU  →  
 - Với HTML/thiết kế: font đủ dấu tiếng Việt (Be Vietnam Pro, Lora, Playfair Display…); không gradient tím công nghiệp trên nền trắng; tương phản đủ đọc ngoài trời; không tràn ngang trên màn hình điện thoại; cỡ chữ thân bài ≥ 14px.
 - Không vi phạm **3 Vùng Đỏ** bên dưới.
 
-**Cổng 5 — Phán quyết.** Đạt đủ 5/5 cổng mới xuất bản. Còn bất kỳ lỗi cứng hoặc cảnh báo Vùng Đỏ nào phải sửa dứt điểm trước khi giao; không giao kèm câu chữa cháy.
+**Cổng 5 — Phán quyết.** Đạt đủ 5/5 cổng (và không vi phạm `never_say` / phương ngữ của `--persona`) mới xuất bản. Còn bất kỳ lỗi cứng hoặc cảnh báo Vùng Đỏ nào phải sửa dứt điểm trước khi giao; không giao kèm câu chữa cháy.
+
+**Cổng 6 — Văn phong người thật (tùy chọn với `--corpus <label>` / `--humanness`).** Chặn sót placeholder `[cần bổ sung: ...]`, kiểm độ khớp corpus `fit_score ≥ 60`, kiểm tỷ lệ chép nguyên văn 8-gram (`copy_risk ≤ 15%`) và xác suất người thật `p_human ≥ ngưỡng` → `XUẤT BẢN (PASS 6/6)`. Khi dùng kèm Voice Pack v2, chạy thêm `unslop judge --voice <label>` hoặc `unslop voice-pack fidelity` để khóa độ khớp spacing, dấu câu và lịch sử sửa tay.
 
 ## 3. Khóa 3 Vùng Đỏ an toàn nội dung
 
@@ -75,5 +79,6 @@ CỔNG 1 nguyên liệu thật:       đạt / trượt — bằng chứng: …
 CỔNG 2 bộ lọc slop 7 chiều:    đạt / trượt — SlopScore: …/100, lỗi cứng: …
 CỔNG 3 mở bài 3 giây:          đạt / trượt — câu mở: …
 CỔNG 4 kỹ thuật & 3 Vùng Đỏ:   đạt / trượt — trình bày, HTML, Vùng Đỏ: …
-CỔNG 5 phán quyết:             XUẤT BẢN / SỬA TIẾP
+CỔNG 5 phán quyết:             XUẤT BẢN (PASS 5/5) / SỬA TIẾP
+CỔNG 6 văn phong người thật:   đạt / trượt — khớp corpus: …/100 · trùng 8-gram: …% · p_human: … → PASS 6/6
 ```

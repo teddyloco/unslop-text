@@ -743,6 +743,7 @@
       "id": "gen3-bat-mo-bai-co-so-lieu-nhung-xung-ban-chung-chung",
       "mode": "Sửa",
       "genre": "social",
+      "min_score": 8,
       "expect_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
       "input": "Có những ngày bạn làm việc 12 tiếng mà vẫn chẳng thấy kết quả. Đừng lo, bạn không cô đơn.",
       "expect": [
@@ -1139,6 +1140,50 @@
       "input": "Lúc 17h45 chiều nay mình đi ngang bến xe Miền Đông thấy mưa tạt ướt cả hàng ghế ngoài sân.\n\nHai bác bảo vệ kéo bạt che giúp khách lên chuyến đi Vũng Tàu lúc 18h.\n\nĐó là hình ảnh quen thuộc mỗi mùa mưa ở góc đường này.",
       "expect": [
         "'hình ảnh quen thuộc' nằm ở câu 3, không phải câu mở bài, nên không dính G4-SCENE-CLICHE"
+      ]
+    },
+    {
+      "id": "slop-2026-staged-self-qa-pivot",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 8,
+      "expect_rules": ["G4_STAGED_SELF_QA_PIVOT_2026"],
+      "input": "Sáng thứ Hai mình rà sổ quỹ cho xưởng in 12 người ở Tân Bình.\n\nKết quả thì sao?\n\nLệch 420 nghìn vì nhập trùng 3 cột tên khách.",
+      "expect": [
+        "Bắt đoạn chuyển nhịp tự hỏi-tự đáp dàn dựng 1 dòng ('Kết quả thì sao?')"
+      ]
+    },
+    {
+      "id": "slop-2026-meta-thesis-colon",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["G4_META_THESIS_COLON_2026"],
+      "input": "Sáng nay xưởng chốt 18 đơn giao đúng giờ nhờ rà kho từ 7h.\n\nVấn đề cốt lõi ở đây là: quản lý gọn giúp anh em đỡ mệt về chiều.",
+      "expect": [
+        "Bắt nhãn chốt bài kiểu giáo trình ('Vấn đề cốt lõi ở đây là:')"
+      ]
+    },
+    {
+      "id": "slop-2026-save-bookmark-bait",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 5,
+      "expect_rules": ["A8_SAVE_BOOKMARK_BAIT_2026"],
+      "input": "Tối qua xưởng cắt 3 cột thừa trên bảng Excel nên đối chiếu sao kê rút từ 4 tiếng xuống 18 phút.\n\nLưu ngay bài này lại kẻo trôi mất nhé anh em!",
+      "expect": [
+        "Bắt câu mồi ép lưu/bookmark bài kiểu AI ('Lưu ngay bài này lại kẻo trôi')"
+      ]
+    },
+    {
+      "id": "en-curly-apostrophe-slop-2026",
+      "mode": "Sửa",
+      "genre": "english",
+      "min_score": 20,
+      "expect_rules": ["EN_SLOP_PHRASES", "EN_SIGNPOST_ANNOUNCE", "EN_REASSURANCE_KICKER"],
+      "input": "In today’s fast-paced world, let’s dive into why teams burn out.\n\nHere’s the kicker: clarity matters. And that’s okay.",
+      "expect": [
+        "Bắt đầy đủ luật tiếng Anh khi văn bản dùng dấu nháy cong Unicode ’ (\\u2019)"
       ]
     }
   ]

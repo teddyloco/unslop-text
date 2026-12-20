@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
 
 28 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import errno
 import json
+import math
 import os
 import pathlib
 import re
@@ -235,7 +236,12 @@ def _read_file_raw(path: pathlib.Path, max_bytes: int) -> str:
     st = path.stat()
     if stat.S_ISDIR(st.st_mode):
         raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {path}")
-    if stat.S_ISREG(st.st_mode) and st.st_size > max_bytes:
+    if not stat.S_ISREG(st.st_mode):
+        raise _CLIError(
+            f"Nguồn '{path}' không phải tệp thường (từ chối FIFO/socket/device; dùng '-' để đọc stdin).",
+            code="invalid_path",
+        )
+    if st.st_size > max_bytes:
         raise _CLIError(
             f"Tệp '{path}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {max_bytes:,} byte).",
             code="input_too_large",
@@ -591,17 +597,76 @@ def cmd_voice_pack(args: argparse.Namespace) -> int:
             args.label,
             ai_samples_path=args.ai_samples,
             per_format=args.per_format,
+            preserve_edits=(not bool(getattr(args, "reset_edits", False))),
         )
         if args.json:
-            print(json.dumps(pack, ensure_ascii=False, indent=2))
+            print(_dump_json(pack))
         else:
             print(f"✅ Đã dựng voice pack '{pack['label']}' → {voice_mod.voice_pack_path(pack['label'])}")
             print(voice_mod.format_voice_pack_summary(pack))
         return 0
+    if sub == "learn":
+        pack = voice_mod.learn_voice_pack_from_sources(
+            args.label,
+            args.sources,
+            text_field=args.text_field,
+            ai_samples_path=args.ai_samples,
+            per_format=args.per_format,
+            split_markdown_hr=(not bool(args.no_split_md)),
+            filter_slop=bool(args.filter_slop),
+            max_sample_slop=int(args.max_sample_slop),
+            strict_hygiene=bool(args.strict_hygiene),
+            preserve_edits=(not bool(args.reset_edits)),
+        )
+        if args.json:
+            print(_dump_json(pack))
+        else:
+            hyg = pack.get("slop_hygiene") or {}
+            if hyg.get("warning"):
+                print(f"⚠️  {hyg['warning']}", file=sys.stderr)
+            print(f"✅ Đã học trọn gói voice pack '{pack['label']}' ({pack['doc_count']} bài) → {voice_mod.voice_pack_path(pack['label'])}")
+            print(voice_mod.format_voice_pack_summary(pack))
+        return 0
+    if sub == "learn-edit":
+        if args.before == "-" and args.after == "-":
+            raise _CLIError("Không thể đọc đồng thời cả --before và --after từ stdin ('-').", code="invalid_input")
+        before_txt, _, _ = _read_target(args.before)
+        after_txt, _, _ = _read_target(args.after)
+        res = voice_mod.learn_edit_into_voice_pack(args.label, before_txt, after_txt)
+        if args.json:
+            print(_dump_json(res))
+        else:
+            if not res["changed"]:
+                print(f"ℹ️  Bản trước và bản sau của '{args.label}' giống nhau — giữ nguyên edit_memory (edit_count={res['edit_count']}).")
+            else:
+                l_info = res["learned"]
+                print(f"✅ Đã học bản sửa tay #{res['edit_count']} vào voice pack '{args.label}' (khử {res['pii_redacted']} PII, sim={res['similarity_ratio']:.2f})")
+                for kc in l_info.get("key_changes") or []:
+                    print(f"  - {kc}")
+        return 0
+    if sub == "fidelity":
+        th = float(args.threshold)
+        if not math.isfinite(th) or th < 0.0 or th > 100.0:
+            raise ValueError("--threshold phải nằm trong khoảng [0, 100].")
+        plain, _, label = _read_target(args.target)
+        pack = voice_mod.load_voice_pack(args.voice)
+        res = voice_mod.score_voice_fidelity(plain, pack, fmt=args.format, threshold=th)
+        if args.json:
+            print(_dump_json(res))
+        else:
+            icon = "✅ ĐẠT" if res["passed"] else "❌ LỆCH"
+            print(f"{icon} Voice Fidelity '{res['label']}' ({res['format']}) · {label}: {res['fidelity_score']}/100 (ngưỡng {res['threshold']})")
+            for ax_k, ax_v in res["axes"].items():
+                print(f"  - {ax_k:26s}: {float(ax_v.get('score', 0)):5.1f}/100")
+            for g in res.get("gaps") or []:
+                print(f"  ⚠️  {g}")
+            for s in res.get("suggestions") or []:
+                print(f"     ↳ {s}")
+        return 0 if res["passed"] else 1
     if sub == "show":
         pack = voice_mod.load_voice_pack(args.label)
         if args.json:
-            print(json.dumps(pack, ensure_ascii=False, indent=2))
+            print(_dump_json(pack))
         else:
             print(voice_mod.format_voice_pack_summary(pack))
         return 0
@@ -610,13 +675,13 @@ def cmd_voice_pack(args: argparse.Namespace) -> int:
 
 def cmd_write_prompt(args: argparse.Namespace) -> int:
     if args.brief == "-":
-        raw = sys.stdin.read()
+        raw = _read_stdin_raw(MAX_TEXT_BYTES)
         src = "stdin"
     else:
         p = pathlib.Path(args.brief)
         if not p.is_file():
             raise FileNotFoundError(f"Không tìm thấy tệp brief: {p}")
-        raw = p.read_text(encoding="utf-8")
+        raw = _read_file_raw(p, MAX_TEXT_BYTES)
         src = str(p)
     try:
         brief = json.loads(raw)
@@ -685,7 +750,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         voice_profile=vp or None, persona_profile=persona,
         dialect=getattr(args, "dialect", None),
     )
-    if args.format == "json":
+    if _is_json_mode(args):
         print(_dump_json(res))
     elif args.format == "markdown":
         print(core.format_compare_markdown(res))
@@ -985,7 +1050,12 @@ def cmd_judge(args: argparse.Namespace) -> int:
             if len(rn_arg.encode("utf-8")) > MAX_TEXT_BYTES:
                 raise ValueError(f"--raw-notes vượt giới hạn an toàn {MAX_TEXT_BYTES:,} bytes.")
             raw_notes_val = rn_arg
-    vp_pack = voice_mod.load_voice_pack(args.voice_pack) if getattr(args, "voice_pack", None) else None
+    v_primary = getattr(args, "voice", None)
+    v_alias = getattr(args, "voice_pack", None)
+    if v_primary and v_alias and v_primary != v_alias:
+        raise _CLIError(f"Xung đột nhãn giữa --voice ({v_primary}) và --voice-pack ({v_alias}).", code="invalid_input")
+    v_label = v_primary or v_alias
+    vp_pack = voice_mod.load_voice_pack(v_label) if v_label else None
     res = judge_mod.judge_text(
         plain,
         genre=args.genre,
@@ -994,11 +1064,12 @@ def cmd_judge(args: argparse.Namespace) -> int:
         corpus_label=getattr(args, "corpus", None),
         humanness_model=(True if getattr(args, "humanness", False) else None),
         voice_pack=vp_pack,
+        voice_label=v_label,
         target_archetype=getattr(args, "archetype", None),
         label=label,
         include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
     )
-    if args.format == "json":
+    if _is_json_mode(args):
         print(_dump_json(res))
     else:
         print(judge_mod.format_judge_text(res))
@@ -1008,20 +1079,26 @@ def cmd_judge(args: argparse.Namespace) -> int:
 
 
 def cmd_pairwise(args: argparse.Namespace) -> int:
+    if args.file_a == "-" and args.file_b == "-":
+        raise _CLIError("Không thể đọc đồng thời cả file_a và file_b từ stdin ('-').", code="invalid_input")
     plain_a, _, label_a = _read_target(args.file_a)
     plain_b, _, label_b = _read_target(args.file_b)
+    v_label = getattr(args, "voice", None)
+    vp_pack = voice_mod.load_voice_pack(v_label) if v_label else None
     res = judge_mod.blind_pairwise_judge(
         plain_a,
         plain_b,
         genre=args.genre,
         dialect=getattr(args, "dialect", None),
         corpus_label=getattr(args, "corpus", None),
+        voice_pack=vp_pack,
+        voice_label=v_label,
         is_before_after=bool(getattr(args, "before_after", False)),
         label_a=label_a,
         label_b=label_b,
         include_blind_prompt=bool(getattr(args, "blind_prompt", False)),
     )
-    if args.format == "json":
+    if _is_json_mode(args):
         print(_dump_json(res))
     else:
         print(judge_mod.format_pairwise_text(res))
@@ -1586,7 +1663,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "evals/evals.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
         "references/kich-ban-va-chu-tren-anh.md", "references/templates-da-mang.md",
-        "references/vi-du-1-chu-de-5-goc.md", "references/quy-trinh-deep-research-viral.md",
+        "references/vi-du-1-chu-de-5-goc.md", "references/bai-viet-chuan-xin.md",
+        "references/quy-trinh-deep-research-viral.md",
         "references/phuong-ngu-3-mien-va-ban-sac.md", "references/market-viral-research-va-concept-matrix.md",
     ]
     missing = [r for r in required if not (core.ROOT / r).exists()]
@@ -1646,6 +1724,15 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         checks.append(("Bộ eval kiểm định", len(ev.get("cases", [])) >= 40, f"{len(ev.get('cases', []))} ca kiểm thử"))
     except Exception as e:
         checks.append(("Bộ eval kiểm định", False, str(e)))
+
+    # 5b. MCP tool schema & public-safe isolation contract
+    try:
+        import unslop_mcp as _mcp_mod
+        t_names = {t["name"] for t in _mcp_mod.TOOLS}
+        pub_ok = _mcp_mod.PUBLIC_SAFE_EXCLUDED_TOOLS.issubset(t_names)
+        checks.append(("Hợp đồng MCP & --public-safe", pub_ok and len(t_names) == len(_mcp_mod.TOOLS), f"{len(t_names)} công cụ ({len(t_names) - len(_mcp_mod.PUBLIC_SAFE_EXCLUDED_TOOLS)} trong --public-safe)"))
+    except Exception as e:
+        checks.append(("Hợp đồng MCP & --public-safe", False, str(e)))
 
     # 6. Zero CJK / Cyrillic leak in repo text files
     cjk_re = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf\u0400-\u04ff]")
@@ -1805,10 +1892,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg.add_argument("--corpus", default=None, help="Nhãn corpus đã ingest để kiểm độ khớp giọng")
     p_jdg.add_argument("--humanness", action="store_true", help="Bật chấm humanness model cục bộ")
     p_jdg.add_argument("--raw-notes", default=None, help="Tệp hoặc chuỗi ghi chú thô gốc để kiểm chống bịa cảnh/bài học")
-    p_jdg.add_argument("--voice-pack", default=None, help="Nhãn Voice Pack để nhúng exemplar khi bật --rewrite-prompt")
+    p_jdg.add_argument("--voice", default=None, metavar="LABEL", help="Nhãn Voice Pack để chấm độ khớp giọng & spacing (Voice Fidelity)")
+    p_jdg.add_argument("--voice-pack", default=None, metavar="LABEL", help="Bí danh tương thích ngược của --voice")
     p_jdg.add_argument("--archetype", default=None, help="Mã khuôn viết mục tiêu (AR-01..AR-14)")
     p_jdg.add_argument("--rewrite-prompt", action="store_true", help="Kèm prompt biên tập lại cho vòng lặp kế tiếp")
     p_jdg.add_argument("--format", default="text", choices=["text", "json"])
+    p_jdg.add_argument("--json", action="store_true", help="Bí danh của --format json")
     p_jdg.set_defaults(func=cmd_judge)
 
     # pairwise (v7 Blind Pairwise Judge)
@@ -1818,9 +1907,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_pw.add_argument("--genre", default="social", choices=genres)
     p_pw.add_argument("--dialect", default=None, choices=dialects)
     p_pw.add_argument("--corpus", default=None)
+    p_pw.add_argument("--voice", default=None, metavar="LABEL", help="Nhãn Voice Pack để so sánh đối xứng độ khớp giọng A vs B")
     p_pw.add_argument("--before-after", action="store_true", help="Bật kiểm tra bảo toàn dữ kiện Trước → Sau (chặn B thắng nếu làm rơi/bịa số liệu)")
     p_pw.add_argument("--blind-prompt", action="store_true", help="Xuất kèm 2 gói prompt mù đảo chiều để đẩy sang model khác họ chấm chéo")
     p_pw.add_argument("--format", default="text", choices=["text", "json"])
+    p_pw.add_argument("--json", action="store_true", help="Bí danh của --format json")
     p_pw.set_defaults(func=cmd_pairwise)
 
     # eval-gen (v7 Lát cắt 4)
@@ -1990,7 +2081,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bd.add_argument("--dialect", default=None, choices=dialects)
     p_bd.add_argument("--persona", default=None)
     p_bd.add_argument("--archetype", default=None)
-    p_bd.add_argument("--visual-style", default=None, choices=["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor"])
+    p_bd.add_argument("--visual-style", default=None, choices=["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor", "editorial_watercolor"])
     p_bd.add_argument("--out", default=None, help="Ghi JSON ContentBundle ra tệp")
     p_bd.add_argument("--json", action="store_true")
     p_bd.set_defaults(func=cmd_bundle)
@@ -2037,13 +2128,37 @@ def build_parser() -> argparse.ArgumentParser:
     p_cor.set_defaults(func=cmd_corpus)
 
     # voice-pack
-    p_vp = sub.add_parser("voice-pack", parents=[common], help="Dựng và xem Voice Pack ($UNSLOP_HOME/voices/<label>/pack.json)")
+    p_vp = sub.add_parser("voice-pack", parents=[common], help="Học, dựng, hiệu chỉnh từ bản sửa tay và chấm độ khớp Voice Pack v2 ($UNSLOP_HOME/voices/<label>/pack.json)")
     vpsub = p_vp.add_subparsers(dest="voice_pack_cmd", required=True)
-    vp_b = vpsub.add_parser("build", parents=[common], help="Dựng Voice Pack từ corpus LABEL đã ingest")
+    vp_b = vpsub.add_parser("build", parents=[common], help="Dựng Voice Pack v2 từ corpus LABEL đã ingest")
     vp_b.add_argument("label")
     vp_b.add_argument("--ai-samples", default=None, metavar="JSONL", help="Tệp JSONL bài AI (trường text) để học cụm cấm bằng log-odds")
     vp_b.add_argument("--per-format", type=int, default=4, help="Số bài mẫu tối đa mỗi nhóm định dạng (mặc định: 4)")
+    vp_b.add_argument("--reset-edits", action="store_true", help="Xóa lịch sử sửa tay (edit_memory) thay vì bảo toàn")
     vp_b.add_argument("--json", action="store_true")
+    vp_l = vpsub.add_parser("learn", parents=[common], help="1-lệnh học trọn gói Voice Pack v2 từ tệp (.jsonl/.json/.csv/.md/.txt) hoặc thư mục bài thật")
+    vp_l.add_argument("label")
+    vp_l.add_argument("sources", nargs="+", help="1 hoặc nhiều tệp bài viết thật hoặc thư mục")
+    vp_l.add_argument("--text-field", default="text")
+    vp_l.add_argument("--ai-samples", default=None, metavar="JSONL")
+    vp_l.add_argument("--per-format", type=int, default=4)
+    vp_l.add_argument("--no-split-md", action="store_true", help="Không tách nhiều bài theo dòng '---' trong tệp .md/.txt")
+    vp_l.add_argument("--filter-slop", action="store_true", help="Tự lọc bỏ bài mẫu dính AI slop trước khi học")
+    vp_l.add_argument("--max-sample-slop", type=int, default=45)
+    vp_l.add_argument("--strict-hygiene", action="store_true", help="Chặn nạp nếu >= 30%% bài mẫu bị nhiễm AI slop")
+    vp_l.add_argument("--reset-edits", action="store_true")
+    vp_l.add_argument("--json", action="store_true")
+    vp_e = vpsub.add_parser("learn-edit", parents=[common], help="Học trực tiếp từ cặp chỉnh sửa (AI Draft -> Bản người dùng đã sửa)")
+    vp_e.add_argument("label")
+    vp_e.add_argument("--before", required=True, metavar="FILE", help="Tệp bản nháp AI trước khi sửa (hoặc '-')")
+    vp_e.add_argument("--after", required=True, metavar="FILE", help="Tệp bản người dùng đã sửa tay (hoặc '-')")
+    vp_e.add_argument("--json", action="store_true")
+    vp_f = vpsub.add_parser("fidelity", parents=[common], help="Chấm độ trung thành giọng & spacing (0–100) so với Voice Pack")
+    vp_f.add_argument("target", nargs="?", default="-", help="Tệp cần chấm hoặc '-' đọc stdin")
+    vp_f.add_argument("--voice", required=True, metavar="LABEL", help="Nhãn Voice Pack mục tiêu")
+    vp_f.add_argument("--format", default="auto", choices=["auto", *voice_mod.FORMAT_BUCKETS])
+    vp_f.add_argument("--threshold", type=float, default=75.0)
+    vp_f.add_argument("--json", action="store_true")
     vp_s = vpsub.add_parser("show", parents=[common], help="Xem tóm tắt Voice Pack đã dựng cho LABEL")
     vp_s.add_argument("label")
     vp_s.add_argument("--json", action="store_true")

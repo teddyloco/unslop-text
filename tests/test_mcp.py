@@ -83,7 +83,7 @@ class TestUnslopMCP(unittest.TestCase):
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "unslop-text")
         self.assertIn("AgentSea", by_id[1]["result"]["instructions"])
         tools = by_id[3]["result"]["tools"]
-        self.assertEqual(len(tools), 36)
+        self.assertEqual(len(tools), 38)
 
         for cid in range(4, 19):
             self.assertFalse(by_id[cid]["result"]["isError"], msg=f"Tool call id={cid} failed: {by_id[cid]}")
@@ -103,7 +103,7 @@ class TestUnslopMCP(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         ], content_length=True)
         self.assertEqual(len(resps), 2)
-        self.assertEqual(len(resps[1]["result"]["tools"]), 36)
+        self.assertEqual(len(resps[1]["result"]["tools"]), 38)
 
     def test_mcp_public_safe_mode_hides_star_and_blocks_call(self) -> None:
         resps = self._run_session([
@@ -116,8 +116,10 @@ class TestUnslopMCP(unittest.TestCase):
         by_id = {r["id"]: r for r in resps}
         self.assertNotIn("github.com", by_id[1]["result"]["instructions"])
         names = {t["name"] for t in by_id[2]["result"]["tools"]}
-        self.assertEqual(len(names), 32)
+        self.assertEqual(len(names), 33)
         self.assertNotIn("unslop_star_repo", names)
+        self.assertNotIn("voice_pack_learn_edit", names)
+        self.assertIn("unslop_voice_fidelity", names)
         self.assertTrue(by_id[3]["result"]["isError"])
         self.assertFalse(by_id[4]["result"]["isError"])
         lint_payload = json.loads(by_id[4]["result"]["content"][0]["text"])

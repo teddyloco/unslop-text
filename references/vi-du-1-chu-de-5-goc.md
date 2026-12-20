@@ -23,19 +23,16 @@ Trước khi ký hợp đồng mua phần mềm mới, cứ mở lại bảng Ex
 ## Bản 2 — Bài Tư Duy Nhịp Đôi Tối Giản 0 Emoji (`TPL-03` · `--genre social` · `AR-03`)
 
 một bảng tính rối không làm bạn mất 4 tiếng tối chủ nhật.
-nó lấy luôn cả sáng thứ hai của bạn.
+nó kéo nặng cả sáng thứ hai.
 
-9 giờ tối chủ nhật, 3 tệp sao kê ngân hàng mở song song trên màn hình.
-mắt nhìn con số lệch 420 nghìn mà đầu chỉ muốn gập máy đi ngủ.
+9 giờ tối hôm ấy, 3 tệp sao kê ngân hàng mở chật màn hình.
+số lệch đúng 420 nghìn. nhìn mãi chỉ muốn gập máy đi ngủ.
 
-đến khi chịu ngồi xuống bỏ đúng 3 cột thừa trong bảng cũ,
-tách riêng phần hoàn tiền ra một góc sạch sẽ.
+sáng hôm sau mình xóa thẳng 3 cột gõ trùng tên khách, tách mã đơn hoàn tiền sang một cột lọc riêng.
 
-17h30 chiều hôm sau, 18 phút là khóa xong sổ quỹ cả ngày.
-màn hình tắt sớm hơn gần 4 tiếng, đầu nhẹ tênh như trút đá.
+17h30 chiều, 18 phút khóa sạch sổ quỹ cả ngày. màn hình tắt sớm gần 4 tiếng.
 
-nhiều thứ nặng nề trong công việc không cần mua thêm công cụ mới để gánh.
-chỉ cần dũng cảm bỏ bớt chỗ mình tự bày ra.
+nhiều lúc việc nặng nằm ở mấy cột thừa mình tự bày ra, chẳng cần mua thêm phần mềm mới.
 
 ---
 

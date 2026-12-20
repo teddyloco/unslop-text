@@ -1,4 +1,4 @@
-# 11 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Diễn Biến Lan Truyền (`AR-01` – `AR-11`)
+# 14 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Học Spacing DNA từ Bài User (`AR-01` – `AR-14`)
 
 Chưng cất định lượng từ bộ mẫu dài hạn **657 bài viết thật (gồm 549 bài đa mảng + 108 bài thực chiến TMĐT/P&L)** cùng **42 ảnh thực tế** và đối chiếu hàng nghìn bài viết chuyển đổi chuẩn quốc tế. Mọi thông số đều đo bằng chính engine `unslop-text`, giúp chuẩn hóa **hơi thở, khoảng trắng, độ bất đối xứng đoạn, ảnh đi kèm và lớp tâm lý phía sau câu chữ**.
 
@@ -6,8 +6,9 @@ Tra cứu và đối chiếu tự động bằng CLI:
 
 ```bash
 python3 scripts/unslop_cli.py archetype list
-python3 scripts/unslop_cli.py archetype show AR-03
-python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
+python3 scripts/unslop_cli.py archetype show AR-14
+python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-14
+python3 scripts/unslop_cli.py voice-pack learn my-voice ./bai-viet-that/
 ```
 
 ---
@@ -28,7 +29,7 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 
 ---
 
-## 2. Ma trận 11 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-11`)
+## 2. Ma trận 14 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-14`)
 
 | Mã | Khuôn viết | Vùng từ TOP 10–20% | Từ/khối | `bSD` mục tiêu | `CV` nhịp | Emoji | Tỷ lệ ảnh TOP & chuẩn ảnh | Cơ chế tâm lý phía sau |
 |---|---|---:|---:|---:|---:|---:|---|---|
@@ -43,6 +44,9 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 | `AR-09` | Kịch bản Video nói tự nhiên (30–90s) | 75–210 | 8–22 | ≥ 5 | ≥ 0,30 | **0** | Cảnh mở 3 giây thật + câu thoại ngắn ≤ 28 từ dễ đọc thành tiếng | Nhịp thở khẩu ngữ 100%, cắt sạch văn viết sách |
 | `AR-10` | Chữ trên Ảnh, Carousel & Static Card | 30–140 | 6–26 | ≥ 3 | ≥ 0,18 | 0–1 | Nền sạch >65% khoảng trắng, 1 màu nhấn, mỗi thẻ ≤ 35 từ | Dừng mắt lướt feed, lưu bài và gửi đồng nghiệp |
 | `AR-11` | Thực chiến TMĐT & P&L / Vận hành Sàn | 160–550 | 19–38 | **≥ 12 (đỉnh 20)** | **≥ 0,43 (đỉnh 0,53)** | **0** | **23%** — 77% bài TOP 20% thuần chữ; tiêu đề ≤ 10 từ + Soft-CTA hài khô | Tiền thật, biên lãi thật, không đạo lý, chia sẻ gấp 6,9× |
+| `AR-12` | Status Nền Màu FB & Micro-Punch | 8–22 *(5–28)* | 5–28 | ≥ 0 | ≥ 0,00 | 0–1 | Khung nền màu đơn sắc Facebook (`micro_social` / `TPL-23`) | Ma sát đọc = 0 trong 1,5 giây, đánh 1 cú thẳng nỗi đau |
+| `AR-13` | Tâm tình gần gũi & Triết lý đời thường | 95–340 *(40–260)* | 14–24 | ≥ 6 | ≥ 0,41 *(đỉnh 0,55)* | **0** | 80% thuần chữ, 0 bóng nhựa AI (`TPL-24`) | Giải áp đạo lý, 0 hashtag, 0 `!`, 0 hỏi mồi, dùng `...` & `(...)` |
+| `AR-14` | Tư duy Chuyên Sâu Gần Gũi (AgentSea Hybrid) | 320–580 *(280–650)* | 32–56 | **≥ 11** | **≥ 0,45** | **0** | Thuần chữ hoặc 1 ảnh màu nước/gouache giấy gân nhám 4:5 (≥65% trắng) | Đoạn đầy đặn + 1 ẩn dụ vật lý + 1 Named Concept + giải áp cuối bài (`TPL-25`) |
 
 ---
 
@@ -70,16 +74,26 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 - Toàn bài giữ **0 emoji** (100% bài sạch trong nhóm mẫu TMĐT không dùng bất kỳ emoji nào), tập trung vào P&L thật (biên lãi 5–10%, chi phí tuân thủ, vốn đọng, chi phí thuê agency vs tự chạy).
 - Khi có đề nghị trao đổi/dịch vụ, lồng đúng 1 dòng **Soft-CTA hài khô** ở cuối sau khi đã trao giá trị thực — tuyệt đối không tạo khan hiếm giả hay dán link trong thân bài.
 
+### 3.6. Nhịp Micro-Punch (`AR-12`), Tâm tình giải áp (`AR-13`) & Đoạn đầy đặn AgentSea Hybrid (`AR-14`)
+- **`AR-12` (`micro_social`):** giữ trọn bài trong 1 khối duy nhất 5–28 từ (cảnh báo tràn >45 từ `MIC1`), 1 nhịp đối lập ngắn–dài sắc gọn, không tách đoạn thừa.
+- **`AR-13`:** 0 hashtag, 0 `!`, 0 em-dash `—`, dùng liên từ khẩu ngữ (`thì/khi/mà/nhưng/nếu/vì/nên`), chấm lửng `...` và ngoặc đơn `(...)` tự trào để giải áp cuối bài.
+- **`AR-14`:** viết đoạn lập luận liền mạch 32–56 từ (chống chặt vụn kiểu `G4_LINKEDIN_BROETRY_VN`), xen 15–20% câu neo chuyển trục 4–10 từ đứng riêng 1 dòng; nối 1 ẩn dụ vật lý với 1 Named Concept gọn.
+
+### 3.7. Học trực tiếp Spacing & Typography DNA từ bài của chính tác giả (`Voice Pack v2`)
+- Chạy `unslop voice-pack learn <label> <tệp_hoặc_thư_mục>` để tự trích xuất `spacing_dna` (`newline_style`, `blank_line_ratio`, `block_words p25/p50/p75`, `bSD`, `hook_line_words`, `bullet_style`, `rhythm_archetype_pattern`) và `typography_dna` theo từng định dạng `micro/short/long/sales`.
+- Mỗi lần tác giả tự tay sửa bản nháp AI, chạy `unslop voice-pack learn-edit <label> --before ai.md --after user.md` để cập nhật `spacing_deltas`, `punctuation_deltas`, `pronoun_shifts` và chấm ngược lại bằng `unslop voice-pack fidelity <file> --voice <label>` / `unslop judge <file> --voice <label>`.
+
 ---
 
-## 4. Sáu chuẩn ảnh chống "Visual Slop" (kèm bài viết)
+## 4. Bảy chuẩn ảnh chống "Visual Slop" (kèm bài viết)
 
 1. **Annotated Evidence Card (`AR-01`):** chụp đoạn báo cáo/bảng số liệu/code thật, chỉ tô màu nhấn 1–2 dòng quan trọng nhất đặt trên nền sạch.
 2. **Raw System / Terminal Shot (`AR-02`):** chụp nguyên bản màn hình terminal, TUI, README mã nguồn hoặc sơ đồ kiến trúc 3 tầng sắc nét.
 3. **Minimal Conceptual Diagram (`AR-03`, `AR-08`):** nền xám nhạt (`#f2f2f2` hoặc `#f4f4ef`), chữ đủ dấu tiếng Việt, so sánh 2 cột đường mảnh với **duy nhất 1 màu nhấn** và **≥ 70% khoảng trắng**.
 4. **Mood Film Frame — 0 chữ (`AR-03`):** ảnh giàu không khí tĩnh lặng, tuyệt đối không chèn chữ đè lên ảnh.
 5. **Unpolished Proof-of-Life (`AR-04`, `AR-05`, `AR-06`):** ảnh chụp thật bằng điện thoại tại hiện trường (kho bãi, bàn làm việc, mảnh vườn, màn hình xác nhận đăng ký thật) — độ mộc là chứng cứ tin cậy cao nhất.
-6. **Pure Text — 0 ảnh (`AR-03`, `AR-06`, `AR-07`):** khi câu chữ đã đủ sắc và spacing thoáng mắt, bỏ ảnh trang trí thừa.
+6. **Pure Text — 0 ảnh (`AR-03`, `AR-06`, `AR-07`, `AR-12` nền màu FB):** khi câu chữ đã đủ sắc và spacing thoáng mắt, bỏ ảnh trang trí thừa.
+7. **Editorial Watercolor / Gouache Metaphor (`AR-14`, `TPL-20`):** 1 ảnh 4:5 nền giấy mỹ thuật gân nhám sáng sạch (≥65% khoảng trắng), minh họa đúng 1 ẩn dụ vật lý của bài, không bóng nhựa AI.
 
 ---
 

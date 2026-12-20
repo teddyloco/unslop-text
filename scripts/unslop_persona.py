@@ -751,7 +751,7 @@ def add_custom_tell(
     genres_only: list[str] | None = None,
 ) -> dict[str, Any]:
     _validate_tell_pattern(pattern)
-    if dimension not in {"artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting"}:
+    if dimension not in {"artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "discourse"}:
         raise ValueError(f"dimension không hợp lệ: {dimension}")
     if severity not in {"error", "warn", "info"}:
         raise ValueError(f"severity không hợp lệ: {severity}")

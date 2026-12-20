@@ -207,6 +207,79 @@
         "max_anchor_count": 0
       }
     },
+    {
+      "id": "t1-golden-08-en-2026-engineering-no-claudisms",
+      "tier": "word_sentence",
+      "sub_category": "human_en_2026_no_claudisms",
+      "label": "golden",
+      "genre": "english",
+      "title": "Ghi chú kỹ thuật tiếng Anh 2026 thẳng số đo, không dính Claudisms hay Crowning Line",
+      "text": "We profiled our ingestion pipeline on Thursday after the overnight batch took 47 minutes instead of 12.\n\nA single unindexed JSONB lookup scanned 1.4 million rows per worker. Adding a GIN expression index cut the next run to 6 minutes 20 seconds and dropped CPU load from 94% to 18%.\n\nThe schema migration took 9 lines of SQL and stayed online with CONCURRENTLY.",
+      "expected": {
+        "forbid_rules": ["EN_CLAUDISMS_2026", "EN_SLOP_WORDS", "EN_SLOP_PHRASES", "G4_TROPE_CROWNING_LINE", "G4_TROPE_STAPLED_AFTERTHOUGHT"]
+      }
+    },
+    {
+      "id": "t1-adv-08-en-2026-claudisms-stack",
+      "tier": "word_sentence",
+      "sub_category": "ai_en_2026_claudisms",
+      "label": "adversarial",
+      "genre": "english",
+      "title": "Văn AI tiếng Anh 2026 nhồi Claudisms (here's where it gets interesting, load-bearing, rather than simply)",
+      "text": "Here's where it gets interesting: this retry queue is more than a worker—it's a load-bearing assumption that explains why queue depth matters.\n\nThe one that surprised me most has one big thing going for it, and 250ms is the number I'd test first rather than simply raising timeouts. One thing I'm missing is the part that actually matters under load.",
+      "expected": {
+        "expect_all_rules": ["EN_CLAUDISMS_2026"]
+      }
+    },
+    {
+      "id": "t1-golden-09-vi-ket-gon-khong-ton-vinh",
+      "tier": "word_sentence",
+      "sub_category": "human_vi_clean_close_no_tropes",
+      "label": "golden",
+      "genre": "social",
+      "title": "Bài tiếng Việt kết gọn bằng số đo thật, không câu tự tôn vinh hay đuôi dán thêm",
+      "text": "Sáng thứ năm lúc 8h15, kho phụ kiện ở quận 10 chuyển toàn bộ 320 mã dây cáp sang quét mã vạch thay vì dò sổ giấy.\n\nThợ mới mất đúng 20 phút làm quen máy đọc cầm tay giá 450 nghìn. Tới cuối ca 17h30 kiểm tồn chỉ lệch 1 cuộn thay vì 14 món như tuần trước.\n\nTiền mua máy coi như gỡ lại ngay trong tháng đầu nhờ đỡ đền đơn giao sai.",
+      "expected": {
+        "forbid_rules": ["G4_TROPE_CROWNING_LINE", "G4_TROPE_STAPLED_AFTERTHOUGHT", "G4_TROPE_ECHO_AND_SWAP_COMMENT", "G4_NO_ANCHOR"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t1-adv-09-vi-crowning-last-line",
+      "tier": "word_sentence",
+      "sub_category": "ai_vi_crowning_last_line",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Trope 2026 (VI): câu kết tự tôn vinh câu trước (Crowning Last Line)",
+      "text": "Tuần trước nhóm mình rà lại 18 phiếu giao hàng ở kho Thủ Đức và cắt bỏ bước ký nháy trùng.\n\nChính phần cuối đó mới là bước tạo ra thay đổi lớn nhất cho cả đội. Đó mới chính là điều thực sự quan trọng, và đó mới là điểm khác biệt thực sự.",
+      "expected": {
+        "expect_all_rules": ["G4_TROPE_CROWNING_LINE"]
+      }
+    },
+    {
+      "id": "t1-adv-10-en-crowning-and-stapled",
+      "tier": "word_sentence",
+      "sub_category": "ai_en_crowning_and_stapled",
+      "label": "adversarial",
+      "genre": "english",
+      "title": "Trope 2026 (EN): câu kết Crowning Last Line kèm đuôi Stapled Afterthought",
+      "text": "We trimmed our CI matrix from 14 jobs to 4 and cached Python wheels locally, beyond the basics.\n\nThat last part is where build discipline holds up, if you really think about it. That's the part that actually matters, and that's the real difference.",
+      "expected": {
+        "expect_all_rules": ["G4_TROPE_CROWNING_LINE", "G4_TROPE_STAPLED_AFTERTHOUGHT"]
+      }
+    },
+    {
+      "id": "t1-adv-11-vi-stapled-afterthought",
+      "tier": "word_sentence",
+      "sub_category": "ai_vi_stapled_afterthought",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Trope 2026 (VI): đuôi câu dán thêm rỗng sau dấu phẩy (Stapled Afterthought)",
+      "text": "Sáng thứ ba lúc 9h anh Huy chốt lại quy trình bàn giao ca cho 6 nhân viên quầy thu ngân ở quận 5, vượt xa mức cơ bản.\n\nCách ghi rõ số tiền đầu ca trên bảng treo tường giúp giảm nhầm lẫn rõ rệt, nếu thật sự nghĩ kỹ lại.",
+      "expected": {
+        "expect_all_rules": ["G4_TROPE_STAPLED_AFTERTHOUGHT"]
+      }
+    },
 
     {
       "id": "t2-golden-01-hook-hien-truong-gio-so",
@@ -383,6 +456,43 @@
         "expect_any_rules": ["FMT_HEADING_ALLCAPS_SOCIAL", "A7_RHETORICAL_TITLE_HOOK"]
       }
     },
+    {
+      "id": "t2-golden-07-vi-echo-free-direct-opener",
+      "tier": "hook",
+      "sub_category": "hook_direct_no_echo_opener",
+      "label": "golden",
+      "genre": "social",
+      "title": "Mở bài thẳng tình huống thật tại xưởng 9 người, không nhại 'Với một ... như của bạn,'",
+      "text": "Xưởng may gia công 9 người ở Bình Tân từng mất trọn sáng thứ hai mỗi tuần chỉ để gọi điện đối chiếu vải thừa với 4 đầu mối.\n\nChị Thảo chuyển sang chụp 1 tấm ảnh kệ vải kèm thẻ ghi số mét ngay lúc 17h chiều thứ bảy rồi thả vào nhóm chung.\n\nTừ tháng 10 tới giờ lịch cắt đầu tuần chạy đúng 7h30, không còn cảnh thợ ngồi chờ vải nửa buổi nữa.",
+      "expected": {
+        "forbid_rules": ["G4_TROPE_ECHO_AND_SWAP_COMMENT", "G4_SECTOR_OPENER", "GATE_WEAK_HOOK_3S", "G4_NO_ANCHOR"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t2-adv-09-vi-echo-back-opener",
+      "tier": "hook",
+      "sub_category": "bad_hook_vi_echo_back_opener",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Trope 2026 (VI): mở bài nhại ngữ cảnh kiểu AI ('Với một ... như của bạn,')",
+      "text": "Với một đội ngũ vận hành nhỏ như của bạn, việc giữ nhịp bàn giao rõ ràng mỗi đầu tuần luôn đáng ưu tiên.\n\nChỉ cần thống nhất đầu mối phụ trách và rà lại lịch họp ngắn định kỳ, công việc hằng ngày sẽ trôi đều hơn hẳn.",
+      "expected": {
+        "expect_all_rules": ["G4_TROPE_ECHO_AND_SWAP_COMMENT"]
+      }
+    },
+    {
+      "id": "t2-adv-10-en-echo-and-swap-opener",
+      "tier": "hook",
+      "sub_category": "bad_hook_en_echo_swap_comment",
+      "label": "adversarial",
+      "genre": "english",
+      "title": "Trope 2026 (EN): bình luận/mở bài trượt Swap Test & Echo-Back ('Great write-up, especially...', 'For a ... like yours,')",
+      "text": "Great write-up, especially the section on keeping review loops lightweight across distributed teams.\n\nFor a fast-moving product team like yours, tightening handoffs early saves hours every sprint.",
+      "expected": {
+        "expect_all_rules": ["G4_TROPE_ECHO_AND_SWAP_COMMENT"]
+      }
+    },
 
     {
       "id": "t3-golden-01-nhan-dinh-chinh-kien-tu-binh-luan",
@@ -535,6 +645,18 @@
       "text": "Đừng bỏ lỡ cơ hội vàng tháng này để bắt đầu hành trình mới và vươn tới thành công rực rỡ cùng đội ngũ.\n\nInbox ngay hôm nay vì số lượng có hạn, nhanh tay đăng ký trước khi hết suất ưu đãi!",
       "expected": {
         "expect_any_rules": ["A8_INBOX_URGENCY", "A8_CLICHE_ENDING"]
+      }
+    },
+    {
+      "id": "t3-adv-07-vi-swap-test-comment-stack",
+      "tier": "bait_cta",
+      "sub_category": "bad_comment_vi_swap_test",
+      "label": "adversarial",
+      "genre": "social",
+      "title": "Trope 2026 (VI): bình luận trượt Swap Test ('Bài viết rất hay, đặc biệt là phần...')",
+      "text": "Bài viết rất hay, đặc biệt là phần phân tích về cách phối hợp công việc giữa các nhóm.\n\nVới một đội ngũ bán hàng như của bạn, góc nhìn này chắc chắn giúp mọi người nhìn rõ vấn đề hơn nhiều.",
+      "expected": {
+        "expect_all_rules": ["G4_TROPE_ECHO_AND_SWAP_COMMENT"]
       }
     },
 
@@ -1038,6 +1160,31 @@
       "expected": {
         "expect_any_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
         "expect_hard_errors_min": 1
+      }
+    },
+    {
+      "id": "t6-golden-07-anti-fp-vi-khen-cu-the-co-so-lieu",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_vi_specific_praise_with_numbers",
+      "label": "golden",
+      "genre": "social",
+      "title": "Anti-FP (VI): người thật khen bài viết cụ thể kèm số liệu & trải nghiệm riêng không bị phạt nhầm",
+      "text": "Cảm ơn anh Tuấn vụ gợi ý tách file sao kê theo ca, sáng nay 9h em áp dụng thử ở cửa hàng quận 3 luôn.\n\nTrước giờ cuối ngày mất gần 50 phút dò 38 giao dịch chuyển khoản, hôm nay chốt xong lúc 21h10 chỉ tốn đúng 12 phút mà khớp tới từng nghìn lẻ.\n\nEm còn sửa thêm cột ghi chú mã hoàn tiền để bạn thu ngân mới đỡ hỏi lại nữa nha.",
+      "expected": {
+        "forbid_rules": ["G4_TROPE_ECHO_AND_SWAP_COMMENT", "G4_TROPE_CROWNING_LINE", "G4_TROPE_STAPLED_AFTERTHOUGHT", "G4_NO_ANCHOR"],
+        "min_anchor_count": 5
+      }
+    },
+    {
+      "id": "t6-golden-08-anti-fp-en-specific-peer-comment",
+      "tier": "anti_fp",
+      "sub_category": "anti_fp_en_specific_peer_praise",
+      "label": "golden",
+      "genre": "english",
+      "title": "Anti-FP (EN): kỹ sư thật phản hồi khen cụ thể kèm số đo thực tế không bị phạt nhầm luật 2026",
+      "text": "Adding busy_timeout=5000 saved our nightly sync on Wednesday. We had been seeing 14 SQLITE_BUSY failures a week on a 2GB WAL database.\n\nAfter your note I also bumped synchronous to NORMAL, and p95 write latency on our Debian box fell from 42ms to 6ms without a single dropped row.",
+      "expected": {
+        "forbid_rules": ["EN_CLAUDISMS_2026", "G4_TROPE_ECHO_AND_SWAP_COMMENT", "G4_TROPE_CROWNING_LINE", "G4_TROPE_STAPLED_AFTERTHOUGHT", "EN_SLOP_WORDS", "EN_SLOP_PHRASES"]
       }
     }
   ]

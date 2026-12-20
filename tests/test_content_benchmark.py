@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -15,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import unslop_content_bench as content_bench  # noqa: E402
 import unslop_core as core  # noqa: E402
+import unslop_corpus as corpus  # noqa: E402
 import unslop_voice as voice  # noqa: E402
 
 REQUIRED_TIERS_MIN: dict[str, int] = {
@@ -48,7 +50,7 @@ class TestMicroContentBenchmark(unittest.TestCase):
 
     def test_corpus_size_tier_and_genre_coverage(self) -> None:
         cases = self.corpus["cases"]
-        self.assertGreaterEqual(len(cases), 60, f"Corpus phải có ít nhất 60 fixtures, hiện có {len(cases)}")
+        self.assertGreaterEqual(len(cases), 92, f"Corpus phải có ít nhất 92 fixtures, hiện có {len(cases)}")
 
         ids = [c["id"] for c in cases]
         self.assertEqual(len(ids), len(set(ids)), "ID các fixture trong corpus phải là duy nhất")
@@ -182,6 +184,181 @@ class TestMicroContentBenchmark(unittest.TestCase):
         disk_md = report_file.read_text(encoding="utf-8")
         self.assertIn("Separation Margin", disk_md)
         self.assertIn("False Positive Rate", disk_md)
+
+    def test_no_ai_slop_2026_rules_and_discourse_dimension(self) -> None:
+        # 1. EN_CLAUDISMS_2026
+        en_slop = (
+            "Here's where it gets interesting: this queue is more than a tool—it's a load-bearing layer "
+            "that shows why latency matters. The one that surprised me most has one big thing going for it, "
+            "and 120ms is the number I'd test first rather than simply adding cache. One thing I'm missing is "
+            "the part that actually matters."
+        )
+        rep_en = core.analyze_text(en_slop, genre="english", include_custom_tells=False)
+        self.assertIn("EN_CLAUDISMS_2026", {f["rule_id"] for f in rep_en["findings"]})
+        self.assertGreater(rep_en["slop_score"], 0)
+
+        # 2. G4_TROPE_CROWNING_LINE (VI & EN) -> dimension == discourse
+        rep_crown_vi = core.analyze_text(
+            "Sáng nay nhóm chốt gọn quy trình 3 bước. Chính phần cuối đó mới là điểm xoay. Đó mới chính là điều thực sự quan trọng.",
+            genre="social",
+            include_custom_tells=False,
+        )
+        self.assertIn("G4_TROPE_CROWNING_LINE", {f["rule_id"] for f in rep_crown_vi["findings"]})
+        self.assertGreater(rep_crown_vi["dimensions"]["discourse"], 0)
+
+        rep_crown_en = core.analyze_text(
+            "We cut cold starts from 900ms to 110ms. That last part is where teams stall, and that's the real difference.",
+            genre="english",
+            include_custom_tells=False,
+        )
+        self.assertIn("G4_TROPE_CROWNING_LINE", {f["rule_id"] for f in rep_crown_en["findings"]})
+        self.assertGreater(rep_crown_en["dimensions"]["discourse"], 0)
+
+        # 3. G4_TROPE_STAPLED_AFTERTHOUGHT (VI & EN)
+        rep_staple_vi = core.analyze_text(
+            "Bảng kiểm kho mới giúp giảm lỗi cuối ca, vượt xa mức cơ bản. Quy trình rất dễ theo, nếu thật sự nghĩ kỹ lại.",
+            genre="social",
+            include_custom_tells=False,
+        )
+        self.assertIn("G4_TROPE_STAPLED_AFTERTHOUGHT", {f["rule_id"] for f in rep_staple_vi["findings"]})
+        self.assertGreater(rep_staple_vi["dimensions"]["discourse"], 0)
+
+        rep_staple_en = core.analyze_text(
+            "Caching wheels shaved 4 minutes off CI, beyond the basics. Small fixes compound, if you really think about it.",
+            genre="english",
+            include_custom_tells=False,
+        )
+        self.assertIn("G4_TROPE_STAPLED_AFTERTHOUGHT", {f["rule_id"] for f in rep_staple_en["findings"]})
+
+        # 4. G4_TROPE_ECHO_AND_SWAP_COMMENT (VI & EN)
+        rep_swap_vi = core.analyze_text(
+            "Bài viết rất hay, đặc biệt là phần phân tích quy trình.\n\nVới một đội ngũ nhỏ như của bạn, cách này rất hợp.",
+            genre="social",
+            include_custom_tells=False,
+        )
+        self.assertIn("G4_TROPE_ECHO_AND_SWAP_COMMENT", {f["rule_id"] for f in rep_swap_vi["findings"]})
+
+        rep_swap_en = core.analyze_text(
+            "Great write-up, especially the section on review queues.\n\nFor a scaling infra team like yours, this helps.",
+            genre="english",
+            include_custom_tells=False,
+        )
+        self.assertIn("G4_TROPE_ECHO_AND_SWAP_COMMENT", {f["rule_id"] for f in rep_swap_en["findings"]})
+
+        # 5. Anti-FP: người thật khen cụ thể có số liệu/trải nghiệm riêng không bị phạt nhầm
+        real_praise = (
+            "Cảm ơn anh Nam vụ thêm chỉ mục GIN tối thứ tư, sáng nay 9h bên em chạy lại 450 nghìn dòng "
+            "tụt từ 38 phút còn đúng 5 phút 10 giây luôn nha."
+        )
+        rep_real = core.analyze_text(real_praise, genre="social", include_custom_tells=False)
+        found_real = {f["rule_id"] for f in rep_real["findings"]}
+        self.assertEqual(
+            found_real & {
+                "G4_TROPE_ECHO_AND_SWAP_COMMENT",
+                "G4_TROPE_CROWNING_LINE",
+                "G4_TROPE_STAPLED_AFTERTHOUGHT",
+            },
+            set(),
+        )
+        self.assertEqual(rep_real["slop_score"], 0)
+
+    def test_corpus_slop_hygiene_anti_compound(self) -> None:
+        old_home = os.environ.get("UNSLOP_HOME")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = pathlib.Path(tmpdir)
+            os.environ["UNSLOP_HOME"] = str(tmp / "unslop-home")
+            try:
+                clean_rows = [
+                    {
+                        "text": (
+                            f"Sáng thứ {day} lúc 7h{10 + i:02d}, tiệm mình ở quận 3 giao đủ {20 + i} đơn "
+                            f"và chốt sổ hết {150 + i * 5}.000đ tiền đá viên, gọn ơ luôn nha."
+                        ),
+                        "likes": 40 + i * 3,
+                    }
+                    for i, day in enumerate(("hai", "ba", "tư", "năm", "sáu", "bảy", "hai", "ba", "tư", "năm"))
+                ]
+                slop_rows = [
+                    {
+                        "text": (
+                            f"Trong kỷ nguyên số ngày nay, giải pháp tối ưu hóa toàn diện mẫu #{i} "
+                            "là chìa khóa vàng giúp nâng tầm vị thế và mang lại trải nghiệm liền mạch.\n\n"
+                            "Bài viết rất hay, đặc biệt là phần nâng cao hiệu quả. Đó mới chính là điều thực sự quan trọng."
+                        ),
+                        "likes": 10 + i,
+                    }
+                    for i in range(10)
+                ]
+
+                clean_file = tmp / "clean.jsonl"
+                clean_file.write_text(
+                    "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in clean_rows),
+                    encoding="utf-8",
+                )
+                res_clean = corpus.ingest("sach-2026", [clean_file])
+                prof_clean = corpus.load_profile("sach-2026")
+                hyg_clean = prof_clean["slop_hygiene"]
+                self.assertEqual(hyg_clean, res_clean["slop_hygiene"])
+                self.assertEqual(hyg_clean["sampled_docs"], 10)
+                self.assertEqual(hyg_clean["flagged_docs"], 0)
+                self.assertEqual(hyg_clean["slop_ratio"], 0.0)
+                self.assertEqual(hyg_clean["compound_risk"], "low")
+                self.assertEqual(hyg_clean["warning"], "")
+
+                # Corpus pha trộn 20% slop -> compound_risk == medium
+                mixed_rows = clean_rows[:8] + slop_rows[:2]
+                mixed_file = tmp / "mixed.jsonl"
+                mixed_file.write_text(
+                    "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in mixed_rows),
+                    encoding="utf-8",
+                )
+                corpus.ingest("vua-2026", [mixed_file])
+                hyg_mid = corpus.load_profile("vua-2026")["slop_hygiene"]
+                self.assertEqual(hyg_mid["sampled_docs"], 10)
+                self.assertEqual(hyg_mid["flagged_docs"], 2)
+                self.assertEqual(hyg_mid["slop_ratio"], 0.2)
+                self.assertEqual(hyg_mid["compound_risk"], "medium")
+                self.assertTrue(hyg_mid["warning"])
+
+                # Corpus nhiễm slop nặng (>= 30%) -> compound_risk == high + warning chống slop nuôi slop
+                dirty_file = tmp / "dirty.jsonl"
+                dirty_file.write_text(
+                    "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in slop_rows),
+                    encoding="utf-8",
+                )
+                res_dirty = corpus.ingest("ban-2026", [dirty_file])
+                prof_dirty = corpus.load_profile("ban-2026")
+                hyg_dirty = prof_dirty["slop_hygiene"]
+                self.assertEqual(hyg_dirty, res_dirty["slop_hygiene"])
+                self.assertEqual(hyg_dirty["sampled_docs"], 10)
+                self.assertEqual(hyg_dirty["flagged_docs"], 10)
+                self.assertGreaterEqual(hyg_dirty["slop_ratio"], 0.30)
+                self.assertGreaterEqual(hyg_dirty["mean_slop_score"], 20.0)
+                self.assertEqual(hyg_dirty["compound_risk"], "high")
+                self.assertIn("slop nuôi slop", hyg_dirty["warning"])
+
+                # Corpus lớn (> 200 bài) phải bị giới hạn mẫu đúng 200 bài
+                big_rows = [
+                    {
+                        "text": f"Chiều thứ năm lúc 16h mình giao xong đơn #{idx} trị giá {100 + idx}.000đ tại quận 5 nha.",
+                        "likes": idx,
+                    }
+                    for idx in range(225)
+                ]
+                big_file = tmp / "big.jsonl"
+                big_file.write_text(
+                    "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in big_rows),
+                    encoding="utf-8",
+                )
+                corpus.ingest("lon-2026", [big_file])
+                hyg_big = corpus.load_profile("lon-2026")["slop_hygiene"]
+                self.assertEqual(hyg_big["sampled_docs"], 200)
+                self.assertEqual(hyg_big["compound_risk"], "low")
+            finally:
+                if old_home is None:
+                    os.environ.pop("UNSLOP_HOME", None)
+                else:
+                    os.environ["UNSLOP_HOME"] = old_home
 
 
 if __name__ == "__main__":

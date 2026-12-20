@@ -500,6 +500,9 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             f"✅ Đã nạp corpus '{res['label']}': {res['doc_count']} bài ({res['top_count']} bài top tương tác · "
             f"bỏ qua {res['skipped']} · trùng {res['duplicates']}) → {res['path']}"
         )
+        hygiene = res.get("slop_hygiene") or {}
+        if hygiene.get("warning"):
+            msg += f"\n⚠️ {hygiene['warning']}"
     elif c == "list":
         items = corpus_mod.list_corpora()
         res = {"count": len(items), "corpora": items}

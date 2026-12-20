@@ -244,7 +244,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "dimension": {
                     "type": "string",
-                    "enum": ["artifacts", "lexical", "syntax", "formatting"],
+                    "enum": ["artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "discourse"],
                 }
             },
         },

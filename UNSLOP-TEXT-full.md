@@ -1731,6 +1731,89 @@ Sai lầm phổ biến nhất của AI khi viết bài marketing là **đóng kh
 
 ---
 
+# FILE: references/no-ai-slop-manifesto.md
+
+# No AI Slop Manifesto (2026) — Tóm Lược Thực Chiến & Ánh Xạ Vào `unslop-text`
+
+> **Bản quyền & Nguồn gốc (Clean-Room Summary · Apache-2.0):**
+> Tài liệu này là bản tóm lược thực chiến, viết độc lập bằng tiếng Việt cho bộ công cụ `unslop-text` (AgentSea, giấy phép Apache-2.0), tổng hợp các giá trị và nguyên lý kỹ thuật chống AI slop từ các nguồn mở công khai năm 2026 kèm trích dẫn đầy đủ ở mục 4.
+
+---
+
+## 1. Năm Giá Trị Cốt Lõi (Five Core Values)
+
+Từ *No AI Slop: A Manifesto* (AIE Code Summit 2026), năm cặp ưu tiên xác định ranh giới giữa **dùng AI để nâng chất lượng** và **xả rác AI (slop)**:
+
+1. **Outcomes > output** *(Kết quả thực tế hơn sản lượng)*
+   Một bài viết ngắn giúp người đọc giải quyết đúng một nút thắt giá trị hơn mười bài dài nghìn chữ chỉ để đủ KPI đăng bài hay đo số token đã tiêu.
+2. **Understanding > speed** *(Hiểu thấu hơn tốc độ)*
+   Sinh nháp trong 3 giây là vô nghĩa nếu người gửi không hiểu rõ dữ kiện, lập luận hay hệ quả kỹ thuật của thứ mình vừa phát ra.
+3. **Our own thinking > first draft** *(Tư duy tự chủ hơn bản nháp đầu của mô hình)*
+   Phải tự đọc ngữ cảnh, đối chiếu thực tế và giữ chính kiến trước khi nhờ mô hình diễn đạt; tuyệt đối không chuyển nguyên bản nháp đầu của AI thành lời của mình.
+4. **Better work > easier work** *(Công việc tốt hơn hơn là làm cho nhàn hơn)*
+   AI đáng giá khi giúp sản phẩm sắc hơn, chính xác hơn và rõ ràng hơn — không phải để cắt xén sự chăm chút rồi đẩy phần nặng nhọc sang người đọc.
+5. **Improving the system > patching output** *(Nâng cấp hệ thống hơn là đi vá từng bản nháp)*
+   Sửa tay cùng một lỗi văn AI lặp đi lặp lại ở từng bài là lãng phí; phải biến lỗi lặp thành luật kiểm định tự động, hồ sơ giọng và quy trình chặn ngay từ đầu.
+
+---
+
+## 2. Các Nguyên Lý Kỹ Thuật Trọng Yếu
+
+| Nguyên lý | Tên gọi | Bản chất kỹ thuật cần nắm |
+|---|---|---|
+| **#2** | **Asymmetry of Effort** *(Bất cân xứng nỗ lực)* | Slop xuất hiện khi người tạo bỏ công sức ít hơn công sức mà người đọc phải bỏ ra để hiểu, kiểm chứng hoặc lọc nhiễu. Dùng AI không tự động thành slop — slop sinh ra khi người gửi thoái thác trách nhiệm về trải nghiệm người đọc. |
+| **#5 / #6** | **Subtraction > Addition** *(Cắt bỏ hơn chất thêm)* | Chi phí sinh một bài dài 10 trang hay một PR nghìn dòng đang tiến về 0, trong khi chi phí đọc và rà soát của con người không hề giảm. Công cụ AI vốn thiên nặng về "thêm chữ, chắp vá vòng vo"; chống slop hiệu quả nhất luôn bắt đầu từ **cắt bỏ phần thừa**. |
+| **#8** | **Slop Compounds** *(Slop tự tích tụ & nhân bản)* | Slop càng nằm nhiều trong kho tri thức, hộp chat, mã nguồn hoặc kho bài mẫu, lượt chạy sau càng đọc lại và sao chép đúng thứ slop đó — tạo vòng lặp độc hại **"slop nuôi slop"** làm tụt dốc chất lượng toàn đội. |
+| **#15** | **Ownership & Verification** *(Chủ sở hữu & Kiểm chứng)* | Dù mô hình hỗ trợ bao nhiêu phần trăm, người phát hành vẫn sở hữu trọn vẹn ý đồ, gu thẩm mỹ và hệ quả. Khi gửi thứ có AI tham gia, phải minh bạch khi cần và tự kiểm kỹ những phần trọng yếu (số liệu, cam kết, lập luận cốt lõi). |
+| **#17 / #18** | **Human Review Alpha** *(Lợi thế biên từ rà soát con người)* | Luôn tồn tại lợi thế khác biệt (*alpha*) khi người thật đọc và quyết định ở tầng quan trọng (kế hoạch, góc nhìn, bản chốt). Linter và verifier tự động cực kỳ hữu ích nhưng **không đủ** — bỏ hẳn khâu rà soát của con người sẽ khiến đầu ra giống hệt mọi người khác. |
+| **#21** | **Rule of Two** *(Quy tắc 2 lần lặp)* | Khi cùng một sai sót hay khuôn mẫu AI xuất hiện tới lần thứ 2, phải nâng cấp hệ thống và hàng rào tự động ngay. Bất cứ thứ gì linter, bộ kiểm kiểu hay script tự động bắt được, hãy giao hẳn cho máy bắt. |
+
+---
+
+## 3. Bảng Ánh Xạ 1-1 Sang Đồ Nghề Thực Thi Của `unslop-text`
+
+| Giá trị / Nguyên lý 2026 | Công cụ thực thi trong `unslop-text` | Cơ chế vận hành & Lệnh kiểm chứng |
+|---|---|---|
+| **Outcomes > output** & **#2 Asymmetry of Effort** | **`anchor_density`** + luật **`G4_NO_ANCHOR`** (`scripts/unslop_core.py`, `rules/rules.json`) | Đo mật độ mốc cụ thể trên 100 từ (số liệu có đơn vị, giá tiền, giờ/ngày, địa điểm, lời thoại thật, hành động quá khứ ngôi thứ nhất). Bài mạng xã hội/bán hàng dài mà `anchor_density < 1.5/100 từ` bị gắn cờ ngay — ép người viết trả dữ kiện thật thay vì bắt người đọc tự suy diễn. |
+| **#5 / #6 Subtraction > Addition** | **Họ luật `G3` / `G4` / `Tropes 2026`** (`EN_CLAUDISMS_2026`, `G4_TROPE_CROWNING_LINE`, `G4_TROPE_STAPLED_AFTERTHOUGHT`, `G4_TROPE_ECHO_AND_SWAP_COMMENT`) | Quét và gợi ý cắt gọn các khuôn chữ AI mới năm 2026: cụm Claudisms tiếng Anh (*here's where it gets interesting*, *load-bearing*, *rather than simply*), câu kết tự tôn vinh câu trước (*Crowning Last Line*), đuôi câu dán thêm vô nghĩa sau dấu phẩy (*Stapled Afterthought*), và lớp sáo ngữ Soft-AI Gen-3/Gen-4. |
+| **#8 Slop Compounds** | **`Corpus Slop Hygiene`** (`scripts/unslop_corpus.py` → `profile.json["slop_hygiene"]`) | Ngay lúc `ingest()` nạp kho bài mẫu, engine chấm tự động tối đa 200 bài mẫu (đều, tất định) để tính `flagged_docs`, `slop_ratio`, `mean_slop_score` và `compound_risk` (`low` / `medium` / `high`). Phát cảnh báo tiếng Việt rõ ràng khi `slop_ratio >= 0.15` (`medium`) hoặc `>= 0.30` (`high`) nhằm chặn đứng vòng lặp "slop nuôi slop". |
+| **#21 Rule of Two** & **Improving the system** | **`Living Tells`** (`scripts/unslop_persona.py` · `unslop tells add`) | Biến bất kỳ cụm từ hay khuôn câu AI nào xuất hiện từ lần thứ 2 thành luật sống dùng lại lâu dài (`tells.json`), có chốt chống ReDoS, tự kích hoạt trong mọi lần `lint` và `gate` tiếp theo. |
+| **#15 Ownership / Verification** & **#17 / #18 Human Review Alpha** | **`Edit-Diff`** (`scripts/unslop_core.py` → `compare_revisions` · `unslop compare`) + **5 Cổng Xuất Bản (`unslop gate`)** | Đối chiếu bản trước → bản sau theo từng chiều đo (`SlopScore`, `HumanityScore`, CV nhịp câu) đồng thời chạy bộ kiểm bảo toàn dữ kiện thật (`fact_preservation`) để phát hiện ngay việc rơi số liệu cũ, bịa số mới hoặc tráo ngữ cảnh trước khi người thật duyệt xuất bản. |
+| **Our own thinking > first draft** & **Tejas Kumar / tropes.fyi** | **`Swap Test`** + **`G4_TROPE_ECHO_AND_SWAP_COMMENT`** + **`G4_SECTOR_OPENER`** + **`LEX_GENERIC_TRANSITION_BRIDGE`** | Phép thử hoán đổi: nếu thay tên bài viết, ngành hàng hoặc sản phẩm bằng một chủ đề hoàn toàn khác mà câu mở bài hay lời bình luận vẫn lắp vừa khít (*"Great write-up, especially..."*, *"Bài viết rất hay, đặc biệt là phần..."*, *"Với một ... như của bạn,"*), đó là dấu hiệu trượt Swap Test và bị chặn ở chiều `discourse`. |
+
+### Lệnh thực hành nhanh trong `unslop-text`
+
+```bash
+# 1. Quét bản nháp với bộ luật 2026 (gồm EN_CLAUDISMS_2026 & G4_TROPE_*)
+python3 scripts/unslop_cli.py lint draft.md --genre social
+
+# 2. Kiểm tra đối chiếu trước -> sau & bảo toàn dữ kiện thật (Edit-Diff)
+python3 scripts/unslop_cli.py compare before.md after.md --genre social
+
+# 3. Nạp kho mẫu kèm kiểm vệ sinh chống tích tụ slop (Corpus Slop Hygiene)
+python3 scripts/unslop_cli.py corpus ingest my-voice posts.jsonl --json
+
+# 4. Áp dụng Rule of Two: biến dấu AI lặp lần 2 thành Living Tell vĩnh viễn
+python3 scripts/unslop_cli.py tells add --pattern "cụm lặp mới" --label "Dấu AI mới" --dimension discourse
+```
+
+---
+
+## 4. Tài Nguyên & Trích Dẫn Nguồn Gốc (2026)
+
+1. **Dex Horthy & Cộng đồng AIE Code Summit 2026** — *No AI Slop: A Manifesto*
+   Nguồn: `https://gist.github.com/dexhorthy/4cc96f01be5b1208519e75dad250a948`
+   (5 giá trị cốt lõi, 22 nguyên lý nền tảng về bất cân xứng nỗ lực, tích tụ slop, trách nhiệm sở hữu và quy tắc nâng cấp hệ thống.)
+2. **Tejas Kumar** — *Please stop the slop*
+   Nguồn: `https://tej.as/blog/please-stop-the-slop`
+   (Kinh nghiệm thực tế loại bỏ khuôn chữ máy khỏi bài viết cá nhân, tư duy biên tập cắt bỏ và giữ tiếng nói thật.)
+3. **Graphite (Oct 2026)** — Phân tích thực nghiệm các dấu hiệu ngôn ngữ mô hình trong văn bản kỹ thuật và truyền thông năm 2026.
+4. **Claudisms** — Tập hợp các cụm chuyển ý, tự chấm điểm và nhấn nhá đặc trưng của thế hệ mô hình hội thoại 2025–2026 (*here's where it gets interesting*, *load-bearing*, *the one that surprised me most*, *rather than simply*).
+5. **tropes.fyi** — Danh mục các mẫu diễn ngôn lặp khuôn (crowning last line, stapled afterthought, echo-back opener, swap-test comment) dùng làm cơ sở thiết kế nhóm luật `G4_TROPE_*` chiều `discourse`.
+
+
+---
+
 # FILE: references/phuong-ngu-3-mien-va-ban-sac.md
 
 # Phương Ngữ 3 Miền Việt Nam & Living Persona Engine (`v6.2.0`)
@@ -4037,7 +4120,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 ```json
 {
   "schema_version": "6.2.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.4.0 (AgentSea · Apache-2.0): 90 luật định lượng 7 chiều (gồm 17 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.4.0 (AgentSea · Apache-2.0): 108 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3 & 4, EN Claudisms 2026 & Tropes chiều discourse) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2/3/4, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -4947,6 +5030,17 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "suggestion": "Name the actual audience or exact step instead of a fake from-X-to-Y sweep."
     },
     {
+      "id": "EN_CLAUDISMS_2026",
+      "code": "EN7",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "en",
+      "label": "Cụm từ AI 2026 đặc trưng LLM (Claudisms / Graphite Oct 2026)",
+      "pattern": "\\b(?:here(?:'s|’s|\\s+is)\\s+where\\s+it\\s+gets\\s+interesting|the\\s+one\\s+that\\s+surprised\\s+me\\s+most|load-bearing|rather\\s+than\\s+simply|has\\s+one\\s+big\\s+thing\\s+going\\s+for\\s+it|is\\s+the\\s+number\\s+i(?:'d|’d|\\s+would)\\s+test\\s+first|the\\s+part\\s+that\\s+actually\\s+matters|one\\s+thing\\s+i(?:'m|’m|\\s+am)\\s+missing|is\\s+more\\s+than\\s+a\\s+\\w+\\s*(?:,|—|–|--|-)\\s*it(?:'|’)?s|why\\s+[^\\n.,!?]{3,40}\\s+matters)\\b",
+      "suggestion": "Cut the 2026 LLM phrasing; state the concrete measurement, observation, or failure mode directly."
+    },
+    {
       "id": "IMG_SLASH_FRAME",
       "code": "IMG1",
       "dimension": "formatting",
@@ -5630,6 +5724,42 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Soft-AI Gen-4 — Bài dài thiếu mốc cụ thể (anchor_density < 1.5/100 từ)",
       "pattern": "(?!)",
       "suggestion": "Bổ sung mốc cụ thể (con số, giá tiền, giờ/ngày, tên riêng, địa điểm, lời thoại trích dẫn hoặc hành động đã xảy ra ở ngôi thứ nhất) để đạt ≥ 1,5 mốc/100 từ."
+    },
+    {
+      "id": "G4_TROPE_CROWNING_LINE",
+      "code": "G4-CROWN",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "label": "Trope 2026 — Câu kết tự tôn vinh câu trước (Crowning Last Line)",
+      "pattern": "\\b(?:that\\s+last\\s+part\\s+is\\s+where|that(?:'s|’s|\\s+is)\\s+the\\s+part\\s+that\\s+actually\\s+matters|and\\s+that(?:'s|’s|\\s+is)\\s+the\\s+real\\s+difference|chính\\s+phần\\s+cuối\\s+đó\\s+mới\\s+là|đó\\s+mới\\s+chính\\s+là\\s+điều\\s+thực\\s+sự\\s+quan\\s+trọng|và\\s+đó\\s+mới\\s+là\\s+điểm\\s+khác\\s+biệt\\s+thực\\s+sự)\\b",
+      "suggestion": "Xóa câu tự bình luận/tôn vinh câu trước; để chính dữ kiện hoặc hệ quả thực tế khép bài."
+    },
+    {
+      "id": "G4_TROPE_STAPLED_AFTERTHOUGHT",
+      "code": "G4-STAPLE",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "label": "Trope 2026 — Đuôi câu dán thêm rỗng sau dấu phẩy cuối câu (Stapled Afterthought)",
+      "pattern": ",\\s*(?:beyond\\s+the\\s+basics|if\\s+you\\s+really\\s+think\\s+about\\s+it|vượt\\s+xa\\s+mức\\s+cơ\\s+bản|nếu\\s+thật\\s+sự\\s+nghĩ\\s+kỹ\\s+lại)\\s*[.!?]",
+      "suggestion": "Cắt hẳn mệnh đề đuôi dán thêm sau dấu phẩy và kết thúc câu ngay tại ý chính."
+    },
+    {
+      "id": "G4_TROPE_ECHO_AND_SWAP_COMMENT",
+      "code": "G4-SWAP",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "label": "Trope 2026 — Mở bài/bình luận nhại câu hỏi & trượt Swap Test (đổi chủ đề khác vẫn lắp vừa)",
+      "pattern": "(?:^|\\n)\\s*(?:(?:great|fantastic|thoughtful)\\s+(?:write-up|post|breakdown),\\s*especially\\b|for\\s+a\\s+[^\\n,]{3,45}\\s+like\\s+yours,|bài\\s+viết\\s+rất\\s+(?:hay|chất\\s+lượng|giá\\s+trị),?\\s*đặc\\s+biệt\\s+là\\s+(?:phần|đoạn)\\b|với\\s+một\\s+[^\\n,]{3,40}\\s+như\\s+của\\s+bạn,)",
+      "suggestion": "Bỏ câu khen khuôn và vế nhại ngữ cảnh chung chung; nhắc thẳng một con số, lỗi thật hoặc trải nghiệm cụ thể của riêng bạn."
     }
   ],
   "platform_signatures": {
@@ -7780,6 +7910,9 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             f"✅ Đã nạp corpus '{res['label']}': {res['doc_count']} bài ({res['top_count']} bài top tương tác · "
             f"bỏ qua {res['skipped']} · trùng {res['duplicates']}) → {res['path']}"
         )
+        hygiene = res.get("slop_hygiene") or {}
+        if hygiene.get("warning"):
+            msg += f"\n⚠️ {hygiene['warning']}"
     elif c == "list":
         items = corpus_mod.list_corpora()
         res = {"count": len(items), "corpora": items}
@@ -9923,6 +10056,17 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "EN_SIGNPOST_ANNOUNCE": ("here's", "here is", "break it down", "break this down", "in this section"),
     "EN_REASSURANCE_KICKER": ("okay", "got this", "not alone", "all the difference"),
     "EN_FALSE_RANGE": ("from",),
+    "EN_CLAUDISMS_2026": (
+        "where it gets interesting",
+        "surprised me most",
+        "load-bearing",
+        "rather than simply",
+        "one big thing going for it",
+        "test first",
+        "one thing i",
+        "is more than a ",
+        "matters",
+    ),
     "IMG_SLASH_FRAME": ("/",),
     "IMG_MORAL_SLOGAN": ("đừng",),
     "SCR_OPEN_CLICHE": ("chào", "trong video", "bao giờ"),
@@ -9949,6 +10093,28 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G4_BLOAT_NOMINALIZATION": ("bằng việc", "cơ hội", "trò chuyện"),
     "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
     "G4_REVEAL": ("có một ", "điều đáng sợ", "điều quan trọng", "điều thú vị", "sự thật là", "bí mật nằm ở"),
+    "G4_TROPE_CROWNING_LINE": (
+        "last part is where",
+        "actually matters",
+        "real difference",
+        "phần cuối đó mới là",
+        "thực sự quan trọng",
+        "khác biệt thực sự",
+    ),
+    "G4_TROPE_STAPLED_AFTERTHOUGHT": (
+        "beyond the basics",
+        "really think about it",
+        "vượt xa mức cơ bản",
+        "nghĩ kỹ lại",
+    ),
+    "G4_TROPE_ECHO_AND_SWAP_COMMENT": (
+        "write-up,",
+        "post,",
+        "breakdown,",
+        "like yours,",
+        "bài viết rất ",
+        "như của bạn,",
+    ),
 }
 
 
@@ -10682,7 +10848,7 @@ def _match_regex_rules(
         if allowlist and rule.get("severity", "warn") != "error" and rule.get("dimension") != "artifacts":
             if _matches_allowlist(matched, allowlist):
                 return
-        if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
+        if admin_exempts and rule["dimension"] in {"lexical", "syntax", "discourse"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
                 return
         # Câu mở bài đã có mốc cụ thể (số, giờ, địa điểm, lời thoại) trong 2 câu đầu thì không phải mở bài phiếm chỉ rỗng,
@@ -11751,7 +11917,7 @@ def analyze_text(
             "fail_above": fail_above,
             "hard_errors": 0,
             "total_findings": 0,
-            "dimensions": {d: 0 for d in ("artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "human_counterweight")},
+            "dimensions": {d: 0 for d in ("artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "discourse", "human_counterweight")},
             "findings": [],
             "skipped_rules": [],
             "human_signals": [],
@@ -11819,7 +11985,7 @@ def analyze_text(
                 "suggestion": "Dùng bảng màu có chủ đích, nền sáng sạch hoặc tối rõ tương phản, bỏ gradient tím mặc định.",
             })
 
-    # Tổng hợp điểm theo 7 chiều
+    # Tổng hợp điểm theo các chiều đo (gồm chiều discourse cho Tropes 2026)
     dim_raw: dict[str, int] = {
         "artifacts": 0,
         "lexical": 0,
@@ -11827,11 +11993,14 @@ def analyze_text(
         "cadence": 0,
         "redundancy": 0,
         "formatting": 0,
+        "discourse": 0,
     }
     for f in findings:
         d = f["dimension"]
         if d in dim_raw:
             dim_raw[d] += int(f.get("weight", 5))
+        else:
+            dim_raw[d] = int(f.get("weight", 5))
 
     human_bonus, human_signals = _compute_human_counterweight(normalized, rules, genre_cfg, lang)
     total_raw = sum(dim_raw.values())
@@ -13572,6 +13741,10 @@ BURROWS_WEIGHT = 0.3
 ENGAGEMENT_BOOST = 0.3
 BM25_K1 = 1.5
 BM25_B = 0.75
+SLOP_HYGIENE_MAX_SAMPLES = 200
+SLOP_HYGIENE_SCORE_THRESHOLD = 20
+SLOP_HYGIENE_MEDIUM_RATIO = 0.15
+SLOP_HYGIENE_HIGH_RATIO = 0.30
 
 BLANK_SPLIT_RE = re.compile(r"\n[ \t]*\n")
 BULLET_LINE_RE = re.compile(r"^\s*[-•*+–]\s+")
@@ -14271,6 +14444,83 @@ def _fit_from_distance(distance: float, calibration: dict[str, float]) -> float:
 
 # ---------------------------------------------------------------- kho corpus trên đĩa
 
+def compute_slop_hygiene(
+    docs: list[dict[str, Any]],
+    *,
+    max_samples: int = SLOP_HYGIENE_MAX_SAMPLES,
+    genre: str = "social",
+) -> dict[str, Any]:
+    """Kiểm vệ sinh chống tích tụ slop cho corpus (Nguyên lý #8 — Slop Compounds).
+
+    Quét tối đa `max_samples` bài mẫu (mặc định 200, chọn đều tất định) bằng `unslop_core.analyze_text`
+    với `include_custom_tells=False` để phát hiện kho bài bị nhiễm AI trước khi tạo vòng lặp "slop nuôi slop".
+    """
+    valid_texts: list[str] = []
+    for d in docs:
+        if not isinstance(d, dict):
+            continue
+        txt = _record_text(d, "text")
+        if txt:
+            valid_texts.append(txt)
+
+    if not valid_texts:
+        return {
+            "sampled_docs": 0,
+            "flagged_docs": 0,
+            "slop_ratio": 0.0,
+            "mean_slop_score": 0.0,
+            "compound_risk": "low",
+            "warning": "",
+        }
+
+    cap = max(1, int(max_samples))
+    if len(valid_texts) > cap:
+        step = len(valid_texts) / cap
+        sampled = [valid_texts[int(i * step)] for i in range(cap)]
+    else:
+        sampled = valid_texts
+
+    rules = core.load_rules()
+    scores: list[int] = []
+    flagged = 0
+    for txt in sampled:
+        rep = core.analyze_text(txt, genre=genre, rules_data=rules, include_custom_tells=False)
+        sc = int(rep["slop_score"])
+        scores.append(sc)
+        if sc >= SLOP_HYGIENE_SCORE_THRESHOLD or int(rep["hard_errors"]) > 0:
+            flagged += 1
+
+    n = len(sampled)
+    ratio = round(flagged / n, 4)
+    mean_score = round(sum(scores) / n, 2)
+    if ratio >= SLOP_HYGIENE_HIGH_RATIO:
+        risk = "high"
+        warning = (
+            f"Cảnh báo nguy cơ slop tích tụ mức cao (Nguyên lý #8 — Slop Compounds): "
+            f"{flagged}/{n} bài mẫu ({ratio:.1%}, SlopScore TB {mean_score}) nhiễm dấu AI. "
+            "Học giọng từ kho này sẽ tạo vòng lặp 'slop nuôi slop' — hãy lọc bỏ bài AI trước khi dùng."
+        )
+    elif ratio >= SLOP_HYGIENE_MEDIUM_RATIO:
+        risk = "medium"
+        warning = (
+            f"Lưu ý nguy cơ slop tích tụ mức trung bình (Nguyên lý #8 — Slop Compounds): "
+            f"{flagged}/{n} bài mẫu ({ratio:.1%}, SlopScore TB {mean_score}) có dấu hiệu AI. "
+            "Nên rà soát và loại bớt bài nhiễm máy để chặn vòng lặp 'slop nuôi slop'."
+        )
+    else:
+        risk = "low"
+        warning = ""
+
+    return {
+        "sampled_docs": n,
+        "flagged_docs": flagged,
+        "slop_ratio": ratio,
+        "mean_slop_score": mean_score,
+        "compound_risk": risk,
+        "warning": warning,
+    }
+
+
 def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field: str = "text") -> dict[str, Any]:
     """Nạp (thay thế toàn bộ) corpus `label` từ các tệp JSONL; mỗi dòng 1 bài + likes/comments/shares."""
     label = validate_label(label)
@@ -14294,6 +14544,7 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
 
     profile = build_profile(docs, label=label)
     profile["created_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    profile["slop_hygiene"] = compute_slop_hygiene(docs)
     shingles = sorted({h for d in docs for h in _shingle_hashes(_tokens(d["text"]))})
 
     cdir = _corpus_dir(label)
@@ -14359,6 +14610,7 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
         "skipped": skipped,
         "duplicates": duplicates,
         "shingle_count": len(shingles),
+        "slop_hygiene": profile["slop_hygiene"],
     }
 
 
@@ -14407,6 +14659,7 @@ def _read_profile(label: str) -> dict[str, Any]:
         and _is_number(cal.get("distance_p50"))
         and _is_number(cal.get("distance_p90"))
         and (profile.get("structure_dna") is None or isinstance(profile.get("structure_dna"), dict))
+        and (profile.get("slop_hygiene") is None or isinstance(profile.get("slop_hygiene"), dict))
     )
     if not ok:
         raise ValueError(f"Hồ sơ corpus '{label}' bị hỏng hoặc tạo bởi phiên bản khác; chạy lại: unslop corpus ingest {label} <tệp.jsonl>")
@@ -15733,7 +15986,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "dimension": {
                     "type": "string",
-                    "enum": ["artifacts", "lexical", "syntax", "formatting"],
+                    "enum": ["artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "discourse"],
                 }
             },
         },
@@ -17605,7 +17858,7 @@ def add_custom_tell(
     genres_only: list[str] | None = None,
 ) -> dict[str, Any]:
     _validate_tell_pattern(pattern)
-    if dimension not in {"artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting"}:
+    if dimension not in {"artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "discourse"}:
         raise ValueError(f"dimension không hợp lệ: {dimension}")
     if severity not in {"error", "warn", "info"}:
         raise ValueError(f"severity không hợp lệ: {severity}")

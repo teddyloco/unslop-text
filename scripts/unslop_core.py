@@ -130,6 +130,17 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "EN_SIGNPOST_ANNOUNCE": ("here's", "here is", "break it down", "break this down", "in this section"),
     "EN_REASSURANCE_KICKER": ("okay", "got this", "not alone", "all the difference"),
     "EN_FALSE_RANGE": ("from",),
+    "EN_CLAUDISMS_2026": (
+        "where it gets interesting",
+        "surprised me most",
+        "load-bearing",
+        "rather than simply",
+        "one big thing going for it",
+        "test first",
+        "one thing i",
+        "is more than a ",
+        "matters",
+    ),
     "IMG_SLASH_FRAME": ("/",),
     "IMG_MORAL_SLOGAN": ("đừng",),
     "SCR_OPEN_CLICHE": ("chào", "trong video", "bao giờ"),
@@ -156,6 +167,28 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G4_BLOAT_NOMINALIZATION": ("bằng việc", "cơ hội", "trò chuyện"),
     "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
     "G4_REVEAL": ("có một ", "điều đáng sợ", "điều quan trọng", "điều thú vị", "sự thật là", "bí mật nằm ở"),
+    "G4_TROPE_CROWNING_LINE": (
+        "last part is where",
+        "actually matters",
+        "real difference",
+        "phần cuối đó mới là",
+        "thực sự quan trọng",
+        "khác biệt thực sự",
+    ),
+    "G4_TROPE_STAPLED_AFTERTHOUGHT": (
+        "beyond the basics",
+        "really think about it",
+        "vượt xa mức cơ bản",
+        "nghĩ kỹ lại",
+    ),
+    "G4_TROPE_ECHO_AND_SWAP_COMMENT": (
+        "write-up,",
+        "post,",
+        "breakdown,",
+        "like yours,",
+        "bài viết rất ",
+        "như của bạn,",
+    ),
 }
 
 
@@ -889,7 +922,7 @@ def _match_regex_rules(
         if allowlist and rule.get("severity", "warn") != "error" and rule.get("dimension") != "artifacts":
             if _matches_allowlist(matched, allowlist):
                 return
-        if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
+        if admin_exempts and rule["dimension"] in {"lexical", "syntax", "discourse"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
                 return
         # Câu mở bài đã có mốc cụ thể (số, giờ, địa điểm, lời thoại) trong 2 câu đầu thì không phải mở bài phiếm chỉ rỗng,
@@ -1958,7 +1991,7 @@ def analyze_text(
             "fail_above": fail_above,
             "hard_errors": 0,
             "total_findings": 0,
-            "dimensions": {d: 0 for d in ("artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "human_counterweight")},
+            "dimensions": {d: 0 for d in ("artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "discourse", "human_counterweight")},
             "findings": [],
             "skipped_rules": [],
             "human_signals": [],
@@ -2026,7 +2059,7 @@ def analyze_text(
                 "suggestion": "Dùng bảng màu có chủ đích, nền sáng sạch hoặc tối rõ tương phản, bỏ gradient tím mặc định.",
             })
 
-    # Tổng hợp điểm theo 7 chiều
+    # Tổng hợp điểm theo các chiều đo (gồm chiều discourse cho Tropes 2026)
     dim_raw: dict[str, int] = {
         "artifacts": 0,
         "lexical": 0,
@@ -2034,11 +2067,14 @@ def analyze_text(
         "cadence": 0,
         "redundancy": 0,
         "formatting": 0,
+        "discourse": 0,
     }
     for f in findings:
         d = f["dimension"]
         if d in dim_raw:
             dim_raw[d] += int(f.get("weight", 5))
+        else:
+            dim_raw[d] = int(f.get("weight", 5))
 
     human_bonus, human_signals = _compute_human_counterweight(normalized, rules, genre_cfg, lang)
     total_raw = sum(dim_raw.values())

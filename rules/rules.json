@@ -1,6 +1,6 @@
 {
   "schema_version": "6.2.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.4.0 (AgentSea · Apache-2.0): 90 luật định lượng 7 chiều (gồm 17 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.4.0 (AgentSea · Apache-2.0): 108 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3 & 4, EN Claudisms 2026 & Tropes chiều discourse) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2/3/4, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -910,6 +910,17 @@
       "suggestion": "Name the actual audience or exact step instead of a fake from-X-to-Y sweep."
     },
     {
+      "id": "EN_CLAUDISMS_2026",
+      "code": "EN7",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "en",
+      "label": "Cụm từ AI 2026 đặc trưng LLM (Claudisms / Graphite Oct 2026)",
+      "pattern": "\\b(?:here(?:'s|’s|\\s+is)\\s+where\\s+it\\s+gets\\s+interesting|the\\s+one\\s+that\\s+surprised\\s+me\\s+most|load-bearing|rather\\s+than\\s+simply|has\\s+one\\s+big\\s+thing\\s+going\\s+for\\s+it|is\\s+the\\s+number\\s+i(?:'d|’d|\\s+would)\\s+test\\s+first|the\\s+part\\s+that\\s+actually\\s+matters|one\\s+thing\\s+i(?:'m|’m|\\s+am)\\s+missing|is\\s+more\\s+than\\s+a\\s+\\w+\\s*(?:,|—|–|--|-)\\s*it(?:'|’)?s|why\\s+[^\\n.,!?]{3,40}\\s+matters)\\b",
+      "suggestion": "Cut the 2026 LLM phrasing; state the concrete measurement, observation, or failure mode directly."
+    },
+    {
       "id": "IMG_SLASH_FRAME",
       "code": "IMG1",
       "dimension": "formatting",
@@ -1593,6 +1604,42 @@
       "label": "Soft-AI Gen-4 — Bài dài thiếu mốc cụ thể (anchor_density < 1.5/100 từ)",
       "pattern": "(?!)",
       "suggestion": "Bổ sung mốc cụ thể (con số, giá tiền, giờ/ngày, tên riêng, địa điểm, lời thoại trích dẫn hoặc hành động đã xảy ra ở ngôi thứ nhất) để đạt ≥ 1,5 mốc/100 từ."
+    },
+    {
+      "id": "G4_TROPE_CROWNING_LINE",
+      "code": "G4-CROWN",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "label": "Trope 2026 — Câu kết tự tôn vinh câu trước (Crowning Last Line)",
+      "pattern": "\\b(?:that\\s+last\\s+part\\s+is\\s+where|that(?:'s|’s|\\s+is)\\s+the\\s+part\\s+that\\s+actually\\s+matters|and\\s+that(?:'s|’s|\\s+is)\\s+the\\s+real\\s+difference|chính\\s+phần\\s+cuối\\s+đó\\s+mới\\s+là|đó\\s+mới\\s+chính\\s+là\\s+điều\\s+thực\\s+sự\\s+quan\\s+trọng|và\\s+đó\\s+mới\\s+là\\s+điểm\\s+khác\\s+biệt\\s+thực\\s+sự)\\b",
+      "suggestion": "Xóa câu tự bình luận/tôn vinh câu trước; để chính dữ kiện hoặc hệ quả thực tế khép bài."
+    },
+    {
+      "id": "G4_TROPE_STAPLED_AFTERTHOUGHT",
+      "code": "G4-STAPLE",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "label": "Trope 2026 — Đuôi câu dán thêm rỗng sau dấu phẩy cuối câu (Stapled Afterthought)",
+      "pattern": ",\\s*(?:beyond\\s+the\\s+basics|if\\s+you\\s+really\\s+think\\s+about\\s+it|vượt\\s+xa\\s+mức\\s+cơ\\s+bản|nếu\\s+thật\\s+sự\\s+nghĩ\\s+kỹ\\s+lại)\\s*[.!?]",
+      "suggestion": "Cắt hẳn mệnh đề đuôi dán thêm sau dấu phẩy và kết thúc câu ngay tại ý chính."
+    },
+    {
+      "id": "G4_TROPE_ECHO_AND_SWAP_COMMENT",
+      "code": "G4-SWAP",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "label": "Trope 2026 — Mở bài/bình luận nhại câu hỏi & trượt Swap Test (đổi chủ đề khác vẫn lắp vừa)",
+      "pattern": "(?:^|\\n)\\s*(?:(?:great|fantastic|thoughtful)\\s+(?:write-up|post|breakdown),\\s*especially\\b|for\\s+a\\s+[^\\n,]{3,45}\\s+like\\s+yours,|bài\\s+viết\\s+rất\\s+(?:hay|chất\\s+lượng|giá\\s+trị),?\\s*đặc\\s+biệt\\s+là\\s+(?:phần|đoạn)\\b|với\\s+một\\s+[^\\n,]{3,40}\\s+như\\s+của\\s+bạn,)",
+      "suggestion": "Bỏ câu khen khuôn và vế nhại ngữ cảnh chung chung; nhắc thẳng một con số, lỗi thật hoặc trải nghiệm cụ thể của riêng bạn."
     }
   ],
   "platform_signatures": {

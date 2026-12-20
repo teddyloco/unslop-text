@@ -63,6 +63,10 @@ BURROWS_WEIGHT = 0.3
 ENGAGEMENT_BOOST = 0.3
 BM25_K1 = 1.5
 BM25_B = 0.75
+SLOP_HYGIENE_MAX_SAMPLES = 200
+SLOP_HYGIENE_SCORE_THRESHOLD = 20
+SLOP_HYGIENE_MEDIUM_RATIO = 0.15
+SLOP_HYGIENE_HIGH_RATIO = 0.30
 
 BLANK_SPLIT_RE = re.compile(r"\n[ \t]*\n")
 BULLET_LINE_RE = re.compile(r"^\s*[-•*+–]\s+")
@@ -762,6 +766,83 @@ def _fit_from_distance(distance: float, calibration: dict[str, float]) -> float:
 
 # ---------------------------------------------------------------- kho corpus trên đĩa
 
+def compute_slop_hygiene(
+    docs: list[dict[str, Any]],
+    *,
+    max_samples: int = SLOP_HYGIENE_MAX_SAMPLES,
+    genre: str = "social",
+) -> dict[str, Any]:
+    """Kiểm vệ sinh chống tích tụ slop cho corpus (Nguyên lý #8 — Slop Compounds).
+
+    Quét tối đa `max_samples` bài mẫu (mặc định 200, chọn đều tất định) bằng `unslop_core.analyze_text`
+    với `include_custom_tells=False` để phát hiện kho bài bị nhiễm AI trước khi tạo vòng lặp "slop nuôi slop".
+    """
+    valid_texts: list[str] = []
+    for d in docs:
+        if not isinstance(d, dict):
+            continue
+        txt = _record_text(d, "text")
+        if txt:
+            valid_texts.append(txt)
+
+    if not valid_texts:
+        return {
+            "sampled_docs": 0,
+            "flagged_docs": 0,
+            "slop_ratio": 0.0,
+            "mean_slop_score": 0.0,
+            "compound_risk": "low",
+            "warning": "",
+        }
+
+    cap = max(1, int(max_samples))
+    if len(valid_texts) > cap:
+        step = len(valid_texts) / cap
+        sampled = [valid_texts[int(i * step)] for i in range(cap)]
+    else:
+        sampled = valid_texts
+
+    rules = core.load_rules()
+    scores: list[int] = []
+    flagged = 0
+    for txt in sampled:
+        rep = core.analyze_text(txt, genre=genre, rules_data=rules, include_custom_tells=False)
+        sc = int(rep["slop_score"])
+        scores.append(sc)
+        if sc >= SLOP_HYGIENE_SCORE_THRESHOLD or int(rep["hard_errors"]) > 0:
+            flagged += 1
+
+    n = len(sampled)
+    ratio = round(flagged / n, 4)
+    mean_score = round(sum(scores) / n, 2)
+    if ratio >= SLOP_HYGIENE_HIGH_RATIO:
+        risk = "high"
+        warning = (
+            f"Cảnh báo nguy cơ slop tích tụ mức cao (Nguyên lý #8 — Slop Compounds): "
+            f"{flagged}/{n} bài mẫu ({ratio:.1%}, SlopScore TB {mean_score}) nhiễm dấu AI. "
+            "Học giọng từ kho này sẽ tạo vòng lặp 'slop nuôi slop' — hãy lọc bỏ bài AI trước khi dùng."
+        )
+    elif ratio >= SLOP_HYGIENE_MEDIUM_RATIO:
+        risk = "medium"
+        warning = (
+            f"Lưu ý nguy cơ slop tích tụ mức trung bình (Nguyên lý #8 — Slop Compounds): "
+            f"{flagged}/{n} bài mẫu ({ratio:.1%}, SlopScore TB {mean_score}) có dấu hiệu AI. "
+            "Nên rà soát và loại bớt bài nhiễm máy để chặn vòng lặp 'slop nuôi slop'."
+        )
+    else:
+        risk = "low"
+        warning = ""
+
+    return {
+        "sampled_docs": n,
+        "flagged_docs": flagged,
+        "slop_ratio": ratio,
+        "mean_slop_score": mean_score,
+        "compound_risk": risk,
+        "warning": warning,
+    }
+
+
 def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field: str = "text") -> dict[str, Any]:
     """Nạp (thay thế toàn bộ) corpus `label` từ các tệp JSONL; mỗi dòng 1 bài + likes/comments/shares."""
     label = validate_label(label)
@@ -785,6 +866,7 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
 
     profile = build_profile(docs, label=label)
     profile["created_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    profile["slop_hygiene"] = compute_slop_hygiene(docs)
     shingles = sorted({h for d in docs for h in _shingle_hashes(_tokens(d["text"]))})
 
     cdir = _corpus_dir(label)
@@ -850,6 +932,7 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
         "skipped": skipped,
         "duplicates": duplicates,
         "shingle_count": len(shingles),
+        "slop_hygiene": profile["slop_hygiene"],
     }
 
 
@@ -898,6 +981,7 @@ def _read_profile(label: str) -> dict[str, Any]:
         and _is_number(cal.get("distance_p50"))
         and _is_number(cal.get("distance_p90"))
         and (profile.get("structure_dna") is None or isinstance(profile.get("structure_dna"), dict))
+        and (profile.get("slop_hygiene") is None or isinstance(profile.get("slop_hygiene"), dict))
     )
     if not ok:
         raise ValueError(f"Hồ sơ corpus '{label}' bị hỏng hoặc tạo bởi phiên bản khác; chạy lại: unslop corpus ingest {label} <tệp.jsonl>")

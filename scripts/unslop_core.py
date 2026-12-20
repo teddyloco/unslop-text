@@ -4,7 +4,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -33,7 +33,7 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.4.0"
+VERSION = "7.0.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddyloco/unslop-text"
 REPO_URL = "https://github.com/teddyloco/unslop-text"
@@ -1676,6 +1676,65 @@ def _analyze_g4_soft_slop(
             label=f"Soft-AI Gen-4 — Bài dài {total_words} từ thiếu mốc cụ thể (anchor_density={anchor_density:.2f}/100 từ < 1.5)",
         )
 
+    if "g4_broetry_layout" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_broetry_layout"]
+        norm_text = text.replace("\r\n", "\n")
+        cur_line = 1
+        cur_len = 0
+        cur_first_line = 1
+        cur_samples: list[str] = []
+        best_len = 0
+        best_first_line = 1
+        best_samples: list[str] = []
+        block_lines: list[str] = []
+        block_start_line = 1
+
+        def _flush_block() -> None:
+            nonlocal cur_len, cur_first_line, cur_samples, best_len, best_first_line, best_samples
+            if not block_lines:
+                return
+            is_single_line = len(block_lines) == 1
+            btxt = block_lines[0].strip() if is_single_line else ""
+            if is_single_line and btxt and not btxt.startswith("#"):
+                is_list_item = bool(re.match(r"^(?:\d+[\.\):]|[-•*+]|thẻ\s+\d+|slide\s+\d+|bước\s+\d+)\s", btxt, re.I))
+                bwc = len(WORD_RE.findall(btxt))
+                sent_breaks = len(re.findall(r"[.!?…]+(?:\s+|$)", btxt))
+                if (not is_list_item) and sent_breaks <= 1 and (4 <= bwc <= 18):
+                    if cur_len == 0:
+                        cur_first_line = block_start_line
+                        cur_samples = []
+                    cur_len += 1
+                    if len(cur_samples) < 3:
+                        cur_samples.append(btxt[:32])
+                    if cur_len > best_len:
+                        best_len = cur_len
+                        best_first_line = cur_first_line
+                        best_samples = list(cur_samples)
+                    return
+            cur_len = 0
+            cur_samples = []
+
+        for raw_ln in norm_text.split("\n"):
+            if raw_ln.strip():
+                if not block_lines:
+                    block_start_line = cur_line
+                block_lines.append(raw_ln)
+            else:
+                _flush_block()
+                block_lines = []
+            cur_line += 1
+        _flush_block()
+
+        if best_len >= 5:
+            _emit(
+                rule,
+                eff_w,
+                snippet=" / ".join(best_samples),
+                line=best_first_line,
+                col=1,
+                label=f"Soft-AI Gen-4 — Bố cục cắt dòng kiểu LinkedIn Broetry ({best_len} đoạn liên tiếp, mỗi đoạn 1 câu ngắn 4–18 từ)",
+            )
+
     return findings, stats
 
 
@@ -3257,6 +3316,18 @@ _FACT_CTX_STOPWORDS = frozenset({
 })
 
 
+_FACT_COUNT_NOUN_RE = re.compile(
+    rf"\b{_GROUPED_NUM}\s*(?:"
+    r"đơn\s+hàng|vận\s+đơn|mã\s+hàng|hóa\s+đơn|giao\s+dịch|nhân\s+sự|nhân\s+viên|khách\s+hàng|cửa\s+hàng|"
+    r"đơn|mã|bước|cột|tab|hộp|kiện|khách|chiếc|phiếu|thùng|tệp|file|dòng|lỗi|ca|cặp|luật|vòng|người|bàn|gói|mẫu|suất|điểm|lần|thẻ|slide|cái|"
+    r"rows?|chunks?|errors?|failures?|rules?|weeks?|days?|hours?|minutes?|seconds?|tb|kb"
+    r")(?![A-Za-zÀ-ỹ])"
+    r"|\b(?:ngày|tháng)\s+\d{1,2}\b"
+    r"|\b[a-z_][a-z0-9_]{1,24}=\d+(?:[.,]\d+)?\b",
+    re.IGNORECASE,
+)
+
+
 def _extract_fact_occurrences(text: str) -> list[tuple[str, tuple[str, ...]]]:
     """Trích từng lần xuất hiện số liệu/mốc thời gian kèm ngữ cảnh chủ thể cục bộ cùng vế câu."""
     norm = unicodedata.normalize("NFC", text).lower()
@@ -3668,9 +3739,10 @@ def humanize_line_audit(
     genre: str = "social",
     corpus_label: str | None = None,
     raw_notes: str | None = None,
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
     """Phân tích từng dòng/từng đoạn để phẫu thuật Humanizer: chỉ rõ chữ thừa, văn giáo trình, truyện bịa & fake khẩu ngữ."""
-    rep = analyze_text(text, genre=genre)
+    rep = analyze_text(text, genre=genre, include_custom_tells=include_custom_tells)
     lines = [ln.strip() for ln in text.replace("\r\n", "\n").split("\n") if ln.strip()]
     line_issues: list[dict[str, Any]] = []
     bloat_hits_total = 0
@@ -3688,10 +3760,11 @@ def humanize_line_audit(
             snip = str(f.get("snippet") or "").strip().lower()
             if snip and snip[:25] in ln_low:
                 rid = f.get("rule_id", "")
-                if rid.startswith(("G3_", "G4_")):
+                if rid.startswith(("G3_", "G4_", "A7_", "A8_")):
                     flags.append(f"{rid}: {f.get('label', '')}")
-                    if f.get("fix"):
-                        cuts.append(str(f["fix"]))
+                    sug = f.get("suggestion") or f.get("fix")
+                    if sug:
+                        cuts.append(str(sug))
         if genre in ("social", "micro_social") and wc > 32 and len(WORD_RE.findall(text)) < 260:
             flags.append(f"dòng dài ({wc} chữ) khó thở trên mobile")
             cuts.append("chẻ thành 2 câu ngắn hoặc cắt bỏ 25% chữ giải thích")
@@ -3713,10 +3786,24 @@ def humanize_line_audit(
         global_flags.append(
             "Fake colloquial cosplay: có gắn chữ 'tui' nhưng 0 khẩu ngữ sống/tự giễu/ngoặc đơn/cười nhẹ — đọc vẫn như văn giáo trình dịch."
         )
-    if genre in ("social", "editorial", "longform") and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
+    if genre in ("social", "general", "sales") and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
         global_flags.append(
             "Tránh bịa truyện ngắn ngôi 3 ('Chị chủ shop...') trong bài chia sẻ chuyên sâu — dùng luận điểm gai góc + góc nhìn trực diện ngôi 1."
         )
+
+    corpus_fit: dict[str, Any] | None = None
+    if corpus_label:
+        try:
+            import unslop_corpus as corpus_mod
+            corpus_fit = corpus_mod.corpus_fit(text, corpus_label)
+            if not corpus_fit.get("passed", False):
+                score_fit = corpus_fit.get("fit_score", 0)
+                global_flags.append(
+                    f"Lệch giọng corpus '{corpus_label}' (fit_score={score_fit}/100) — cân chỉnh nhịp câu và từ vựng theo bài mẫu thật."
+                )
+        except Exception as exc:
+            corpus_fit = {"label": corpus_label, "passed": False, "error": str(exc)}
+            global_flags.append(f"Không kiểm tra được corpus '{corpus_label}': {exc}")
 
     g5 = gen5_depolish_scan(text, raw_notes=raw_notes)
     for gf in g5["gen5_flags"]:
@@ -3734,6 +3821,7 @@ def humanize_line_audit(
         "bloat_hits": bloat_hits_total,
         "clean_line_ratio": round(clean_ratio, 3),
         "global_flags": global_flags,
+        "corpus_fit": corpus_fit,
         "gen5_depolish": g5,
         "line_audit": line_issues,
         "next_action": (

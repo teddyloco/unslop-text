@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,

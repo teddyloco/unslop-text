@@ -1,7 +1,7 @@
 {
   "name": "unslop-text",
-  "version": "6.4.0",
-  "description": "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine (Apache-2.0): 81+ rules, 10 genres, 82 voices, 14 archetypes (AR-01..AR-14), 25 templates, Living Persona, Competitor Spy/Clone, 3-Region VN Dialects, ContentBundle v1 & 30-tool MCP server.",
+  "version": "7.0.0",
+  "description": "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine v7 (Apache-2.0): 112 rules (Gen-3/4/5 + 2026 Manifesto), 10 genres, 82 voices, 14 archetypes, 27 templates, Voice Pack + Write Prompt, 6-Axis Craft Judge, Blind Pairwise Judge, 3-Round Rewrite Loop, 120-case Micro-Content Benchmark & 36-tool MCP server.",
   "author": {
     "name": "AgentSea",
     "url": "https://github.com/teddyloco"

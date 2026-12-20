@@ -34,6 +34,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import unslop_core as core  # noqa: E402
+import unslop_judge as judge_mod  # noqa: E402
 import unslop_voice as voice  # noqa: E402
 
 ROOT = core.ROOT
@@ -143,6 +144,8 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
     adv_hum: list[int] = []
     golden_ad: list[float] = []
     adv_ad: list[float] = []
+    golden_craft: list[float] = []
+    adv_craft: list[float] = []
     contract_ok_n = 0
 
     for it in items:
@@ -160,10 +163,12 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
             golden_slop.append(it["slop_score"])
             golden_hum.append(it["humanity_score"])
             golden_ad.append(it["anchor_density"])
+            golden_craft.append(float(it.get("craft_score", 100.0)))
         else:
             adv_slop.append(it["slop_score"])
             adv_hum.append(it["humanity_score"])
             adv_ad.append(it["anchor_density"])
+            adv_craft.append(float(it.get("craft_score", 0.0)))
 
         if it["contract_ok"]:
             contract_ok_n += 1
@@ -181,7 +186,10 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
     mean_hum_a = round(statistics.mean(adv_hum), 2) if adv_hum else 0.0
     mean_ad_g = round(statistics.mean(golden_ad), 2) if golden_ad else 0.0
     mean_ad_a = round(statistics.mean(adv_ad), 2) if adv_ad else 0.0
+    mean_craft_g = round(statistics.mean(golden_craft), 2) if golden_craft else 0.0
+    mean_craft_a = round(statistics.mean(adv_craft), 2) if adv_craft else 0.0
     sep = round(mean_slop_a - mean_slop_g, 2) if (golden_slop and adv_slop) else 0.0
+    craft_sep = round(mean_craft_g - mean_craft_a, 2) if (golden_craft and adv_craft) else 0.0
 
     return {
         "name": name,
@@ -203,6 +211,9 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
         "mean_humanity_adversarial": mean_hum_a,
         "mean_anchor_density_golden": mean_ad_g,
         "mean_anchor_density_adversarial": mean_ad_a,
+        "mean_craft_golden": mean_craft_g,
+        "mean_craft_adversarial": mean_craft_a,
+        "craft_separation_margin": craft_sep,
         "separation_margin": sep,
         "contract_passed": contract_ok_n,
         "contract_rate": round(contract_ok_n / max(1, total), 4),
@@ -256,6 +267,12 @@ def run_content_benchmark(
             outcome = "FP" if predicted_slop else "TN"
 
         contract_ok, contract_failures = _check_contract(c, rep, vfmt)
+        craft_res = judge_mod.analyze_craft_axes(
+            c["text"],
+            genre=c["genre"],
+            dialect=c.get("dialect"),
+            report=rep,
+        )
         metrics = rep["metrics"]
         item_results.append({
             "id": c["id"],
@@ -267,6 +284,8 @@ def run_content_benchmark(
             "title": c.get("title", c["id"]),
             "slop_score": rep["slop_score"],
             "humanity_score": rep["humanity_score"],
+            "craft_score": craft_res["craft_score"],
+            "weakest_axis": craft_res["weakest_axis"],
             "hard_errors": rep["hard_errors"],
             "anchor_count": int(metrics.get("anchor_count", 0)),
             "anchor_density": float(metrics.get("anchor_density", 0.0)),
@@ -393,6 +412,7 @@ def render_markdown_report(res: dict[str, Any]) -> str:
         f"| **False Positive Rate (FPR)** | **{_pct(ov['fpr'])}** |",
         f"| Mean SlopScore (Golden vs Adversarial) | **{ov['mean_slop_golden']:.2f}** vs **{ov['mean_slop_adversarial']:.2f}** |",
         f"| Mean HumanityScore (Golden vs Adversarial) | **{ov['mean_humanity_golden']:.2f}** vs **{ov['mean_humanity_adversarial']:.2f}** |",
+        f"| Mean CraftScore 6 trục (Golden vs Adversarial) | **{ov['mean_craft_golden']:.2f}** vs **{ov['mean_craft_adversarial']:.2f}** (**+{ov['craft_separation_margin']:.2f} điểm**) |",
         f"| Mean AnchorDensity / 100 từ (Golden vs Adversarial) | **{ov['mean_anchor_density_golden']:.2f}** vs **{ov['mean_anchor_density_adversarial']:.2f}** |",
         f"| **Separation Margin (Adversarial − Golden)** | **+{ov['separation_margin']:.2f} điểm** |",
         f"| Craft Contract Pass Rate (đúng luật/neo/format) | **{ov['contract_passed']}/{ov['total']} ({_pct(ov['contract_rate'])})** |",
@@ -556,15 +576,24 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.markdown_path is not None:
         md = render_markdown_report(res)
-        args.markdown_path.parent.mkdir(parents=True, exist_ok=True)
-        args.markdown_path.write_text(md, encoding="utf-8")
+        judge_mod.write_text_atomic_no_symlink(args.markdown_path, md)
 
-    if args.json:
-        print(json.dumps(res, ensure_ascii=False, indent=2))
-    else:
-        _print_console_summary(res)
-        if args.markdown_path is not None:
-            print(f"\nĐã xuất báo cáo Markdown: {args.markdown_path}")
+    try:
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            _print_console_summary(res)
+            if args.markdown_path is not None:
+                print(f"\nĐã xuất báo cáo Markdown: {args.markdown_path}")
+        sys.stdout.flush()
+    except BrokenPipeError:
+        import os as _os
+        devnull = _os.open(_os.devnull, _os.O_WRONLY)
+        try:
+            _os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            _os.close(devnull)
+        return 141
 
     if args.fail_on_miss and res["misses"]:
         return 1

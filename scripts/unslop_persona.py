@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.4.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v7.0.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -1164,7 +1164,7 @@ def fetch_public_apify_facebook(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
-            "User-Agent": "unslop-text/6.4.0",
+            "User-Agent": "unslop-text/7.0.0",
         },
         method="POST",
     )

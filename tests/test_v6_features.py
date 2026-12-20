@@ -187,8 +187,8 @@ class TestV6Features(unittest.TestCase):
         resp_pub = mcp.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, public_safe=True)
         full_names = {t["name"] for t in resp_full["result"]["tools"]}
         pub_names = {t["name"] for t in resp_pub["result"]["tools"]}
-        self.assertEqual(len(full_names), 33)
-        self.assertEqual(len(pub_names), 29)
+        self.assertEqual(len(full_names), 36)
+        self.assertEqual(len(pub_names), 32)
         self.assertIn("unslop_persona_clone", pub_names)
         self.assertIn("unslop_spy_analyze", pub_names)
         for blocked in ("unslop_star_repo", "unslop_persona_save", "unslop_tell_manage"):

@@ -1,4 +1,4 @@
-# UNSLOP-TEXT v6.4.0 — bản gộp một tệp (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v7.0.0 — bản gộp một tệp (AgentSea · Apache-2.0)
 
 
 ---
@@ -10,7 +10,7 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddyloco/unslop-text).
 
 # FILE: SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.4.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v7.0.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddyloco/unslop-text`
@@ -24,7 +24,7 @@ Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offl
 6. **14 Khuôn viết (`AR-01`–`AR-14`) & 27 Template × 10 Mảng (`TPL-01`–`TPL-27`, gồm `TPL-26` Email 1-1/Zalo OA & `TPL-27` Website 5s)** do AgentSea chưng cất định lượng ẩn danh 100% (mọi sample đều của AgentSea, Zero-Leak).
 7. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–500+ bài viết thật → tự ẩn danh PII → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
 8. **Hợp đồng `ContentBundle v1.1` (`unslop bundle` / `unslop_export_bundle`)**: từ 1 bài gốc PASS 5/5 xuất ngay `fb_background_card`, **`visualize_image_brief`** (`render_tokens` + prompt Art Director + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền (`tts_profile: vieneu-tts`, `start_ms/duration_ms/tts_text`) & `social_variants`.
-9. **Cổng kiểm thử toàn diện + CLI 23 lệnh + MCP 30 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 54 ca kiểm định (`eval`), hỗ trợ `--public-safe` (27 công cụ an toàn cho bot khách ngoài, corpus riêng khóa theo allowlist).
+9. **Vòng lặp v7 Learn → Write → Judge + 3 Tầng Benchmark + CLI 28 lệnh + MCP 36 công cụ**: 5/6 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), chấm 6 trục Craft (`judge`), so sánh cặp mù đảo chiều A↔B (`pairwise`), theo dõi vòng lặp sửa 3 vòng (`unslop_rewrite_loop`), đối chiếu Trước → Sau bảo toàn số liệu (`compare`), 3 tầng benchmark (`benchmark --suite all`: 101 ca `eval`, 120 ca Micro-Content Craft × 6 tầng, 18 cặp Fixed Gen-Eval), tự kiểm (`doctor`), hỗ trợ `--public-safe` (32 công cụ an toàn cho bot khách ngoài).
 
 ---
 
@@ -78,17 +78,20 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/tieng-anh.md` | Văn bản tiếng Anh (cập nhật 2026). |
 | `references/cham-diem.md` | Thang SlopScore 0–100 (7 chiều), HumanityScore, mẫu báo cáo chấm và truy nguồn. |
 | `references/vi-du-mau.md` | 13 ví dụ trọn vẹn trước/sau. |
-| `scripts/unslop_cli.py` / `bin/unslop` | CLI 23 lệnh: `lint`, `gate`, `corpus`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
+| `scripts/unslop_cli.py` / `bin/unslop` | CLI 28 lệnh: `lint`, `gate`, `judge`, `pairwise`, `eval-gen`, `corpus`, `voice-pack`, `write-prompt`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
+| `scripts/unslop_judge.py` | **v7 Lát cắt 3:** Chấm 6 trục Craft (`word_sentence`, `hook`, `bait_cta`, `layout_cadence`, `anchor_specificity`, `format_fit`) + Gen-5 De-Polish + Blind Pairwise 2 chiều A↔B + bộ điều khiển vòng lặp sửa tối đa 3 vòng. |
+| `scripts/unslop_content_bench.py` | **Micro-Content Craft Benchmark:** 120 ca (60 Golden / 60 Adversarial) × 6 tầng × 10 thể loại, đo F1/FPR/Contract/Craft Separation & xuất `benchmarks/BENCHMARK-REPORT.md`. |
+| `scripts/unslop_gen_eval.py` | **v7 Lát cắt 4 (Fixed Gen-Eval):** 18 cặp Trước → Sau cố định trên 6 kênh (`benchmarks/gen_eval_prompts.json`), đo win rate mù 2 chiều & bảo toàn số liệu, xuất `benchmarks/GEN-EVAL-REPORT.md`. |
 | `scripts/unslop_persona.py` | Living Persona Engine (phỏng vấn ngược `quick`/`deep`, Protect-List Seam, Edit-Diff Calibration & Living Tells). |
 | `scripts/unslop_research.py` | Market Viral Research Blueprint, 11 Concept Matrix, 4 Hook Angles & Hợp đồng `ContentBundle v1`. |
 | `scripts/unslop_corpus.py` | Corpus Style Engine (`unslop corpus`): học văn phong từ kho bài thật riêng, điểm khớp 0–100, bài mẫu BM25, rủi ro chép nguyên văn 8-gram, mô hình humanness & Cổng 6 `gate --corpus/--humanness`. |
 | `scripts/unslop_voice.py` | Voice Pack & Write Prompt (`unslop voice-pack build/show`, `unslop write-prompt`; MCP `voice_pack_build`, `write_prompt`) — xem `docs/corpus-style-engine/voice-pack.md`. |
 | `scripts/unslop_lint.py` | Cổng linter tương thích ngược (`check_slop`, `--demo`, `--genre`, `--format`). |
-| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**30 công cụ**; `--public-safe` mở 27 công cụ, corpus riêng chỉ mở theo `UNSLOP_PUBLIC_CORPORA`, zero-dependency). |
+| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**36 công cụ**; `--public-safe` mở 32 công cụ, corpus riêng chỉ mở theo `UNSLOP_PUBLIC_CORPORA`, zero-dependency). |
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |
 | `scripts/build_full.py` | Tự dựng `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md`, `dist/unslop-text-skill.zip`. |
 | `scripts/install_hosts.py` | Cài 1 lệnh (có `--dry-run`, `--install-bin`) cho Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf. |
-| `evals/evals.json` | **54 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
+| `evals/evals.json` | **101 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
 
 ---
 
@@ -4119,8 +4122,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ```json
 {
-  "schema_version": "6.2.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.4.0 (AgentSea · Apache-2.0): 108 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3 & 4, EN Claudisms 2026 & Tropes chiều discourse) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2/3/4, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "7.0.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v7.0.0 (AgentSea · Apache-2.0): 112 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3/4/5, EN Claudisms 2026, Tropes chiều discourse, Hook clickbait, Bait ép bình luận từ khóa, LinkedIn Broetry VN) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -5502,9 +5505,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "lang": "vi",
       "severity": "error",
       "weight": 14,
-      "label": "Bịa nhân vật ngôi 3 kiểu truyện ngắn văn mẫu ('Chị chủ shop lật...', 'Anh chủ quán nhìn...')",
+      "label": "Bịa nhân vật ngôi 3 kiểu truyện ngắn văn mẫu ('Chị chủ shop lật...', 'Chị chủ shop thời trang kể với tôi rằng...', 'Anh chủ quán nhìn...')",
       "suggestion": "Xóa nhân vật hư cấu ngôi 3; viết trực diện từ góc nhìn ngôi 1 hoặc luận điểm thật có xương sống.",
-      "pattern": "(?:^|\\n)\\s*(?:chị|anh|cô|bác)\\s+(?:chủ\\s+(?:shop|quán|tiệm|xưởng|spa)|nhân\\s+viên)\\s+(?:lật|nhìn|mở|gõ|ngồi|đứng|đặt|kéo|nhớ|bắt\\s+gặp|nhắn)\\b",
+      "pattern": "(?:^|\\n)\\s*(?:chị|anh|cô|bác)\\s+(?:(?:chủ\\s+(?:shop|quán|tiệm|xưởng|spa)|nhân\\s+viên)\\s+(?:lật|nhìn|mở|gõ|ngồi|đứng|đặt|kéo|nhớ|bắt\\s+gặp|nhắn|thở\\s+dài)\\b|chủ\\s+(?:shop|quán|tiệm|xưởng|spa)\\s+(?:thời\\s+trang|mỹ\\s+phẩm|cà\\s+phê|trà\\s+sữa|bánh|hoa|quần\\s+áo|giày\\s+dép|tạp\\s+hóa|ăn\\s+vặt|nội\\s+thất|đồ\\s+gia\\s+dụng)(?:\\s+(?:ở|tại)\\s+(?:quận|phường|huyện)\\s+\\d{1,2})?\\s+(?:lật|nhìn|mở|ngồi|đứng|thở\\s+dài|than|kể\\s+(?:với\\s+(?:tôi|mình)\\s+rằng|lại\\s+rằng))\\b)",
       "genres_only": [
         "social",
         "micro_social",
@@ -5760,6 +5763,85 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Trope 2026 — Mở bài/bình luận nhại câu hỏi & trượt Swap Test (đổi chủ đề khác vẫn lắp vừa)",
       "pattern": "(?:^|\\n)\\s*(?:(?:great|fantastic|thoughtful)\\s+(?:write-up|post|breakdown),\\s*especially\\b|for\\s+a\\s+[^\\n,]{3,45}\\s+like\\s+yours,|bài\\s+viết\\s+rất\\s+(?:hay|chất\\s+lượng|giá\\s+trị),?\\s*đặc\\s+biệt\\s+là\\s+(?:phần|đoạn)\\b|với\\s+một\\s+[^\\n,]{3,40}\\s+như\\s+của\\s+bạn,)",
       "suggestion": "Bỏ câu khen khuôn và vế nhại ngữ cảnh chung chung; nhắc thẳng một con số, lỗi thật hoặc trải nghiệm cụ thể của riêng bạn."
+    },
+    {
+      "id": "A7_CLICKBAIT_EMPTY_HOOK",
+      "code": "A7-CLICK",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script",
+        "visual_text"
+      ],
+      "label": "Hook câu view rỗng / clickbait AI ('99% ... không biết', 'đọc xong bài này bạn sẽ...', 'sự thật ít ai dám nói')",
+      "pattern": "(?:\\b9[0-9]%\\s+(?:người|chủ\\s+(?:shop|tiệm|doanh\\s+nghiệp|quán)|doanh\\s+nghiệp|người\\s+(?:mới|kinh\\s+doanh|bán\\s+hàng|làm\\s+chủ))[^.\\n!?]{0,35}\\b(?:không\\s+biết|đều\\s+sai|đang\\s+mắc|bỏ\\s+qua|chưa\\s+biết)\\b|\\bđọc\\s+xong\\s+(?:bài\\s+này|đến\\s+cuối|hết\\s+bài)\\s+(?:bạn\\s+sẽ|để\\s+thấy)\\b|\\b(?:bí\\s+mật|sự\\s+thật)\\s+(?:ít\\s+ai\\s+dám\\s+nói|mà\\s+không\\s+ai\\s+nói\\s+cho\\s+bạn|chấn\\s+động)\\b|\\bđừng\\s+bỏ\\s+qua\\s+nếu\\s+bạn\\s+(?:muốn|đang)\\b)",
+      "suggestion": "Bỏ công thức giật tít clickbait rỗng; mở thẳng bằng một số liệu đo thật, một sai lầm cụ thể hoặc tình huống có thật."
+    },
+    {
+      "id": "A8_COMMENT_KEYWORD_BAIT_VN",
+      "code": "A8-BAIT",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
+      "label": "Bait ép bình luận từ khóa lộ liễu ('Chấm nhẹ 1 cái...', 'Comment QUAN TÂM...', 'Tag ngay 3 người bạn...')",
+      "pattern": "(?:\\b(?:comment|bình\\s+luận|nhắn)\\s+(?:ngay\\s+)?(?:chữ\\s+|từ\\s+)?[\"'“”‘’]?(?:quan\\s+tâm|tôi\\s+muốn|em\\s+muốn|gửi\\s+tôi|nhận\\s+quà|xin\\s+tài\\s+liệu|cần\\s+ngay|hóng|chấm)[\"'“”‘’]?\\s+(?:bên\\s+dưới|ở\\s+dưới|để\\s+(?:mình|em|shop|tôi)\\s+gửi)\\b|\\bchấm\\s+(?:nhẹ\\s+)?(?:1\\s+cái|một\\s+cái)(?:\\s+(?:nhé|nha|đi|để|bên\\s+dưới|cho\\s+đỡ\\s+trôi)|[!?.]|$)|\\bchấm\\s+(?:nhẹ\\s+)?\\.\\s+(?:để|bên\\s+dưới|cho\\s+đỡ\\s+trôi)\\b|\\btag\\s+ngay\\s+(?:\\d+\\s+)?(?:người\\s+bạn|đồng\\s+đội|hội\\s+chị\\s+em)\\b|\\bai\\s+đồng\\s+ý\\s+(?:giơ\\s+tay|thả\\s+tim|cho\\s+xin)\\b)",
+      "suggestion": "Bỏ câu ép comment từ khóa/chấm hóng/tag bạn; đổi thành câu hỏi mở gắn trực tiếp vào trải nghiệm thật của người đọc hoặc chỉ rõ cách nhận tài liệu gọn gàng."
+    },
+    {
+      "id": "G4_SOFT_TRANSITION_FILLER_VN",
+      "code": "G4-TRANS",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0
+      },
+      "label": "Soft-AI Gen-4 — Câu nối đệm mềm thừa chữ ('Nhưng điều quan trọng hơn cả là', 'Không dừng lại ở đó,', 'Đằng sau mỗi ... là một ...')",
+      "pattern": "(?:\\bnhưng\\s+điều\\s+quan\\s+trọng\\s+hơn\\s+cả\\s+là\\b|\\bkhông\\s+dừng\\s+lại\\s+ở\\s+đó\\s*,|\\bđằng\\s+sau\\s+mỗi\\s+[^.\\n,!?]{2,35}\\s+là\\s+một\\s+|\\bnghe\\s+có\\s+vẻ\\s+đơn\\s+giản\\s*(?:,\\s*)?nhưng\\s+thực\\s+tế\\s+lại\\b|\\bvà\\s+đây\\s+mới\\s+là\\s+chỗ\\s+ít\\s+người\\s+để\\s+ý\\b)",
+      "suggestion": "Cắt bỏ cụm đệm chuyển ý; đi thẳng sang ý kế tiếp bằng dữ kiện hoặc hệ quả cụ thể."
+    },
+    {
+      "id": "G4_LINKEDIN_BROETRY_VN",
+      "code": "G4-BROETRY",
+      "family": "G4",
+      "dimension": "cadence",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "any",
+      "matcher": "g4_broetry_layout",
+      "genres_only": [
+        "social",
+        "sales"
+      ],
+      "genre_overrides": {
+        "academic": 0,
+        "administrative": 0,
+        "technical": 0,
+        "micro_social": 0,
+        "visual_text": 0,
+        "script": 0,
+        "general": 0,
+        "english": 0
+      },
+      "label": "Soft-AI Gen-4 — Bố cục cắt dòng kiểu LinkedIn Broetry (≥ 5 đoạn liền nhau, mỗi đoạn 1 câu ngắn 4–18 từ)",
+      "pattern": "(?!)",
+      "suggestion": "Gộp các câu cùng một ý thành đoạn văn 2–3 câu có nhịp thở thật, chỉ để đứng riêng 1–2 câu chốt thật sự đắt giá."
     }
   ],
   "platform_signatures": {
@@ -6759,7 +6841,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
@@ -7410,9 +7492,9 @@ def summarize_turing_scores(scores: list[dict[str, Any]], mapping: dict[str, dic
 ```python
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
 
-25 lệnh chính:
+28 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
   gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
@@ -7442,6 +7524,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import pathlib
@@ -7459,8 +7542,11 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import unslop_content_bench as content_bench_mod  # noqa: E402
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
+import unslop_gen_eval as gen_eval_mod  # noqa: E402
+import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 import unslop_voice as voice_mod  # noqa: E402
@@ -8296,6 +8382,64 @@ def cmd_eval(args: argparse.Namespace) -> int:
 
 
 def cmd_benchmark(args: argparse.Namespace) -> int:
+    suite = getattr(args, "suite", "eval") or "eval"
+    if suite == "craft":
+        res = content_bench_mod.run_content_benchmark(latency_rounds=getattr(args, "rounds", 3))
+        if args.json:
+            print(_dump_json(res))
+        else:
+            ov = res["overall"]
+            print(f"=== MICRO-CONTENT CRAFT BENCHMARK v{res['engine_version']} ({ov['total']} ca) ===")
+            print(f"TP={ov['tp']} FP={ov['fp']} TN={ov['tn']} FN={ov['fn']} | F1={ov['f1']*100:.1f}% | FPR={ov['fpr']*100:.1f}%")
+            print(f"Slop (G vs A): {ov['mean_slop_golden']:.2f} vs {ov['mean_slop_adversarial']:.2f} (+{ov['separation_margin']:.2f}) | Craft (G vs A): {ov['mean_craft_golden']:.2f} vs {ov['mean_craft_adversarial']:.2f} (+{ov['craft_separation_margin']:.2f})")
+            print(f"Contract: {ov['contract_passed']}/{ov['total']} | Latency p50={res['latency']['p50_ms']}ms ({res['latency']['docs_per_sec']} docs/s)")
+            print(f"KET LUAN CRAFT BENCHMARK: {'PASS' if not res['misses'] else 'FAIL'}")
+        return 0 if not res["misses"] else 1
+    if suite == "gen":
+        res = gen_eval_mod.run_gen_eval()
+        if args.json:
+            print(_dump_json(res))
+        else:
+            ov = res["overall"]
+            print(f"=== FIXED GEN-EVAL PAIRWISE v{res['engine_version']} ({ov['total_pairs']} cặp) ===")
+            print(f"Win={ov['refined_wins']}/{ov['total_pairs']} ({ov['win_rate']*100:.1f}%) | A↔B={ov['position_consistency_rate']*100:.1f}% | Facts={ov['fact_preservation_rate']*100:.1f}%")
+            print(f"Judge: {ov['mean_baseline_judge']:.2f} → {ov['mean_refined_judge']:.2f} (+{ov['mean_judge_gain']:.2f}) | Slop: {ov['mean_baseline_slop']:.2f} → {ov['mean_refined_slop']:.2f} (−{ov['mean_slop_drop']:.2f})")
+            print(f"KET LUAN GEN-EVAL: {'PASS' if ov['passed'] else 'FAIL'}")
+        return 0 if res["overall"]["passed"] else 1
+    if suite == "all":
+        bm_eval = core.run_benchmark()
+        bm_craft = content_bench_mod.run_content_benchmark(latency_rounds=getattr(args, "rounds", 2))
+        bm_gen = gen_eval_mod.run_gen_eval()
+        passed = bool(bm_eval["passed"] and (not bm_craft["misses"]) and bm_gen["overall"]["passed"])
+        combo = {
+            "version": core.VERSION,
+            "suite": "all",
+            "passed": passed,
+            "eval": bm_eval,
+            "craft": {
+                "overall": bm_craft["overall"],
+                "latency": bm_craft["latency"],
+                "by_tier": bm_craft["by_tier"],
+                "misses_count": len(bm_craft["misses"]),
+            },
+            "gen_eval": {
+                "overall": bm_gen["overall"],
+                "axis_mean_gains": bm_gen["axis_mean_gains"],
+                "misses_count": len(bm_gen["misses"]),
+            },
+        }
+        if args.json:
+            print(_dump_json(combo))
+        else:
+            print(f"=== BENCHMARK TỔNG HỢP 3 TẦNG · unslop-text v{core.VERSION} ===")
+            print(f"1. Eval ({bm_eval['total_cases']} ca)         : F1={bm_eval['f1']*100:.1f}% | FPR={bm_eval['false_positive_rate']*100:.1f}% | {'PASS' if bm_eval['passed'] else 'FAIL'}")
+            ov_c = bm_craft["overall"]
+            print(f"2. Craft ({ov_c['total']} ca × 6 tầng): F1={ov_c['f1']*100:.1f}% | FPR={ov_c['fpr']*100:.1f}% | Craft Sep=+{ov_c['craft_separation_margin']:.2f} | {'PASS' if not bm_craft['misses'] else 'FAIL'}")
+            ov_g = bm_gen["overall"]
+            print(f"3. Gen-Eval ({ov_g['total_pairs']} cặp)     : Win={ov_g['win_rate']*100:.1f}% | A↔B={ov_g['position_consistency_rate']*100:.1f}% | Judge +{ov_g['mean_judge_gain']:.2f} | {'PASS' if ov_g['passed'] else 'FAIL'}")
+            print(f"KET LUAN TONG HOP: {'PASS' if passed else 'FAIL'}")
+        return 0 if passed else 1
+
     bm = core.run_benchmark()
     if args.json:
         print(json.dumps(bm, ensure_ascii=False, indent=2))
@@ -8313,6 +8457,84 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
         print(f"  - {g:14s}: {st['correct']}/{st['cases']} đạt (slop={st['slop_cases']}, sạch={st['clean_cases']})")
     print(f"KET LUAN BENCHMARK: {'PASS' if bm['passed'] else 'FAIL'}")
     return 0 if bm["passed"] else 1
+
+
+def cmd_judge(args: argparse.Namespace) -> int:
+    plain, _raw_html, label = _read_target(args.target)
+    raw_notes_val: str | None = None
+    if getattr(args, "raw_notes", None):
+        rn_arg = str(args.raw_notes)
+        rn_path = pathlib.Path(rn_arg)
+        is_existing_file = False
+        try:
+            is_existing_file = rn_path.exists() and rn_path.is_file()
+        except OSError as exc:
+            if exc.errno != errno.ENAMETOOLONG:
+                raise
+        if is_existing_file:
+            raw_notes_val = _read_file_raw(rn_path, MAX_TEXT_BYTES)
+        else:
+            if len(rn_arg.encode("utf-8")) > MAX_TEXT_BYTES:
+                raise ValueError(f"--raw-notes vượt giới hạn an toàn {MAX_TEXT_BYTES:,} bytes.")
+            raw_notes_val = rn_arg
+    vp_pack = voice_mod.load_voice_pack(args.voice_pack) if getattr(args, "voice_pack", None) else None
+    res = judge_mod.judge_text(
+        plain,
+        genre=args.genre,
+        dialect=getattr(args, "dialect", None),
+        raw_notes=raw_notes_val,
+        corpus_label=getattr(args, "corpus", None),
+        humanness_model=(True if getattr(args, "humanness", False) else None),
+        voice_pack=vp_pack,
+        target_archetype=getattr(args, "archetype", None),
+        label=label,
+        include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
+    )
+    if args.format == "json":
+        print(_dump_json(res))
+    else:
+        print(judge_mod.format_judge_text(res))
+        if res.get("rewrite_prompt"):
+            print("\n--- REWRITE PROMPT ---\n" + res["rewrite_prompt"])
+    return 0 if res["passed"] else 1
+
+
+def cmd_pairwise(args: argparse.Namespace) -> int:
+    plain_a, _, label_a = _read_target(args.file_a)
+    plain_b, _, label_b = _read_target(args.file_b)
+    res = judge_mod.blind_pairwise_judge(
+        plain_a,
+        plain_b,
+        genre=args.genre,
+        dialect=getattr(args, "dialect", None),
+        corpus_label=getattr(args, "corpus", None),
+        is_before_after=bool(getattr(args, "before_after", False)),
+        label_a=label_a,
+        label_b=label_b,
+        include_blind_prompt=bool(getattr(args, "blind_prompt", False)),
+    )
+    if args.format == "json":
+        print(_dump_json(res))
+    else:
+        print(judge_mod.format_pairwise_text(res))
+    return 0
+
+
+def cmd_eval_gen(args: argparse.Namespace) -> int:
+    suite_p = pathlib.Path(args.suite) if getattr(args, "suite", None) else None
+    res = gen_eval_mod.run_gen_eval(suite_p)
+    if getattr(args, "write_md", None):
+        md_path = pathlib.Path(args.write_md)
+        judge_mod.write_text_atomic_no_symlink(md_path, gen_eval_mod.render_gen_eval_markdown(res))
+    if args.json:
+        print(_dump_json(res))
+    else:
+        ov = res["overall"]
+        print(f"=== FIXED GEN-EVAL PAIRWISE · unslop-text v{res['engine_version']} ===")
+        print(f"Tổng: {ov['total_pairs']} cặp | Win={ov['refined_wins']}/{ov['total_pairs']} ({ov['win_rate']*100:.1f}%) | A↔B={ov['position_consistency_rate']*100:.1f}% | Facts={ov['fact_preservation_rate']*100:.1f}%")
+        print(f"JudgeScore: {ov['mean_baseline_judge']:.2f} → {ov['mean_refined_judge']:.2f} (+{ov['mean_judge_gain']:.2f}) | SlopScore: {ov['mean_baseline_slop']:.2f} → {ov['mean_refined_slop']:.2f} (−{ov['mean_slop_drop']:.2f})")
+        print(f"KET LUAN GEN-EVAL: {'PASS' if ov['passed'] else 'FAIL'} ({ov['cases_passed']}/{ov['total_pairs']})")
+    return 0 if res["overall"]["passed"] else 1
 
 
 def cmd_archetype(args: argparse.Namespace) -> int:
@@ -8691,7 +8913,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.4.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": f"unslop-text/{core.VERSION}"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)
@@ -8851,8 +9073,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "rules/rules.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
         "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py",
+        "scripts/unslop_judge.py", "scripts/unslop_content_bench.py", "scripts/unslop_gen_eval.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
-        "evals/evals.json",
+        "evals/evals.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
         "references/kich-ban-va-chu-tren-anh.md", "references/templates-da-mang.md",
         "references/vi-du-1-chu-de-5-goc.md", "references/quy-trinh-deep-research-viral.md",
@@ -9060,9 +9283,44 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.set_defaults(func=cmd_eval)
 
     # benchmark
-    p_bm = sub.add_parser("benchmark", parents=[common], help="Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định")
+    p_bm = sub.add_parser("benchmark", parents=[common], help="Đo chất lượng trên bộ eval, Micro-Content Craft (120 ca), Fixed Gen-Eval (18 cặp) hoặc tổng hợp (--suite all)")
+    p_bm.add_argument("--suite", default="eval", choices=["eval", "craft", "gen", "all"], help="Bộ benchmark cần chạy (mặc định: eval)")
+    p_bm.add_argument("--rounds", type=int, default=3, help="Số vòng đo độ trễ cho suite craft/all")
     p_bm.add_argument("--json", action="store_true")
     p_bm.set_defaults(func=cmd_benchmark)
+
+    # judge (v7 Lát cắt 3)
+    p_jdg = sub.add_parser("judge", parents=[common], help="Chấm hợp nhất v7 (6 trục Craft + G4 + Gen-5 + Corpus/Humanness + kế hoạch phẫu thuật dòng)")
+    p_jdg.add_argument("target", nargs="?", default="-", help="Tệp văn bản hoặc '-' đọc stdin")
+    p_jdg.add_argument("--genre", default="social", choices=genres)
+    p_jdg.add_argument("--dialect", default=None, choices=dialects)
+    p_jdg.add_argument("--corpus", default=None, help="Nhãn corpus đã ingest để kiểm độ khớp giọng")
+    p_jdg.add_argument("--humanness", action="store_true", help="Bật chấm humanness model cục bộ")
+    p_jdg.add_argument("--raw-notes", default=None, help="Tệp hoặc chuỗi ghi chú thô gốc để kiểm chống bịa cảnh/bài học")
+    p_jdg.add_argument("--voice-pack", default=None, help="Nhãn Voice Pack để nhúng exemplar khi bật --rewrite-prompt")
+    p_jdg.add_argument("--archetype", default=None, help="Mã khuôn viết mục tiêu (AR-01..AR-14)")
+    p_jdg.add_argument("--rewrite-prompt", action="store_true", help="Kèm prompt biên tập lại cho vòng lặp kế tiếp")
+    p_jdg.add_argument("--format", default="text", choices=["text", "json"])
+    p_jdg.set_defaults(func=cmd_judge)
+
+    # pairwise (v7 Blind Pairwise Judge)
+    p_pw = sub.add_parser("pairwise", parents=[common], help="So sánh cặp mù 2 chiều A↔B (0%% Position Bias) trên 6 trục Craft")
+    p_pw.add_argument("file_a", help="Tệp bản A (hoặc bản Trước)")
+    p_pw.add_argument("file_b", help="Tệp bản B (hoặc bản Sau)")
+    p_pw.add_argument("--genre", default="social", choices=genres)
+    p_pw.add_argument("--dialect", default=None, choices=dialects)
+    p_pw.add_argument("--corpus", default=None)
+    p_pw.add_argument("--before-after", action="store_true", help="Bật kiểm tra bảo toàn dữ kiện Trước → Sau (chặn B thắng nếu làm rơi/bịa số liệu)")
+    p_pw.add_argument("--blind-prompt", action="store_true", help="Xuất kèm 2 gói prompt mù đảo chiều để đẩy sang model khác họ chấm chéo")
+    p_pw.add_argument("--format", default="text", choices=["text", "json"])
+    p_pw.set_defaults(func=cmd_pairwise)
+
+    # eval-gen (v7 Lát cắt 4)
+    p_eg = sub.add_parser("eval-gen", parents=[common], help="Chạy bộ đánh giá sinh bài cố định (18 cặp Trước/Sau trên 6 kênh)")
+    p_eg.add_argument("--suite", default=None, help="Đường dẫn tệp gen_eval_prompts.json tùy chỉnh")
+    p_eg.add_argument("--write-md", default=None, help="Ghi báo cáo Markdown ra tệp chỉ định")
+    p_eg.add_argument("--json", action="store_true")
+    p_eg.set_defaults(func=cmd_eval_gen)
 
     # archetype
     p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 13 khuôn viết, spacing, TMĐT, script, chữ trên ảnh & status nền màu (AR-01..AR-13)")
@@ -9318,6 +9576,7 @@ def main(argv: list[str] | None = None) -> int:
         rc = int(args.func(args))
         if rc == 0:
             _maybe_print_star_nudge(args)
+        sys.stdout.flush()
         return rc
     except BrokenPipeError:
         devnull = os.open(os.devnull, os.O_WRONLY)
@@ -9377,6 +9636,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import unslop_core as core  # noqa: E402
+import unslop_judge as judge_mod  # noqa: E402
 import unslop_voice as voice  # noqa: E402
 
 ROOT = core.ROOT
@@ -9486,6 +9746,8 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
     adv_hum: list[int] = []
     golden_ad: list[float] = []
     adv_ad: list[float] = []
+    golden_craft: list[float] = []
+    adv_craft: list[float] = []
     contract_ok_n = 0
 
     for it in items:
@@ -9503,10 +9765,12 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
             golden_slop.append(it["slop_score"])
             golden_hum.append(it["humanity_score"])
             golden_ad.append(it["anchor_density"])
+            golden_craft.append(float(it.get("craft_score", 100.0)))
         else:
             adv_slop.append(it["slop_score"])
             adv_hum.append(it["humanity_score"])
             adv_ad.append(it["anchor_density"])
+            adv_craft.append(float(it.get("craft_score", 0.0)))
 
         if it["contract_ok"]:
             contract_ok_n += 1
@@ -9524,7 +9788,10 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
     mean_hum_a = round(statistics.mean(adv_hum), 2) if adv_hum else 0.0
     mean_ad_g = round(statistics.mean(golden_ad), 2) if golden_ad else 0.0
     mean_ad_a = round(statistics.mean(adv_ad), 2) if adv_ad else 0.0
+    mean_craft_g = round(statistics.mean(golden_craft), 2) if golden_craft else 0.0
+    mean_craft_a = round(statistics.mean(adv_craft), 2) if adv_craft else 0.0
     sep = round(mean_slop_a - mean_slop_g, 2) if (golden_slop and adv_slop) else 0.0
+    craft_sep = round(mean_craft_g - mean_craft_a, 2) if (golden_craft and adv_craft) else 0.0
 
     return {
         "name": name,
@@ -9546,6 +9813,9 @@ def _aggregate_group(items: list[dict[str, Any]], *, name: str = "") -> dict[str
         "mean_humanity_adversarial": mean_hum_a,
         "mean_anchor_density_golden": mean_ad_g,
         "mean_anchor_density_adversarial": mean_ad_a,
+        "mean_craft_golden": mean_craft_g,
+        "mean_craft_adversarial": mean_craft_a,
+        "craft_separation_margin": craft_sep,
         "separation_margin": sep,
         "contract_passed": contract_ok_n,
         "contract_rate": round(contract_ok_n / max(1, total), 4),
@@ -9599,6 +9869,12 @@ def run_content_benchmark(
             outcome = "FP" if predicted_slop else "TN"
 
         contract_ok, contract_failures = _check_contract(c, rep, vfmt)
+        craft_res = judge_mod.analyze_craft_axes(
+            c["text"],
+            genre=c["genre"],
+            dialect=c.get("dialect"),
+            report=rep,
+        )
         metrics = rep["metrics"]
         item_results.append({
             "id": c["id"],
@@ -9610,6 +9886,8 @@ def run_content_benchmark(
             "title": c.get("title", c["id"]),
             "slop_score": rep["slop_score"],
             "humanity_score": rep["humanity_score"],
+            "craft_score": craft_res["craft_score"],
+            "weakest_axis": craft_res["weakest_axis"],
             "hard_errors": rep["hard_errors"],
             "anchor_count": int(metrics.get("anchor_count", 0)),
             "anchor_density": float(metrics.get("anchor_density", 0.0)),
@@ -9736,6 +10014,7 @@ def render_markdown_report(res: dict[str, Any]) -> str:
         f"| **False Positive Rate (FPR)** | **{_pct(ov['fpr'])}** |",
         f"| Mean SlopScore (Golden vs Adversarial) | **{ov['mean_slop_golden']:.2f}** vs **{ov['mean_slop_adversarial']:.2f}** |",
         f"| Mean HumanityScore (Golden vs Adversarial) | **{ov['mean_humanity_golden']:.2f}** vs **{ov['mean_humanity_adversarial']:.2f}** |",
+        f"| Mean CraftScore 6 trục (Golden vs Adversarial) | **{ov['mean_craft_golden']:.2f}** vs **{ov['mean_craft_adversarial']:.2f}** (**+{ov['craft_separation_margin']:.2f} điểm**) |",
         f"| Mean AnchorDensity / 100 từ (Golden vs Adversarial) | **{ov['mean_anchor_density_golden']:.2f}** vs **{ov['mean_anchor_density_adversarial']:.2f}** |",
         f"| **Separation Margin (Adversarial − Golden)** | **+{ov['separation_margin']:.2f} điểm** |",
         f"| Craft Contract Pass Rate (đúng luật/neo/format) | **{ov['contract_passed']}/{ov['total']} ({_pct(ov['contract_rate'])})** |",
@@ -9899,15 +10178,24 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.markdown_path is not None:
         md = render_markdown_report(res)
-        args.markdown_path.parent.mkdir(parents=True, exist_ok=True)
-        args.markdown_path.write_text(md, encoding="utf-8")
+        judge_mod.write_text_atomic_no_symlink(args.markdown_path, md)
 
-    if args.json:
-        print(json.dumps(res, ensure_ascii=False, indent=2))
-    else:
-        _print_console_summary(res)
-        if args.markdown_path is not None:
-            print(f"\nĐã xuất báo cáo Markdown: {args.markdown_path}")
+    try:
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            _print_console_summary(res)
+            if args.markdown_path is not None:
+                print(f"\nĐã xuất báo cáo Markdown: {args.markdown_path}")
+        sys.stdout.flush()
+    except BrokenPipeError:
+        import os as _os
+        devnull = _os.open(_os.devnull, _os.O_WRONLY)
+        try:
+            _os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            _os.close(devnull)
+        return 141
 
     if args.fail_on_miss and res["misses"]:
         return 1
@@ -9930,7 +10218,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -9959,7 +10247,7 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.4.0"
+VERSION = "7.0.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddyloco/unslop-text"
 REPO_URL = "https://github.com/teddyloco/unslop-text"
@@ -11602,6 +11890,65 @@ def _analyze_g4_soft_slop(
             label=f"Soft-AI Gen-4 — Bài dài {total_words} từ thiếu mốc cụ thể (anchor_density={anchor_density:.2f}/100 từ < 1.5)",
         )
 
+    if "g4_broetry_layout" in active_by_matcher:
+        rule, eff_w = active_by_matcher["g4_broetry_layout"]
+        norm_text = text.replace("\r\n", "\n")
+        cur_line = 1
+        cur_len = 0
+        cur_first_line = 1
+        cur_samples: list[str] = []
+        best_len = 0
+        best_first_line = 1
+        best_samples: list[str] = []
+        block_lines: list[str] = []
+        block_start_line = 1
+
+        def _flush_block() -> None:
+            nonlocal cur_len, cur_first_line, cur_samples, best_len, best_first_line, best_samples
+            if not block_lines:
+                return
+            is_single_line = len(block_lines) == 1
+            btxt = block_lines[0].strip() if is_single_line else ""
+            if is_single_line and btxt and not btxt.startswith("#"):
+                is_list_item = bool(re.match(r"^(?:\d+[\.\):]|[-•*+]|thẻ\s+\d+|slide\s+\d+|bước\s+\d+)\s", btxt, re.I))
+                bwc = len(WORD_RE.findall(btxt))
+                sent_breaks = len(re.findall(r"[.!?…]+(?:\s+|$)", btxt))
+                if (not is_list_item) and sent_breaks <= 1 and (4 <= bwc <= 18):
+                    if cur_len == 0:
+                        cur_first_line = block_start_line
+                        cur_samples = []
+                    cur_len += 1
+                    if len(cur_samples) < 3:
+                        cur_samples.append(btxt[:32])
+                    if cur_len > best_len:
+                        best_len = cur_len
+                        best_first_line = cur_first_line
+                        best_samples = list(cur_samples)
+                    return
+            cur_len = 0
+            cur_samples = []
+
+        for raw_ln in norm_text.split("\n"):
+            if raw_ln.strip():
+                if not block_lines:
+                    block_start_line = cur_line
+                block_lines.append(raw_ln)
+            else:
+                _flush_block()
+                block_lines = []
+            cur_line += 1
+        _flush_block()
+
+        if best_len >= 5:
+            _emit(
+                rule,
+                eff_w,
+                snippet=" / ".join(best_samples),
+                line=best_first_line,
+                col=1,
+                label=f"Soft-AI Gen-4 — Bố cục cắt dòng kiểu LinkedIn Broetry ({best_len} đoạn liên tiếp, mỗi đoạn 1 câu ngắn 4–18 từ)",
+            )
+
     return findings, stats
 
 
@@ -13183,6 +13530,18 @@ _FACT_CTX_STOPWORDS = frozenset({
 })
 
 
+_FACT_COUNT_NOUN_RE = re.compile(
+    rf"\b{_GROUPED_NUM}\s*(?:"
+    r"đơn\s+hàng|vận\s+đơn|mã\s+hàng|hóa\s+đơn|giao\s+dịch|nhân\s+sự|nhân\s+viên|khách\s+hàng|cửa\s+hàng|"
+    r"đơn|mã|bước|cột|tab|hộp|kiện|khách|chiếc|phiếu|thùng|tệp|file|dòng|lỗi|ca|cặp|luật|vòng|người|bàn|gói|mẫu|suất|điểm|lần|thẻ|slide|cái|"
+    r"rows?|chunks?|errors?|failures?|rules?|weeks?|days?|hours?|minutes?|seconds?|tb|kb"
+    r")(?![A-Za-zÀ-ỹ])"
+    r"|\b(?:ngày|tháng)\s+\d{1,2}\b"
+    r"|\b[a-z_][a-z0-9_]{1,24}=\d+(?:[.,]\d+)?\b",
+    re.IGNORECASE,
+)
+
+
 def _extract_fact_occurrences(text: str) -> list[tuple[str, tuple[str, ...]]]:
     """Trích từng lần xuất hiện số liệu/mốc thời gian kèm ngữ cảnh chủ thể cục bộ cùng vế câu."""
     norm = unicodedata.normalize("NFC", text).lower()
@@ -13594,9 +13953,10 @@ def humanize_line_audit(
     genre: str = "social",
     corpus_label: str | None = None,
     raw_notes: str | None = None,
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
     """Phân tích từng dòng/từng đoạn để phẫu thuật Humanizer: chỉ rõ chữ thừa, văn giáo trình, truyện bịa & fake khẩu ngữ."""
-    rep = analyze_text(text, genre=genre)
+    rep = analyze_text(text, genre=genre, include_custom_tells=include_custom_tells)
     lines = [ln.strip() for ln in text.replace("\r\n", "\n").split("\n") if ln.strip()]
     line_issues: list[dict[str, Any]] = []
     bloat_hits_total = 0
@@ -13614,10 +13974,11 @@ def humanize_line_audit(
             snip = str(f.get("snippet") or "").strip().lower()
             if snip and snip[:25] in ln_low:
                 rid = f.get("rule_id", "")
-                if rid.startswith(("G3_", "G4_")):
+                if rid.startswith(("G3_", "G4_", "A7_", "A8_")):
                     flags.append(f"{rid}: {f.get('label', '')}")
-                    if f.get("fix"):
-                        cuts.append(str(f["fix"]))
+                    sug = f.get("suggestion") or f.get("fix")
+                    if sug:
+                        cuts.append(str(sug))
         if genre in ("social", "micro_social") and wc > 32 and len(WORD_RE.findall(text)) < 260:
             flags.append(f"dòng dài ({wc} chữ) khó thở trên mobile")
             cuts.append("chẻ thành 2 câu ngắn hoặc cắt bỏ 25% chữ giải thích")
@@ -13639,10 +14000,24 @@ def humanize_line_audit(
         global_flags.append(
             "Fake colloquial cosplay: có gắn chữ 'tui' nhưng 0 khẩu ngữ sống/tự giễu/ngoặc đơn/cười nhẹ — đọc vẫn như văn giáo trình dịch."
         )
-    if genre in ("social", "editorial", "longform") and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
+    if genre in ("social", "general", "sales") and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
         global_flags.append(
             "Tránh bịa truyện ngắn ngôi 3 ('Chị chủ shop...') trong bài chia sẻ chuyên sâu — dùng luận điểm gai góc + góc nhìn trực diện ngôi 1."
         )
+
+    corpus_fit: dict[str, Any] | None = None
+    if corpus_label:
+        try:
+            import unslop_corpus as corpus_mod
+            corpus_fit = corpus_mod.corpus_fit(text, corpus_label)
+            if not corpus_fit.get("passed", False):
+                score_fit = corpus_fit.get("fit_score", 0)
+                global_flags.append(
+                    f"Lệch giọng corpus '{corpus_label}' (fit_score={score_fit}/100) — cân chỉnh nhịp câu và từ vựng theo bài mẫu thật."
+                )
+        except Exception as exc:
+            corpus_fit = {"label": corpus_label, "passed": False, "error": str(exc)}
+            global_flags.append(f"Không kiểm tra được corpus '{corpus_label}': {exc}")
 
     g5 = gen5_depolish_scan(text, raw_notes=raw_notes)
     for gf in g5["gen5_flags"]:
@@ -13660,6 +14035,7 @@ def humanize_line_audit(
         "bloat_hits": bloat_hits_total,
         "clean_line_ratio": round(clean_ratio, 3),
         "global_flags": global_flags,
+        "corpus_fit": corpus_fit,
         "gen5_depolish": g5,
         "line_audit": line_issues,
         "next_action": (
@@ -13678,7 +14054,7 @@ def humanize_line_audit(
 ```python
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,
@@ -15675,6 +16051,1470 @@ def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict
 
 ---
 
+# FILE: scripts/unslop_gen_eval.py
+
+```python
+#!/usr/bin/env python3
+"""
+unslop_gen_eval.py — Bộ đánh giá sinh bài cố định (Fixed Generation & Blind Pairwise Before/After Eval)
+cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
+
+Hoàn thiện Lát cắt 4 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
+  - Giữ một tập đề cố định (benchmarks/gen_eval_prompts.json — 18 cặp Trước/Sau phủ 6 kênh)
+    để đo định lượng mỗi khi đổi prompt, luật hoặc Voice Pack.
+  - Chạy blind_pairwise_judge(baseline_ai, refined_human, is_before_after=True) hai chiều A↔B:
+    đo win_rate, position_consistency (100% không thiên kiến vị trí), fact_preservation_rate,
+    required_facts_retention, mean_judge_gain, mean_slop_drop và delta từng trục trong 6 trục Craft.
+
+Dùng:
+  python3 scripts/unslop_gen_eval.py
+  python3 scripts/unslop_gen_eval.py --write-md benchmarks/GEN-EVAL-REPORT.md --fail-on-miss
+  python3 scripts/unslop_gen_eval.py --json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import platform
+import re
+import statistics
+import sys
+from typing import Any
+
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import unslop_core as core  # noqa: E402
+import unslop_judge as judge_mod  # noqa: E402
+
+ROOT = core.ROOT
+DEFAULT_GEN_EVAL_PATH = ROOT / "benchmarks" / "gen_eval_prompts.json"
+
+
+_VALID_DIALECTS = frozenset({"north", "central", "south", "neutral"})
+
+
+def load_gen_eval_suite(path: pathlib.Path | None = None) -> dict[str, Any]:
+    p = path or DEFAULT_GEN_EVAL_PATH
+    data = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("cases"), list) or len(data["cases"]) == 0:
+        raise ValueError(f"Tệp gen_eval_prompts phải là JSON object có mảng 'cases' không rỗng: {p}")
+    valid_genres = set(core.load_rules().get("genres", {}).keys())
+    seen_ids: set[str] = set()
+    for idx, c in enumerate(data["cases"]):
+        if not isinstance(c, dict):
+            raise ValueError(f"cases[{idx}] phải là JSON object ({p})")
+        for req_k in ("id", "genre", "topic", "baseline_ai", "refined_human"):
+            val = c.get(req_k)
+            if not isinstance(val, str) or not val.strip():
+                raise ValueError(f"cases[{idx}].{req_k} phải là chuỗi không rỗng ({p})")
+        cid = c["id"].strip()
+        if cid in seen_ids:
+            raise ValueError(f"Trùng mã case '{cid}' trong {p}")
+        seen_ids.add(cid)
+        if c["genre"] not in valid_genres:
+            raise ValueError(f"cases[{idx}].genre '{c['genre']}' không thuộc {sorted(valid_genres)} ({p})")
+        dia = c.get("dialect")
+        if dia is not None and (not isinstance(dia, str) or dia not in _VALID_DIALECTS):
+            raise ValueError(f"cases[{idx}].dialect '{dia}' không hợp lệ ({p})")
+        if "required_facts" in c and c["required_facts"] is not None:
+            rf = c["required_facts"]
+            if not isinstance(rf, list) or any((not isinstance(x, str) or not x.strip()) for x in rf):
+                raise ValueError(f"cases[{idx}].required_facts phải là mảng chuỗi không rỗng ({p})")
+    return data
+
+
+def _check_required_facts(text: str, required_facts: list[str]) -> list[str]:
+    norm = re.sub(r"\s+", " ", text.lower())
+    missing: list[str] = []
+    for fact in required_facts:
+        f_norm = re.sub(r"\s+", " ", fact.strip().lower())
+        if not f_norm:
+            continue
+        pat = rf"(?<![0-9A-Za-zÀ-ỹ]){re.escape(f_norm)}(?![0-9A-Za-zÀ-ỹ])"
+        if not re.search(pat, norm, re.IGNORECASE):
+            missing.append(fact)
+    return missing
+
+
+def run_gen_eval(suite_path: pathlib.Path | None = None) -> dict[str, Any]:
+    """Chạy toàn bộ bộ đánh giá sinh bài cố định (Pairwise Trước → Sau + Bảo toàn dữ kiện)."""
+    spath = suite_path or DEFAULT_GEN_EVAL_PATH
+    suite = load_gen_eval_suite(spath)
+    cases: list[dict[str, Any]] = suite["cases"]
+
+    items: list[dict[str, Any]] = []
+    by_genre: dict[str, list[dict[str, Any]]] = {}
+    axis_gains: dict[str, list[float]] = {k: [] for k in judge_mod.CRAFT_AXIS_ORDER}
+
+    for c in cases:
+        genre = c["genre"]
+        dialect = c.get("dialect")
+        req_facts = list(c.get("required_facts", []))
+        pw = judge_mod.blind_pairwise_judge(
+            c["baseline_ai"],
+            c["refined_human"],
+            genre=genre,
+            dialect=dialect,
+            is_before_after=True,
+            label_a="baseline_ai",
+            label_b="refined_human",
+        )
+        missing_facts_b = _check_required_facts(c["refined_human"], req_facts)
+        fact_ok = bool(pw["fact_preservation"]["passed"]) and (len(missing_facts_b) == 0)
+        passed_case = (
+            pw["winner"] == "B"
+            and pw["position_consistent"]
+            and fact_ok
+            and pw["judge_b"]["passed"]
+            and (not pw["judge_a"]["passed"])
+        )
+
+        for ax in judge_mod.CRAFT_AXIS_ORDER:
+            axis_gains[ax].append(float(pw["axis_comparison"][ax]["delta_b_minus_a"]))
+
+        item = {
+            "id": c["id"],
+            "genre": genre,
+            "dialect": dialect,
+            "topic": c["topic"],
+            "winner": pw["winner"],
+            "position_consistent": pw["position_consistent"],
+            "baseline_judge": pw["score_a"],
+            "refined_judge": pw["score_b"],
+            "judge_gain": pw["delta_judge_b_minus_a"],
+            "baseline_slop": pw["slop_a"],
+            "refined_slop": pw["slop_b"],
+            "slop_drop": pw["slop_a"] - pw["slop_b"],
+            "baseline_passed": pw["judge_a"]["passed"],
+            "refined_passed": pw["judge_b"]["passed"],
+            "fact_preserved": fact_ok,
+            "missing_required_facts": missing_facts_b,
+            "case_passed": passed_case,
+            "axis_deltas": {k: pw["axis_comparison"][k]["delta_b_minus_a"] for k in judge_mod.CRAFT_AXIS_ORDER},
+        }
+        items.append(item)
+        by_genre.setdefault(genre, []).append(item)
+
+    total = len(items)
+    wins = sum(1 for x in items if x["winner"] == "B")
+    consistent = sum(1 for x in items if x["position_consistent"])
+    facts_ok = sum(1 for x in items if x["fact_preserved"])
+    cases_ok = sum(1 for x in items if x["case_passed"])
+    misses = [x for x in items if not x["case_passed"]]
+
+    genre_summary: dict[str, dict[str, Any]] = {}
+    for g, g_items in by_genre.items():
+        genre_summary[g] = {
+            "count": len(g_items),
+            "wins": sum(1 for x in g_items if x["winner"] == "B"),
+            "cases_passed": sum(1 for x in g_items if x["case_passed"]),
+            "mean_baseline_judge": round(statistics.mean(x["baseline_judge"] for x in g_items), 2),
+            "mean_refined_judge": round(statistics.mean(x["refined_judge"] for x in g_items), 2),
+            "mean_judge_gain": round(statistics.mean(x["judge_gain"] for x in g_items), 2),
+            "mean_slop_drop": round(statistics.mean(x["slop_drop"] for x in g_items), 2),
+        }
+
+    try:
+        rel_path = str(spath.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        rel_path = str(spath)
+
+    return {
+        "schema_version": "1.0.0",
+        "engine_version": core.VERSION,
+        "suite_path": rel_path,
+        "environment": {
+            "python": platform.python_version(),
+            "platform": f"{platform.system()} {platform.machine()}",
+            "dependencies": "0 external dependencies (Python stdlib)",
+        },
+        "overall": {
+            "total_pairs": total,
+            "refined_wins": wins,
+            "win_rate": round(wins / max(1, total), 4),
+            "position_consistent_count": consistent,
+            "position_consistency_rate": round(consistent / max(1, total), 4),
+            "fact_preserved_count": facts_ok,
+            "fact_preservation_rate": round(facts_ok / max(1, total), 4),
+            "cases_passed": cases_ok,
+            "pass_rate": round(cases_ok / max(1, total), 4),
+            "mean_baseline_judge": round(statistics.mean(x["baseline_judge"] for x in items), 2) if items else 0.0,
+            "mean_refined_judge": round(statistics.mean(x["refined_judge"] for x in items), 2) if items else 0.0,
+            "mean_judge_gain": round(statistics.mean(x["judge_gain"] for x in items), 2) if items else 0.0,
+            "mean_baseline_slop": round(statistics.mean(x["baseline_slop"] for x in items), 2) if items else 0.0,
+            "mean_refined_slop": round(statistics.mean(x["refined_slop"] for x in items), 2) if items else 0.0,
+            "mean_slop_drop": round(statistics.mean(x["slop_drop"] for x in items), 2) if items else 0.0,
+            "passed": len(misses) == 0,
+        },
+        "axis_mean_gains": {
+            k: {
+                "label": judge_mod.CRAFT_AXIS_LABELS[k],
+                "mean_gain": round(statistics.mean(axis_gains[k]), 2) if axis_gains[k] else 0.0,
+            }
+            for k in judge_mod.CRAFT_AXIS_ORDER
+        },
+        "by_genre": genre_summary,
+        "misses": misses,
+        "cases": items,
+    }
+
+
+def render_gen_eval_markdown(res: dict[str, Any]) -> str:
+    ov = res["overall"]
+    env = res["environment"]
+    lines = [
+        f"# Báo Cáo Bộ Đánh Giá Sinh Bài Cố Định (Fixed Generation & Pairwise Eval) — `unslop-text v{res['engine_version']}`",
+        "",
+        "> Tự động sinh từ phép đo thật bởi `python3 scripts/unslop_gen_eval.py --write-md benchmarks/GEN-EVAL-REPORT.md`.",
+        f"> **Môi trường đo (`FACT`):** Python `{env['python']}` · `{env['platform']}` · `{env['dependencies']}` · Tập đề: `{res['suite_path']}` (`{ov['total_pairs']}` cặp Trước/Sau).",
+        "",
+        "## 1. Tổng Quan Pairwise Trước → Sau (`FACT`)",
+        "",
+        "| Chỉ số | Giá trị đo thật |",
+        "|---|---:|",
+        f"| Tổng số cặp đề cố định | **{ov['total_pairs']}** (6 kênh: social, micro_social, visual_text, script, sales, english) |",
+        f"| Tỷ lệ bản sạch thắng mù 2 chiều (`win_rate`) | **{ov['refined_wins']}/{ov['total_pairs']} ({ov['win_rate']*100:.1f}%)** |",
+        f"| Nhất quán đảo chiều A↔B (0% Position Bias) | **{ov['position_consistent_count']}/{ov['total_pairs']} ({ov['position_consistency_rate']*100:.1f}%)** |",
+        f"| Bảo toàn số liệu & dữ kiện bắt buộc | **{ov['fact_preserved_count']}/{ov['total_pairs']} ({ov['fact_preservation_rate']*100:.1f}%)** |",
+        f"| Mean JudgeScore (AI thô → Bản sạch) | **{ov['mean_baseline_judge']:.2f}** → **{ov['mean_refined_judge']:.2f}** (**+{ov['mean_judge_gain']:.2f} điểm**) |",
+        f"| Mean SlopScore (AI thô → Bản sạch) | **{ov['mean_baseline_slop']:.2f}** → **{ov['mean_refined_slop']:.2f}** (**−{ov['mean_slop_drop']:.2f} điểm**) |",
+        f"| Cổng nghiệm thu toàn diện (`cases_passed`) | **{ov['cases_passed']}/{ov['total_pairs']} ({ov['pass_rate']*100:.1f}%)** |",
+        "",
+        "## 2. Mức Tăng Điểm Trung Bình Theo 6 Trục Nghề Viết",
+        "",
+        "| Trục Craft | Tăng điểm TB (Bản sạch − AI thô) |",
+        "|---|---:|",
+    ]
+    for k in judge_mod.CRAFT_AXIS_ORDER:
+        ag = res["axis_mean_gains"][k]
+        lines.append(f"| {ag['label']} (`{k}`) | **+{ag['mean_gain']:.2f}** |")
+
+    lines.extend([
+        "",
+        "## 3. Phân Rã Theo 6 Kênh Nội Dung",
+        "",
+        "| Kênh (`genre`) | Số cặp | Thắng | Judge (AI → Sạch) | Tăng Judge | Giảm Slop | Đạt cổng |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ])
+    for g, st in res["by_genre"].items():
+        lines.append(
+            f"| `{g}` | {st['count']} | {st['wins']}/{st['count']} | {st['mean_baseline_judge']:.1f} → {st['mean_refined_judge']:.1f} | **+{st['mean_judge_gain']:.1f}** | **−{st['mean_slop_drop']:.1f}** | {st['cases_passed']}/{st['count']} |"
+        )
+
+    lines.extend([
+        "",
+        "## 4. Chi Tiết Từng Cặp Đề",
+        "",
+        "| Mã đề | Kênh | Thắng | Đảo chiều | Judge (AI → Sạch) | Slop (AI → Sạch) | Giữ số liệu | Kết quả |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
+    ])
+    for c in res["cases"]:
+        lines.append(
+            f"| `{c['id']}` | `{c['genre']}` | {c['winner']} | {'OK' if c['position_consistent'] else 'LỆCH'} | "
+            f"{c['baseline_judge']:.1f} → {c['refined_judge']:.1f} | {c['baseline_slop']} → {c['refined_slop']} | "
+            f"{'ĐẠT' if c['fact_preserved'] else 'RƠI'} | {'**ĐẠT**' if c['case_passed'] else 'TRƯỢT'} |"
+        )
+
+    lines.extend([
+        "",
+        "## 5. Tái Lập Phép Đo",
+        "",
+        "```bash",
+        "python3 scripts/unslop_gen_eval.py --write-md benchmarks/GEN-EVAL-REPORT.md --fail-on-miss",
+        "python3 scripts/unslop_cli.py eval-gen --json",
+        "```",
+    ])
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Chạy Fixed Generation & Blind Pairwise Eval cho unslop-text v7.")
+    parser.add_argument("--suite", type=pathlib.Path, default=None, help="Đường dẫn tệp gen_eval_prompts.json.")
+    parser.add_argument("--json", action="store_true", help="Xuất JSON ra stdout.")
+    parser.add_argument("--write-md", dest="markdown_path", type=pathlib.Path, default=None, help="Ghi báo cáo Markdown.")
+    parser.add_argument("--fail-on-miss", action="store_true", help="Trả mã thoát 1 nếu có cặp nào không đạt.")
+    args = parser.parse_args(argv)
+
+    res = run_gen_eval(args.suite)
+    if args.markdown_path is not None:
+        judge_mod.write_text_atomic_no_symlink(args.markdown_path, render_gen_eval_markdown(res))
+
+    try:
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            ov = res["overall"]
+            print(f"=== FIXED GEN-EVAL PAIRWISE · unslop-text v{res['engine_version']} ===")
+            print(
+                f"Tổng: {ov['total_pairs']} cặp | Win={ov['refined_wins']}/{ov['total_pairs']} ({ov['win_rate']*100:.1f}%) "
+                f"| Đảo chiều A↔B={ov['position_consistency_rate']*100:.1f}% | Giữ dữ kiện={ov['fact_preservation_rate']*100:.1f}%"
+            )
+            print(
+                f"JudgeScore: {ov['mean_baseline_judge']:.2f} → {ov['mean_refined_judge']:.2f} (+{ov['mean_judge_gain']:.2f}) "
+                f"| SlopScore: {ov['mean_baseline_slop']:.2f} → {ov['mean_refined_slop']:.2f} (−{ov['mean_slop_drop']:.2f})"
+            )
+            print(f"KET LUAN GEN-EVAL: {'PASS' if ov['passed'] else 'FAIL'} ({ov['cases_passed']}/{ov['total_pairs']})")
+            if res["misses"]:
+                for m in res["misses"]:
+                    print(
+                        f"  [MISS] {m['id']} winner={m['winner']} base_pass={m['baseline_passed']} "
+                        f"ref_pass={m['refined_passed']} fact={m['fact_preserved']} missing={m['missing_required_facts']}"
+                    )
+        sys.stdout.flush()
+    except BrokenPipeError:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        try:
+            os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            os.close(devnull)
+        return 141
+
+    if args.fail_on_miss and not res["overall"]["passed"]:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+
+---
+
+# FILE: scripts/unslop_judge.py
+
+```python
+#!/usr/bin/env python3
+"""
+unslop_judge.py — Bộ chấm đa chiều 6 trục Craft, Blind Pairwise Judge & bộ điều khiển
+vòng lặp viết lại tối đa 3 vòng cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
+
+Hoàn thiện Lát cắt 3 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
+  1. analyze_craft_axes(): chấm tách bạch 6 trục vi mô:
+     - word_sentence (từng chữ & từng câu)
+     - hook (dòng đầu / trước nút 'Xem thêm' 125 ký tự / 2 câu đầu)
+     - bait_cta (2 đoạn cuối, bait ép tương tác, kết bài răn dạy, Vùng Đỏ 1)
+     - layout_cadence (nhịp đọc, burstiness, tường chữ mobile, broetry, emoji/bold)
+     - anchor_specificity (mật độ mốc cụ thể / 100 từ, số liệu thật vs % rỗng)
+     - format_fit (đúng ngân sách & chuẩn của từng thể loại trong 10 genre)
+  2. judge_text(): hợp nhất analyze_text (G4 + anchor_density) + 6 trục Craft
+     + humanize_line_audit (Gen-5 De-Polish) + tùy chọn corpus fit & humanness
+     → xuất judge_score (0–100), grade (S/A/B/C/D), verdict & surgical_rewrite_plan.
+  3. blind_pairwise_judge(): so sánh cặp mù 2 chiều (A, B) và (B, A) chống position bias,
+     kiểm tra bảo toàn dữ kiện (compare_before_after khi is_before_after=True),
+     và xuất sẵn 2 gói prompt chấm chéo mù cho mô hình khác họ.
+  4. evaluate_rewrite_loop(): đánh giá tiến trình vòng lặp tối đa 3 vòng (draft_1..draft_3),
+     chọn vòng tốt nhất và dừng sớm ngay khi đạt chuẩn hoặc phát hiện tụt/lệch số liệu.
+"""
+from __future__ import annotations
+
+from collections import Counter
+import hashlib
+import math
+import os
+import pathlib
+import re
+import sys
+import tempfile
+from typing import Any
+
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import unslop_core as core  # noqa: E402
+
+CRAFT_AXIS_ORDER: tuple[str, ...] = (
+    "word_sentence",
+    "hook",
+    "bait_cta",
+    "layout_cadence",
+    "anchor_specificity",
+    "format_fit",
+)
+
+CRAFT_AXIS_LABELS: dict[str, str] = {
+    "word_sentence": "Từng chữ & Từng câu",
+    "hook": "Hook & Cửa sổ 3 giây đầu",
+    "bait_cta": "Bait, Kết bài & CTA",
+    "layout_cadence": "Bố cục & Nhịp đọc",
+    "anchor_specificity": "Mốc cụ thể & Dẫn chứng",
+    "format_fit": "Chuẩn Format & Kênh",
+}
+
+CRAFT_AXIS_WEIGHTS: dict[str, float] = {
+    "word_sentence": 0.24,
+    "hook": 0.20,
+    "bait_cta": 0.14,
+    "layout_cadence": 0.16,
+    "anchor_specificity": 0.14,
+    "format_fit": 0.12,
+}
+
+_HOOK_RULE_IDS: frozenset[str] = frozenset({
+    "A7_DIGITAL_ERA",
+    "A7_ERA_40",
+    "A7_TODAY_WORLD",
+    "A7_MOST_PEOPLE",
+    "A7_RHETORICAL_TITLE_HOOK",
+    "A7_CLICKBAIT_EMPTY_HOOK",
+    "LEX_IMAGINE_OPENER",
+    "SCR_OPEN_CLICHE",
+    "VIS_HEADLINE_TOO_LONG",
+    "G3_FAKE_NOSTALGIA_OPENER",
+    "G3_PHANTOM_CROWD_OPENER",
+    "G3_VAGUE_PLURAL_OPENER",
+    "G3_IMAGINE_SCENE_CUE",
+    "G3_SAFE_DIARY_OPENER",
+    "G4_REVEAL",
+    "G4_SECTOR_OPENER",
+    "G4_ABSTRACT_OPENER",
+    "G4_SCENE_CLICHE",
+    "G4_TROPE_ECHO_AND_SWAP_COMMENT",
+    "H4_ASSISTANT_OPENING",
+})
+
+_BAIT_CTA_RULE_IDS: frozenset[str] = frozenset({
+    "A8_CLICHE_ENDING",
+    "A8_ENGAGEMENT_BAIT",
+    "A8_INBOX_URGENCY",
+    "A8_COMMENT_KEYWORD_BAIT_VN",
+    "LEX_ENGAGEMENT_HOLLOW_PROMPT",
+    "SCR_OUTRO_CLICHE",
+    "H4_ASSISTANT_CLOSING",
+    "RED1_UNVERIFIED_MONEY_CLAIM",
+    "G3_FRAMED_CLOSING_CLICHE",
+    "G3_SYMMETRIC_MORAL_CLOSE",
+    "G3_SAFE_TIDY_WRAPUP",
+    "G4_SENTIMENTAL_PROP_CLOSURE",
+    "G4_BALANCED_TWO_CLAUSE_MORAL",
+    "G4_TROPE_CROWNING_LINE",
+})
+
+_LAYOUT_RULE_IDS: frozenset[str] = frozenset({
+    "CAD_UNIFORM_RHYTHM",
+    "CAD_BRO_POETRY",
+    "CAD_ANAPHORA_OVERLOAD",
+    "CAD_UNIFORM_PARAGRAPHS",
+    "CAD_MOBILE_LONG_PARA",
+    "G4_LINKEDIN_BROETRY_VN",
+    "FMT_BOLD_MID_SENTENCE",
+    "FMT_BOLD_LABEL_BULLETS",
+    "FMT_TITLE_CASE_VI",
+    "FMT_EM_DASH",
+    "FMT_COLON_OVERUSE_2026",
+    "FMT_EMOJI_BULLETS",
+    "FMT_HEADING_ALLCAPS_SOCIAL",
+    "FMT_RAW_URL_IN_SOCIAL_BODY",
+    "VIS_ALL_CAPS_SCREAM",
+})
+
+_ANCHOR_RULE_IDS: frozenset[str] = frozenset({
+    "G4_NO_ANCHOR",
+    "G3_EMPTY_ROUND_PCT",
+    "C10_VAGUE_AUTHORITY",
+    "LEX_BORROWED_AUTHORITY_2026",
+})
+
+_FORMAT_RULE_IDS: frozenset[str] = frozenset({
+    "CAD_MICRO_OVERFLOW",
+    "CAD_VISUAL_BLOCK_OVERFLOW",
+    "VIS_HEADLINE_TOO_LONG",
+    "CAD_SPOKEN_UNBREATHABLE",
+    "SCR_OPEN_CLICHE",
+    "SCR_WRITTEN_CONNECTORS",
+    "SCR_OUTRO_CLICHE",
+    "IMG_SLASH_FRAME",
+    "IMG_MORAL_SLOGAN",
+    "VIS_ALL_CAPS_SCREAM",
+    "H7_OUTDATED_DISTRICT",
+    "H7_OUTDATED_36HD",
+    "RED1_UNVERIFIED_MONEY_CLAIM",
+    "RED3_SECRET_LEAK",
+    "G3_IMAGE_NOTE_LEAK",
+    "DIALECT_MIX_CLASH",
+    "DIALECT_CARICATURE_OVERLOAD",
+})
+
+_CONCRETE_CHANNEL_GENRES: frozenset[str] = frozenset({"social", "sales", "script"})
+
+# Các luật mà số liệu nằm BÊN TRONG snippet của chúng là số clickbait/cam kết láo/rác kỹ thuật
+# nên việc bản sửa xóa bỏ chúng là hợp lệ, không bị coi là "làm rơi dữ kiện thật".
+_STRIPPABLE_SLOP_FACT_RULES: frozenset[str] = frozenset({
+    "A7_CLICKBAIT_EMPTY_HOOK",
+    "A8_COMMENT_KEYWORD_BAIT_VN",
+    "RED1_UNVERIFIED_MONEY_CLAIM",
+    "G3_EMPTY_ROUND_PCT",
+    "H3_TOOL_CITATION",
+    "H7_OUTDATED_DISTRICT",
+    "H7_OUTDATED_36HD",
+})
+
+
+_CLICKBAIT_LEAD_PCT_RE = re.compile(r"^\s*(9\d%)")
+_RED1_CLAIM_WINDOW_RE = re.compile(
+    r"(?:cam\s+kết|đảm\s+bảo|bảo\s+đảm)[^.!?\n,;]{0,40}?(?:trong\s+\d+\s*(?:ngày|tuần|tháng|giờ)|100%|x\d+|gấp\s+\d+\s*lần)(?:\s+trong\s+\d+\s*(?:ngày|tuần|tháng|giờ))?",
+    re.IGNORECASE,
+)
+
+
+def write_text_atomic_no_symlink(path: pathlib.Path, content: str) -> None:
+    """Ghi tệp nguyên tử, từ chối đích symlink và mọi symlink mới trên đường dẫn tạo ra."""
+    p = pathlib.Path(path)
+    if p.is_symlink():
+        raise ValueError(f"Từ chối ghi đè tệp đích là symlink: {p}")
+    parent = p.parent
+    # Kiểm tra các thành phần cha hiện hữu không phải symlink dẫn ra ngoài bất ngờ (chỉ chặn symlink trực tiếp ở đích & cha gần nhất)
+    if parent.is_symlink():
+        raise ValueError(f"Từ chối ghi báo cáo qua thư mục cha symlink: {parent}")
+    parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{p.name}.", suffix=".tmp", dir=str(parent))
+    tmp_path = pathlib.Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(content)
+            fh.flush()
+            os.fsync(fh.fileno())
+        if p.is_symlink():
+            raise ValueError(f"Từ chối ghi đè tệp đích là symlink: {p}")
+        os.replace(tmp_path, p)
+    except Exception:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
+def _offset_from_line_col(text: str, line: int, col: int) -> int:
+    if line <= 1:
+        return max(0, col - 1)
+    idx = 0
+    for _ in range(line - 1):
+        nl = text.find("\n", idx)
+        if nl < 0:
+            return len(text)
+        idx = nl + 1
+    return min(len(text), idx + max(0, col - 1))
+
+
+def _extract_extended_fact_counts(text: str) -> Counter[str]:
+    """Trích đầy đủ cả số liệu chuẩn (NUMBER_UNIT_RE/TIME_DATE_RE) lẫn số lượng kinh doanh/kỹ thuật (_FACT_COUNT_NOUN_RE)."""
+    import unicodedata
+    norm = unicodedata.normalize("NFC", text).lower()
+    raw_spans: list[tuple[int, int, str]] = []
+    for rx in (core.NUMBER_UNIT_RE, core.TIME_DATE_RE, core._FACT_COUNT_NOUN_RE):
+        for m in rx.finditer(norm):
+            tok = re.sub(r"\s+", " ", m.group(0).strip())
+            if tok:
+                raw_spans.append((m.start(), m.end(), tok))
+    raw_spans.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+    counts: Counter[str] = Counter()
+    last_end = -1
+    for s, e, tok in raw_spans:
+        if s < last_end:
+            continue
+        counts[tok] += 1
+        last_end = e
+    return counts
+
+
+def _extract_exempt_slop_fact_tokens(before_text: str, violations: list[dict[str, Any]]) -> Counter[str]:
+    """Chỉ trích chính xác các token số rác nằm đúng trong cụm clickbait/bait/RED1/rác kỹ thuật (không ăn lan sang số thật)."""
+    counts: Counter[str] = Counter()
+    for v in violations:
+        rid = v.get("rule_id")
+        if rid not in _STRIPPABLE_SLOP_FACT_RULES:
+            continue
+        snip = str(v.get("snippet") or "")
+        if rid == "A7_CLICKBAIT_EMPTY_HOOK":
+            # Chỉ miễn duy nhất tỷ lệ % tu từ mở đầu (vd '99%'), KHÔNG miễn số thật ở phần giữa câu!
+            m_pct = _CLICKBAIT_LEAD_PCT_RE.search(snip)
+            if m_pct:
+                counts[m_pct.group(1).lower()] += 1
+            continue
+        if rid == "RED1_UNVERIFIED_MONEY_CLAIM":
+            # Chỉ lấy đúng mệnh đề cam kết bắt đầu từ vị trí (line, col) của finding, không quét bừa cả câu
+            off = _offset_from_line_col(before_text, int(v.get("line", 1)), int(v.get("col", 1)))
+            window = before_text[off : off + len(snip) + 28]
+            m_red = _RED1_CLAIM_WINDOW_RE.match(window)
+            target_seg = m_red.group(0) if m_red else snip
+            counts.update(_extract_extended_fact_counts(target_seg))
+            continue
+        counts.update(_extract_extended_fact_counts(snip))
+    return counts
+
+
+def _evaluate_before_after_facts(
+    before_text: str,
+    after_text: str,
+    *,
+    genre: str,
+    before_violations: list[dict[str, Any]],
+    include_custom_tells: bool = True,
+) -> dict[str, Any]:
+    """Đánh giá bảo toàn dữ kiện Trước → Sau: chặn rơi, bịa thêm, tráo chủ thể và tụt số lần xuất hiện (gồm cả số lượng kinh doanh)."""
+    cmp_res = core.compare_before_after(
+        before_text,
+        after_text,
+        genre=genre,
+        include_custom_tells=include_custom_tells,
+    )
+    fp = cmp_res.get("fact_preservation", {})
+    swapped = list(fp.get("swapped_context_facts", []))
+
+    before_counts = _extract_extended_fact_counts(before_text)
+    after_counts = _extract_extended_fact_counts(after_text)
+    slop_tok_counts = _extract_exempt_slop_fact_tokens(before_text, before_violations)
+
+    raw_dropped = sorted(set(before_counts) - set(after_counts))
+    added = sorted(set(after_counts) - set(before_counts))
+    common = sorted(set(before_counts) & set(after_counts))
+
+    stripped_slop_tokens: list[str] = []
+    dropped: list[str] = []
+    for tok in raw_dropped:
+        if slop_tok_counts.get(tok, 0) > 0 and slop_tok_counts[tok] >= before_counts.get(tok, 0):
+            stripped_slop_tokens.append(tok)
+        else:
+            dropped.append(tok)
+
+    # P1-03: Kiểm soát cả sai lệch số lần xuất hiện (chỉ miễn phần giảm tương ứng với số lần thuộc slop_tok_counts)
+    unresolved_count_mismatches: list[dict[str, Any]] = []
+    for tok in common:
+        b_cnt = int(before_counts[tok])
+        a_cnt = int(after_counts[tok])
+        if a_cnt == b_cnt:
+            continue
+        exempt_n = int(slop_tok_counts.get(tok, 0))
+        if a_cnt > b_cnt or a_cnt < (b_cnt - exempt_n):
+            unresolved_count_mismatches.append({"fact": tok, "before_count": b_cnt, "after_count": a_cnt})
+
+    fp_safe = not (dropped or added or swapped or unresolved_count_mismatches)
+    return {
+        "passed": fp_safe,
+        "safe": fp_safe,
+        "dropped_facts": dropped,
+        "added_facts": added,
+        "swapped_facts": swapped,
+        "count_mismatches": unresolved_count_mismatches,
+        "stripped_slop_tokens": stripped_slop_tokens,
+        "compare_verdict": cmp_res.get("verdict"),
+    }
+
+
+def _clamp(val: float, lo: float = 0.0, hi: float = 100.0) -> float:
+    return max(lo, min(hi, val))
+
+
+def _penalty_from_findings(findings: list[dict[str, Any]], *, cap: float = 92.0) -> float:
+    total = 0.0
+    for f in findings:
+        w = float(f.get("weight", 5))
+        sev = f.get("severity", "warn")
+        mult = 3.5 if sev == "error" else (2.8 if sev == "warn" else 1.5)
+        total += w * mult
+    return min(cap, total)
+
+
+def analyze_craft_axes(
+    text: str,
+    *,
+    genre: str = "social",
+    dialect: str | None = None,
+    raw_notes: str | None = None,
+    report: dict[str, Any] | None = None,
+    line_audit: dict[str, Any] | None = None,
+    include_custom_tells: bool = True,
+) -> dict[str, Any]:
+    """Chấm tách bạch 6 trục nghề viết vi mô (0–100/trục) + chỉ số thực đo cho từng trục."""
+    rep = report if report is not None else core.analyze_text(text, genre=genre, dialect=dialect, include_custom_tells=include_custom_tells)
+    audit = line_audit if line_audit is not None else core.humanize_line_audit(text, genre=genre, raw_notes=raw_notes, include_custom_tells=include_custom_tells)
+
+    findings = list(rep.get("findings", []))
+    metrics = rep.get("metrics", {})
+    total_words = int(metrics.get("total_words", 0))
+    if total_words == 0:
+        empty_axes = {
+            k: {
+                "label": CRAFT_AXIS_LABELS[k],
+                "score": 0.0,
+                "weight": CRAFT_AXIS_WEIGHTS[k],
+                "rule_ids": [],
+                "metrics": {"total_words": 0},
+            }
+            for k in CRAFT_AXIS_ORDER
+        }
+        return {
+            "craft_score": 0.0,
+            "weakest_axis": "format_fit",
+            "weakest_axis_score": 0.0,
+            "axes": empty_axes,
+        }
+    sentences = core.split_sentences(text)
+    paragraphs = core.split_paragraphs(text)
+    g5 = audit.get("gen5_depolish", {})
+    g5_codes = {str(h.get("code", "")) for h in g5.get("gen5_flags", [])}
+
+    # --- 1. Từng chữ & Từng câu (word_sentence) ---
+    ws_findings = [
+        f for f in findings
+        if f.get("rule_id") not in _LAYOUT_RULE_IDS
+        and f.get("rule_id") not in _ANCHOR_RULE_IDS
+        and (
+            f.get("dimension") in ("lexical", "syntax", "redundancy", "discourse", "artifacts")
+            or str(f.get("rule_id", "")).startswith(("G3_", "G4_", "EN_", "SYN_", "C", "A4_", "H"))
+        )
+    ]
+    ws_penalty = _penalty_from_findings(ws_findings, cap=85.0)
+    bloat_hits = int(audit.get("bloat_hits", 0))
+    ws_penalty += min(15.0, bloat_hits * 3.0)
+    if "G5D_FAKE_COLLOQUIAL_GRAFTING" in g5_codes:
+        ws_penalty += 14.0
+    ws_score = round(_clamp(100.0 - ws_penalty), 1)
+
+    # --- 2. Hook & Cửa sổ 3 giây đầu (hook) ---
+    first_nonempty = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    first_sent = sentences[0]["text"] if sentences else first_nonempty
+    hook_window = text.strip()[:140]
+    hook_anchors = core._find_concrete_anchors(hook_window) if hook_window else []
+    hook_findings = [
+        f for f in findings
+        if f.get("rule_id") in _HOOK_RULE_IDS
+        or (f.get("rule_id") == "FMT_HEADING_ALLCAPS_SOCIAL" and int(f.get("line", 99)) <= 2)
+        or (f.get("rule_id") == "G4_NOT_X_BUT_Y" and int(f.get("line", 99)) <= 2)
+    ]
+    hook_penalty = _penalty_from_findings(hook_findings, cap=85.0)
+    if "G5_INVENTED_OPENER" in g5_codes:
+        hook_penalty += 16.0
+    if "G5C_FORMULAIC_THREE_ACT_ARC" in g5_codes:
+        hook_penalty += 12.0
+    first_line_chars = len(first_nonempty)
+    first_sent_words = len(core.WORD_RE.findall(first_sent))
+    hook_notes: list[str] = []
+    if not hook_findings and genre in _CONCRETE_CHANNEL_GENRES and total_words >= 70 and not hook_anchors:
+        # Bài marketing dài nhưng cửa sổ mở bài chưa có mốc cụ thể nào — trừ nhẹ khuyến nghị
+        hook_penalty += 6.0
+        hook_notes.append("Cửa sổ mở bài (~140 ký tự đầu) chưa có con số, mốc giờ hoặc tên sự việc cụ thể.")
+    if genre == "script" and first_sent_words > 24:
+        hook_penalty += 8.0
+        hook_notes.append(f"Câu mở đầu video dài {first_sent_words} từ (> 24 từ), dễ làm rớt nhịp 3 giây đầu.")
+    hook_score = round(_clamp(100.0 - hook_penalty), 1)
+
+    # --- 3. Bait, Kết bài & CTA (bait_cta) ---
+    tail_text = "\n".join(p["text"] for p in paragraphs[-2:]) if paragraphs else text
+    tail_line_start = paragraphs[-2]["line"] if len(paragraphs) >= 2 else (paragraphs[-1]["line"] if paragraphs else 1)
+    bait_findings = [
+        f for f in findings
+        if f.get("rule_id") in _BAIT_CTA_RULE_IDS
+        or (int(f.get("line", 0)) >= tail_line_start and f.get("rule_id") in ("G4_TROPE_STAPLED_AFTERTHOUGHT", "G3_CHATBOT_SYCOPHANT_VN"))
+    ]
+    bait_penalty = _penalty_from_findings(bait_findings, cap=88.0)
+    if "G5B_MAXIM_SYMMETRY_LESSON_TAIL" in g5_codes:
+        bait_penalty += 18.0
+    if "G5_INVENTED_LESSON_TAIL" in g5_codes:
+        bait_penalty += 18.0
+    if "G5C_FORMULAIC_THREE_ACT_ARC" in g5_codes:
+        bait_penalty += 12.0
+    bait_score = round(_clamp(100.0 - bait_penalty), 1)
+
+    # --- 4. Bố cục & Nhịp đọc (layout_cadence) ---
+    layout_findings = [f for f in findings if f.get("rule_id") in _LAYOUT_RULE_IDS]
+    layout_penalty = _penalty_from_findings(layout_findings, cap=85.0)
+    if "G5A_UNIFORM_CADENCE_FLATNESS" in g5_codes:
+        layout_penalty += 16.0
+    layout_score = round(_clamp(100.0 - layout_penalty), 1)
+
+    # --- 5. Mốc cụ thể & Dẫn chứng (anchor_specificity) ---
+    anchor_findings = [f for f in findings if f.get("rule_id") in _ANCHOR_RULE_IDS]
+    anchor_penalty = _penalty_from_findings(anchor_findings, cap=80.0)
+    anchor_count = int(metrics.get("anchor_count", 0))
+    anchor_density = float(metrics.get("anchor_density", 0.0))
+    if genre in _CONCRETE_CHANNEL_GENRES and total_words >= 50 and anchor_count == 0 and not any(
+        f.get("rule_id") == "G4_NO_ANCHOR" for f in anchor_findings
+    ):
+        anchor_penalty += 14.0
+    anchor_score = round(_clamp(100.0 - anchor_penalty), 1)
+
+    # --- 6. Chuẩn Format & Kênh (format_fit) ---
+    fmt_findings = [f for f in findings if f.get("rule_id") in _FORMAT_RULE_IDS]
+    fmt_penalty = _penalty_from_findings(fmt_findings, cap=88.0)
+    if total_words == 0:
+        fmt_penalty = 100.0
+    raw_grounding = g5.get("raw_note_grounding")
+    if isinstance(raw_grounding, dict) and not raw_grounding.get("grounded", True):
+        fmt_penalty += 15.0
+    fmt_score = round(_clamp(100.0 - fmt_penalty), 1)
+
+    axes: dict[str, dict[str, Any]] = {
+        "word_sentence": {
+            "label": CRAFT_AXIS_LABELS["word_sentence"],
+            "score": ws_score,
+            "weight": CRAFT_AXIS_WEIGHTS["word_sentence"],
+            "rule_ids": [f["rule_id"] for f in ws_findings],
+            "metrics": {
+                "bloat_hits": bloat_hits,
+                "clean_line_ratio": audit.get("clean_line_ratio", 1.0),
+                "finding_count": len(ws_findings),
+            },
+        },
+        "hook": {
+            "label": CRAFT_AXIS_LABELS["hook"],
+            "score": hook_score,
+            "weight": CRAFT_AXIS_WEIGHTS["hook"],
+            "rule_ids": [f["rule_id"] for f in hook_findings],
+            "metrics": {
+                "first_line_chars": first_line_chars,
+                "first_sentence_words": first_sent_words,
+                "hook_anchor_count": len(hook_anchors),
+                "within_fb_see_more_125": first_line_chars <= 125,
+                "notes": hook_notes,
+            },
+        },
+        "bait_cta": {
+            "label": CRAFT_AXIS_LABELS["bait_cta"],
+            "score": bait_score,
+            "weight": CRAFT_AXIS_WEIGHTS["bait_cta"],
+            "rule_ids": [f["rule_id"] for f in bait_findings],
+            "metrics": {
+                "tail_preview": tail_text[:120].replace("\n", " "),
+                "finding_count": len(bait_findings),
+            },
+        },
+        "layout_cadence": {
+            "label": CRAFT_AXIS_LABELS["layout_cadence"],
+            "score": layout_score,
+            "weight": CRAFT_AXIS_WEIGHTS["layout_cadence"],
+            "rule_ids": [f["rule_id"] for f in layout_findings],
+            "metrics": {
+                "cv_sentence_words": metrics.get("cv_sentence_words", 0.0),
+                "long_paragraph_count": metrics.get("long_paragraph_count", 0),
+                "emoji_count": metrics.get("emoji_count", 0),
+                "emoji_bullet_lines": metrics.get("emoji_bullet_lines", 0),
+                "em_dash_count": metrics.get("em_dash_count", 0),
+            },
+        },
+        "anchor_specificity": {
+            "label": CRAFT_AXIS_LABELS["anchor_specificity"],
+            "score": anchor_score,
+            "weight": CRAFT_AXIS_WEIGHTS["anchor_specificity"],
+            "rule_ids": [f["rule_id"] for f in anchor_findings],
+            "metrics": {
+                "anchor_count": anchor_count,
+                "anchor_density": anchor_density,
+                "total_words": total_words,
+            },
+        },
+        "format_fit": {
+            "label": CRAFT_AXIS_LABELS["format_fit"],
+            "score": fmt_score,
+            "weight": CRAFT_AXIS_WEIGHTS["format_fit"],
+            "rule_ids": [f["rule_id"] for f in fmt_findings],
+            "metrics": {
+                "genre": genre,
+                "total_words": total_words,
+                "estimated_spoken_seconds": rep.get("estimated_spoken_seconds", 0.0),
+                "hard_errors": int(rep.get("hard_errors", 0)),
+                "raw_note_grounded": raw_grounding.get("grounded") if isinstance(raw_grounding, dict) else None,
+            },
+        },
+    }
+
+    weighted_craft = sum(axes[k]["score"] * CRAFT_AXIS_WEIGHTS[k] for k in CRAFT_AXIS_ORDER)
+    weakest_key = min(CRAFT_AXIS_ORDER, key=lambda k: axes[k]["score"])
+    weakest_score = axes[weakest_key]["score"]
+    # Kéo điểm tổng theo trục yếu nhất nếu có trục tụt dưới 85 (tránh 5 trục sạch che lấp 1 trục dính slop nặng)
+    overall_craft = round(
+        (weighted_craft * 0.65 + weakest_score * 0.35) if weakest_score < 85.0 else weighted_craft,
+        1,
+    )
+    return {
+        "craft_score": overall_craft,
+        "weakest_axis": weakest_key,
+        "weakest_axis_score": weakest_score,
+        "axes": axes,
+    }
+
+
+def _build_surgical_rewrite_plan(
+    report: dict[str, Any],
+    craft: dict[str, Any],
+    audit: dict[str, Any],
+    *,
+    max_items: int = 8,
+) -> list[dict[str, Any]]:
+    plan: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def _add(priority: str, target: str, issue: str, action: str, line: int | None = None) -> None:
+        key = f"{target}|{issue[:50]}"
+        if key in seen or len(plan) >= max_items:
+            return
+        seen.add(key)
+        item: dict[str, Any] = {
+            "priority": priority,
+            "target": target,
+            "issue": issue,
+            "action": action,
+        }
+        if line is not None:
+            item["line"] = line
+        plan.append(item)
+
+    # 1. Hard errors & Red Zones first
+    for f in report.get("findings", []):
+        if f.get("severity") == "error" or str(f.get("rule_id", "")).startswith("RED"):
+            _add(
+                "P0",
+                f.get("rule_id", "ERROR"),
+                f.get("label", "Lỗi cứng cần gỡ ngay"),
+                f.get("suggestion") or "Gỡ bỏ hoặc kiểm chứng lại câu chứa lỗi cứng.",
+                line=int(f.get("line", 1)),
+            )
+
+    # 2. Gen-5 global flags
+    for gf in audit.get("gen5_depolish", {}).get("gen5_flags", []):
+        _add("P1", gf.get("code", "GEN5"), gf.get("detail", ""), gf.get("cut_action", ""))
+
+    # 3. Weakest craft axes (< 85)
+    for key in sorted(CRAFT_AXIS_ORDER, key=lambda k: craft["axes"][k]["score"]):
+        ax = craft["axes"][key]
+        if ax["score"] >= 85.0:
+            continue
+        rids = ", ".join(dict.fromkeys(ax["rule_ids"])) if ax["rule_ids"] else "chưa đủ lực/mốc"
+        _add(
+            "P1" if ax["score"] < 70.0 else "P2",
+            f"axis:{key}",
+            f"Trục '{ax['label']}' mới đạt {ax['score']}/100 ({rids})",
+            f"Ưu tiên cắt sạch dấu AI và tăng chi tiết thật ở trục {ax['label']}.",
+        )
+
+    # 4. Line-level surgical cuts
+    for li in audit.get("line_audit", []):
+        cuts = li.get("surgical_cuts") or []
+        flags = li.get("flags") or []
+        if cuts or flags:
+            _add(
+                "P2",
+                f"line:{li['line']}",
+                "; ".join(flags[:2]),
+                "; ".join(cuts[:2]) if cuts else "Rút gọn 20–30% chữ thừa trên dòng này.",
+                line=int(li["line"]),
+            )
+
+    return plan
+
+
+def judge_text(
+    text: str,
+    *,
+    genre: str = "social",
+    dialect: str | None = None,
+    raw_notes: str | None = None,
+    corpus_label: str | None = None,
+    humanness_model: str | bool | None = None,
+    voice_pack: dict[str, Any] | None = None,
+    target_archetype: str | None = None,
+    label: str = "<input>",
+    include_rewrite_prompt: bool = False,
+    include_custom_tells: bool = True,
+) -> dict[str, Any]:
+    """Chấm hợp nhất một bài viết theo kiến trúc v7 (Linter G4 + 6 trục Craft + Gen-5 + Corpus/Humanness)."""
+    rules = core.load_rules()
+    rep = core.analyze_text(
+        text,
+        label=label,
+        genre=genre,
+        dialect=dialect,
+        rules_data=rules,
+        include_custom_tells=include_custom_tells,
+    )
+    audit = core.humanize_line_audit(
+        text,
+        genre=genre,
+        corpus_label=corpus_label,
+        raw_notes=raw_notes,
+        include_custom_tells=include_custom_tells,
+    )
+    craft = analyze_craft_axes(
+        text,
+        genre=genre,
+        dialect=dialect,
+        raw_notes=raw_notes,
+        report=rep,
+        line_audit=audit,
+        include_custom_tells=include_custom_tells,
+    )
+
+    total_words = int(rep.get("metrics", {}).get("total_words", 0))
+    slop_score = int(rep.get("slop_score", 0))
+    humanity_score = 0 if total_words == 0 else int(rep.get("humanity_score", 100 - slop_score))
+    hard_errors = int(rep.get("hard_errors", 0))
+    readiness = 0 if total_words == 0 else int(audit.get("humanizer_readiness", 100))
+    g5_flags = audit.get("gen5_depolish", {}).get("gen5_flags", [])
+
+    # Composite Judge Score (0..100) — văn bản rỗng luôn 0.0
+    if total_words == 0:
+        raw_judge = 0.0
+    else:
+        raw_judge = (
+            craft["craft_score"] * 0.60
+            + float(humanity_score) * 0.25
+            + float(readiness) * 0.15
+        )
+
+    corpus_info: dict[str, Any] | None = None
+    corpus_ok = True
+    if corpus_label or humanness_model:
+        corpus_info = {}
+        if corpus_label:
+            # Tái sử dụng kết quả corpus_fit đã tính trong audit (tránh tính 2 lần & gọi đúng corpus_fit(text, label))
+            fit = audit.get("corpus_fit")
+            if fit is None:
+                try:
+                    import unslop_corpus as corpus_mod
+                    fit = corpus_mod.corpus_fit(text, corpus_label)
+                except Exception as exc:
+                    fit = {"label": corpus_label, "passed": False, "error": str(exc)}
+            corpus_info["fit"] = fit
+            if "error" in fit or not fit.get("passed", False):
+                corpus_ok = False
+                raw_judge -= 10.0 if "error" in fit else min(8.0, max(0.0, (60.0 - float(fit.get("fit_score", 0))) * 0.25))
+            else:
+                fit_s = float(fit.get("fit_score", 70))
+                if fit_s >= 80.0 and total_words > 0:
+                    raw_judge += 2.0
+        if humanness_model:
+            try:
+                import unslop_corpus as corpus_mod
+                model_path = None if humanness_model is True else humanness_model
+                hum = corpus_mod.score_humanness(text, model_path=model_path)
+                corpus_info["humanness"] = hum
+                if not hum.get("passed", False):
+                    corpus_ok = False
+                    raw_judge -= 6.0
+            except Exception as exc:
+                corpus_info["humanness"] = {"passed": False, "error": str(exc)}
+                corpus_ok = False
+                raw_judge -= 10.0
+
+    if total_words > 0:
+        if hard_errors > 0:
+            raw_judge = min(raw_judge, max(10.0, 58.0 - hard_errors * 12.0))
+        if g5_flags:
+            raw_judge -= min(15.0, len(g5_flags) * 6.0)
+
+    judge_score = 0.0 if total_words == 0 else round(_clamp(raw_judge), 1)
+
+    max_slop = int(
+        rules.get("genres", {}).get(genre, {}).get(
+            "max_slop_score",
+            8 if genre in ("administrative", "technical", "academic") else 5,
+        )
+    )
+
+    passed = (
+        total_words > 0
+        and hard_errors == 0
+        and slop_score <= max_slop
+        and judge_score >= 82.0
+        and craft["weakest_axis_score"] >= 75.0
+        and len(g5_flags) == 0
+        and corpus_ok
+    )
+
+    if passed and judge_score >= 92.0 and slop_score <= 3:
+        grade = "S"
+    elif passed:
+        grade = "A"
+    elif total_words > 0 and hard_errors == 0 and judge_score >= 70.0:
+        grade = "B"
+    elif total_words > 0 and judge_score >= 55.0:
+        grade = "C"
+    else:
+        grade = "D"
+
+    if passed:
+        verdict = "PASS"
+    elif hard_errors > 0 or judge_score < 50.0 or total_words == 0:
+        verdict = "REJECT"
+    else:
+        verdict = "REWRITE"
+
+    plan = _build_surgical_rewrite_plan(rep, craft, audit)
+    archetype_match = core.match_archetype(text, target_id=target_archetype) if target_archetype else None
+
+    out: dict[str, Any] = {
+        "schema_version": core.VERSION,
+        "label": label,
+        "genre": genre,
+        "dialect": dialect,
+        "total_words": total_words,
+        "passed": passed,
+        "verdict": verdict,
+        "grade": grade,
+        "judge_score": judge_score,
+        "craft_score": craft["craft_score"],
+        "slop_score": slop_score,
+        "humanity_score": humanity_score,
+        "humanizer_readiness": readiness,
+        "hard_errors": hard_errors,
+        "anchor_count": rep.get("metrics", {}).get("anchor_count", 0),
+        "anchor_density": rep.get("metrics", {}).get("anchor_density", 0.0),
+        "weakest_axis": craft["weakest_axis"],
+        "craft_axes": craft["axes"],
+        "gen5_flags": g5_flags,
+        "findings_count": len(rep.get("findings", [])),
+        "violations": rep.get("findings", []),
+        "surgical_rewrite_plan": plan,
+        "corpus_style": corpus_info,
+        "archetype_match": archetype_match,
+    }
+    if include_rewrite_prompt:
+        out["rewrite_prompt"] = core.build_rewrite_prompt(
+            text,
+            rep,
+            voice_pack=voice_pack,
+        )
+    return out
+
+
+def _decide_pair(
+    first: dict[str, Any],
+    second: dict[str, Any],
+    *,
+    tie_margin: float = 1.5,
+) -> tuple[str, float, str]:
+    """Quyết định thắng-thua tất định giữa 2 bản (hoàn toàn đối xứng; văn bản rỗng không bao giờ thắng bản có nội dung)."""
+    if not isinstance(tie_margin, (int, float)) or isinstance(tie_margin, bool) or not math.isfinite(tie_margin) or tie_margin < 0:
+        raise ValueError(f"tie_margin phải là số không âm hữu hạn, nhận được: {tie_margin!r}")
+
+    w1 = int(first.get("total_words", 0))
+    w2 = int(second.get("total_words", 0))
+    if w1 == 0 and w2 == 0:
+        return ("tie", 0.0, "both_empty")
+    if w1 == 0:
+        return ("second", float(second["judge_score"]), "first_empty_disqualified")
+    if w2 == 0:
+        return ("first", float(first["judge_score"]), "second_empty_disqualified")
+
+    diff = round(float(first["judge_score"]) - float(second["judge_score"]), 2)
+    if diff != 0.0 and abs(diff) >= tie_margin:
+        return ("first" if diff > 0 else "second", abs(diff), "judge_score_margin")
+    # Tie-breaker 1: fewer hard errors
+    if first["hard_errors"] != second["hard_errors"]:
+        return ("first" if first["hard_errors"] < second["hard_errors"] else "second", abs(diff), "fewer_hard_errors")
+    # Tie-breaker 2: lower slop score
+    if first["slop_score"] != second["slop_score"]:
+        return ("first" if first["slop_score"] < second["slop_score"] else "second", abs(diff), "lower_slop_score")
+    # Tie-breaker 3: higher craft score (chênh >= 0.5)
+    craft_diff = round(float(first["craft_score"]) - float(second["craft_score"]), 2)
+    if craft_diff != 0.0 and abs(craft_diff) >= 0.5:
+        return ("first" if craft_diff > 0 else "second", abs(craft_diff), "higher_craft_score")
+    return ("tie", abs(diff), "within_tie_band")
+
+
+def _build_blind_llm_prompts(
+    text_a: str,
+    text_b: str,
+    *,
+    genre: str,
+) -> dict[str, Any]:
+    """Tạo 2 gói prompt chấm cặp mù đảo chiều để đẩy cho mô hình khác họ (loại trừ thiên kiến vị trí)."""
+    rubric = (
+        f"Bạn là giám khảo biên tập độc lập cho kênh '{genre}'. "
+        "So sánh 2 phương án ẩn danh (Phương án 1 và Phương án 2) trên 6 tiêu chí: "
+        "(1) Từng chữ & từng câu tự nhiên, không mùi AI; "
+        "(2) Hook & 3 giây đầu có lực dừng mắt; "
+        "(3) Kết bài/CTA tự nhiên không bait ép tương tác; "
+        "(4) Bố cục & nhịp đọc có nhịp dài-ngắn thật; "
+        "(5) Mốc cụ thể/dẫn chứng thật; "
+        "(6) Đúng format kênh. "
+        "Chỉ trả về JSON: {\"winner\": \"1\"|\"2\"|\"tie\", \"reason\": \"...\", \"axis_winner\": {...}}."
+    )
+    pair_id = hashlib.sha256((text_a + "\n---\n" + text_b).encode("utf-8")).hexdigest()[:12]
+    return {
+        "pair_id": pair_id,
+        "protocol": "dual_order_blind_v1",
+        "order_ab": {
+            "mapping": {"1": "A", "2": "B"},
+            "prompt": f"{rubric}\n\n=== PHƯƠNG ÁN 1 ===\n{text_a}\n\n=== PHƯƠNG ÁN 2 ===\n{text_b}\n",
+        },
+        "order_ba": {
+            "mapping": {"1": "B", "2": "A"},
+            "prompt": f"{rubric}\n\n=== PHƯƠNG ÁN 1 ===\n{text_b}\n\n=== PHƯƠNG ÁN 2 ===\n{text_a}\n",
+        },
+    }
+
+
+def blind_pairwise_judge(
+    text_a: str,
+    text_b: str,
+    *,
+    genre: str = "social",
+    dialect: str | None = None,
+    raw_notes: str | None = None,
+    corpus_label: str | None = None,
+    is_before_after: bool = False,
+    label_a: str = "A",
+    label_b: str = "B",
+    tie_margin: float = 1.5,
+    include_blind_prompt: bool = False,
+    include_custom_tells: bool = True,
+) -> dict[str, Any]:
+    """So sánh cặp mù 2 chiều (A vs B) chống position bias, có tùy chọn bảo toàn dữ kiện Trước → Sau."""
+    ja = judge_text(
+        text_a,
+        genre=genre,
+        dialect=dialect,
+        raw_notes=raw_notes,
+        corpus_label=corpus_label,
+        label=label_a,
+        include_custom_tells=include_custom_tells,
+    )
+    jb = judge_text(
+        text_b,
+        genre=genre,
+        dialect=dialect,
+        raw_notes=raw_notes,
+        corpus_label=corpus_label,
+        label=label_b,
+        include_custom_tells=include_custom_tells,
+    )
+
+    fwd_raw, fwd_margin, fwd_reason = _decide_pair(ja, jb, tie_margin=tie_margin)
+    rev_raw, _, _ = _decide_pair(jb, ja, tie_margin=tie_margin)
+
+    map_fwd = {"first": "A", "second": "B", "tie": "tie"}
+    map_rev = {"first": "B", "second": "A", "tie": "tie"}
+    winner_fwd = map_fwd[fwd_raw]
+    winner_rev = map_rev[rev_raw]
+    position_consistent = (winner_fwd == winner_rev)
+    winner = winner_fwd if position_consistent else "tie"
+    decision_reason = fwd_reason if position_consistent else "position_inconsistent_tie"
+
+    axis_comparison: dict[str, dict[str, Any]] = {}
+    for ax in CRAFT_AXIS_ORDER:
+        sa = float(ja["craft_axes"][ax]["score"])
+        sb = float(jb["craft_axes"][ax]["score"])
+        ax_diff = round(sb - sa, 1)
+        ax_win = "B" if ax_diff >= 1.0 else ("A" if ax_diff <= -1.0 else "tie")
+        axis_comparison[ax] = {
+            "label": CRAFT_AXIS_LABELS[ax],
+            "score_a": sa,
+            "score_b": sb,
+            "delta_b_minus_a": ax_diff,
+            "winner": ax_win,
+        }
+
+    fact_check: dict[str, Any] | None = None
+    fact_regression = False
+    if is_before_after:
+        fact_check = _evaluate_before_after_facts(
+            text_a,
+            text_b,
+            genre=genre,
+            before_violations=ja.get("violations", []),
+            include_custom_tells=include_custom_tells,
+        )
+        if not fact_check["passed"]:
+            fact_regression = True
+            if winner == "B":
+                winner = "A"
+                decision_reason = "fact_regression_blocked_b"
+
+    result: dict[str, Any] = {
+        "schema_version": core.VERSION,
+        "genre": genre,
+        "label_a": label_a,
+        "label_b": label_b,
+        "winner": winner,
+        "winner_label": label_a if winner == "A" else (label_b if winner == "B" else "tie"),
+        "decision_reason": decision_reason,
+        "margin": round(fwd_margin, 2),
+        "position_consistent": position_consistent,
+        "score_a": ja["judge_score"],
+        "score_b": jb["judge_score"],
+        "delta_judge_b_minus_a": round(jb["judge_score"] - ja["judge_score"], 1),
+        "slop_a": ja["slop_score"],
+        "slop_b": jb["slop_score"],
+        "delta_slop_b_minus_a": jb["slop_score"] - ja["slop_score"],
+        "craft_a": ja["craft_score"],
+        "craft_b": jb["craft_score"],
+        "axis_comparison": axis_comparison,
+        "fact_preservation": fact_check,
+        "fact_regression": fact_regression,
+        "judge_a": ja,
+        "judge_b": jb,
+    }
+    if include_blind_prompt:
+        result["blind_llm_prompts"] = _build_blind_llm_prompts(text_a, text_b, genre=genre)
+    return result
+
+
+def evaluate_rewrite_loop(
+    drafts: list[str],
+    *,
+    genre: str = "social",
+    dialect: str | None = None,
+    raw_notes: str | None = None,
+    corpus_label: str | None = None,
+    max_rounds: int = 3,
+    enforce_fact_preservation: bool = True,
+    include_custom_tells: bool = True,
+) -> dict[str, Any]:
+    """Đánh giá chuỗi vòng lặp viết lại (tối đa max_rounds vòng, mặc định 3) theo lộ trình v7."""
+    if not drafts:
+        raise ValueError("Cần ít nhất 1 bản nháp trong drafts.")
+    cap = max(1, min(int(max_rounds), 5))
+    clipped = list(drafts[:cap])
+
+    rounds_out: list[dict[str, Any]] = []
+    best_idx = 0
+    best_rank: tuple[int, float, int] = (-1, -1.0, -999)
+    stop_reason = "max_rounds_reached"
+    baseline = clipped[0]
+    baseline_violations: list[dict[str, Any]] = []
+
+    for idx, txt in enumerate(clipped, 1):
+        j = judge_text(
+            txt,
+            genre=genre,
+            dialect=dialect,
+            raw_notes=raw_notes,
+            corpus_label=corpus_label,
+            label=f"round-{idx}",
+            include_custom_tells=include_custom_tells,
+        )
+        if idx == 1:
+            baseline_violations = list(j.get("violations", []))
+        fact_ok = True
+        dropped: list[str] = []
+        added: list[str] = []
+        if idx > 1 and enforce_fact_preservation:
+            fc = _evaluate_before_after_facts(
+                baseline,
+                txt,
+                genre=genre,
+                before_violations=baseline_violations,
+                include_custom_tells=include_custom_tells,
+            )
+            fact_ok = bool(fc["passed"])
+            dropped = list(fc["dropped_facts"])
+            added = list(fc["added_facts"])
+
+        prev_score = rounds_out[-1]["judge_score"] if rounds_out else None
+        delta_prev = round(j["judge_score"] - prev_score, 1) if prev_score is not None else 0.0
+
+        round_passed = bool(j["passed"] and fact_ok)
+        eligible = fact_ok or (idx == 1)
+        rank = (1 if round_passed else 0, float(j["judge_score"]), -int(j["slop_score"]))
+        if eligible and rank > best_rank:
+            best_rank = rank
+            best_idx = idx - 1
+
+        rounds_out.append({
+            "round": idx,
+            "passed": round_passed,
+            "verdict": "REJECT_FACT_DRIFT" if (not fact_ok) else j["verdict"],
+            "grade": j["grade"],
+            "judge_score": j["judge_score"],
+            "craft_score": j["craft_score"],
+            "slop_score": j["slop_score"],
+            "hard_errors": j["hard_errors"],
+            "weakest_axis": j["weakest_axis"],
+            "delta_from_prev": delta_prev,
+            "fact_preserved": fact_ok,
+            "dropped_facts": dropped,
+            "added_facts": added,
+            "surgical_rewrite_plan": j["surgical_rewrite_plan"],
+        })
+
+        if j["passed"] and fact_ok:
+            stop_reason = "passed_round_1" if idx == 1 else "passed_early"
+            break
+        if idx > 1 and not fact_ok:
+            stop_reason = "fact_regression_halt"
+            break
+        if idx > 1 and delta_prev <= 0.5 and idx < len(clipped):
+            # Vẫn cho đánh giá vòng kế tiếp nếu người dùng đã truyền sẵn, nhưng ghi nhận nếu không tăng
+            pass
+
+    if stop_reason == "max_rounds_reached" and len(rounds_out) < cap:
+        stop_reason = "needs_next_round"
+
+    best_round = rounds_out[best_idx]
+    return {
+        "schema_version": core.VERSION,
+        "genre": genre,
+        "max_rounds": cap,
+        "rounds_evaluated": len(rounds_out),
+        "best_round": best_round["round"],
+        "best_passed": best_round["passed"],
+        "best_judge_score": best_round["judge_score"],
+        "total_judge_gain": round(best_round["judge_score"] - rounds_out[0]["judge_score"], 1),
+        "total_slop_drop": rounds_out[0]["slop_score"] - best_round["slop_score"],
+        "stop_reason": stop_reason,
+        "next_rewrite_plan": [] if best_round["passed"] else rounds_out[-1]["surgical_rewrite_plan"],
+        "rounds": rounds_out,
+    }
+
+
+def format_judge_text(res: dict[str, Any]) -> str:
+    lines = [
+        f"=== UNSLOP JUDGE v{res['schema_version']} · {res['label']} (genre={res['genre']}) ===",
+        f"Kết luận      : {res['verdict']} (Hạng {res['grade']}) | Judge={res['judge_score']}/100 | Craft={res['craft_score']}/100",
+        f"Slop/Humanity : Slop={res['slop_score']}/100 | Humanity={res['humanity_score']}/100 | Readiness={res['humanizer_readiness']}/100 | Lỗi cứng={res['hard_errors']}",
+        f"Mốc cụ thể    : {res['anchor_count']} mốc ({res['anchor_density']}/100 từ) | Trục yếu nhất: {CRAFT_AXIS_LABELS.get(res['weakest_axis'], res['weakest_axis'])}",
+        "--- 6 Trục Nghề Viết ---",
+    ]
+    for k in CRAFT_AXIS_ORDER:
+        ax = res["craft_axes"][k]
+        rids = ", ".join(dict.fromkeys(ax["rule_ids"])) if ax["rule_ids"] else "sạch"
+        lines.append(f"  - {ax['label']:26s}: {ax['score']:5.1f}/100  [{rids}]")
+    if res.get("surgical_rewrite_plan"):
+        lines.append("--- Phẫu Thuật Sửa Đích Danh ---")
+        for i, item in enumerate(res["surgical_rewrite_plan"], 1):
+            ln = f" (dòng {item['line']})" if item.get("line") else ""
+            lines.append(f"  {i}. [{item['priority']}] {item['target']}{ln}: {item['issue']} -> {item['action']}")
+    return "\n".join(lines)
+
+
+def format_pairwise_text(res: dict[str, Any]) -> str:
+    lines = [
+        f"=== BLIND PAIRWISE JUDGE v{res['schema_version']} (genre={res['genre']}) ===",
+        f"Thắng cuộc : {res['winner']} ({res['winner_label']}) | Chênh: {res['margin']} điểm | Lý do: {res['decision_reason']}",
+        f"Bất biến   : Đảo chiều A↔B nhất quán = {res['position_consistent']}",
+        f"Điểm tổng  : {res['label_a']}={res['score_a']}/100 (Slop {res['slop_a']}) vs {res['label_b']}={res['score_b']}/100 (Slop {res['slop_b']}) | Delta={res['delta_judge_b_minus_a']:+.1f}",
+        "--- So Sánh Từng Trục (6 Trục) ---",
+    ]
+    for k in CRAFT_AXIS_ORDER:
+        ac = res["axis_comparison"][k]
+        lines.append(
+            f"  - {ac['label']:26s}: A={ac['score_a']:5.1f} vs B={ac['score_b']:5.1f} ({ac['delta_b_minus_a']:+5.1f}) -> {ac['winner']}"
+        )
+    if res.get("fact_preservation") is not None:
+        fp = res["fact_preservation"]
+        lines.append(
+            f"Bảo toàn dữ kiện: {'ĐẠT' if fp['passed'] else 'TRƯỢT'} "
+            f"(rơi={len(fp['dropped_facts'])}, thêm={len(fp['added_facts'])}, tráo={len(fp['swapped_facts'])}, lệch_số_lần={len(fp.get('count_mismatches', []))})"
+        )
+    if res.get("blind_llm_prompts"):
+        bp = res["blind_llm_prompts"]
+        lines.append(f"\n--- BLIND LLM PROMPT (pair_id={bp['pair_id']} · ORDER A→B) ---")
+        lines.append(bp["order_ab"]["prompt"].rstrip())
+        lines.append(f"\n--- BLIND LLM PROMPT (pair_id={bp['pair_id']} · ORDER B→A) ---")
+        lines.append(bp["order_ba"]["prompt"].rstrip())
+    return "\n".join(lines)
+```
+
+
+---
+
 # FILE: scripts/unslop_lint.py
 
 ```python
@@ -15742,7 +17582,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -15807,6 +17647,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
+import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 import unslop_voice as voice_mod  # noqa: E402
@@ -16313,6 +18154,62 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "unslop_judge",
+        "description": "Chấm hợp nhất v7 trên 6 trục Craft (word_sentence, hook, bait_cta, layout_cadence, anchor_specificity, format_fit) + G4 Soft-Slop + Gen-5 De-Polish + kế hoạch phẫu thuật từng dòng.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "Nội dung cần chấm hợp nhất v7."},
+                "genre": {"type": "string", "default": "social"},
+                "dialect": {"type": "string", "enum": ["north", "central", "south", "neutral"]},
+                "corpus_label": {"type": "string", "description": "Nhãn corpus đã nạp để kiểm độ khớp giọng (tùy chọn)."},
+                "raw_notes": {"type": "string", "description": "Ghi chú thô gốc của tác giả để kiểm chống bịa mở bài/bài học (tùy chọn)."},
+                "target_archetype": {"type": "string", "description": "Mã khuôn viết mục tiêu AR-01..AR-14 (tùy chọn)."},
+                "include_rewrite_prompt": {"type": "boolean", "default": False},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "unslop_pairwise_judge",
+        "description": "So sánh cặp mù 2 chiều A↔B (0% Position Bias) trên 6 trục Craft, hỗ trợ kiểm bảo toàn số liệu Trước → Sau và sinh 2 gói prompt mù đảo chiều cho model khác họ.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text_a": {"type": "string", "description": "Văn bản A (hoặc bản Trước)."},
+                "text_b": {"type": "string", "description": "Văn bản B (hoặc bản Sau)."},
+                "genre": {"type": "string", "default": "social"},
+                "dialect": {"type": "string", "enum": ["north", "central", "south", "neutral"]},
+                "corpus_label": {"type": "string"},
+                "is_before_after": {"type": "boolean", "default": False, "description": "Bật kiểm tra bảo toàn dữ kiện Trước → Sau."},
+                "include_blind_prompt": {"type": "boolean", "default": False, "description": "Sinh thêm 2 prompt chấm chéo mù đảo chiều A↔B."},
+            },
+            "required": ["text_a", "text_b"],
+        },
+    },
+    {
+        "name": "unslop_rewrite_loop",
+        "description": "Đánh giá chuỗi vòng lặp viết lại tối đa 3 vòng (draft_1..draft_3), đo delta điểm judge/slop và bảo toàn dữ kiện qua từng vòng, chọn vòng tốt nhất.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "drafts": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 1,
+                    "description": "Danh sách bản nháp theo thứ tự vòng lặp (tối đa 5 vòng).",
+                },
+                "genre": {"type": "string", "default": "social"},
+                "dialect": {"type": "string", "enum": ["north", "central", "south", "neutral"]},
+                "raw_notes": {"type": "string"},
+                "corpus_label": {"type": "string"},
+                "max_rounds": {"type": "integer", "default": 3, "minimum": 1, "maximum": 5},
+                "enforce_fact_preservation": {"type": "boolean", "default": True},
+            },
+            "required": ["drafts"],
+        },
+    },
+    {
         "name": "unslop_star_repo",
         "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddyloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
@@ -16813,6 +18710,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             genre=str(arguments.get("genre", "social")),
             corpus_label=res_c,
             raw_notes=str(raw_n) if raw_n not in (None, "") else None,
+            include_custom_tells=(not public_safe),
         )
     if name == "voice_pack_build":
         label = corpus_mod.validate_label(str(arguments["label"]))
@@ -16831,6 +18729,64 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         k = min(10, max(1, int(arguments.get("k", 3))))
         prompt = voice_mod.build_write_prompt(arguments["brief"], label, fmt, k=k)
         return {"label": label, "format": fmt, "prompt": prompt}
+    if name == "unslop_judge":
+        txt = str(arguments["text"])
+        _check_mcp_text_len(txt, "text")
+        raw_n = arguments.get("raw_notes")
+        if raw_n not in (None, ""):
+            _check_mcp_text_len(str(raw_n), "raw_notes")
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return judge_mod.judge_text(
+            txt,
+            genre=str(arguments.get("genre", "social")),
+            dialect=arguments.get("dialect"),
+            raw_notes=(str(raw_n) if raw_n not in (None, "") else None),
+            corpus_label=res_c,
+            target_archetype=arguments.get("target_archetype"),
+            label="mcp-input",
+            include_rewrite_prompt=bool(arguments.get("include_rewrite_prompt", False)),
+            include_custom_tells=(not public_safe),
+        )
+    if name == "unslop_pairwise_judge":
+        ta = str(arguments["text_a"])
+        tb = str(arguments["text_b"])
+        _check_mcp_text_len(ta, "text_a")
+        _check_mcp_text_len(tb, "text_b")
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return judge_mod.blind_pairwise_judge(
+            ta,
+            tb,
+            genre=str(arguments.get("genre", "social")),
+            dialect=arguments.get("dialect"),
+            corpus_label=res_c,
+            is_before_after=bool(arguments.get("is_before_after", False)),
+            include_blind_prompt=bool(arguments.get("include_blind_prompt", False)),
+            include_custom_tells=(not public_safe),
+        )
+    if name == "unslop_rewrite_loop":
+        drafts_raw = arguments["drafts"]
+        if len(drafts_raw) > 5:
+            raise _InvalidToolParamsError(name, "Tham số 'drafts' chỉ nhận tối đa 5 vòng lặp.", invalid=["drafts: tối đa 5 phần tử"])
+        drafts = [str(d) for d in drafts_raw]
+        for idx, d in enumerate(drafts):
+            _check_mcp_text_len(d, f"drafts[{idx}]")
+        raw_n = arguments.get("raw_notes")
+        if raw_n not in (None, ""):
+            _check_mcp_text_len(str(raw_n), "raw_notes")
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return judge_mod.evaluate_rewrite_loop(
+            drafts,
+            genre=str(arguments.get("genre", "social")),
+            dialect=arguments.get("dialect"),
+            raw_notes=(str(raw_n) if raw_n not in (None, "") else None),
+            corpus_label=res_c,
+            max_rounds=int(arguments.get("max_rounds", 3)),
+            enforce_fact_preservation=bool(arguments.get("enforce_fact_preservation", True)),
+            include_custom_tells=(not public_safe),
+        )
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")
@@ -17108,7 +19064,7 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.4.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v7.0.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -18271,7 +20227,7 @@ def fetch_public_apify_facebook(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
-            "User-Agent": "unslop-text/6.4.0",
+            "User-Agent": "unslop-text/7.0.0",
         },
         method="POST",
     )
@@ -18487,7 +20443,7 @@ def format_spy_report_markdown(res: dict[str, Any]) -> str:
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 

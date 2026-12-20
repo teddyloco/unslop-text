@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Bộ 18 đề sinh bài cố định (Fixed Generation & Blind Pairwise Before/After Eval) cho unslop-text v7.0.0 — phủ 6 format chính (social, micro_social, visual_text, script, sales, english), mỗi đề kèm dữ kiện bắt buộc và cặp baseline AI vs bản đã unslop để đo tiến bộ mỗi khi đổi prompt, luật hoặc Voice Pack.",
+  "cases": [
+    {
+      "id": "gen-01-social-so-quy-18p",
+      "genre": "social",
+      "dialect": "south",
+      "topic": "Rút thời gian đối chiếu sổ quỹ cuối ngày từ 4 tiếng còn 18 phút",
+      "required_facts": ["4 tiếng", "18 phút", "38 giao dịch", "21h10"],
+      "baseline_ai": "Trong kỷ nguyên số ngày nay, việc quản lý tài chính đóng vai trò then chốt đối với mọi cửa hàng. Hầu hết mọi người đều nghĩ rằng đối chiếu sổ quỹ là công việc nhàm chán, nhưng sự thật là nó quyết định sự sống còn của dòng tiền.\n\nTrước đây mình mất 4 tiếng để kiểm 38 giao dịch và thường xong rất muộn. Không dừng lại ở đó, giải pháp tự động hóa toàn diện đã giúp trải nghiệm liền mạch hơn và rút xuống còn 18 phút, chốt gọn lúc 21h10. Hãy chia sẻ trải nghiệm của bạn bên dưới nhé!",
+      "refined_human": "Trước đây cuối ngày mình mất 4 tiếng dò tay 38 giao dịch chuyển khoản, có hôm gần nửa đêm vẫn lệch vài trăm nghìn.\n\nTuần rồi mình tách riêng cột mã đơn với sao kê theo từng ca. Hôm nay 21h10 chốt sổ xong hết trong đúng 18 phút, khớp tới từng đồng lẻ nên cả quầy dọn về sớm luôn nha."
+    },
+    {
+      "id": "gen-02-social-hoan-don-14tr6",
+      "genre": "social",
+      "dialect": "neutral",
+      "topic": "Giảm tỷ lệ hoàn đơn từ 9,2% xuống 2,4% sau khi mất 14,6 triệu",
+      "required_facts": ["14,6 triệu", "420 vận đơn", "9,2%", "2,4%"],
+      "baseline_ai": "99% chủ shop mới mở đều không biết mình đang mất tiền âm thầm vào đơn hoàn! Với các tiệm bán hàng online, cảnh đơn quay đầu rất dễ làm hụt vốn lẫn nản lòng nhân sự.\n\nTháng 10 cửa hàng mất 14,6 triệu sau khi rà lại 420 vận đơn. Nhưng điều quan trọng hơn cả là không chỉ sửa quy trình mà còn thay đổi tư duy vận hành, giúp tỷ lệ hoàn giảm từ 9,2% xuống 2,4%. Comment \"QUAN TÂM\" bên dưới để mình gửi bí kíp nhé!",
+      "refined_human": "Tháng 10 cửa hàng mình mất 14,6 triệu tiền hoàn đơn chỉ vì một lỗi rất nhỏ lúc nhập địa chỉ.\n\nMở lại 420 vận đơn cũ mới thấy ca tối hay gõ tắt tên xã nên đơn bị đẩy đi lòng vòng rồi quay đầu.\n\nBật khóa danh mục phường xã xong, tuần này tỷ lệ hoàn tụt từ 9,2% xuống còn 2,4%."
+    },
+    {
+      "id": "gen-03-social-ton-kho-18tr",
+      "genre": "social",
+      "dialect": "south",
+      "topic": "Xả 4 mã ly giữ nhiệt tồn kho 18 triệu thu hồi 7,3 triệu tiền mặt",
+      "required_facts": ["22%", "18 triệu", "4 mã", "7,3 triệu"],
+      "baseline_ai": "Sáng thứ hai mình ngồi kiểm lại bảng thu chi của cửa hàng.\n\nTháng rồi tổng đơn hàng vẫn tăng hơn 22% so với quý trước.\n\nNhưng tiền mặt còn trong két lại mỏng hơn hẳn hồi đầu năm.\n\nHóa ra gần 18 triệu đang nằm kẹt trong 4 mã ly bán chậm.\n\nMình xả nhanh lô đó để thu về 7,3 triệu tiền mặt.\n\nVà đó mới chính là điều thực sự quan trọng để giữ dòng tiền khỏe mạnh!",
+      "refined_human": "Sáng thứ hai mình mở sổ nhập kho vì thấy két mỏng hơn đầu năm dù đơn vẫn tăng 22%.\n\nCộng tay lại các phiếu nhập mới giật mình: gần 18 triệu đang kẹt cứng trong 4 mã ly bán chậm.\n\nChiều đó mình gom cả lô đặt kệ xả trước cửa, thu gọn 7,3 triệu tiền tươi quay lại nhập hàng bán chạy."
+    },
+    {
+      "id": "gen-04-social-may-in-tem-ket-giay",
+      "genre": "social",
+      "dialect": "neutral",
+      "topic": "Sự cố kẹt máy in tem 16h20 với 64 đơn và mua máy dự phòng 1.350.000đ",
+      "required_facts": ["16h20", "64 đơn", "17h45", "1.350.000đ"],
+      "baseline_ai": "Chắc hẳn ai cũng từng gặp cảnh máy móc trục trặc đúng giờ cao điểm. Đằng sau mỗi sự cố nhỏ là một bài học đắt giá về quản trị rủi ro.\n\nHôm thứ năm lúc 16h20 máy in tem kẹt giấy khi còn 64 đơn, tụi mình phải chạy đi in nhờ và kịp giao lúc 17h45. Sau đó đội mua thêm máy dự phòng giá 1.350.000đ. Chấm nhẹ 1 cái cho đỡ trôi bài nếu bạn thấy hữu ích!",
+      "refined_human": "Hôm thứ năm lúc 16h20 máy in tem ở kho Thủ Đức bị kẹt giấy ngay khi còn 64 đơn chưa ra mã.\n\nMình chạy ra tiệm photo gần kho in tạm ra giấy A4 rồi cắt dán băng keo trong, 17h45 bưu tá tới gom đủ không sót kiện nào.\n\nSáng hôm sau mua thêm 1 máy in dự phòng giá 1.350.000đ để sẵn góc bàn."
+    },
+    {
+      "id": "gen-05-social-ca-phe-sang-39k",
+      "genre": "social",
+      "dialect": "north",
+      "topic": "Combo cà phê sáng 39k tăng thêm 18 đơn/ngày và rút thời gian chờ xuống 90 giây",
+      "required_facts": ["18 đơn", "39k", "4 phút", "7h30"],
+      "baseline_ai": "Hôm nay mình muốn chia sẻ một câu chuyện thú vị về tối ưu hóa trải nghiệm khách hàng tại quán cà phê nhỏ.\n\nTháng 11 nhờ đổi combo 39k, quán tăng thêm 18 đơn mỗi sáng. Không dừng lại ở đó, việc sắp xếp lại quầy thu ngân giúp thời gian chờ từ 4 phút giảm mạnh ngay khung giờ 7h30. Chính phần cuối đó mới là điểm khác biệt thực sự!",
+      "refined_human": "Tháng 11 quán cà phê của Tuấn tăng thêm 18 đơn mỗi sáng nhờ gom combo 39k treo bảng gỗ ngay trước quầy.\n\nHai tuần sau Tuấn dời máy in bill sát tay phải thu ngân. Khách chờ từ 4 phút rút xuống hơn phút rưỡi, khung 7h30 không còn ùn hàng ngoài vỉa hè nữa nhé."
+    },
+    {
+      "id": "gen-06-social-chot-don-15h30",
+      "genre": "social",
+      "dialect": "south",
+      "topic": "Đổi giờ chốt đơn từ 17h xuống 15h30 giảm 9 đơn giao trễ",
+      "required_facts": ["17h", "15h30", "9 đơn", "18h"],
+      "baseline_ai": "Có một điều quan trọng hơn cả tốc độ bán hàng: đó là kỷ luật đóng gói mỗi ngày. Nghe có vẻ đơn giản nhưng thực tế lại giúp đội ngũ vận hành hiệu quả vượt trội.\n\nKhi chuyển giờ chốt đơn từ 17h xuống 15h30, tiệm giảm được 9 đơn giao trễ và nhân sự tan làm đúng 18h. Bạn nghĩ sao về điều này? Hãy để lại bình luận phía dưới nhé!",
+      "refined_human": "Tiệm mình vừa kéo giờ chốt đơn trong ngày từ 17h xuống 15h30. Tuần đầu giảm hẳn 9 đơn trễ chuyến sang hôm sau, mà đội đóng hàng tan ca đúng 18h không phải ở lại ráng.\n\nỞ tiệm anh chị hay khóa sổ đơn lúc mấy giờ để kịp xe bưu cục, góp ý thêm để tụi mình tham khảo nha."
+    },
+    {
+      "id": "gen-07-micro-social-120-don",
+      "genre": "micro_social",
+      "dialect": "neutral",
+      "topic": "Status nền màu FB: bán 120 đơn/ngày nhưng cuối tháng vẫn vay trả tiền xưởng",
+      "required_facts": ["120 đơn"],
+      "baseline_ai": "99% người mới bán hàng đều bỏ qua bước kiểm tra công nợ dù bán 120 đơn mỗi ngày. Đọc xong bài này bạn sẽ thấy tầm quan trọng của dòng tiền. Chấm nhẹ 1 cái nhé!",
+      "refined_human": "Bán 120 đơn một ngày mà cuối tháng vẫn đi vay trả tiền xưởng là lúc nên mở lại sổ công nợ."
+    },
+    {
+      "id": "gen-08-micro-social-giam-loi-12-3",
+      "genre": "micro_social",
+      "dialect": "neutral",
+      "topic": "Status nền màu FB: bỏ 2 bước nhập tay giúp giảm lỗi từ 12% xuống 3%",
+      "required_facts": ["12%", "3%", "2 bước"],
+      "baseline_ai": "Trong thế giới ngày nay, giải pháp tối ưu hóa quy trình giúp chúng ta giảm tỷ lệ sai sót từ 12% xuống 3% chỉ bằng cách bỏ 2 bước nhập tay nhàm chán!",
+      "refined_human": "Bỏ đúng 2 bước nhập tay ở quầy kho, tuần rồi tỷ lệ sai mã tụt thẳng từ 12% xuống 3%."
+    },
+    {
+      "id": "gen-09-micro-social-gia-von-ship",
+      "genre": "micro_social",
+      "dialect": "south",
+      "topic": "Status nền màu FB: đơn hoàn 34k ăn sạch lãi 2 đơn thành công",
+      "required_facts": ["34k", "2 đơn"],
+      "baseline_ai": "Sự thật ít ai dám nói về kinh doanh online: một đơn hoàn tốn 34k có thể cuốn trôi lợi nhuận của 2 đơn thành công, vượt xa mức cơ bản.",
+      "refined_human": "Một đơn hoàn tốn 34k phí hai chiều là đủ ăn sạch tiền lời của 2 đơn giao thành công rồi đó."
+    },
+    {
+      "id": "gen-10-visual-carousel-phi-san",
+      "genre": "visual_text",
+      "dialect": "neutral",
+      "topic": "Carousel 4 thẻ: 3 khoản rò tiền khi bán sàn (34k hoàn, 11% carton, voucher 11/11)",
+      "required_facts": ["34k", "16h", "11%", "11/11"],
+      "baseline_ai": "SỰ THẬT ÍT AI DÁM NÓI VỀ CHI PHÍ BÁN HÀNG TRÊN SÀN THƯƠNG MẠI ĐIỆN TỬ\n\n/ Đừng chỉ nhìn doanh thu, hãy nhìn lợi nhuận thật /\n\nThẻ 1: Trong bối cảnh cạnh tranh khốc liệt hiện nay, mỗi đơn hoàn hai chiều tốn 34k nếu bạn không xác nhận địa chỉ trước 16h, điều này ảnh hưởng nặng nề tới dòng tiền và trải nghiệm vận hành toàn diện của cả đội ngũ bán hàng.\n\nThẻ 2: Thùng carton thừa cỡ làm cước quy đổi tăng 11%, chưa kể voucher chồng mã sau đợt 11/11.",
+      "refined_human": "3 khoản rò tiền khi bán sàn\n\nThẻ 1: Phí hoàn hai chiều 34k/đơn nếu quên gọi xác nhận địa chỉ trước 16h.\n\nThẻ 2: Thùng carton thừa cỡ làm cước quy đổi đội thêm 11% mỗi kiện.\n\nThẻ 3: Voucher chồng mã quên tắt sau đợt 11/11 trừ thẳng vào lãi ròng."
+    },
+    {
+      "id": "gen-11-visual-card-kiem-kho-14p",
+      "genre": "visual_text",
+      "dialect": "neutral",
+      "topic": "Static Card: đếm 180 mã hàng trong 14 phút nhờ bỏ 2 cột thừa",
+      "required_facts": ["180 mã", "14 phút", "2 cột"],
+      "baseline_ai": "BÍ MẬT ĐỂ ĐẾM XONG 180 MÃ HÀNG CHỈ TRONG 14 PHÚT MỘT CÁCH HIỆU QUẢ TOÀN DIỆN\n\n/ Đừng đếm bằng giấy, hãy tối ưu quy trình /\n\nChỉ cần bỏ 2 cột thừa không cần thiết, bạn sẽ nâng tầm tốc độ vận hành kho ngay lập tức.",
+      "refined_human": "Đếm 180 mã hàng trong 14 phút\n\nBỏ 2 cột ghi tay thừa, quét mã thẳng trên điện thoại để báo đỏ ngay dòng lệch tồn."
+    },
+    {
+      "id": "gen-12-script-reels-kiem-kho-14p",
+      "genre": "script",
+      "dialect": "south",
+      "topic": "Kịch bản Reels 30s: đếm 180 mã hàng trong 14 phút thay vì 3 người dò tới 11h trưa lệch 7 hộp",
+      "required_facts": ["180 mã", "14 phút", "11h", "7 hộp"],
+      "baseline_ai": "Xin chào các bạn đã quay trở lại với kênh của mình! Hôm nay mình sẽ chia sẻ bí quyết kiểm kho siêu nhanh. Tuy nhiên, trước đây 3 người phải cầm giấy dò miệt mài từ sáng sớm cho tới tận 11h trưa mà kết quả cuối cùng vẫn bị lệch mất 7 hộp khiến ai cũng mệt mỏi và áp lực. Bên cạnh đó, nhờ bỏ 2 cột thừa và áp dụng công cụ mới tụi mình đếm 180 mã trong 14 phút. Đừng quên like, share và subscribe kênh của mình nhé!",
+      "refined_human": "Bỏ 2 cột thừa trong bảng kiểm kho, sáng thứ hai tụi mình đếm xong 180 mã chỉ trong 14 phút.\n\nTrước đây 3 người cầm giấy dò tới 11h trưa vẫn lệch 7 hộp.\n\nGiờ quét mã thẳng trên điện thoại, sai chỗ nào nó báo đỏ ngay dòng đó luôn."
+    },
+    {
+      "id": "gen-13-script-reels-bill-nham-gia",
+      "genre": "script",
+      "dialect": "neutral",
+      "topic": "Kịch bản Reels 30s: hộp trà 250g bị nhảy từ 165k lên 189k lúc 8h15 vì quên tắt phụ phí 2/9",
+      "required_facts": ["250g", "165k", "189k", "8h15"],
+      "baseline_ai": "Chào mừng các bạn đến với video hôm nay! Hơn nữa, trong thời đại số việc đồng bộ giá trên app rất quan trọng. Lúc 8h15 khách thắc mắc hộp trà 250g sao hôm qua 165k mà hôm nay thành 189k vì quán quên tắt phụ phí dịp lễ. Nếu thấy video hay hãy ấn đăng ký kênh và bấm chuông thông báo nhé!",
+      "refined_human": "8h15 sáng khách đứng trước quầy hỏi thẳng: sao hộp trà 250g hôm qua 165k mà hôm nay trên app nhảy lên 189k?\n\nMở máy kiểm tra mới thấy quên tắt phụ phí đóng gói từ đợt lễ.\n\nTắt xong ngay tại quầy, khách vui vẻ chốt đơn mang về liền."
+    },
+    {
+      "id": "gen-14-sales-bang-dong-tien-fb",
+      "genre": "sales",
+      "dialect": "neutral",
+      "topic": "Giới thiệu bộ bảng dòng tiền 12 tháng cho quán F&B dưới 20 nhân sự (3 tab, cảnh báo 14 ngày)",
+      "required_facts": ["12 tháng", "20 nhân sự", "3 tab", "14 ngày"],
+      "baseline_ai": "Đừng bỏ qua nếu bạn muốn mở khóa tiềm năng lợi nhuận cho quán F&B dưới 20 nhân sự! Giải pháp toàn diện này cam kết ra đơn 100% trong 7 ngày với bộ bảng 12 tháng gồm 3 tab và cảnh báo trước 14 ngày. Inbox ngay kẻo lỡ suất ưu đãi cuối cùng hôm nay!",
+      "refined_human": "Bộ bảng dòng tiền 12 tháng cho quán F&B dưới 20 nhân sự gom gọn trong 3 tab: thu chi theo ca, định mức nguyên liệu và cảnh báo hụt tiền mặt trước 14 ngày.\n\nBản dùng thử không cần đăng ký thẻ mình để sẵn ở mục tài liệu ghim đầu trang; cần chỉnh công thức theo mô hình quán thì nhắn trực tiếp giờ hành chính."
+    },
+    {
+      "id": "gen-15-sales-email-bao-gia-ke-toan",
+      "genre": "sales",
+      "dialect": "neutral",
+      "topic": "Email báo giá gói rà soát chứng từ 2.400.000đ/tháng cho 150 hóa đơn, giao báo cáo ngày 5",
+      "required_facts": ["2.400.000đ", "150 hóa đơn", "ngày 5"],
+      "baseline_ai": "Chắc chắn rồi! Trong bối cảnh kinh tế nhiều biến động, chúng tôi tự hào mang đến giải pháp kế toán mang tính cách mạng với trải nghiệm liền mạch. Gói dịch vụ 2.400.000đ cho 150 hóa đơn đảm bảo không bao giờ bị phạt thuế và trả báo cáo trước ngày 5. Đăng ký ngay kẻo lỡ!",
+      "refined_human": "Gửi anh Minh,\n\nEm gửi báo giá gói rà soát chứng từ định kỳ mức 2.400.000đ/tháng, áp dụng cho quy mô tới 150 hóa đơn đầu vào và đầu ra.\n\nBên em nhận chứng từ đầu tháng, đối chiếu khớp sao kê ngân hàng và gửi bảng tổng hợp chi phí cùng hạn nộp thuế trước ngày 5.\n\nAnh xem file đính kèm, cần điều chỉnh hạng mục nào báo em sửa trước thứ sáu."
+    },
+    {
+      "id": "gen-16-english-sqlite-wal-latency",
+      "genre": "english",
+      "dialect": null,
+      "topic": "Postmortem: SQLite WAL busy_timeout=5000 fixed 14 SQLITE_BUSY/week, p95 write 42ms -> 6ms",
+      "required_facts": ["5000", "14", "42ms", "6ms"],
+      "baseline_ai": "Great write-up, especially the database section! Let's delve into how our team unlocked seamless reliability across our stack. It's not just about tuning flags—it's about building a resilient architecture, beyond the basics.\n\nSetting busy_timeout=5000 eliminated 14 SQLITE_BUSY errors per week and cut p95 write latency from 42ms to 6ms. That's the part that actually matters!",
+      "refined_human": "Adding busy_timeout=5000 stopped the 14 weekly SQLITE_BUSY errors on our production WAL database.\n\nWe also switched synchronous to NORMAL on Tuesday morning, and p95 write latency on the Debian node dropped from 42ms to 6ms with zero dropped rows."
+    },
+    {
+      "id": "gen-17-english-worker-oom-fix",
+      "genre": "english",
+      "dialect": null,
+      "topic": "Postmortem: 64MB CSV upload OOM at 03:14 UTC fixed with 2,000-row chunks, peak RAM 184MB",
+      "required_facts": ["03:14", "64MB", "2,000", "184MB"],
+      "baseline_ai": "Here is what you need to know: from small scripts to enterprise pipelines, memory leaks can silently disrupt mission-critical workloads. You've got this—let's unpack the game-changing fix!\n\nAt 03:14 UTC a 64MB CSV crashed the worker, so we moved to 2,000-row chunks and brought peak RAM to 184MB. And that's the real difference!",
+      "refined_human": "At 03:14 UTC our queue worker stalled on shard-2 after a 64MB CSV upload exhausted memory.\n\nWe split imports into 2,000-row chunks and capped worker RSS. Peak RAM dropped to 184MB during the morning batch."
+    },
+    {
+      "id": "gen-18-english-release-note-cli",
+      "genre": "english",
+      "dialect": null,
+      "topic": "Release note: unslop-text v7 cuts regex scan to 0.85ms across 112 rules with zero deps",
+      "required_facts": ["0.85ms", "112", "v7"],
+      "baseline_ai": "We are thrilled to delve into v7, a revolutionary leap that seamlessly elevates content workflows! With 112 rules running at 0.85ms, it isn't just a linter—it's a transformative paradigm shift, if you really think about it.",
+      "refined_human": "Release v7 ships 112 rules running at 0.85ms mean latency with zero external dependencies.\n\nThe release also adds 6-axis craft scoring, dual-order blind pairwise evaluation, and a 3-round rewrite loop tracker."
+    }
+  ]
+}

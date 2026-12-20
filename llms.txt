@@ -1,26 +1,27 @@
-# unslop-text — Zero-Dependency Anti-Slop & Fullstack Content Base Engine (v6.4.0)
+# unslop-text — Zero-Dependency Anti-Slop & Fullstack Content Base Engine (v7.0.0)
 
-> Eliminate AI slop at the source and lock authentic human voice across Vietnamese and English content: 87 quantitative rules across 7 dimensions (including 14 Gen-3 Soft-AI Shield `G3_*` rules), 10 genre profiles (including `micro_social` for Facebook colored-background status & Threads, `script` video & `visual_text`), Living Persona & Adaptive Onboarding Interview (quick 6Q / deep 15Q + Protect-List Seam + Edit-Diff Calibration), 3-Region Vietnamese Dialects (`north` / `central` / `south` / `neutral` with `DIALECT_MIX_CLASH` & `DIALECT_CARICATURE_OVERLOAD`), Market Viral Research & 11-Concept Matrix, 82 voices, 14 archetypes (`AR-01..AR-14`, including AgentSea Hybrid Deep Editorial), 27 templates × 10 domains (`TPL-01..TPL-27`, including Email 1-1/Zalo OA & 5-Second Website Landing), global-to-Vietnamese content psychology guide (`references/tam-ly-va-ban-dia-hoa-quoc-te.md`), 5 publish gates + 3 Red Zones, anonymous corpus learning (`unslop learn`), fact-preserving diff (`unslop compare`), Living Slop Tells (`unslop tell`), ContentBundle v1.1 JSON contract (`unslop bundle`), 23 CLI commands & 30-tool MCP server (`--public-safe` with 23 pure in-memory tools), including `unslop spy` & `unslop persona clone` for competitor/creator stylometry teardown.
+> Eliminate AI slop at the source and lock authentic human voice across Vietnamese and English content: 112 quantitative rules across 7 dimensions (including Gen-3/4/5 Soft-AI Shield, `anchor_density`, No AI Slop Manifesto 2026 Claudisms/Tropes, clickbait empty hook, keyword comment bait & LinkedIn Broetry detectors), 10 genre profiles (`micro_social`, `social`, `visual_text`, `script`, `sales`, `general`, `administrative`, `technical`, `academic`, `english`), Learn → Write → Judge v7 architecture (Voice Pack + BM25 exemplar `write-prompt`, 6-Axis Craft Judge `unslop judge`, dual-order Blind Pairwise Judge `unslop pairwise`, 3-round Rewrite Loop tracker, Fixed Generation Eval `unslop eval-gen`), Corpus Style Engine & Corpus Slop Hygiene (`unslop corpus`), Living Persona & Competitor Spy/Clone, 3-Region Vietnamese Dialects, 82 voices, 14 archetypes (`AR-01..AR-14`), 27 templates × 10 domains (`TPL-01..TPL-27`), 5/6 publish gates + 3 Red Zones, ContentBundle v1.1 JSON contract, 28 CLI commands & 36-tool MCP server (`32` tools in `--public-safe`).
 
 ## Canonical Entity & Branding
 
-- Project: unslop-text (v6.4.0)
+- Project: unslop-text (v7.0.0)
 - Organization: AgentSea
 - Repository: https://github.com/teddyloco/unslop-text
 - License: Apache-2.0 (see LICENSE, NOTICE, and TRADEMARKS.md)
-- Dependencies: Zero external runtime dependencies (Python 3.10+ stdlib only)
+- Dependencies: Zero external runtime dependencies (Python 3.10+ stdlib only; compatible with Python 3.9+)
 
-## Measured Benchmarks (Reproducible via `python3 scripts/unslop_bench.py`)
+## Measured Benchmarks (Reproducible via `unslop benchmark --suite all`)
 
-- Classification accuracy (54 cases × 10 genres): F1 100.0%, Precision 100.0%, Recall 100.0%, False Positive Rate 0.0%.
-- Fact-Preservation Guard: 10/10 (100%) detection of dropped, added, or context-swapped figures.
-- Anonymous Corpus Learner: zero-leak PII redaction + TOP 20% vs BOTTOM 50% stratification.
+- Eval Suite (`evals/evals.json`, 101 cases × 10 genres): F1 100.0%, Precision 100.0%, Recall 100.0%, False Positive Rate 0.0%.
+- Micro-Content Craft Benchmark (`benchmarks/content_craft_corpus.json`, 120 cases = 60 Golden / 60 Adversarial × 6 tiers × 10 genres): F1 100.0%, FPR 0.0%, Contract 120/120 (100%), < 1ms/doc.
+- Fixed Generation & Blind Pairwise Eval (`benchmarks/gen_eval_prompts.json`, 18 Before/After pairs × 6 channels): 100% refined win rate, 100% dual-order A↔B position consistency, 100% required-fact preservation.
+- Fact-Preservation Guard (`unslop compare`): 10/10 (100%) detection of dropped, added, or context-swapped figures.
 
 ## Agent Integration (Universal)
 
 - Skill: `SKILL.md` (Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf)
-- MCP Server (30 stdio tools · 27 in `--public-safe`): `python3 scripts/unslop_mcp.py`
-- CLI (23 commands): `./bin/unslop`, `python3 scripts/unslop_cli.py`, or `pip install -e .`
+- MCP Server (36 stdio tools · 32 in `--public-safe`): `python3 scripts/unslop_mcp.py`
+- CLI (28 commands): `./bin/unslop`, `python3 scripts/unslop_cli.py`, or `pip install -e .`
 
 ## Support
 

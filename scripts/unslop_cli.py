@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
 
-25 lệnh chính:
+28 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
   gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
@@ -32,6 +32,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import pathlib
@@ -49,8 +50,11 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import unslop_content_bench as content_bench_mod  # noqa: E402
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
+import unslop_gen_eval as gen_eval_mod  # noqa: E402
+import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 import unslop_voice as voice_mod  # noqa: E402
@@ -886,6 +890,64 @@ def cmd_eval(args: argparse.Namespace) -> int:
 
 
 def cmd_benchmark(args: argparse.Namespace) -> int:
+    suite = getattr(args, "suite", "eval") or "eval"
+    if suite == "craft":
+        res = content_bench_mod.run_content_benchmark(latency_rounds=getattr(args, "rounds", 3))
+        if args.json:
+            print(_dump_json(res))
+        else:
+            ov = res["overall"]
+            print(f"=== MICRO-CONTENT CRAFT BENCHMARK v{res['engine_version']} ({ov['total']} ca) ===")
+            print(f"TP={ov['tp']} FP={ov['fp']} TN={ov['tn']} FN={ov['fn']} | F1={ov['f1']*100:.1f}% | FPR={ov['fpr']*100:.1f}%")
+            print(f"Slop (G vs A): {ov['mean_slop_golden']:.2f} vs {ov['mean_slop_adversarial']:.2f} (+{ov['separation_margin']:.2f}) | Craft (G vs A): {ov['mean_craft_golden']:.2f} vs {ov['mean_craft_adversarial']:.2f} (+{ov['craft_separation_margin']:.2f})")
+            print(f"Contract: {ov['contract_passed']}/{ov['total']} | Latency p50={res['latency']['p50_ms']}ms ({res['latency']['docs_per_sec']} docs/s)")
+            print(f"KET LUAN CRAFT BENCHMARK: {'PASS' if not res['misses'] else 'FAIL'}")
+        return 0 if not res["misses"] else 1
+    if suite == "gen":
+        res = gen_eval_mod.run_gen_eval()
+        if args.json:
+            print(_dump_json(res))
+        else:
+            ov = res["overall"]
+            print(f"=== FIXED GEN-EVAL PAIRWISE v{res['engine_version']} ({ov['total_pairs']} cặp) ===")
+            print(f"Win={ov['refined_wins']}/{ov['total_pairs']} ({ov['win_rate']*100:.1f}%) | A↔B={ov['position_consistency_rate']*100:.1f}% | Facts={ov['fact_preservation_rate']*100:.1f}%")
+            print(f"Judge: {ov['mean_baseline_judge']:.2f} → {ov['mean_refined_judge']:.2f} (+{ov['mean_judge_gain']:.2f}) | Slop: {ov['mean_baseline_slop']:.2f} → {ov['mean_refined_slop']:.2f} (−{ov['mean_slop_drop']:.2f})")
+            print(f"KET LUAN GEN-EVAL: {'PASS' if ov['passed'] else 'FAIL'}")
+        return 0 if res["overall"]["passed"] else 1
+    if suite == "all":
+        bm_eval = core.run_benchmark()
+        bm_craft = content_bench_mod.run_content_benchmark(latency_rounds=getattr(args, "rounds", 2))
+        bm_gen = gen_eval_mod.run_gen_eval()
+        passed = bool(bm_eval["passed"] and (not bm_craft["misses"]) and bm_gen["overall"]["passed"])
+        combo = {
+            "version": core.VERSION,
+            "suite": "all",
+            "passed": passed,
+            "eval": bm_eval,
+            "craft": {
+                "overall": bm_craft["overall"],
+                "latency": bm_craft["latency"],
+                "by_tier": bm_craft["by_tier"],
+                "misses_count": len(bm_craft["misses"]),
+            },
+            "gen_eval": {
+                "overall": bm_gen["overall"],
+                "axis_mean_gains": bm_gen["axis_mean_gains"],
+                "misses_count": len(bm_gen["misses"]),
+            },
+        }
+        if args.json:
+            print(_dump_json(combo))
+        else:
+            print(f"=== BENCHMARK TỔNG HỢP 3 TẦNG · unslop-text v{core.VERSION} ===")
+            print(f"1. Eval ({bm_eval['total_cases']} ca)         : F1={bm_eval['f1']*100:.1f}% | FPR={bm_eval['false_positive_rate']*100:.1f}% | {'PASS' if bm_eval['passed'] else 'FAIL'}")
+            ov_c = bm_craft["overall"]
+            print(f"2. Craft ({ov_c['total']} ca × 6 tầng): F1={ov_c['f1']*100:.1f}% | FPR={ov_c['fpr']*100:.1f}% | Craft Sep=+{ov_c['craft_separation_margin']:.2f} | {'PASS' if not bm_craft['misses'] else 'FAIL'}")
+            ov_g = bm_gen["overall"]
+            print(f"3. Gen-Eval ({ov_g['total_pairs']} cặp)     : Win={ov_g['win_rate']*100:.1f}% | A↔B={ov_g['position_consistency_rate']*100:.1f}% | Judge +{ov_g['mean_judge_gain']:.2f} | {'PASS' if ov_g['passed'] else 'FAIL'}")
+            print(f"KET LUAN TONG HOP: {'PASS' if passed else 'FAIL'}")
+        return 0 if passed else 1
+
     bm = core.run_benchmark()
     if args.json:
         print(json.dumps(bm, ensure_ascii=False, indent=2))
@@ -903,6 +965,84 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
         print(f"  - {g:14s}: {st['correct']}/{st['cases']} đạt (slop={st['slop_cases']}, sạch={st['clean_cases']})")
     print(f"KET LUAN BENCHMARK: {'PASS' if bm['passed'] else 'FAIL'}")
     return 0 if bm["passed"] else 1
+
+
+def cmd_judge(args: argparse.Namespace) -> int:
+    plain, _raw_html, label = _read_target(args.target)
+    raw_notes_val: str | None = None
+    if getattr(args, "raw_notes", None):
+        rn_arg = str(args.raw_notes)
+        rn_path = pathlib.Path(rn_arg)
+        is_existing_file = False
+        try:
+            is_existing_file = rn_path.exists() and rn_path.is_file()
+        except OSError as exc:
+            if exc.errno != errno.ENAMETOOLONG:
+                raise
+        if is_existing_file:
+            raw_notes_val = _read_file_raw(rn_path, MAX_TEXT_BYTES)
+        else:
+            if len(rn_arg.encode("utf-8")) > MAX_TEXT_BYTES:
+                raise ValueError(f"--raw-notes vượt giới hạn an toàn {MAX_TEXT_BYTES:,} bytes.")
+            raw_notes_val = rn_arg
+    vp_pack = voice_mod.load_voice_pack(args.voice_pack) if getattr(args, "voice_pack", None) else None
+    res = judge_mod.judge_text(
+        plain,
+        genre=args.genre,
+        dialect=getattr(args, "dialect", None),
+        raw_notes=raw_notes_val,
+        corpus_label=getattr(args, "corpus", None),
+        humanness_model=(True if getattr(args, "humanness", False) else None),
+        voice_pack=vp_pack,
+        target_archetype=getattr(args, "archetype", None),
+        label=label,
+        include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
+    )
+    if args.format == "json":
+        print(_dump_json(res))
+    else:
+        print(judge_mod.format_judge_text(res))
+        if res.get("rewrite_prompt"):
+            print("\n--- REWRITE PROMPT ---\n" + res["rewrite_prompt"])
+    return 0 if res["passed"] else 1
+
+
+def cmd_pairwise(args: argparse.Namespace) -> int:
+    plain_a, _, label_a = _read_target(args.file_a)
+    plain_b, _, label_b = _read_target(args.file_b)
+    res = judge_mod.blind_pairwise_judge(
+        plain_a,
+        plain_b,
+        genre=args.genre,
+        dialect=getattr(args, "dialect", None),
+        corpus_label=getattr(args, "corpus", None),
+        is_before_after=bool(getattr(args, "before_after", False)),
+        label_a=label_a,
+        label_b=label_b,
+        include_blind_prompt=bool(getattr(args, "blind_prompt", False)),
+    )
+    if args.format == "json":
+        print(_dump_json(res))
+    else:
+        print(judge_mod.format_pairwise_text(res))
+    return 0
+
+
+def cmd_eval_gen(args: argparse.Namespace) -> int:
+    suite_p = pathlib.Path(args.suite) if getattr(args, "suite", None) else None
+    res = gen_eval_mod.run_gen_eval(suite_p)
+    if getattr(args, "write_md", None):
+        md_path = pathlib.Path(args.write_md)
+        judge_mod.write_text_atomic_no_symlink(md_path, gen_eval_mod.render_gen_eval_markdown(res))
+    if args.json:
+        print(_dump_json(res))
+    else:
+        ov = res["overall"]
+        print(f"=== FIXED GEN-EVAL PAIRWISE · unslop-text v{res['engine_version']} ===")
+        print(f"Tổng: {ov['total_pairs']} cặp | Win={ov['refined_wins']}/{ov['total_pairs']} ({ov['win_rate']*100:.1f}%) | A↔B={ov['position_consistency_rate']*100:.1f}% | Facts={ov['fact_preservation_rate']*100:.1f}%")
+        print(f"JudgeScore: {ov['mean_baseline_judge']:.2f} → {ov['mean_refined_judge']:.2f} (+{ov['mean_judge_gain']:.2f}) | SlopScore: {ov['mean_baseline_slop']:.2f} → {ov['mean_refined_slop']:.2f} (−{ov['mean_slop_drop']:.2f})")
+        print(f"KET LUAN GEN-EVAL: {'PASS' if ov['passed'] else 'FAIL'} ({ov['cases_passed']}/{ov['total_pairs']})")
+    return 0 if res["overall"]["passed"] else 1
 
 
 def cmd_archetype(args: argparse.Namespace) -> int:
@@ -1281,7 +1421,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.4.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": f"unslop-text/{core.VERSION}"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)
@@ -1441,8 +1581,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "rules/rules.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
         "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py",
+        "scripts/unslop_judge.py", "scripts/unslop_content_bench.py", "scripts/unslop_gen_eval.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
-        "evals/evals.json",
+        "evals/evals.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
         "references/kich-ban-va-chu-tren-anh.md", "references/templates-da-mang.md",
         "references/vi-du-1-chu-de-5-goc.md", "references/quy-trinh-deep-research-viral.md",
@@ -1650,9 +1791,44 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.set_defaults(func=cmd_eval)
 
     # benchmark
-    p_bm = sub.add_parser("benchmark", parents=[common], help="Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định")
+    p_bm = sub.add_parser("benchmark", parents=[common], help="Đo chất lượng trên bộ eval, Micro-Content Craft (120 ca), Fixed Gen-Eval (18 cặp) hoặc tổng hợp (--suite all)")
+    p_bm.add_argument("--suite", default="eval", choices=["eval", "craft", "gen", "all"], help="Bộ benchmark cần chạy (mặc định: eval)")
+    p_bm.add_argument("--rounds", type=int, default=3, help="Số vòng đo độ trễ cho suite craft/all")
     p_bm.add_argument("--json", action="store_true")
     p_bm.set_defaults(func=cmd_benchmark)
+
+    # judge (v7 Lát cắt 3)
+    p_jdg = sub.add_parser("judge", parents=[common], help="Chấm hợp nhất v7 (6 trục Craft + G4 + Gen-5 + Corpus/Humanness + kế hoạch phẫu thuật dòng)")
+    p_jdg.add_argument("target", nargs="?", default="-", help="Tệp văn bản hoặc '-' đọc stdin")
+    p_jdg.add_argument("--genre", default="social", choices=genres)
+    p_jdg.add_argument("--dialect", default=None, choices=dialects)
+    p_jdg.add_argument("--corpus", default=None, help="Nhãn corpus đã ingest để kiểm độ khớp giọng")
+    p_jdg.add_argument("--humanness", action="store_true", help="Bật chấm humanness model cục bộ")
+    p_jdg.add_argument("--raw-notes", default=None, help="Tệp hoặc chuỗi ghi chú thô gốc để kiểm chống bịa cảnh/bài học")
+    p_jdg.add_argument("--voice-pack", default=None, help="Nhãn Voice Pack để nhúng exemplar khi bật --rewrite-prompt")
+    p_jdg.add_argument("--archetype", default=None, help="Mã khuôn viết mục tiêu (AR-01..AR-14)")
+    p_jdg.add_argument("--rewrite-prompt", action="store_true", help="Kèm prompt biên tập lại cho vòng lặp kế tiếp")
+    p_jdg.add_argument("--format", default="text", choices=["text", "json"])
+    p_jdg.set_defaults(func=cmd_judge)
+
+    # pairwise (v7 Blind Pairwise Judge)
+    p_pw = sub.add_parser("pairwise", parents=[common], help="So sánh cặp mù 2 chiều A↔B (0%% Position Bias) trên 6 trục Craft")
+    p_pw.add_argument("file_a", help="Tệp bản A (hoặc bản Trước)")
+    p_pw.add_argument("file_b", help="Tệp bản B (hoặc bản Sau)")
+    p_pw.add_argument("--genre", default="social", choices=genres)
+    p_pw.add_argument("--dialect", default=None, choices=dialects)
+    p_pw.add_argument("--corpus", default=None)
+    p_pw.add_argument("--before-after", action="store_true", help="Bật kiểm tra bảo toàn dữ kiện Trước → Sau (chặn B thắng nếu làm rơi/bịa số liệu)")
+    p_pw.add_argument("--blind-prompt", action="store_true", help="Xuất kèm 2 gói prompt mù đảo chiều để đẩy sang model khác họ chấm chéo")
+    p_pw.add_argument("--format", default="text", choices=["text", "json"])
+    p_pw.set_defaults(func=cmd_pairwise)
+
+    # eval-gen (v7 Lát cắt 4)
+    p_eg = sub.add_parser("eval-gen", parents=[common], help="Chạy bộ đánh giá sinh bài cố định (18 cặp Trước/Sau trên 6 kênh)")
+    p_eg.add_argument("--suite", default=None, help="Đường dẫn tệp gen_eval_prompts.json tùy chỉnh")
+    p_eg.add_argument("--write-md", default=None, help="Ghi báo cáo Markdown ra tệp chỉ định")
+    p_eg.add_argument("--json", action="store_true")
+    p_eg.set_defaults(func=cmd_eval_gen)
 
     # archetype
     p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 13 khuôn viết, spacing, TMĐT, script, chữ trên ảnh & status nền màu (AR-01..AR-13)")
@@ -1908,6 +2084,7 @@ def main(argv: list[str] | None = None) -> int:
         rc = int(args.func(args))
         if rc == 0:
             _maybe_print_star_nudge(args)
+        sys.stdout.flush()
         return rc
     except BrokenPipeError:
         devnull = os.open(os.devnull, os.O_WRONLY)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v7.0.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -65,6 +65,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
+import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 import unslop_voice as voice_mod  # noqa: E402
@@ -571,6 +572,62 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "unslop_judge",
+        "description": "Chấm hợp nhất v7 trên 6 trục Craft (word_sentence, hook, bait_cta, layout_cadence, anchor_specificity, format_fit) + G4 Soft-Slop + Gen-5 De-Polish + kế hoạch phẫu thuật từng dòng.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "Nội dung cần chấm hợp nhất v7."},
+                "genre": {"type": "string", "default": "social"},
+                "dialect": {"type": "string", "enum": ["north", "central", "south", "neutral"]},
+                "corpus_label": {"type": "string", "description": "Nhãn corpus đã nạp để kiểm độ khớp giọng (tùy chọn)."},
+                "raw_notes": {"type": "string", "description": "Ghi chú thô gốc của tác giả để kiểm chống bịa mở bài/bài học (tùy chọn)."},
+                "target_archetype": {"type": "string", "description": "Mã khuôn viết mục tiêu AR-01..AR-14 (tùy chọn)."},
+                "include_rewrite_prompt": {"type": "boolean", "default": False},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "unslop_pairwise_judge",
+        "description": "So sánh cặp mù 2 chiều A↔B (0% Position Bias) trên 6 trục Craft, hỗ trợ kiểm bảo toàn số liệu Trước → Sau và sinh 2 gói prompt mù đảo chiều cho model khác họ.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text_a": {"type": "string", "description": "Văn bản A (hoặc bản Trước)."},
+                "text_b": {"type": "string", "description": "Văn bản B (hoặc bản Sau)."},
+                "genre": {"type": "string", "default": "social"},
+                "dialect": {"type": "string", "enum": ["north", "central", "south", "neutral"]},
+                "corpus_label": {"type": "string"},
+                "is_before_after": {"type": "boolean", "default": False, "description": "Bật kiểm tra bảo toàn dữ kiện Trước → Sau."},
+                "include_blind_prompt": {"type": "boolean", "default": False, "description": "Sinh thêm 2 prompt chấm chéo mù đảo chiều A↔B."},
+            },
+            "required": ["text_a", "text_b"],
+        },
+    },
+    {
+        "name": "unslop_rewrite_loop",
+        "description": "Đánh giá chuỗi vòng lặp viết lại tối đa 3 vòng (draft_1..draft_3), đo delta điểm judge/slop và bảo toàn dữ kiện qua từng vòng, chọn vòng tốt nhất.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "drafts": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 1,
+                    "description": "Danh sách bản nháp theo thứ tự vòng lặp (tối đa 5 vòng).",
+                },
+                "genre": {"type": "string", "default": "social"},
+                "dialect": {"type": "string", "enum": ["north", "central", "south", "neutral"]},
+                "raw_notes": {"type": "string"},
+                "corpus_label": {"type": "string"},
+                "max_rounds": {"type": "integer", "default": 3, "minimum": 1, "maximum": 5},
+                "enforce_fact_preservation": {"type": "boolean", "default": True},
+            },
+            "required": ["drafts"],
+        },
+    },
+    {
         "name": "unslop_star_repo",
         "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddyloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
@@ -1071,6 +1128,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             genre=str(arguments.get("genre", "social")),
             corpus_label=res_c,
             raw_notes=str(raw_n) if raw_n not in (None, "") else None,
+            include_custom_tells=(not public_safe),
         )
     if name == "voice_pack_build":
         label = corpus_mod.validate_label(str(arguments["label"]))
@@ -1089,6 +1147,64 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         k = min(10, max(1, int(arguments.get("k", 3))))
         prompt = voice_mod.build_write_prompt(arguments["brief"], label, fmt, k=k)
         return {"label": label, "format": fmt, "prompt": prompt}
+    if name == "unslop_judge":
+        txt = str(arguments["text"])
+        _check_mcp_text_len(txt, "text")
+        raw_n = arguments.get("raw_notes")
+        if raw_n not in (None, ""):
+            _check_mcp_text_len(str(raw_n), "raw_notes")
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return judge_mod.judge_text(
+            txt,
+            genre=str(arguments.get("genre", "social")),
+            dialect=arguments.get("dialect"),
+            raw_notes=(str(raw_n) if raw_n not in (None, "") else None),
+            corpus_label=res_c,
+            target_archetype=arguments.get("target_archetype"),
+            label="mcp-input",
+            include_rewrite_prompt=bool(arguments.get("include_rewrite_prompt", False)),
+            include_custom_tells=(not public_safe),
+        )
+    if name == "unslop_pairwise_judge":
+        ta = str(arguments["text_a"])
+        tb = str(arguments["text_b"])
+        _check_mcp_text_len(ta, "text_a")
+        _check_mcp_text_len(tb, "text_b")
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return judge_mod.blind_pairwise_judge(
+            ta,
+            tb,
+            genre=str(arguments.get("genre", "social")),
+            dialect=arguments.get("dialect"),
+            corpus_label=res_c,
+            is_before_after=bool(arguments.get("is_before_after", False)),
+            include_blind_prompt=bool(arguments.get("include_blind_prompt", False)),
+            include_custom_tells=(not public_safe),
+        )
+    if name == "unslop_rewrite_loop":
+        drafts_raw = arguments["drafts"]
+        if len(drafts_raw) > 5:
+            raise _InvalidToolParamsError(name, "Tham số 'drafts' chỉ nhận tối đa 5 vòng lặp.", invalid=["drafts: tối đa 5 phần tử"])
+        drafts = [str(d) for d in drafts_raw]
+        for idx, d in enumerate(drafts):
+            _check_mcp_text_len(d, f"drafts[{idx}]")
+        raw_n = arguments.get("raw_notes")
+        if raw_n not in (None, ""):
+            _check_mcp_text_len(str(raw_n), "raw_notes")
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return judge_mod.evaluate_rewrite_loop(
+            drafts,
+            genre=str(arguments.get("genre", "social")),
+            dialect=arguments.get("dialect"),
+            raw_notes=(str(raw_n) if raw_n not in (None, "") else None),
+            corpus_label=res_c,
+            max_rounds=int(arguments.get("max_rounds", 3)),
+            enforce_fact_preservation=bool(arguments.get("enforce_fact_preservation", True)),
+            include_custom_tells=(not public_safe),
+        )
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")

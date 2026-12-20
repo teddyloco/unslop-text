@@ -1,7 +1,7 @@
 # Quyết định: Chuyển kiến trúc `unslop-text` v7 sang vòng lặp học → viết → chấm (2026-12-17)
 
-- **Trạng thái:** đã chốt hướng kiến trúc cho v7; PR này triển khai **lát cắt 1 (bộ phát hiện G4 + `anchor_density`)**.
-- **Phạm vi:** toàn bộ quy trình sinh và kiểm định bài viết dài/ngắn trong `unslop-text` (ưu tiên `social`, `micro_social`, `sales`, `script`).
+- **Trạng thái:** đã hoàn tất đủ **4/4 lát cắt v7.0.0** (`2026-12-20`) trên nhánh `feat/v7-viral-engine`.
+- **Phạm vi:** toàn bộ quy trình sinh và kiểm định bài viết dài/ngắn trong `unslop-text` (ưu tiên `social`, `micro_social`, `sales`, `script`, `visual_text`, `english`).
 
 ## Bối cảnh
 
@@ -18,7 +18,9 @@ Ngoài ra, chỉ nhét thêm quy tắc và vài con số thống kê (độ dài
 3. **Chấm và viết lại (judge):** kết hợp `lint` (bao gồm họ luật `G4` và `anchor_density`), `corpus fit`, `humanness`, và chấm so sánh cặp mù (blind pairwise judge) bằng một mô hình khác; nếu chưa đạt thì viết lại tối đa 3 vòng.
 4. **Bộ đánh giá sinh bài cố định:** giữ một tập đề/bài đánh giá cố định để đo rõ trước/sau mỗi khi thay đổi prompt, luật hoặc Voice Pack.
 
-## Lộ trình lát cắt
+## Lộ trình lát cắt (đã hoàn tất 4/4 ở `v7.0.0`)
 
-- **Lát cắt 1 (PR này — bộ phát hiện):** bổ sung họ luật soft-slop `G4-*` (`G4-REVEAL`, `G4-SECTOR-OPENER`, `G4-NOT-X-BUT-Y`, `G4-TRIAD`, `G4-ABSTRACT-OPENER`, `G4-SCENE-CLICHE`), chỉ số `anchor_density` kèm cảnh báo `G4-NO-ANCHOR`, bộ eval và test tương ứng.
-- **Các lát cắt tiếp theo:** định dạng Voice Pack, truy xuất 3 exemplar cho bước viết, vòng lặp chấm/viết lại tối đa 3 vòng (gồm blind pairwise judge bằng model khác), và bộ eval sinh bài cố định đo trước/sau.
+- **Lát cắt 1 (Hoàn tất):** bổ sung họ luật soft-slop `G4-*` (`G4-REVEAL`, `G4-SECTOR-OPENER`, `G4-NOT-X-BUT-Y`, `G4-TRIAD`, `G4-ABSTRACT-OPENER`, `G4-SCENE-CLICHE`), `anchor_density` + `G4-NO-ANCHOR`, 4 luật No AI Slop Manifesto 2026, và 4 luật micro-craft (`A7_CLICKBAIT_EMPTY_HOOK`, `A8_COMMENT_KEYWORD_BAIT_VN`, `G4_SOFT_TRANSITION_FILLER_VN`, `G4_LINKEDIN_BROETRY_VN`).
+- **Lát cắt 2 (Hoàn tất):** định dạng Voice Pack (`scripts/unslop_voice.py` — `unslop voice-pack build|show`), truy xuất `k=3` exemplar theo BM25 (`unslop write-prompt`, MCP `voice_pack_build` & `write_prompt`).
+- **Lát cắt 3 (Hoàn tất):** bộ chấm 6 trục Craft + Gen-5 + Corpus/Humanness (`scripts/unslop_judge.py` — `unslop judge`), so sánh cặp mù 2 chiều A↔B chống Position Bias (`unslop pairwise`, kèm 2 gói prompt mù cho model khác họ) và bộ điều khiển vòng lặp viết lại tối đa 3 vòng (`evaluate_rewrite_loop` / MCP `unslop_rewrite_loop`).
+- **Lát cắt 4 (Hoàn tất):** bộ đánh giá 3 tầng cố định tái lập (`unslop benchmark --suite all` — 101 ca eval, 120 ca Micro-Content Craft Benchmark trong `benchmarks/content_craft_corpus.json`, và 18 cặp Trước/Sau cố định trong `benchmarks/gen_eval_prompts.json` + `scripts/unslop_gen_eval.py`).

@@ -1,11 +1,11 @@
-# UNSLOP-TEXT v6.4.0 — bản rút gọn (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v7.0.0 — bản rút gọn (AgentSea · Apache-2.0)
 
 
 ---
 
 ## SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.4.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v7.0.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddyloco/unslop-text`
@@ -19,7 +19,7 @@ Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offl
 6. **14 Khuôn viết (`AR-01`–`AR-14`) & 27 Template × 10 Mảng (`TPL-01`–`TPL-27`, gồm `TPL-26` Email 1-1/Zalo OA & `TPL-27` Website 5s)** do AgentSea chưng cất định lượng ẩn danh 100% (mọi sample đều của AgentSea, Zero-Leak).
 7. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–500+ bài viết thật → tự ẩn danh PII → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
 8. **Hợp đồng `ContentBundle v1.1` (`unslop bundle` / `unslop_export_bundle`)**: từ 1 bài gốc PASS 5/5 xuất ngay `fb_background_card`, **`visualize_image_brief`** (`render_tokens` + prompt Art Director + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền (`tts_profile: vieneu-tts`, `start_ms/duration_ms/tts_text`) & `social_variants`.
-9. **Cổng kiểm thử toàn diện + CLI 23 lệnh + MCP 30 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 54 ca kiểm định (`eval`), hỗ trợ `--public-safe` (27 công cụ an toàn cho bot khách ngoài, corpus riêng khóa theo allowlist).
+9. **Vòng lặp v7 Learn → Write → Judge + 3 Tầng Benchmark + CLI 28 lệnh + MCP 36 công cụ**: 5/6 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), chấm 6 trục Craft (`judge`), so sánh cặp mù đảo chiều A↔B (`pairwise`), theo dõi vòng lặp sửa 3 vòng (`unslop_rewrite_loop`), đối chiếu Trước → Sau bảo toàn số liệu (`compare`), 3 tầng benchmark (`benchmark --suite all`: 101 ca `eval`, 120 ca Micro-Content Craft × 6 tầng, 18 cặp Fixed Gen-Eval), tự kiểm (`doctor`), hỗ trợ `--public-safe` (32 công cụ an toàn cho bot khách ngoài).
 
 ---
 
@@ -73,17 +73,20 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/tieng-anh.md` | Văn bản tiếng Anh (cập nhật 2026). |
 | `references/cham-diem.md` | Thang SlopScore 0–100 (7 chiều), HumanityScore, mẫu báo cáo chấm và truy nguồn. |
 | `references/vi-du-mau.md` | 13 ví dụ trọn vẹn trước/sau. |
-| `scripts/unslop_cli.py` / `bin/unslop` | CLI 23 lệnh: `lint`, `gate`, `corpus`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
+| `scripts/unslop_cli.py` / `bin/unslop` | CLI 28 lệnh: `lint`, `gate`, `judge`, `pairwise`, `eval-gen`, `corpus`, `voice-pack`, `write-prompt`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
+| `scripts/unslop_judge.py` | **v7 Lát cắt 3:** Chấm 6 trục Craft (`word_sentence`, `hook`, `bait_cta`, `layout_cadence`, `anchor_specificity`, `format_fit`) + Gen-5 De-Polish + Blind Pairwise 2 chiều A↔B + bộ điều khiển vòng lặp sửa tối đa 3 vòng. |
+| `scripts/unslop_content_bench.py` | **Micro-Content Craft Benchmark:** 120 ca (60 Golden / 60 Adversarial) × 6 tầng × 10 thể loại, đo F1/FPR/Contract/Craft Separation & xuất `benchmarks/BENCHMARK-REPORT.md`. |
+| `scripts/unslop_gen_eval.py` | **v7 Lát cắt 4 (Fixed Gen-Eval):** 18 cặp Trước → Sau cố định trên 6 kênh (`benchmarks/gen_eval_prompts.json`), đo win rate mù 2 chiều & bảo toàn số liệu, xuất `benchmarks/GEN-EVAL-REPORT.md`. |
 | `scripts/unslop_persona.py` | Living Persona Engine (phỏng vấn ngược `quick`/`deep`, Protect-List Seam, Edit-Diff Calibration & Living Tells). |
 | `scripts/unslop_research.py` | Market Viral Research Blueprint, 11 Concept Matrix, 4 Hook Angles & Hợp đồng `ContentBundle v1`. |
 | `scripts/unslop_corpus.py` | Corpus Style Engine (`unslop corpus`): học văn phong từ kho bài thật riêng, điểm khớp 0–100, bài mẫu BM25, rủi ro chép nguyên văn 8-gram, mô hình humanness & Cổng 6 `gate --corpus/--humanness`. |
 | `scripts/unslop_voice.py` | Voice Pack & Write Prompt (`unslop voice-pack build/show`, `unslop write-prompt`; MCP `voice_pack_build`, `write_prompt`) — xem `docs/corpus-style-engine/voice-pack.md`. |
 | `scripts/unslop_lint.py` | Cổng linter tương thích ngược (`check_slop`, `--demo`, `--genre`, `--format`). |
-| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**30 công cụ**; `--public-safe` mở 27 công cụ, corpus riêng chỉ mở theo `UNSLOP_PUBLIC_CORPORA`, zero-dependency). |
+| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**36 công cụ**; `--public-safe` mở 32 công cụ, corpus riêng chỉ mở theo `UNSLOP_PUBLIC_CORPORA`, zero-dependency). |
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |
 | `scripts/build_full.py` | Tự dựng `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md`, `dist/unslop-text-skill.zip`. |
 | `scripts/install_hosts.py` | Cài 1 lệnh (có `--dry-run`, `--install-bin`) cho Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf. |
-| `evals/evals.json` | **54 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
+| `evals/evals.json` | **101 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
 
 ---
 

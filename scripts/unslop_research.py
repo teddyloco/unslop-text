@@ -2,7 +2,7 @@
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v7.0.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 

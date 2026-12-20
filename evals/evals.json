@@ -847,6 +847,132 @@
       "expect": [
         "'như là' mang nghĩa 'coi như', không phải so sánh giải thích AI mềm nên không phạt G3_EXPLAINER_SIMILE_PAIR"
       ]
+    },
+    {
+      "id": "script-chi-dan-canh-khong-dinh-g4",
+      "mode": "Chấm",
+      "genre": "script",
+      "max_score": 5,
+      "forbid_rules": [
+        "G4_FICTIONAL_THIRD_PERSON_SHOP",
+        "G4_SENTIMENTAL_PROP_CLOSURE",
+        "G4_BLOAT_NOMINALIZATION",
+        "G4_TWO_SIDED_SAFETY_HEDGING"
+      ],
+      "input": "Chị chủ quán đặt ly cà phê lên bàn, quay cận hóa đơn tiền điện 4,2 triệu.\n\nAnh nhân viên mở tủ mát kiểm tra lớp tuyết dày. Quán xả đá và chỉnh nhiệt từ 2 độ lên 5 độ nên tháng này giảm còn 2,9 triệu.",
+      "expect": [
+        "Không phạt nhầm chỉ dẫn cảnh quay ở thể loại script bằng các luật G4_* vốn chỉ dành cho social/micro_social/sales"
+      ]
+    },
+    {
+      "id": "email-bao-gia-b2b-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Chào anh Minh,\n\nEm gửi anh bảng giá in 500 hộp giấy kraft đã trao đổi sáng nay lúc 9h30.\n\nDưới đây là bản báo giá chi tiết gồm 2 quy cách: hộp 20x15x8cm giá 4.800đ/hộp và hộp 25x20x10cm giá 5.900đ/hộp, giao trong 4 ngày làm việc sau khi duyệt mẫu in thử.\n\nNếu cần thêm mẫu giấy thật hoặc hóa đơn VAT, anh nhắn lại giúp em. Hy vọng thông tin này hữu ích cho anh trước buổi chốt mẫu thứ Sáu.",
+      "expect": [
+        "Không báo lỗi cứng H4 oan trên email báo giá B2B tự nhiên ('Dưới đây là bản báo giá', 'Nếu cần thêm mẫu giấy', 'Hy vọng thông tin này hữu ích cho anh...')"
+      ]
+    },
+    {
+      "id": "assistant-wrapper-viet-lai-caption",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 25,
+      "expect_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Tuyệt vời! Mình đã viết lại bài đăng cho bạn như sau:\n\nCà phê rang mộc túi 500g giá 165k, giao sáng mai.\n\nHy vọng bản viết lại này đúng ý bạn! Nếu bạn cần chỉnh sửa thêm, mình sẵn sàng hỗ trợ!",
+      "expect": [
+        "Vẫn bắt đủ H4 mở đầu và kết thúc khi trợ lý AI chèn lớp vỏ 'Tuyệt vời! Mình đã viết lại...' và 'Hy vọng bản viết lại này đúng ý bạn!'"
+      ]
+    },
+    {
+      "id": "caption-nhom-cung-tim-hieu-va-thoi-dai-ai-cung",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["A4_DELVE_INTO", "A7_ERA_40", "A7_DIGITAL_ERA"],
+      "input": "Tuần trước cả nhóm cùng tìm hiểu vì sao tỷ lệ hoàn hàng ở miền Tây tăng từ 4% lên 11%.\n\nHóa ra shipper gọi lúc 12h trưa nên khách không nghe máy. Đổi khung giao sang 17h-19h, tuần này hoàn giảm còn 5,2%.\n\nBán rẻ hơn 5 nghìn trong thời đại ai cũng mở shop online không giữ được khách; người mua chọn nơi giao đúng hẹn trong kỷ nguyên sống xanh.",
+      "expect": [
+        "Không phạt nhầm câu kể 'cả nhóm cùng tìm hiểu' (A4), 'thời đại ai cũng' và 'kỷ nguyên sống xanh' (A7)"
+      ]
+    },
+    {
+      "id": "salepage-bang-gia-dia-chi-va-luu-y-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["SYN_DASH_CHAIN", "IMG_MORAL_SLOGAN"],
+      "input": "Chọn 1 trong 2 gói: Gói Cơ bản - 299k - 1 tháng cho shop nhỏ, hoặc Gói Tiêu chuẩn - 799k - 3 tháng kèm hỗ trợ cài đặt.\n\nLớp hướng dẫn mở vào Thứ 2 - Thứ 4 - Thứ 6; nhận hàng mẫu tại Hà Nội - Đà Nẵng - Cần Thơ hoặc 120 Lê Lợi - Phường Bến Thành - Quận 1.\n\nĐừng vội mua gói năm mà chưa dùng thử 14 ngày miễn phí. Đừng chuyển khoản mà không kiểm tra đúng số tài khoản công ty.",
+      "expect": [
+        "Không phạt nhầm bảng giá, lịch học, địa chỉ, tên thành phố (SYN_DASH_CHAIN) và câu lưu ý 'đừng ... mà chưa/không' (IMG_MORAL_SLOGAN)"
+      ]
+    },
+    {
+      "id": "caption-goi-y-anh-boc-markdown-va-placeholder",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 40,
+      "expect_rules": ["G3_IMAGE_NOTE_LEAK", "H1_PLACEHOLDER"],
+      "input": "Kính gửi [Tên khách hàng], ưu đãi gói [Tên gói] đến hết [Ngày]. Đặt mua tại [Link đăng ký] hoặc gọi [Số điện thoại].\n\n**Gợi ý ảnh**: Chụp cận cảnh thùng hàng xếp gọn trong kho.",
+      "expect": [
+        "Bắt đủ ô trống marketing chưa điền (H1) và dòng '**Gợi ý ảnh**:' có dấu đóng markdown trước dấu hai chấm (G3N)"
+      ]
+    },
+    {
+      "id": "salepage-vung-do-1-bien-the-cam-ket",
+      "mode": "Chấm",
+      "genre": "sales",
+      "min_score": 30,
+      "expect_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+      "input": "Khóa học này cam kết x2 doanh thu sau 30 ngày, đảm bảo ra đơn ngay ngày đầu và đảm bảo thu nhập 50 triệu/tháng cho người mới.",
+      "expect": [
+        "Bắt các biến thể Vùng Đỏ 1 đảo trật tự ('cam kết x2 doanh thu', 'đảm bảo ra đơn ngay ngày đầu', 'đảm bảo thu nhập 50 triệu/tháng')"
+      ]
+    },
+    {
+      "id": "salepage-hoan-tien-va-markdown-link-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 5,
+      "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "H1_PLACEHOLDER"],
+      "input": "Cam kết hoàn tiền 100% nếu sản phẩm lỗi trong 14 ngày; cam kết 100% chính hãng, bảo hành 12 tháng.\n\n[Ngày 1] Nhận hàng và kiểm tra tem niêm phong. Xem chi tiết chính sách đổi trả tại [Link](https://example.com/doi-tra) hoặc mục [cần bổ sung: số hotline].",
+      "expect": [
+        "Không phạt nhầm cam kết hoàn tiền/chính hãng/bảo hành, liên kết markdown [Link](...), [Ngày 1] hay thẻ [cần bổ sung: ...]"
+      ]
+    },
+    {
+      "id": "script-video-slop-bien-the-mo-ket",
+      "mode": "Sửa",
+      "genre": "script",
+      "min_score": 30,
+      "expect_rules": ["SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "SCR_OUTRO_CLICHE"],
+      "input": "Bạn đã sẵn sàng chưa? Chào mừng mọi người quay trở lại với kênh! Trong video lần này, chúng ta sẽ xem 3 mẹo bán hàng.\n\nNhớ bấm chuông và đừng quên thả tim, follow kênh. Cảm ơn mọi người đã lắng nghe.",
+      "expect": [
+        "Bắt biến thể mở đầu script ('Chào mừng mọi người quay trở lại', 'Trong video lần này, chúng ta sẽ'), câu hỏi tu từ A7 và outro ('bấm chuông', 'thả tim', 'cảm ơn ... đã lắng nghe')"
+      ]
+    },
+    {
+      "id": "salepage-sao-ngu-ai-tieng-viet",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 25,
+      "expect_rules": ["C9_MKT_SALES_EMAIL_CLICHE"],
+      "input": "Sản phẩm là sự lựa chọn hoàn hảo cho mọi gia đình, đáp ứng mọi nhu cầu của bạn và vượt xa mọi mong đợi.\n\nCòn chần chừ gì nữa, chốt đơn ngay kẻo hết!",
+      "expect": [
+        "Bắt chuỗi sáo ngữ quảng cáo AI tiếng Việt trên salepage/caption (C9_MKT_SALES_EMAIL_CLICHE)"
+      ]
+    },
+    {
+      "id": "email-cold-dich-may-ai",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 20,
+      "expect_rules": ["C9_MKT_SALES_EMAIL_CLICHE"],
+      "input": "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp. Chúc bạn một ngày làm việc tràn đầy năng lượng!\n\nChúng tôi tự hào là đơn vị hàng đầu cung cấp dịch vụ in ấn. Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
+      "expect": [
+        "Bắt câu mở/kết cold email dịch máy kiểu AI ('hy vọng email này tìm đến bạn', 'tràn đầy năng lượng', 'tự hào là đơn vị hàng đầu', 'nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ')"
+      ]
     }
   ]
 }

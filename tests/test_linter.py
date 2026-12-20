@@ -405,6 +405,278 @@ class TestUnslopCore(unittest.TestCase):
             with self.assertRaises(ValueError):
                 core.extract_plain_text_from_docx(bad_docx)
 
+    def test_rules_schema_and_g4_genre_isolation(self) -> None:
+        rules_data = core.load_rules()
+        valid_genres = set(rules_data["genres"].keys())
+        for rule in rules_data["rules"]:
+            rid = rule["id"]
+            self.assertNotIn("genres", rule, msg=f"{rid} dùng khóa 'genres' thay vì 'genres_only'")
+            self.assertNotIn("fix", rule, msg=f"{rid} dùng khóa 'fix' thay vì 'suggestion'")
+            self.assertTrue(str(rule.get("suggestion", "")).strip(), msg=f"{rid} thiếu 'suggestion'")
+            for g in rule.get("genres_only", []):
+                self.assertIn(g, valid_genres, msg=f"{rid} chứa thể loại không tồn tại: {g!r}")
+
+        # G4_* chỉ áp cho social/micro_social/sales; không phạt nhầm chỉ dẫn cảnh script, technical, administrative
+        stage_dir = (
+            "Chị chủ quán đặt ly cà phê lên bàn, nhìn màn hình một lúc.\n"
+            "Anh nhân viên mở tủ mát bắt đầu bằng việc kiểm tra nhiệt độ. "
+            "Có thể bật chế độ tiết kiệm; cũng có thể chỉnh lên 5 độ."
+        )
+        for genre in ("script", "technical", "administrative", "academic"):
+            rep = core.analyze_text(stage_dir, genre=genre)
+            g4_ids = [f["rule_id"] for f in rep["findings"] if f["rule_id"].startswith("G4_")]
+            self.assertEqual(g4_ids, [], msg=f"{genre} bị dính G4_: {g4_ids}")
+
+        # Trên social và sales, G4_* vẫn bắt và trả về suggestion không rỗng
+        for genre in ("social", "sales"):
+            rep = core.analyze_text(stage_dir, genre=genre)
+            g4_hits = [f for f in rep["findings"] if f["rule_id"].startswith("G4_")]
+            self.assertGreaterEqual(len(g4_hits), 3, msg=f"{genre} phải bắt G4_: {g4_hits}")
+            for hit in g4_hits:
+                self.assertTrue(hit["suggestion"].strip(), msg=f"{hit['rule_id']} thiếu suggestion trong finding")
+
+    def test_h4_assistant_rules_spare_sales_emails_and_catch_wrappers(self) -> None:
+        clean_emails = [
+            (
+                "Chào anh Minh,\n\nEm gửi anh bảng giá in 500 hộp giấy kraft đã trao đổi sáng nay lúc 9h30.\n\n"
+                "Dưới đây là bản báo giá chi tiết gồm 2 quy cách:\n"
+                "- Hộp 20x15x8cm: 4.800đ/hộp\n"
+                "- Hộp 25x20x10cm: 5.900đ/hộp\n\n"
+                "Nếu cần thêm mẫu giấy thật hoặc muốn đổi định lượng, anh nhắn lại Zalo 0909123456 giúp em nhé.\n\n"
+                "Hy vọng thông tin này hữu ích cho anh trước buổi chốt mẫu thứ Sáu."
+            ),
+            (
+                "Chào chị Lan,\n\nĐơn #DH482 của chị gồm 2 áo khoác size M đã giao lúc 14h15.\n"
+                "Nếu bạn cần thêm hóa đơn VAT, vui lòng phản hồi lại email này kèm mã số thuế."
+            ),
+            (
+                "Dưới đây là danh sách 4 bưu cục giao nhanh nhất bên mình vừa test: Cần Thơ, Long Xuyên, Mỹ Tho, Bến Tre.\n"
+                "Nếu cần chỉnh sửa kích thước hộp, anh báo em trước 16h."
+            ),
+            "Dưới đây là bản báo giá chi tiết như sau:\n- Gói 100 hộp: 520.000đ.",
+        ]
+        for txt in clean_emails:
+            for genre in ("sales", "social"):
+                rep = core.analyze_text(txt, genre=genre)
+                h4 = [f["rule_id"] for f in rep["findings"] if f["code"] == "H4"]
+                self.assertEqual(h4, [], msg=f"{genre} phạt nhầm H4: {h4} trên {txt[:60]!r}")
+
+        wrapper_openers = [
+            "Chắc chắn rồi! Dưới đây là bài viết dành cho bạn:\nNội dung chính.",
+            "Dưới đây là bản viết lại:\nCà phê rang mộc 165k.",
+            "Dưới đây là 5 mẫu caption bán hàng bạn có thể tham khảo:\nMẫu 1: 165k.",
+            "Tuyệt vời! Mình đã viết lại bài đăng cho bạn như sau:\nBánh mì nóng 20k.",
+        ]
+        for txt in wrapper_openers:
+            rep = core.analyze_text(txt, genre="sales")
+            self.assertIn("H4_ASSISTANT_OPENING", {f["rule_id"] for f in rep["findings"]}, msg=txt)
+
+        wrapper_closings = [
+            "Nội dung xong.\nNếu bạn muốn, mình có thể viết thêm phiên bản ngắn hơn!",
+            "Nội dung xong.\nNếu bạn cần chỉnh sửa thêm, mình sẵn sàng hỗ trợ!",
+            "Nội dung xong.\nNếu bạn cần thêm gì, đừng ngần ngại cho tôi biết.",
+            "Nội dung xong.\nNếu bạn cần tôi giúp rút gọn thì bảo nhé.",
+            "Nội dung xong.\nHy vọng bài viết này sẽ hữu ích cho bạn!",
+            "Nội dung xong.\nHy vọng bản viết lại này đúng ý bạn!",
+            "Nội dung xong.\nHy vọng thông tin này hữu ích cho bạn!",
+        ]
+        for txt in wrapper_closings:
+            rep = core.analyze_text(txt, genre="sales")
+            self.assertIn("H4_ASSISTANT_CLOSING", {f["rule_id"] for f in rep["findings"]}, msg=txt)
+
+    def test_a7_era_boundaries_and_a4_narrative_team_actions(self) -> None:
+        # Không phạt nhầm "số" trong "sống", "mới" thiếu ranh giới từ, hoặc đại từ "ai cũng"
+        clean_a7 = [
+            "Khách chọn đồ gốm vì thích nhịp bình yên trong kỷ nguyên sống xanh.",
+            "Cửa hàng trà bán chạy hơn trong thời đại sống chậm hiện tại.",
+            "Bán rẻ hơn 5 nghìn trong thời đại ai cũng mở shop online không giữ được khách.",
+            "Người mua so giá rất nhanh trong kỷ nguyên ai cũng dùng điện thoại.",
+        ]
+        for txt in clean_a7:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertNotIn("A7_DIGITAL_ERA", ids, msg=txt)
+            self.assertNotIn("A7_ERA_40", ids, msg=txt)
+
+        # Vẫn bắt đúng cụm thời đại hóa thật (gồm số, AI hoa, AI thường không phải đại từ)
+        for txt, expected in (
+            ("Trong kỷ nguyên số, nhiều cửa hàng đổi cách bán.", "A7_DIGITAL_ERA"),
+            ("Trong kỷ nguyên AI, đội viết nội dung làm nhanh hơn.", "A7_DIGITAL_ERA"),
+            ("Trong kỷ nguyên mới, xưởng mở rộng kho.", "A7_DIGITAL_ERA"),
+            ("Trong thời đại 4.0, mọi người đặt hàng qua app.", "A7_ERA_40"),
+            ("Trong thời đại AI phát triển, khâu trực tin đổi khác.", "A7_ERA_40"),
+            ("Trong thời đại hội nhập, hàng Việt đi xa hơn.", "A7_ERA_40"),
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="general")["findings"]}
+            self.assertIn(expected, ids, msg=txt)
+
+        # A4_DELVE_INTO không phạt nhầm câu kể việc thật của nhóm/gia đình
+        clean_a4 = [
+            "Tuần trước nhóm mình cùng tìm hiểu nguyên nhân đơn hoàn ở miền Tây tăng từ 4% lên 11%.",
+            "Cuối tuần cả nhà cùng khám phá 2 mẻ hạt mới rang ở Lâm Đồng nha.",
+            "Trong 6 buổi tối, hai giảng viên và học viên cùng tìm hiểu cách lọc đơn hoàn.",
+        ]
+        for txt in clean_a4:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="social")["findings"]}
+            self.assertNotIn("A4_DELVE_INTO", ids, msg=txt)
+
+        # Vẫn bắt màn dạo đầu mệnh lệnh / mở câu / "không để các bạn chờ lâu"
+        bad_a4 = [
+            "Hãy cùng nhau tìm hiểu 3 cách tiết kiệm chi phí kho.",
+            "Cùng tìm hiểu cách đọc bảng sao kê trong 5 phút:",
+            "Cùng mình đi sâu vào bài toán biên lãi sàn.",
+            "Hôm nay, cô và các em sẽ cùng nhau bước vào hành trình khám phá tác phẩm.",
+            "Không để các bạn chờ lâu nữa, chúng ta bắt đầu ngay thôi.",
+        ]
+        for txt in bad_a4:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="social")["findings"]}
+            self.assertIn("A4_DELVE_INTO", ids, msg=txt)
+
+    def test_img_moral_slogan_and_dash_chain_spare_sales_copy(self) -> None:
+        clean_warnings = [
+            "Đừng vội mua gói năm mà chưa dùng thử 14 ngày miễn phí.",
+            "Đừng chuyển khoản mà không kiểm tra đúng số tài khoản công ty.",
+            "Khách bảo đừng giao giờ trưa mà giao sau 17h giúp chị.",
+            "Khách đừng vội để tủ lạnh mà cứ cất chỗ mát tránh nắng nhé.",
+            "Đừng bấm gửi mà quên đính kèm file báo giá.",
+        ]
+        for txt in clean_warnings:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertNotIn("IMG_MORAL_SLOGAN", ids, msg=txt)
+
+        for txt in (
+            "Đừng cố chạy nhanh hơn người khác mà hãy chạy đúng hướng của bạn.",
+            "Đừng chạy theo số lượng, mà hãy tập trung vào chất lượng đơn hàng.",
+            "Đừng\tchờ đợi mà hãy hành động ngay.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertIn("IMG_MORAL_SLOGAN", ids, msg=txt)
+
+        clean_dashes = [
+            "Gói Cơ bản - 299k - 1 tháng\nGói Tiêu chuẩn - 799k - 3 tháng",
+            "Hạt điều rang củi - 250g - 120k\nMứt gừng Huế - 200g - 85k",
+            "Lịch học: Thứ 2 - Thứ 4 - Thứ 6, từ 20h đến 21h30.",
+            "Địa chỉ: 120 Lê Lợi - Phường Bến Thành - Quận 1.",
+            "Địa chỉ: 120 Lê Lợi - phường Bến Thành - quận Ba Đình.",
+            "Ba chi nhánh: Hà Nội - Đà Nẵng - Cần Thơ.",
+            "Áo khoác đủ size S - M - L, giá 349k.",
+        ]
+        for txt in clean_dashes:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertNotIn("SYN_DASH_CHAIN", ids, msg=txt)
+
+        for txt in (
+            "Mỗi sáng mình thức dậy - pha cà phê - mở máy kiểm tra đơn.",
+            "doanh thu\t-\tchi phí\t-\tthuế",
+            "Quy trình mới nhanh gọn - tiết kiệm - an toàn.",
+        ):
+            rep = core.analyze_text(txt, genre="sales")
+            hits = [f for f in rep["findings"] if f["rule_id"] == "SYN_DASH_CHAIN"]
+            self.assertTrue(hits, msg=txt)
+            self.assertNotIn("\n", hits[0]["snippet"], msg=txt)
+
+    def test_wrapped_image_note_marketing_placeholders_and_red1_variants(self) -> None:
+        # 1. G3_IMAGE_NOTE_LEAK bắt cả nhãn đóng markdown/ngoặc trước dấu hai chấm
+        for note in (
+            "**Gợi ý ảnh**: Chụp cận cảnh thùng hàng xếp gọn.",
+            "[Gợi ý hình ảnh]: Học viên đang ngồi trước laptop.",
+            "(Prompt ảnh): Flatlay ly cà phê và cuốn sổ.",
+            "*Mô tả ảnh*: Hai tờ hóa đơn đặt cạnh nhau.",
+        ):
+            rep = core.analyze_text(f"Hôm nay giao 30 đơn.\n\n{note}", genre="social")
+            self.assertIn("G3_IMAGE_NOTE_LEAK", {f["rule_id"] for f in rep["findings"]}, msg=note)
+            self.assertFalse(rep["passed"], msg=note)
+
+        # 2. H1_PLACEHOLDER bắt ô trống marketing/email phổ biến, không bắt link markdown / [Ngày 1] / [cần bổ sung]
+        for slot in (
+            "[Tên khách hàng]", "[Tên thương hiệu]", "[Tên gói]", "[Link đăng ký]",
+            "[Số điện thoại]", "[SĐT]", "[Email]", "[Hotline]", "[Giá bán]", "[Ngày]", "[Mã giảm giá]",
+            "[Điền địa chỉ kho]",
+        ):
+            rep = core.analyze_text(f"Mời xem {slot} hôm nay.", genre="sales")
+            self.assertIn("H1_PLACEHOLDER", {f["rule_id"] for f in rep["findings"]}, msg=slot)
+
+        for ok_txt in (
+            "Xem chi tiết tại [Link](https://example.com) hoặc [Website](https://example.com).",
+            "[Link tham khảo]: https://example.com/bang-gia",
+            "[Ngày 1] Khởi hành lúc 6h00. [Ngày 12/12] Giao hàng.",
+            "Giá [cần bổ sung: giá bán] và [cần kiểm tra] mã thuế.",
+            "[cam]Giá[/cam] [do]199k[/do] [xanh]còn hàng[/xanh]",
+        ):
+            rep = core.analyze_text(ok_txt, genre="sales")
+            self.assertNotIn("H1_PLACEHOLDER", {f["rule_id"] for f in rep["findings"]}, msg=ok_txt)
+
+        # 3. RED1 bắt các biến thể cam kết/đảm bảo tuyệt đối về đơn hàng, lãi, doanh thu, thu nhập
+        for claim in (
+            "cam kết 100% ra đơn ngay tuần đầu",
+            "cam kết x2 doanh thu sau 30 ngày",
+            "cam kết tăng doanh thu gấp 3 lần",
+            "cam kết hoàn vốn trong 7 ngày",
+            "cam kết giúp bạn kiếm 30 triệu/tháng",
+            "đảm bảo ra đơn 100%",
+            "đảm bảo ra đơn ngay ngày đầu",
+            "đảm bảo thu nhập 50 triệu/tháng",
+            "đảm bảo không lỗ khi nhập hàng",
+        ):
+            rep = core.analyze_text(claim, genre="sales")
+            self.assertIn("RED1_UNVERIFIED_MONEY_CLAIM", {f["rule_id"] for f in rep["findings"]}, msg=claim)
+            gate = core.run_publish_gate(claim, genre="sales")
+            self.assertFalse(gate["gates"][3]["passed"], msg=f"Gate 4 phải chặn: {claim}")
+
+        # Không phạt nhầm chính sách hoàn tiền/bảo hành/chính hãng hợp lệ
+        for safe_policy in (
+            "Cam kết hoàn tiền 100% nếu sản phẩm lỗi trong 14 ngày.",
+            "Cam kết 100% chính hãng, bảo hành 12 tháng tại cửa hàng.",
+            "Đảm bảo giao đúng hẹn trong 48 giờ và đảm bảo chất lượng từng hộp.",
+        ):
+            rep = core.analyze_text(safe_policy, genre="sales")
+            self.assertNotIn("RED1_UNVERIFIED_MONEY_CLAIM", {f["rule_id"] for f in rep["findings"]}, msg=safe_policy)
+
+    def test_script_cliche_variants_and_marketing_email_ai_slop(self) -> None:
+        for opener in (
+            "Chào mừng mọi người quay trở lại với kênh!",
+            "Xin chào mọi người đã đến với kênh của tụi mình.",
+            "Chào mừng cả nhà đã quay trở lại.",
+            "Trong video lần này, mình sẽ chỉ cách lọc đơn.",
+            "Trong video hôm nay, chúng ta sẽ xem 3 lỗi hay gặp.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(opener, genre="script")["findings"]}
+            self.assertIn("SCR_OPEN_CLICHE", ids, msg=opener)
+
+        # A7_RHETORICAL_TITLE_HOOK áp cho cả script
+        ids_rh = {f["rule_id"] for f in core.analyze_text("Bạn đã sẵn sàng chưa?", genre="script")["findings"]}
+        self.assertIn("A7_RHETORICAL_TITLE_HOOK", ids_rh)
+
+        for outro in (
+            "Đừng quên thả tim và follow kênh nha!",
+            "Đừng quên lưu lại video để xem lại sau.",
+            "Nhớ bấm chuông để nhận thông báo mới.",
+            "Cảm ơn các bạn đã lắng nghe.",
+            "Cảm ơn mọi người đã dành thời gian xem video này.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(outro, genre="script")["findings"]}
+            self.assertIn("SCR_OUTRO_CLICHE", ids, msg=outro)
+
+        for mkt_slop in (
+            "Còn chần chừ gì nữa, đặt mua hôm nay!",
+            "Đây là sự lựa chọn hoàn hảo cho mọi gia đình.",
+            "Công cụ giúp tối ưu chi phí, tối đa lợi nhuận và bứt phá mọi giới hạn.",
+            "Chúng tôi tự hào là đơn vị hàng đầu trong ngành in ấn.",
+            "Chốt đơn ngay kẻo hết hàng đợt này!",
+            "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp.",
+            "Chúc bạn một ngày làm việc tràn đầy năng lượng!",
+            "Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(mkt_slop, genre="sales")["findings"]}
+            self.assertIn("C9_MKT_SALES_EMAIL_CLICHE", ids, msg=mkt_slop)
+
+        # Không phạt nhầm văn bán hàng/email đời thường cụ thể
+        clean_mkt = (
+            "Đợt này xưởng về thêm 200 áo khoác vải gió, giá 349k/chiếc.\n"
+            "Em gửi anh bảng size để chọn; cần đổi size trong 7 ngày anh cứ nhắn em."
+        )
+        ids_clean = {f["rule_id"] for f in core.analyze_text(clean_mkt, genre="sales")["findings"]}
+        self.assertNotIn("C9_MKT_SALES_EMAIL_CLICHE", ids_clean)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4220,7 +4220,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 10,
       "lang": "any",
       "label": "Chỗ trống mẫu chưa điền",
-      "pattern": "\\[(?:Tên(?:\\s+của\\s+bạn|\\s+người\\s+nhận|\\s+công\\s+ty|\\s+sản\\s+phẩm|\\s+dịch\\s+vụ)?|Chèn\\s+[^\\]]{2,30}|Người\\s+nhận|Ngày/tháng/năm|Your\\s+Name|Company\\s+Name|Insert\\s+[^\\]]{2,30})\\]|\\bXX/XX/20\\d{2}\\b",
+      "pattern": "\\[(?:Tên(?:\\s+(?:của\\s+bạn|người\\s+nhận|công\\s+ty|sản\\s+phẩm|dịch\\s+vụ|khách\\s+hàng|thương\\s+hiệu|shop|gói|khóa\\s+học|cửa\\s+hàng|chương\\s+trình|sự\\s+kiện))?|(?:Chèn|Điền)\\s+[^\\]]{2,30}|Người\\s+nhận|Ngày(?:/tháng(?:/năm)?|\\s+(?:gửi|hết\\s+hạn|hiệu\\s+lực|bắt\\s+đầu|kết\\s+thúc|tháng|ký|giao|tổ\\s+chức|diễn\\s+ra|mở\\s+bán))?|Thời\\s+gian|Link(?:\\s+[^\\]]{2,30})?|Đường\\s+dẫn(?:\\s+[^\\]]{2,30})?|Website|Fanpage|Zalo|Hotline|Số\\s+điện\\s+thoại|SĐT|Email|Địa\\s+chỉ|Giá(?:\\s+(?:bán|ưu\\s+đãi))?|Mã\\s+(?:giảm\\s+giá|voucher)|Chức\\s+vụ|Ngành\\s+hàng|Your\\s+Name|Company\\s+Name|Insert\\s+[^\\]]{2,30})\\](?!\\(|:)|\\bXX/XX/20\\d{2}\\b",
       "suggestion": "Điền thông tin thật từ người dùng hoặc chuyển thành [cần bổ sung: ...] và báo rõ."
     },
     {
@@ -4242,7 +4242,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 10,
       "lang": "any",
       "label": "Lời mở đầu của trợ lý AI lọt vào thành phẩm",
-      "pattern": "(?:^|\\n)\\s*(?:Chắc chắn rồi!|Câu hỏi rất hay!|Tuyệt vời!\\s*Dưới đây|Dưới đây là (?:bản|bài|nội dung|mẫu|gợi ý|danh sách|kết quả)|Sure!\\s*Here(?:'s| is)|Certainly!\\s*Here|Great question!|Here is (?:a |the )?(?:revised|rewritten|draft|summary|version))",
+      "pattern": "(?:^|\\n)\\s*(?:Chắc chắn rồi!|Câu hỏi rất hay!|Tuyệt vời!\\s*(?:Dưới đây|(?:Mình|Tôi) đã (?:viết lại|chỉnh sửa|sửa|tạo|rút gọn|soạn))|Dưới đây là (?:bản (?:viết lại|chỉnh sửa|sửa|nháp|tóm tắt|dịch)|(?:bài|bản|nội dung|mẫu|gợi ý|danh sách|kết quả|\\d+\\s+(?:mẫu|gợi ý|phiên bản|phương án))[^\\n:]{0,60}(?:dành cho bạn|cho bạn|theo yêu cầu|bạn có thể tham khảo|bạn yêu cầu|đã (?:viết lại|chỉnh sửa|rút gọn|tổng hợp)))|Sure!\\s*Here(?:'s| is)|Certainly!\\s*Here|Great question!|Here is (?:a |the )?(?:revised|rewritten|draft|summary|version))",
       "suggestion": "Xóa bỏ lớp vỏ hội thoại trợ lý, giữ nguyên phần nội dung chính."
     },
     {
@@ -4253,7 +4253,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 10,
       "lang": "any",
       "label": "Lời kết mời gọi của trợ lý AI lọt vào thành phẩm",
-      "pattern": "(?:Hy vọng (?:bài viết|mẫu|nội dung|thông tin) này (?:sẽ )?hữu ích|Nếu (?:bạn )?cần (?:thêm|chỉnh sửa|tôi giúp)|Nếu bạn muốn,? mình có thể|Bạn có muốn (?:mình|tôi) (?:viết thêm|chỉnh|tạo|rút gọn)|Đừng ngần ngại (?:cho tôi biết|hỏi thêm)|I hope this helps|Let me know if you(?:'d| would) like|Feel free to ask if you need)",
+      "pattern": "(?:Hy vọng (?:bài viết|mẫu|nội dung|bản (?:viết lại|nháp|tóm tắt|chỉnh sửa)) này (?:sẽ )?(?:hữu ích|đúng ý bạn)|Hy vọng thông tin này (?:sẽ )?hữu ích(?:\\s+(?:cho|với) bạn)?[!.\\s]*(?:\\n|$)|Nếu (?:bạn )?cần (?:tôi|mình) (?:giúp|hỗ trợ|chỉnh|viết|sửa|rút gọn|điều chỉnh|thêm)|Nếu (?:bạn )?cần chỉnh sửa(?: thêm| lại| giọng| gì)?,?\\s*(?:hãy|cứ|đừng ngần ngại|mình|tôi)|Nếu (?:bạn )?cần thêm(?: gì| bất kỳ| thông tin gì)?,?\\s*(?:đừng ngần ngại|hãy cho|cho (?:tôi|mình) biết|cứ (?:nói|bảo|nhắn (?:mình|tôi))|(?:mình|tôi) (?:có thể|sẵn sàng))|Nếu bạn muốn,?\\s*(?:mình|tôi) có thể|Bạn có muốn (?:mình|tôi) (?:viết thêm|chỉnh|tạo|rút gọn|điều chỉnh|sửa)|Đừng ngần ngại (?:cho tôi biết|hỏi thêm)|I hope this helps|Let me know if you(?:'d| would) like|Feel free to ask if you need)",
       "suggestion": "Cắt bỏ toàn bộ lời mời gọi cuối câu của trợ lý khỏi văn bản thành phẩm."
     },
     {
@@ -4325,7 +4325,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 7,
       "lang": "vi",
       "label": "Mở bài thời đại hóa: trong kỷ nguyên số / AI",
-      "pattern": "trong kỷ nguyên (?:số|ai|trí tuệ nhân tạo|công nghệ|mới|hội nhập)",
+      "pattern": "trong kỷ nguyên (?:số(?!\\w)|(?-i:AI)(?!\\w)|ai(?!\\w|\\s+(?:cũng|nào|đó|đều|còn|biết|muốn|thấy|ngờ|mà|ơi|lại|dám|có|hỏi|tin|nói|bảo|nhớ|quên|đang|từng|thích|như)\\b)|trí tuệ nhân tạo|công nghệ|mới(?!\\w)|hội nhập)",
       "suggestion": "Cắt hẳn cụm thời đại hóa; mở bằng mốc thời gian thật hoặc tình huống cụ thể."
     },
     {
@@ -4336,7 +4336,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 7,
       "lang": "vi",
       "label": "Mở bài thời đại hóa: trong thời đại 4.0 / số",
-      "pattern": "trong thời đại (?:số|4\\.0|công nghệ|ai|hiện nay|bùng nổ|hội nhập)",
+      "pattern": "trong thời đại (?:số(?!\\w)|4\\.0|công nghệ|(?-i:AI)(?!\\w)|ai(?!\\w|\\s+(?:cũng|nào|đó|đều|còn|biết|muốn|thấy|ngờ|mà|ơi|lại|dám|có|hỏi|tin|nói|bảo|nhớ|quên|đang|từng|thích|như)\\b)|hiện nay|bùng nổ|hội nhập)",
       "suggestion": "Bỏ câu mở thời đại; nêu thẳng chuyện xảy ra ở đâu, với ai."
     },
     {
@@ -4402,7 +4402,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 7,
       "lang": "vi",
       "label": "Màn dạo đầu: hãy cùng đi sâu / khám phá / tìm hiểu",
-      "pattern": "(?:hãy )?cùng (?:nhau )?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?: hành trình)?)|chúng ta hãy cùng (?:tìm hiểu|khám phá)|không để các bạn phải chờ lâu|dưới đây là (?:những điều bạn cần biết|\\d+\\s+(?:lợi ích|bí quyết|lý do|bước) (?:tuyệt vời|vàng|quan trọng))",
+      "pattern": "(?:hãy|(?:chúng ta|chúng mình|mình và bạn|cô và các em)\\s+sẽ)\\s+cùng\\s+(?:nhau\\s+)?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?:\\s+hành trình)?)|(?:^|[.!?:\\n]\\s*)cùng\\s+(?:nhau\\s+)?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?:\\s+hành trình)?)|cùng\\s+(?:mình|tôi|em|chúng tôi|chúng ta)\\s+(?:đi sâu vào|khám phá|tìm hiểu|giải mã)|cùng\\s+nhau\\s+bước\\s+vào\\s+hành\\s+trình|chúng ta hãy cùng\\s+(?:tìm hiểu|khám phá)|không để các bạn(?: phải)? chờ lâu|dưới đây là (?:những điều bạn cần biết|\\d+\\s+(?:lợi ích|bí quyết|lý do|bước) (?:tuyệt vời|vàng|quan trọng))",
       "suggestion": "Cắt màn dạo đầu, vào thẳng ý đầu tiên."
     },
     {
@@ -4547,6 +4547,23 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Giọng quảng cáo rỗng: đột phá vượt trội / đẳng cấp / tiên phong dẫn đầu",
       "pattern": "đột phá vượt trội|sự vượt trội đáng kinh ngạc|đẳng cấp (?:thượng lưu|vượt thời gian|hoàng gia|quốc tế)|khẳng định (?:đẳng cấp|vị thế|phong cách sống)|tiên phong dẫn đầu(?: xu hướng| thị trường)?|hành trình chinh phục|điểm đến không thể bỏ qua|trải nghiệm tuyệt vời",
       "suggestion": "Nêu bằng chứng, chất liệu, thời gian bảo hành hoặc con số xác thực."
+    },
+    {
+      "id": "C9_MKT_SALES_EMAIL_CLICHE",
+      "code": "C9",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": [
+        "sales",
+        "social",
+        "micro_social",
+        "script"
+      ],
+      "label": "Sáo ngữ bán hàng / cold email dịch máy kiểu AI",
+      "pattern": "còn chần chừ gì nữa|sự lựa chọn hoàn hảo cho mọi|đáp ứng mọi nhu cầu(?: của bạn)?|vượt xa mọi mong đợi|bứt phá mọi giới hạn|tối ưu chi phí,?\\s*tối đa lợi nhuận|biến ước mơ thành hiện thực|chạm tới đỉnh cao mới|tự hào là đơn vị hàng đầu|đừng để đối thủ bỏ xa bạn|(?:chốt đơn|nhanh tay đặt hàng|đăng ký) ngay kẻo hết|hy vọng email này tìm đến bạn|chúc bạn một ngày[^.\\n]{0,20}tràn đầy năng lượng|nếu bạn có bất kỳ câu hỏi nào,?\\s*đừng ngần ngại liên hệ",
+      "suggestion": "Bỏ câu hô hào/dịch máy sáo rỗng; nói thẳng sản phẩm làm được gì, giá, thời hạn giao hoặc 1 bước hành động cụ thể."
     },
     {
       "id": "C5_CANNED_VALUE",
@@ -4720,7 +4737,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "lang": "vi",
       "genres_only": [
         "social",
-        "sales"
+        "sales",
+        "script"
       ],
       "label": "Tiêu đề/mở bài kiểu câu hỏi tu từ sáo rỗng ('Vậy con người sẽ làm gì?' / 'Bạn đã sẵn sàng chưa?')",
       "pattern": "(?:vậy\\s+(?:con\\s+người|bạn|chúng\\s+ta)\\s+sẽ\\s+làm\\s+gì\\?|bạn\\s+đã\\s+sẵn\\s+sàng\\s+(?:chưa|cho\\s+kỷ\\s+nguyên)|liệu\\s+ai\\s+có\\s+thay\\s+thế\\s+(?:được\\s+)?con\\s+người)",
@@ -4814,7 +4832,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 5,
       "lang": "vi",
       "label": "Gạch ngang nối chuỗi hành động kiểu liệt kê công nghiệp",
-      "pattern": "[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}",
+      "pattern": "(?<![\\wÀ-ỹ\\d])(?:[^\\W\\d_]{2,}(?:[ \\t]+[^\\W\\d_]+){0,3})[ \\t]+-[ \\t]+(?!(?:phường|quận|huyện|xã|tỉnh|tp|thành phố)\\b)(?-i:[a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ])[^\\W\\d_]+(?:[ \\t]+[^\\W\\d_]+){0,3}[ \\t]+-[ \\t]+(?!(?:phường|quận|huyện|xã|tỉnh|tp|thành phố)\\b)(?-i:[a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ])[^\\W\\d_]+(?:[ \\t]+[^\\W\\d_]+){0,3}(?![ \\t]+\\d)(?!\\w)",
       "suggestion": "Viết thành câu mạch lạc dùng dấu phẩy hoặc liên từ tự nhiên."
     },
     {
@@ -4956,7 +4974,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "visual_text"
       ],
       "label": "Khẩu hiệu đạo lý hai vế 'Đừng X mà Y'",
-      "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}\\s+mà\\s+(?:hãy\\s+)?[^.!?\\n]{4,40}",
+      "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}(?:,\\s*|\\s+)mà\\s+hãy\\s+[^.!?\\n]{4,40}",
       "suggestion": "Đổi sang câu kể thực chiến hoặc ví dụ cụ thể thay vì khẩu hiệu dạy đời."
     },
     {
@@ -4970,7 +4988,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "script"
       ],
       "label": "Mở đầu kịch bản video sáo rỗng làm rớt người xem trong 3 giây đầu",
-      "pattern": "(?:xin\\s+chào|chào\\s+mừng)\\s+(?:các\\s+bạn|tất\\s+cả\\s+mọi\\s+người)(?:\\s+đã\\s+quay\\s+trở\\s+lại|\\s+đến\\s+với\\s+kênh)|trong\\s+video\\s+(?:hôm\\s+nay|này),?\\s*(?:mình|tôi|em)\\s+sẽ|bạn\\s+(?:có|đã)\\s+bao\\s+giờ\\s+(?:tự\\s+hỏi|thắc\\s+mắc)",
+      "pattern": "(?:xin\\s+chào|chào\\s+mừng)\\s+(?:các\\s+bạn|(?:tất\\s+cả\\s+)?mọi\\s+người|cả\\s+nhà|quý\\s+vị|các\\s+anh\\s+chị|bạn)(?:\\s+(?:đã\\s+)?quay\\s+trở\\s+lại|\\s+(?:đã\\s+)?đến\\s+với\\s+kênh)|trong\\s+video\\s+(?:hôm\\s+nay|này|lần\\s+này|sau\\s+đây),?\\s*(?:mình|tôi|tui|em|chúng\\s+ta|chúng\\s+mình|tụi\\s+mình)\\s+(?:sẽ|cùng)|bạn\\s+(?:có|đã)\\s+bao\\s+giờ\\s+(?:tự\\s+hỏi|thắc\\s+mắc|nghĩ\\s+rằng|gặp\\s+cảnh)",
       "suggestion": "Cắt bỏ lời chào và mở bài kiểu YouTube cũ; vào thẳng hình ảnh, con số hoặc cú bẻ ngay giây đầu tiên."
     },
     {
@@ -4998,7 +5016,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "script"
       ],
       "label": "Lời kết kêu gọi like/share/subscribe khuôn mẫu",
-      "pattern": "đừng quên (?:nhấn |bấm )?(?:like|thích|chia sẻ|share|đăng ký|subscribe)|bật chuông thông báo|cảm ơn (?:các bạn|mọi người) đã (?:xem hết|theo dõi) video",
+      "pattern": "đừng quên (?:nhấn |bấm |ấn |cho mình |thả )?(?:like|thích|tim|chia sẻ|share|đăng ký|subscribe|follow|theo dõi|lưu lại video|để lại bình luận)|(?:bật|bấm|nhấn|ấn) chuông(?: thông báo)?|cảm ơn (?:các bạn|mọi người|cả nhà|anh chị) đã (?:xem hết|theo dõi|lắng nghe|dành thời gian xem) video|cảm ơn (?:các bạn|mọi người|cả nhà) đã (?:xem hết|lắng nghe)(?:\\s+đến cuối)?[!.\\s]*(?:\\n|$)",
       "suggestion": "Kết bằng 1 câu chốt găm vào đầu hoặc 1 lời mời hành động gắn trực tiếp với nội dung vừa xem."
     },
     {
@@ -5072,7 +5090,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "micro_social"
       ],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
-      "pattern": "cam kết (?:ra đơn|lãi|doanh thu|thu nhập|kiếm được)\\s+(?:100%|ngay lập tức|x\\d+|gấp \\d+)|đảm bảo thành công 100%",
+      "pattern": "(?:cam kết|đảm bảo)\\s+(?:(?:giúp\\s+(?:bạn\\s+)?)?(?:tăng\\s+|đạt\\s+|tạo\\s+|có\\s+)?(?:ra đơn|lãi|lợi nhuận|doanh thu|doanh số|thu nhập|kiếm(?:\\s+được)?|thành công)\\s+(?:100%|ngay(?:\\s+lập tức|\\s+ngày đầu|\\s+trong\\s+ngày)?|x\\d+|gấp\\s+\\d+|\\d+(?:[.,]\\d+)?\\s*(?:triệu|tr|tỷ|nghìn|k)\\b)|hoàn vốn\\s+(?:100%|ngay(?:\\s+lập tức)?|trong\\s+\\d+\\s+(?:ngày|tuần)|sau\\s+\\d+\\s+(?:ngày|tuần))|(?:100%|x\\d+|gấp\\s+\\d+)\\s+(?:ra đơn|có lãi|lãi|lợi nhuận|doanh thu|doanh số|thành công|tăng doanh (?:thu|số))|không\\s+(?:bao giờ\\s+)?lỗ\\b)",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
     },
     {
@@ -5328,7 +5346,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "sales"
       ],
       "label": "Soft-AI Gen-3 — Ghi chú sản xuất 'Gợi ý ảnh:' lẫn vào thân bài",
-      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)\\s*[:：]",
+      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)[\\])*_]*\\s*[:：]",
       "suggestion": "Tách gợi ý ảnh ra ngoài bài (trường riêng / tin nhắn riêng); bài đăng chỉ chứa chữ sẽ lên MXH."
     },
     {
@@ -5390,14 +5408,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 14,
       "label": "Bịa nhân vật ngôi 3 kiểu truyện ngắn văn mẫu ('Chị chủ shop lật...', 'Anh chủ quán nhìn...')",
-      "fix": "Xóa nhân vật hư cấu ngôi 3; viết trực diện từ góc nhìn ngôi 1 hoặc luận điểm thật có xương sống.",
+      "suggestion": "Xóa nhân vật hư cấu ngôi 3; viết trực diện từ góc nhìn ngôi 1 hoặc luận điểm thật có xương sống.",
       "pattern": "(?:^|\\n)\\s*(?:chị|anh|cô|bác)\\s+(?:chủ\\s+(?:shop|quán|tiệm|xưởng|spa)|nhân\\s+viên)\\s+(?:lật|nhìn|mở|gõ|ngồi|đứng|đặt|kéo|nhớ|bắt\\s+gặp|nhắn)\\b",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     },
     {
@@ -5408,14 +5424,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 12,
       "label": "Tả đạo cụ cảm động giả tạo / đóng vòng kiểu truyện GPT ('mép giấy cong', 'trang giấy vẫn mở', 'đặt điện thoại xuống cạnh...')",
-      "fix": "Cắt bỏ đoạn tả đạo cụ phim truyền hình; dừng ở hành động thật hoặc luận điểm sắc.",
+      "suggestion": "Cắt bỏ đoạn tả đạo cụ phim truyền hình; dừng ở hành động thật hoặc luận điểm sắc.",
       "pattern": "(?:mép\\s+giấy\\s+(?:đã\\s+)?cong|túi\\s+giấy\\s+[^.\\n]{0,30}đặt\\s+nghiêng|trang\\s+giấy\\s+vẫn\\s+mở|cuốn\\s+sổ\\s+(?:vẫn\\s+)?(?:còn|nằm|được\\s+cất)|đặt\\s+điện\\s+thoại\\s+xuống\\s+cạnh|nhìn\\s+màn\\s+hình\\s+một\\s+lúc)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     },
     {
@@ -5426,13 +5440,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 11,
       "label": "Câu kết 2 vế đối xứng răn dạy ngầm ('A cứ chạy..., còn B thì... đi')",
-      "fix": "Phá câu đối xứng 2 vế; chọn 1 vế mạnh hơn và dừng gọn hoặc tung hứng tự nhiên.",
+      "suggestion": "Phá câu đối xứng 2 vế; chọn 1 vế mạnh hơn và dừng gọn hoặc tung hứng tự nhiên.",
       "pattern": "(?:^|\\n)[^\\n]{2,55}\\bcứ\\s+(?:chạy|làm|giữ|đi|tiếp\\s+tục)[^\\n,]{0,40},\\s*còn\\s+[^\\n]{3,55}\\bthì\\s+[^\\n]{3,45}(?:đi|nhé|thôi|hãy)[.!…]*\\s*$",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter"
+        "sales"
       ]
     },
     {
@@ -5443,14 +5456,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 10,
       "label": "Câu giáo trình dạy học thừa chữ ('Sao mình không bắt đầu bằng việc...', 'Trước khi..., bạn thử...')",
-      "fix": "Đổi sang câu nói miệng ngắn gọn, nói thẳng việc cần làm hoặc góc nhìn thật.",
+      "suggestion": "Đổi sang câu nói miệng ngắn gọn, nói thẳng việc cần làm hoặc góc nhìn thật.",
       "pattern": "(?:sao\\s+mình\\s+không\\s+bắt\\s+đầu\\s+bằng\\s+việc|trước\\s+khi\\s+(?:tăng|chi|trả\\s+tiền|bỏ\\s+tiền)[^.\\n,]{2,40},\\s*(?:bạn\\s+)?(?:hãy|thử)\\s+(?:kiểm\\s+tra|mở\\s+lại|lọc)|điều\\s+khó\\s+chịu\\s+nhất\\s+là\\s+nhiều\\s+lần|từ\\s+đó,\\s+bạn\\s+sẽ\\s+có\\s+việc\\s+cụ\\s+thể)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     },
     {
@@ -5461,13 +5472,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 8,
       "label": "Cụm danh từ hóa dài dòng thừa chữ ('bắt đầu bằng việc...', 'tạo thêm cơ hội bán hàng', 'đủ để cuộc trò chuyện bắt đầu lại')",
-      "fix": "Cắt danh từ hóa thừa, thay trực tiếp bằng 1 động từ sống.",
+      "suggestion": "Cắt danh từ hóa thừa, thay trực tiếp bằng 1 động từ sống.",
       "pattern": "(?:bắt\\s+đầu\\s+bằng\\s+việc\\s+\\w+|tạo\\s+thêm\\s+cơ\\s+hội\\s+(?:bán\\s+hàng|kết\\s+nối)|đủ\\s+để\\s+cuộc\\s+trò\\s+chuyện\\s+bắt\\s+đầu\\s+lại|giúp\\s+(?:shop|bạn|doanh\\s+nghiệp)\\s+có\\s+thêm\\s+cơ\\s+hội)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter"
+        "sales"
       ]
     },
     {
@@ -5478,14 +5488,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 11,
       "label": "Rào đón an toàn 2 chiều kiểu AI ('Tôi không phản đối...', '...vẫn cần thiết. Nhưng trước khi...', 'cũng không đồng nghĩa với...')",
-      "fix": "Bỏ rào đón 2 chiều; chọn hẳn 1 góc nhìn sắc và nói thẳng quan điểm.",
+      "suggestion": "Bỏ rào đón 2 chiều; chọn hẳn 1 góc nhìn sắc và nói thẳng quan điểm.",
       "pattern": "(?:(?:^|\\n)\\s*(?:tôi|mình)\\s+không\\s+phản\\s+đối\\s+(?:việc\\s+)?[^.\\n]{4,50}|(?:vẫn\\s+cần\\s+thiết|vẫn\\s+quan\\s+trọng)\\.\\s*(?:nhưng|tuy\\s+nhiên)\\s+(?:trước\\s+khi|đừng|song\\s+song)|cũng\\s+không\\s+đồng\\s+nghĩa\\s+với\\s+(?:việc\\s+)?[^.\\n]{4,50}|có\\s+thể\\s+[^.\\n;]{5,45};\\s*cũng\\s+có\\s+thể\\s+[^.\\n]{5,45}|(?:^|\\n)\\s*đừng\\s+đo\\s+tất\\s+cả\\s+bằng\\s+một\\s+thước\\b)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     }
   ],
@@ -17549,6 +17557,132 @@ def build_content_bundle(
       "input": "Mình coi anh như là bạn. Có người khen, có người chê.",
       "expect": [
         "'như là' mang nghĩa 'coi như', không phải so sánh giải thích AI mềm nên không phạt G3_EXPLAINER_SIMILE_PAIR"
+      ]
+    },
+    {
+      "id": "script-chi-dan-canh-khong-dinh-g4",
+      "mode": "Chấm",
+      "genre": "script",
+      "max_score": 5,
+      "forbid_rules": [
+        "G4_FICTIONAL_THIRD_PERSON_SHOP",
+        "G4_SENTIMENTAL_PROP_CLOSURE",
+        "G4_BLOAT_NOMINALIZATION",
+        "G4_TWO_SIDED_SAFETY_HEDGING"
+      ],
+      "input": "Chị chủ quán đặt ly cà phê lên bàn, quay cận hóa đơn tiền điện 4,2 triệu.\n\nAnh nhân viên mở tủ mát kiểm tra lớp tuyết dày. Quán xả đá và chỉnh nhiệt từ 2 độ lên 5 độ nên tháng này giảm còn 2,9 triệu.",
+      "expect": [
+        "Không phạt nhầm chỉ dẫn cảnh quay ở thể loại script bằng các luật G4_* vốn chỉ dành cho social/micro_social/sales"
+      ]
+    },
+    {
+      "id": "email-bao-gia-b2b-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Chào anh Minh,\n\nEm gửi anh bảng giá in 500 hộp giấy kraft đã trao đổi sáng nay lúc 9h30.\n\nDưới đây là bản báo giá chi tiết gồm 2 quy cách: hộp 20x15x8cm giá 4.800đ/hộp và hộp 25x20x10cm giá 5.900đ/hộp, giao trong 4 ngày làm việc sau khi duyệt mẫu in thử.\n\nNếu cần thêm mẫu giấy thật hoặc hóa đơn VAT, anh nhắn lại giúp em. Hy vọng thông tin này hữu ích cho anh trước buổi chốt mẫu thứ Sáu.",
+      "expect": [
+        "Không báo lỗi cứng H4 oan trên email báo giá B2B tự nhiên ('Dưới đây là bản báo giá', 'Nếu cần thêm mẫu giấy', 'Hy vọng thông tin này hữu ích cho anh...')"
+      ]
+    },
+    {
+      "id": "assistant-wrapper-viet-lai-caption",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 25,
+      "expect_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Tuyệt vời! Mình đã viết lại bài đăng cho bạn như sau:\n\nCà phê rang mộc túi 500g giá 165k, giao sáng mai.\n\nHy vọng bản viết lại này đúng ý bạn! Nếu bạn cần chỉnh sửa thêm, mình sẵn sàng hỗ trợ!",
+      "expect": [
+        "Vẫn bắt đủ H4 mở đầu và kết thúc khi trợ lý AI chèn lớp vỏ 'Tuyệt vời! Mình đã viết lại...' và 'Hy vọng bản viết lại này đúng ý bạn!'"
+      ]
+    },
+    {
+      "id": "caption-nhom-cung-tim-hieu-va-thoi-dai-ai-cung",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["A4_DELVE_INTO", "A7_ERA_40", "A7_DIGITAL_ERA"],
+      "input": "Tuần trước cả nhóm cùng tìm hiểu vì sao tỷ lệ hoàn hàng ở miền Tây tăng từ 4% lên 11%.\n\nHóa ra shipper gọi lúc 12h trưa nên khách không nghe máy. Đổi khung giao sang 17h-19h, tuần này hoàn giảm còn 5,2%.\n\nBán rẻ hơn 5 nghìn trong thời đại ai cũng mở shop online không giữ được khách; người mua chọn nơi giao đúng hẹn trong kỷ nguyên sống xanh.",
+      "expect": [
+        "Không phạt nhầm câu kể 'cả nhóm cùng tìm hiểu' (A4), 'thời đại ai cũng' và 'kỷ nguyên sống xanh' (A7)"
+      ]
+    },
+    {
+      "id": "salepage-bang-gia-dia-chi-va-luu-y-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["SYN_DASH_CHAIN", "IMG_MORAL_SLOGAN"],
+      "input": "Chọn 1 trong 2 gói: Gói Cơ bản - 299k - 1 tháng cho shop nhỏ, hoặc Gói Tiêu chuẩn - 799k - 3 tháng kèm hỗ trợ cài đặt.\n\nLớp hướng dẫn mở vào Thứ 2 - Thứ 4 - Thứ 6; nhận hàng mẫu tại Hà Nội - Đà Nẵng - Cần Thơ hoặc 120 Lê Lợi - Phường Bến Thành - Quận 1.\n\nĐừng vội mua gói năm mà chưa dùng thử 14 ngày miễn phí. Đừng chuyển khoản mà không kiểm tra đúng số tài khoản công ty.",
+      "expect": [
+        "Không phạt nhầm bảng giá, lịch học, địa chỉ, tên thành phố (SYN_DASH_CHAIN) và câu lưu ý 'đừng ... mà chưa/không' (IMG_MORAL_SLOGAN)"
+      ]
+    },
+    {
+      "id": "caption-goi-y-anh-boc-markdown-va-placeholder",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 40,
+      "expect_rules": ["G3_IMAGE_NOTE_LEAK", "H1_PLACEHOLDER"],
+      "input": "Kính gửi [Tên khách hàng], ưu đãi gói [Tên gói] đến hết [Ngày]. Đặt mua tại [Link đăng ký] hoặc gọi [Số điện thoại].\n\n**Gợi ý ảnh**: Chụp cận cảnh thùng hàng xếp gọn trong kho.",
+      "expect": [
+        "Bắt đủ ô trống marketing chưa điền (H1) và dòng '**Gợi ý ảnh**:' có dấu đóng markdown trước dấu hai chấm (G3N)"
+      ]
+    },
+    {
+      "id": "salepage-vung-do-1-bien-the-cam-ket",
+      "mode": "Chấm",
+      "genre": "sales",
+      "min_score": 30,
+      "expect_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+      "input": "Khóa học này cam kết x2 doanh thu sau 30 ngày, đảm bảo ra đơn ngay ngày đầu và đảm bảo thu nhập 50 triệu/tháng cho người mới.",
+      "expect": [
+        "Bắt các biến thể Vùng Đỏ 1 đảo trật tự ('cam kết x2 doanh thu', 'đảm bảo ra đơn ngay ngày đầu', 'đảm bảo thu nhập 50 triệu/tháng')"
+      ]
+    },
+    {
+      "id": "salepage-hoan-tien-va-markdown-link-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 5,
+      "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "H1_PLACEHOLDER"],
+      "input": "Cam kết hoàn tiền 100% nếu sản phẩm lỗi trong 14 ngày; cam kết 100% chính hãng, bảo hành 12 tháng.\n\n[Ngày 1] Nhận hàng và kiểm tra tem niêm phong. Xem chi tiết chính sách đổi trả tại [Link](https://example.com/doi-tra) hoặc mục [cần bổ sung: số hotline].",
+      "expect": [
+        "Không phạt nhầm cam kết hoàn tiền/chính hãng/bảo hành, liên kết markdown [Link](...), [Ngày 1] hay thẻ [cần bổ sung: ...]"
+      ]
+    },
+    {
+      "id": "script-video-slop-bien-the-mo-ket",
+      "mode": "Sửa",
+      "genre": "script",
+      "min_score": 30,
+      "expect_rules": ["SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "SCR_OUTRO_CLICHE"],
+      "input": "Bạn đã sẵn sàng chưa? Chào mừng mọi người quay trở lại với kênh! Trong video lần này, chúng ta sẽ xem 3 mẹo bán hàng.\n\nNhớ bấm chuông và đừng quên thả tim, follow kênh. Cảm ơn mọi người đã lắng nghe.",
+      "expect": [
+        "Bắt biến thể mở đầu script ('Chào mừng mọi người quay trở lại', 'Trong video lần này, chúng ta sẽ'), câu hỏi tu từ A7 và outro ('bấm chuông', 'thả tim', 'cảm ơn ... đã lắng nghe')"
+      ]
+    },
+    {
+      "id": "salepage-sao-ngu-ai-tieng-viet",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 25,
+      "expect_rules": ["C9_MKT_SALES_EMAIL_CLICHE"],
+      "input": "Sản phẩm là sự lựa chọn hoàn hảo cho mọi gia đình, đáp ứng mọi nhu cầu của bạn và vượt xa mọi mong đợi.\n\nCòn chần chừ gì nữa, chốt đơn ngay kẻo hết!",
+      "expect": [
+        "Bắt chuỗi sáo ngữ quảng cáo AI tiếng Việt trên salepage/caption (C9_MKT_SALES_EMAIL_CLICHE)"
+      ]
+    },
+    {
+      "id": "email-cold-dich-may-ai",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 20,
+      "expect_rules": ["C9_MKT_SALES_EMAIL_CLICHE"],
+      "input": "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp. Chúc bạn một ngày làm việc tràn đầy năng lượng!\n\nChúng tôi tự hào là đơn vị hàng đầu cung cấp dịch vụ in ấn. Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
+      "expect": [
+        "Bắt câu mở/kết cold email dịch máy kiểu AI ('hy vọng email này tìm đến bạn', 'tràn đầy năng lượng', 'tự hào là đơn vị hàng đầu', 'nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ')"
       ]
     }
   ]

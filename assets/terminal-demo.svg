@@ -14,7 +14,7 @@
   <circle cx="30" cy="27" r="6" fill="#FF5F56"/>
   <circle cx="50" cy="27" r="6" fill="#FFBD2E"/>
   <circle cx="70" cy="27" r="6" fill="#27C93F"/>
-  <text x="500" y="31" text-anchor="middle" class="m" fill="#7D8A9F">ghostty — zsh — ~/workspace · unslop-text v6.2.0 (AgentSea · Apache-2.0)</text>
+  <text x="500" y="31" text-anchor="middle" class="m" fill="#7D8A9F">ghostty — zsh — ~/workspace · unslop-text v7.1.0 (AgentSea · Apache-2.0)</text>
 
   <!-- Command 1: unslop lint -->
   <text x="28" y="76" class="m" xml:space="preserve"><tspan fill="#10B981" class="b">❯ </tspan><tspan fill="#F8FAFC" class="b">unslop lint </tspan><tspan fill="#93C5FD">reels-draft.md </tspan><tspan fill="#F59E0B">--genre script</tspan></text>

@@ -4,7 +4,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (
 
 28 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
-  gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
+  gate       Chạy 5/6 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-14 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
   compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/chủ thể thật)
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
@@ -14,16 +14,16 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (
   voice-pack Dựng và xem Voice Pack ($UNSLOP_HOME/voices/<label>/pack.json) từ corpus đã nạp
   write-prompt Sinh prompt viết bài tiếng Việt bám bài mẫu thật (exemplar-grounded) từ Voice Pack
   dialect    Bộ phương ngữ 3 miền VN (Bắc · Trung · Nam · Trung Tính): list, show, check
-  research   Market Viral Research Blueprint + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
+  research   Market Viral Research Blueprint + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
   bundle     Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
   tell       Living Slop Tell Ingestion: nạp/xem/xóa dấu hiệu AI slop mới cục bộ
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
-  archetype  Tra cứu & đối chiếu 12 khuôn viết (AR-01..AR-12)
-  template   Tra cứu 23 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
+  archetype  Tra cứu & đối chiếu 14 khuôn viết (AR-01..AR-14)
+  template   Tra cứu 27 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
-  rules      Liệt kê toàn bộ 81+ luật từ rules/rules.json
+  rules      Liệt kê toàn bộ 115 luật từ rules/rules.json
   eval       Chạy bộ kiểm định tự động trên evals/evals.json
   benchmark  Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định
   doctor     Tự kiểm toàn vẹn gói, rules, dialects, templates, archetypes, manifests & Zero-CJK
@@ -274,7 +274,9 @@ def _read_target(target: str) -> tuple[str, str | None, str]:
         st = p.stat()
         if stat.S_ISDIR(st.st_mode):
             raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {p}")
-        if stat.S_ISREG(st.st_mode) and st.st_size > MAX_DOCX_BYTES:
+        if not stat.S_ISREG(st.st_mode):
+            raise _CLIError(f"Đường dẫn DOCX '{p}' không phải tệp thường (từ chối FIFO/device).", code="invalid_path")
+        if st.st_size > MAX_DOCX_BYTES:
             raise _CLIError(
                 f"Tệp DOCX '{p}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {MAX_DOCX_BYTES:,} byte).",
                 code="input_too_large",
@@ -1793,7 +1795,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--genre", default="social", choices=genres)
     p_gate.add_argument("--dialect", default=None, choices=dialects)
     p_gate.add_argument("--persona", default=None)
-    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-12")
+    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-14")
     p_gate.add_argument("--voice", default=None)
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
@@ -1873,7 +1875,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rules.set_defaults(func=cmd_rules)
 
     # eval
-    p_eval = sub.add_parser("eval", parents=[common], help="Chạy bộ kiểm định tự động (44+ ca)")
+    p_eval = sub.add_parser("eval", parents=[common], help="Chạy bộ kiểm định tự động (105 ca)")
     p_eval.add_argument("--json", action="store_true")
     p_eval.set_defaults(func=cmd_eval)
 
@@ -1922,9 +1924,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_eg.set_defaults(func=cmd_eval_gen)
 
     # archetype
-    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 13 khuôn viết, spacing, TMĐT, script, chữ trên ảnh & status nền màu (AR-01..AR-13)")
+    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 14 khuôn viết, spacing, TMĐT, script, chữ trên ảnh, status nền màu & bài sâu (AR-01..AR-14)")
     asub = p_ar.add_subparsers(dest="ar_cmd", required=True)
-    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 13 khuôn viết")
+    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 14 khuôn viết")
     a_list.add_argument("--json", action="store_true")
     a_show = asub.add_parser("show", parents=[common], help="Xem chi tiết 1 khuôn viết")
     a_show.add_argument("query")
@@ -1936,9 +1938,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_ar.set_defaults(func=cmd_archetype)
 
     # template
-    p_tpl = sub.add_parser("template", parents=[common], help="Kho 24 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề")
+    p_tpl = sub.add_parser("template", parents=[common], help="Kho 27 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề")
     tsub = p_tpl.add_subparsers(dest="tpl_cmd", required=True)
-    t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 24 template thực chiến theo mảng")
+    t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 27 template thực chiến theo mảng")
     t_list.add_argument("--domain", default=None, help="Lọc theo mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card)")
     t_list.add_argument("--json", action="store_true")
     t_show = tsub.add_parser("show", parents=[common], help="Xem chi tiết 1 template (VD: TPL-06)")
@@ -2017,7 +2019,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dia.set_defaults(func=cmd_dialect)
 
     # research
-    p_res = sub.add_parser("research", parents=[common], help="Lập Market Viral Research Brief + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)")
+    p_res = sub.add_parser("research", parents=[common], help="Lập Market Viral Research Brief + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)")
     p_res.add_argument("topic", help="Chủ đề hoặc vấn đề thị trường đang nóng")
     p_res.add_argument("--signals", default="", help="Các tín hiệu thị trường vừa quét, cách nhau bằng ';'")
     p_res.add_argument("--audience", default="chủ doanh nghiệp / người làm thực chiến tại Việt Nam")

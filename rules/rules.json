@@ -1085,7 +1085,7 @@
         "general"
       ],
       "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
-      "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
+      "pattern": "\\b(?:sk-[A-Za-z0-9_\\-]{16,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{22,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\\-]{20,}|xox[baprs]-[A-Za-z0-9\\-]{12,})\\b",
       "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
     },
     {

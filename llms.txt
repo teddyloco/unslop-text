@@ -12,7 +12,7 @@
 
 ## Measured Benchmarks (Reproducible via `unslop benchmark --suite all`)
 
-- Eval Suite (`evals/evals.json`, 101 cases × 10 genres): F1 100.0%, Precision 100.0%, Recall 100.0%, False Positive Rate 0.0%.
+- Eval Suite (`evals/evals.json`, 105 cases × 10 genres): F1 100.0%, Precision 100.0%, Recall 100.0%, False Positive Rate 0.0%.
 - Micro-Content Craft Benchmark (`benchmarks/content_craft_corpus.json`, 120 cases = 60 Golden / 60 Adversarial × 6 tiers × 10 genres): F1 100.0%, FPR 0.0%, Contract 120/120 (100%), < 1ms/doc.
 - Fixed Generation & Blind Pairwise Eval (`benchmarks/gen_eval_prompts.json`, 18 Before/After pairs × 6 channels): 100% refined win rate, 100% dual-order A↔B position consistency, 100% required-fact preservation.
 - Fact-Preservation Guard (`unslop compare`): 10/10 (100%) detection of dropped, added, or context-swapped figures.
@@ -20,7 +20,7 @@
 ## Agent Integration (Universal)
 
 - Skill: `SKILL.md` (Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf)
-- MCP Server (36 stdio tools · 32 in `--public-safe`): `python3 scripts/unslop_mcp.py`
+- MCP Server (38 stdio tools · 33 in `--public-safe`): `python3 scripts/unslop_mcp.py`
 - CLI (28 commands): `./bin/unslop`, `python3 scripts/unslop_cli.py`, or `pip install -e .`
 
 ## Support

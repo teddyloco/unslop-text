@@ -5569,7 +5569,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "general"
       ],
       "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
-      "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
+      "pattern": "\\b(?:sk-[A-Za-z0-9_\\-]{16,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{22,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\\-]{20,}|xox[baprs]-[A-Za-z0-9\\-]{12,})\\b",
       "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
     },
     {
@@ -7911,7 +7911,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (
 
 28 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
-  gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
+  gate       Chạy 5/6 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-14 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
   compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/chủ thể thật)
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
@@ -7921,16 +7921,16 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (
   voice-pack Dựng và xem Voice Pack ($UNSLOP_HOME/voices/<label>/pack.json) từ corpus đã nạp
   write-prompt Sinh prompt viết bài tiếng Việt bám bài mẫu thật (exemplar-grounded) từ Voice Pack
   dialect    Bộ phương ngữ 3 miền VN (Bắc · Trung · Nam · Trung Tính): list, show, check
-  research   Market Viral Research Blueprint + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
+  research   Market Viral Research Blueprint + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
   bundle     Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
   tell       Living Slop Tell Ingestion: nạp/xem/xóa dấu hiệu AI slop mới cục bộ
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
-  archetype  Tra cứu & đối chiếu 12 khuôn viết (AR-01..AR-12)
-  template   Tra cứu 23 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
+  archetype  Tra cứu & đối chiếu 14 khuôn viết (AR-01..AR-14)
+  template   Tra cứu 27 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
-  rules      Liệt kê toàn bộ 81+ luật từ rules/rules.json
+  rules      Liệt kê toàn bộ 115 luật từ rules/rules.json
   eval       Chạy bộ kiểm định tự động trên evals/evals.json
   benchmark  Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định
   doctor     Tự kiểm toàn vẹn gói, rules, dialects, templates, archetypes, manifests & Zero-CJK
@@ -8181,7 +8181,9 @@ def _read_target(target: str) -> tuple[str, str | None, str]:
         st = p.stat()
         if stat.S_ISDIR(st.st_mode):
             raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {p}")
-        if stat.S_ISREG(st.st_mode) and st.st_size > MAX_DOCX_BYTES:
+        if not stat.S_ISREG(st.st_mode):
+            raise _CLIError(f"Đường dẫn DOCX '{p}' không phải tệp thường (từ chối FIFO/device).", code="invalid_path")
+        if st.st_size > MAX_DOCX_BYTES:
             raise _CLIError(
                 f"Tệp DOCX '{p}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {MAX_DOCX_BYTES:,} byte).",
                 code="input_too_large",
@@ -9700,7 +9702,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--genre", default="social", choices=genres)
     p_gate.add_argument("--dialect", default=None, choices=dialects)
     p_gate.add_argument("--persona", default=None)
-    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-12")
+    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-14")
     p_gate.add_argument("--voice", default=None)
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
@@ -9780,7 +9782,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rules.set_defaults(func=cmd_rules)
 
     # eval
-    p_eval = sub.add_parser("eval", parents=[common], help="Chạy bộ kiểm định tự động (44+ ca)")
+    p_eval = sub.add_parser("eval", parents=[common], help="Chạy bộ kiểm định tự động (105 ca)")
     p_eval.add_argument("--json", action="store_true")
     p_eval.set_defaults(func=cmd_eval)
 
@@ -9829,9 +9831,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_eg.set_defaults(func=cmd_eval_gen)
 
     # archetype
-    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 13 khuôn viết, spacing, TMĐT, script, chữ trên ảnh & status nền màu (AR-01..AR-13)")
+    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 14 khuôn viết, spacing, TMĐT, script, chữ trên ảnh, status nền màu & bài sâu (AR-01..AR-14)")
     asub = p_ar.add_subparsers(dest="ar_cmd", required=True)
-    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 13 khuôn viết")
+    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 14 khuôn viết")
     a_list.add_argument("--json", action="store_true")
     a_show = asub.add_parser("show", parents=[common], help="Xem chi tiết 1 khuôn viết")
     a_show.add_argument("query")
@@ -9843,9 +9845,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_ar.set_defaults(func=cmd_archetype)
 
     # template
-    p_tpl = sub.add_parser("template", parents=[common], help="Kho 24 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề")
+    p_tpl = sub.add_parser("template", parents=[common], help="Kho 27 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề")
     tsub = p_tpl.add_subparsers(dest="tpl_cmd", required=True)
-    t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 24 template thực chiến theo mảng")
+    t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 27 template thực chiến theo mảng")
     t_list.add_argument("--domain", default=None, help="Lọc theo mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card)")
     t_list.add_argument("--json", action="store_true")
     t_show = tsub.add_parser("show", parents=[common], help="Xem chi tiết 1 template (VD: TPL-06)")
@@ -9924,7 +9926,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dia.set_defaults(func=cmd_dialect)
 
     # research
-    p_res = sub.add_parser("research", parents=[common], help="Lập Market Viral Research Brief + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)")
+    p_res = sub.add_parser("research", parents=[common], help="Lập Market Viral Research Brief + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)")
     p_res.add_argument("topic", help="Chủ đề hoặc vấn đề thị trường đang nóng")
     p_res.add_argument("--signals", default="", help="Các tín hiệu thị trường vừa quét, cách nhau bằng ';'")
     p_res.add_argument("--audience", default="chủ doanh nghiệp / người làm thực chiến tại Việt Nam")
@@ -10759,8 +10761,10 @@ import functools
 import html as html_lib
 import json
 import math
+import os
 import pathlib
 import re
+import stat
 import statistics
 import sys
 import unicodedata
@@ -10894,7 +10898,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "LEX_BORROWED_AUTHORITY_2026": ("chuyên gia hàng đầu", "thực tế đã chứng minh", "phủ nhận tầm quan trọng"),
     "LEX_ENGAGEMENT_HOLLOW_PROMPT": ("thuộc nhóm nào", "số 1 nếu bạn", "tag ngay"),
     "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết", "đảm bảo"),
-    "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
+    "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "akia", "aiza", "xoxb-", "xoxa-", "xoxp-", "xoxr-", "xoxs-"),
     "G3_VAGUE_PLURAL_OPENER": ("có những",),
     "G3_IMAGINE_SCENE_CUE": ("hình dung", "tưởng tượng"),
     "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì"),
@@ -11327,8 +11331,8 @@ def match_archetype(text: str, target_id: str | None = None, *, include_custom_t
     rep = analyze_text(norm_text, label="archetype-check", genre="social", include_custom_tells=include_custom_tells)
     has_double_nl = bool(re.search(r"\n\s*\n", norm_text))
     if has_double_nl:
-        blocks = [b.strip() for b in re.split(r"\n\s*\n", norm_text) if b.strip() and not re.match(r"^[-=*_]{3,}$", b.strip())]
-        paras = [{"text": b, "word_count": len(WORD_RE.findall(b))} for b in blocks]
+        blocks = [b.strip() for b in re.split(r"\n\s*\n", norm_text) if b.strip() and not SEP_LINE_RE.match(b.strip())]
+        paras = [p for p in ({"text": b, "word_count": len(WORD_RE.findall(b))} for b in blocks) if p["word_count"] > 0]
     else:
         paras = split_paragraphs(norm_text)
     words = rep["metrics"].get("total_words", 0)
@@ -13844,7 +13848,7 @@ PII_PATH_RE = re.compile(
     r"(?:/Users/[A-Za-z0-9._/-]+|/home/[A-Za-z0-9._/-]+|/root/[A-Za-z0-9._/-]+|/srv/[A-Za-z0-9._/-]+|[A-Za-z]:\\Users\\[^\s\"']+)"
 )
 PII_SECRET_RE = re.compile(
-    r"\b(?:sk-[A-Za-z0-9_\-]{16,}|gh[pou]_[A-Za-z0-9_]{16,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{20,}|xox[baprs]-[A-Za-z0-9\-]{12,})\b"
+    r"\b(?:sk-[A-Za-z0-9_\-]{16,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{22,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{20,}|xox[baprs]-[A-Za-z0-9\-]{12,})\b"
 )
 PII_THINK_RE = re.compile(r"<think>[\s\S]*?(?:</think>|$)", re.IGNORECASE)
 
@@ -13864,37 +13868,53 @@ def sanitize_for_learning(text: str) -> tuple[str, int]:
     return cleaned.strip(), redactions
 
 
+_THOUSANDS_NUM_RE = re.compile(r"^\d{1,3}(?:,\d{3})+(?:\.\d+)?$")
+
+
+def _parse_num_metric(val: Any) -> float | None:
+    if val in (None, ""):
+        return None
+    if isinstance(val, str):
+        s = val.strip()
+        if _THOUSANDS_NUM_RE.match(s):
+            s = s.replace(",", "")
+        try:
+            return float(s)
+        except ValueError:
+            return None
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return None
+
+
 def _extract_engagement(row: dict[str, Any]) -> float:
     for key in ("engagement", "score", "total_engagement"):
-        if key in row and row[key] not in (None, ""):
-            try:
-                return float(row[key])
-            except (TypeError, ValueError):
-                pass
+        if key in row:
+            v = _parse_num_metric(row[key])
+            if v is not None:
+                return v
     likes = 0.0
     comments = 0.0
     shares = 0.0
     for k in ("reactions", "reaction_count", "likes", "like_count", "reactions_count"):
-        if k in row and row[k] not in (None, ""):
-            try:
-                likes = float(row[k])
+        if k in row:
+            v = _parse_num_metric(row[k])
+            if v is not None:
+                likes = v
                 break
-            except (TypeError, ValueError):
-                pass
     for k in ("comments", "comment_count", "comments_count"):
-        if k in row and row[k] not in (None, ""):
-            try:
-                comments = float(row[k])
+        if k in row:
+            v = _parse_num_metric(row[k])
+            if v is not None:
+                comments = v
                 break
-            except (TypeError, ValueError):
-                pass
     for k in ("shares", "share_count", "shares_count"):
-        if k in row and row[k] not in (None, ""):
-            try:
-                shares = float(row[k])
+        if k in row:
+            v = _parse_num_metric(row[k])
+            if v is not None:
+                shares = v
                 break
-            except (TypeError, ValueError):
-                pass
     return likes + comments * 2.0 + shares * 4.0
 
 
@@ -13923,25 +13943,42 @@ def _normalize_record(obj: Any) -> dict[str, Any] | None:
     }
 
 
+MAX_CORPUS_FILE_BYTES = 20 * 1024 * 1024
+
+
+def _assert_safe_corpus_file(p: pathlib.Path) -> None:
+    if p.is_symlink():
+        raise ValueError(f"Từ chối đường dẫn symlink không an toàn: {p}")
+    st = os.lstat(p)
+    if not stat.S_ISREG(st.st_mode):
+        raise ValueError(f"Đường dẫn nguồn corpus phải là tệp thường: {p}")
+    if st.st_size > MAX_CORPUS_FILE_BYTES:
+        raise ValueError(f"Tệp corpus '{p.name}' vượt giới hạn {MAX_CORPUS_FILE_BYTES:,} byte.")
+
+
 def load_corpus_records(source: pathlib.Path | str) -> list[dict[str, Any]]:
     """Đọc tập 10–500+ bài mẫu từ tệp .jsonl / .json / .csv / .md / .txt hoặc cả thư mục."""
     p = pathlib.Path(source)
+    if p.is_symlink():
+        raise ValueError(f"Từ chối đường dẫn symlink không an toàn: {source}")
     if not p.exists():
         raise FileNotFoundError(f"Không tìm thấy nguồn corpus: {source}")
     records: list[dict[str, Any]] = []
     if p.is_dir():
         for f in sorted(p.rglob("*")):
-            if any(part in SKIP_DIRS for part in f.parts) or not f.is_file():
+            if any(part in SKIP_DIRS for part in f.parts) or f.is_symlink() or not f.is_file():
                 continue
             ext = f.suffix.lower()
             if ext in {".jsonl", ".json", ".csv"}:
                 records.extend(load_corpus_records(f))
             elif ext in {".md", ".markdown", ".txt"}:
+                _assert_safe_corpus_file(f)
                 txt = f.read_text(encoding="utf-8", errors="replace").strip()
                 if txt:
                     records.append({"text": txt, "engagement": 0.0, "has_image": False, "created_at": ""})
         return records
 
+    _assert_safe_corpus_file(p)
     ext = p.suffix.lower()
     if ext == ".jsonl":
         for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -18621,9 +18658,9 @@ khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách 
 `UNSLOP_PUBLIC_EXEMPLARS`; `persona_slug` chỉ nạp được khi nằm
 trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
-33 công cụ được mở (29 công cụ trong `--public-safe`):
-  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, 3 miền VN & Living Persona
-  2.  unslop_gate                 — Chạy 5 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
+38 công cụ được mở (33 công cụ trong `--public-safe`):
+  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 115 luật, 10 thể loại, 3 miền VN & Living Persona
+  2.  unslop_gate                 — Chạy 5/6 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-14 + Persona
   3.  unslop_clean                — Dọn rác kỹ thuật an toàn (H3/H4/H6)
   4.  unslop_compare              — Đối chiếu Trước → Sau (SlopScore delta + bảo toàn số liệu/chủ thể)
   5.  unslop_learn_corpus         — Học DNA ẩn danh 100% từ 10–500+ bài mẫu (có tách TOP vs BOTTOM)
@@ -18631,19 +18668,19 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
   7.  unslop_platform_hint        — Ước lượng xu hướng kiểu nền tảng N1–N10
   8.  unslop_rewrite_plan         — Sinh kế hoạch + prompt biên tập 2 lượt
   9.  unslop_list_voices          — Tra cứu 82 giọng văn theo mã hoặc từ khóa
-  10. unslop_list_rules           — Liệt kê 73+ luật kiểm định từ rules/rules.json
-  11. unslop_list_archetypes      — Tra cứu 12 khuôn viết (AR-01..AR-12, gồm status nền màu FB)
+  10. unslop_list_rules           — Liệt kê 115 luật kiểm định từ rules/rules.json
+  11. unslop_list_archetypes      — Tra cứu 14 khuôn viết (AR-01..AR-14, gồm status nền màu FB & bài sâu)
   12. unslop_match_archetype      — Đo độ khớp spacing/nhịp & gợi ý ảnh đi kèm
-  13. unslop_list_templates       — Tra cứu kho 23 template × 10 mảng (TPL-01..TPL-23)
+  13. unslop_list_templates       — Tra cứu kho 27 template × 10 mảng (TPL-01..TPL-27)
   14. unslop_compose_brief        — Sinh dàn ý đa góc từ 1 chủ đề
   15. unslop_persona_interview    — Phỏng vấn ngược thích ứng 2 chế độ (quick 6 câu / deep 15 câu)
   16. unslop_persona_save         — Lưu/cập nhật hồ sơ Living Persona cục bộ (ẩn ở --public-safe)
   17. unslop_persona_calibrate    — Tự học từ Edit-Diff giữa nháp AI và bản người dùng tự sửa
   18. unslop_persona_check        — Blind Voice Check đối chiếu văn bản với Living Persona
   19. unslop_dialect_guide        — Tra cứu quy chuẩn 3 miền VN (Bắc/Trung/Nam/Trung Tính) & kiểm clash
-  20. unslop_research_brief       — Lập Market Viral Research Brief + Concept Matrix (từ 5 từ nền màu FB đến Ảnh Visualize & Dài)
+  20. unslop_research_brief       — Lập Market Viral Research Brief + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh Visualize & Dài)
   21. unslop_generate_hook_angles — Sinh 4 góc mở bài khác tâm lý + biến thể status nền màu Facebook
-  22. unslop_export_bundle        — Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
+  22. unslop_export_bundle        — Xuất hợp đồng ContentBundle v1.1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
   23. unslop_tell_manage          — Nạp/xem/xóa dấu hiệu AI slop mới (Living Tells, ẩn ở --public-safe)
   24. unslop_star_repo            — Trả thông tin bản quyền/nút thả sao GitHub (ẩn ở --public-safe)
   25. unslop_persona_clone        — Học & clone DNA vi mô từ tập bài mẫu thành Living Persona
@@ -18653,8 +18690,13 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
   29. unslop_corpus_exemplars     — Lấy bài mẫu thật gần chủ đề nhất (BM25 + tương tác)
   30. unslop_humanness_score      — Xác suất văn người thật (p_human) theo mô hình đã huấn luyện
   31. unslop_humanize_audit       — Rà từng dòng/chữ thừa & bám raw_notes (Pha 2 Humanizer)
-  32. voice_pack_build            — Dựng Voice Pack cục bộ từ corpus đã ingest (ẩn ở --public-safe)
-  33. write_prompt                — Sinh prompt viết bài bám bài mẫu thật từ Voice Pack
+  32. voice_pack_build            — Dựng Voice Pack v2 cục bộ từ corpus đã ingest (ẩn ở --public-safe)
+  33. voice_pack_learn_edit       — Tự học User-DNA Edit-Diff vào Voice Pack v2 (ẩn ở --public-safe)
+  34. write_prompt                — Sinh prompt viết bài bám bài mẫu thật (BM25) từ Voice Pack v2
+  35. unslop_judge                — Chấm 6 trục Craft + Gen-5 + Voice Fidelity
+  36. unslop_pairwise_judge       — So sánh cặp mù 2 chiều A↔B chống Position Bias
+  37. unslop_rewrite_loop         — Theo dõi vòng lặp sửa tối đa 3 vòng chống điểm giả
+  38. unslop_voice_fidelity       — Chấm độ khớp trực tiếp với Voice Pack v2 (5 trục + Copy Guard)
 """
 from __future__ import annotations
 
@@ -18746,7 +18788,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_gate",
-        "description": "Chạy 5 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết) + tùy chọn Archetype AR-01..AR-12, phương ngữ 3 miền & Living Persona.",
+        "description": "Chạy 5/6 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết, tùy chọn Văn phong người thật) + Archetype AR-01..AR-14, phương ngữ 3 miền & Living Persona.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -18756,7 +18798,7 @@ TOOLS: list[dict[str, Any]] = [
                 "persona_slug": {"type": "string"},
                 "persona_profile": {"type": "object"},
                 "is_html": {"type": "boolean", "default": False},
-                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-12 (tùy chọn)."},
+                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-14 (tùy chọn)."},
                 "corpus_label": {"type": "string", "description": "Nhãn corpus văn phong để chạy thêm Cổng 6 (tùy chọn)."},
                 "check_humanness": {"type": "boolean", "default": False, "description": "Bật mô hình kiểm văn người thật (Cổng 6)."},
             },
@@ -18867,29 +18909,29 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_list_archetypes",
-        "description": "Liệt kê 12 khuôn viết, spacing, TMĐT, kịch bản video, chữ trên ảnh & status nền màu FB (AR-01..AR-12).",
+        "description": "Liệt kê 14 khuôn viết, spacing, TMĐT, kịch bản video, chữ trên ảnh, status nền màu FB & bài sâu (AR-01..AR-14).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Mã AR-01..AR-12 hoặc từ khóa (tùy chọn)."}
+                "query": {"type": "string", "description": "Mã AR-01..AR-14 hoặc từ khóa (tùy chọn)."}
             },
         },
     },
     {
         "name": "unslop_match_archetype",
-        "description": "Đo độ dài đoạn, spacing, CV nhịp câu, emoji và kết bài của văn bản rồi đối chiếu với 12 Archetype (AR-01..AR-12).",
+        "description": "Đo độ dài đoạn, spacing, CV nhịp câu, emoji và kết bài của văn bản rồi đối chiếu với 14 Archetype (AR-01..AR-14).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
-                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-12 (tùy chọn)."},
+                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-14 (tùy chọn)."},
             },
             "required": ["text"],
         },
     },
     {
         "name": "unslop_list_templates",
-        "description": "Tra cứu kho 23 template thực chiến chia theo 10 mảng (TPL-01..TPL-23, gồm Status nền màu FB TPL-23, Threads TPL-15, TikTok Caption TPL-16, Group Seeding TPL-17, Ads 3 góc TPL-18, Zalo TPL-19, Copy 2 lớp TPL-20, YouTube TPL-21, SEO/AEO TPL-22).",
+        "description": "Tra cứu kho 27 template thực chiến chia theo 10 mảng (TPL-01..TPL-27, gồm Status nền màu FB TPL-23, Threads TPL-15, TikTok Caption TPL-16, Group Seeding TPL-17, Ads 3 góc TPL-18, Zalo TPL-19, Copy 2 lớp TPL-20, YouTube TPL-21, SEO/AEO TPL-22, bài chuyên sâu TPL-25, Email 1-1 TPL-26, Website 5s TPL-27).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -18899,13 +18941,13 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_compose_brief",
-        "description": "Từ 1 chủ đề + dữ kiện thật, sinh trọn bộ dàn ý đa góc từ 23 template × 10 mảng kèm lệnh kiểm định từng kênh.",
+        "description": "Từ 1 chủ đề + dữ kiện thật, sinh trọn bộ dàn ý đa góc từ 27 template × 10 mảng kèm lệnh kiểm định từng kênh.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "topic": {"type": "string", "description": "Chủ đề gốc cần triển khai thành nhiều góc viết."},
                 "domain": {"type": "string", "description": "Lọc theo 1 mảng cụ thể (tùy chọn)."},
-                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-23 (tùy chọn)."},
+                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-27 (tùy chọn)."},
                 "facts": {"type": "array", "items": {"type": "string"}, "description": "Các số liệu, bối cảnh, chi tiết thật cần giữ nguyên."},
                 "icp": {"type": "string", "description": "1 ICP duy nhất (tùy chọn)."},
             },
@@ -19000,7 +19042,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_research_brief",
-        "description": "Lập Viral Market Research Brief + 10 Concept Matrix toàn phổ độ dài (từ Status nền màu FB 5–28 từ, Ảnh Visualize + Caption ngắn, Newsjacking đến Bài sâu & Video). Nạp market_signals vừa tìm được từ web search để bẻ góc sắc hơn đám đông.",
+        "description": "Lập Viral Market Research Brief + 11 Concept Matrix toàn phổ độ dài (từ Status nền màu FB 5–28 từ, Ảnh Visualize + Caption ngắn, Newsjacking đến Bài sâu & Video). Nạp market_signals vừa tìm được từ web search để bẻ góc sắc hơn đám đông.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -19446,12 +19488,40 @@ def _resolve_persona_arg(arguments: dict[str, Any], *, public_safe: bool) -> dic
     return persona_mod.load_persona(safe_slug)
 
 
+MAX_MCP_HTML_CHARS = 2 * 1024 * 1024
+MAX_MCP_BATCH_ITEMS = 2000
+MAX_MCP_BATCH_CHARS = 2 * 1024 * 1024
+
+
+def _check_mcp_html_len(raw: str, field_name: str = "text") -> None:
+    if len(raw) > MAX_MCP_HTML_CHARS:
+        raise ValueError(f"Trường '{field_name}' (HTML) vượt giới hạn {MAX_MCP_HTML_CHARS:,} ký tự.")
+
+
+def _check_mcp_batch_bounds(items: list[Any], field_name: str) -> None:
+    if len(items) > MAX_MCP_BATCH_ITEMS:
+        raise ValueError(f"Mảng '{field_name}' vượt giới hạn {MAX_MCP_BATCH_ITEMS:,} phần tử.")
+    total_chars = 0
+    for it in items:
+        if isinstance(it, str):
+            total_chars += len(it)
+        elif isinstance(it, dict):
+            total_chars += len(str(it.get("text") or it.get("content") or it.get("body") or ""))
+        if total_chars > MAX_MCP_BATCH_CHARS:
+            raise ValueError(f"Tổng dung lượng '{field_name}' vượt giới hạn {MAX_MCP_BATCH_CHARS:,} ký tự.")
+
+
 def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any]:
     _validate_tool_arguments(name, arguments)
     if name == "unslop_lint":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
-        plain = core.extract_plain_text_from_html(raw) if is_html else raw
+        if is_html:
+            _check_mcp_html_len(raw, "text")
+            plain = core.extract_plain_text_from_html(raw)
+        else:
+            plain = raw
+        _check_mcp_text_len(plain, "text")
         persona = _resolve_persona_arg(arguments, public_safe=public_safe)
         return core.analyze_text(
             plain,
@@ -19467,7 +19537,12 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
     if name == "unslop_gate":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
-        plain = core.extract_plain_text_from_html(raw) if is_html else raw
+        if is_html:
+            _check_mcp_html_len(raw, "text")
+            plain = core.extract_plain_text_from_html(raw)
+        else:
+            plain = raw
+        _check_mcp_text_len(plain, "text")
         persona = _resolve_persona_arg(arguments, public_safe=public_safe)
         raw_corpus = arguments.get("corpus_label")
         resolved_corpus = (
@@ -19525,6 +19600,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         return res
     if name == "unslop_learn_corpus":
         recs = list(arguments.get("records", []))
+        _check_mcp_batch_bounds(recs, "records")
         return core.learn_from_corpus(
             recs,
             name=str(arguments.get("name", "custom-style")),
@@ -19535,6 +19611,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         )
     if name == "unslop_extract_voice":
         samples = [str(s) for s in arguments.get("samples", [])]
+        _check_mcp_batch_bounds(samples, "samples")
         return core.extract_voice_fingerprint(samples, name=str(arguments.get("name", "custom-voice")))
     if name == "unslop_platform_hint":
         rep = core.analyze_text(
@@ -19627,6 +19704,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         )
     if name == "unslop_persona_clone":
         recs = list(arguments.get("records", []))
+        _check_mcp_batch_bounds(recs, "records")
         allow_save = bool(arguments.get("save", False)) and (not public_safe)
         return persona_mod.clone_persona_from_records(
             recs,
@@ -19689,6 +19767,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         )
     if name == "unslop_spy_analyze":
         recs = list(arguments.get("records", []))
+        _check_mcp_batch_bounds(recs, "records")
         allow_save = bool(arguments.get("save_persona", False)) and (not public_safe)
         return persona_mod.spy_analyze_records(
             recs,
@@ -19765,9 +19844,11 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         label = _corpus_label_arg(arguments, public_safe=public_safe)
         if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
             raise ValueError(f"Bài mẫu nguyên văn của corpus '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
+        query_s = str(arguments["query"])
+        _check_mcp_text_len(query_s, "query")
         k = min(10, max(1, int(arguments.get("k", 3))))
         tw = arguments.get("target_words")
-        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k, target_words=int(tw) if tw else None)
+        return corpus_mod.retrieve_exemplars(query_s, label, k=k, target_words=int(tw) if tw else None)
     if name == "unslop_humanness_score":
         txt_h = str(arguments["text"])
         _check_mcp_text_len(txt_h, "text")
@@ -22424,25 +22505,74 @@ AUDIENCE_PRONOUNS: frozenset[str] = frozenset({
 EN_PRONOUN_KEYS: tuple[str, ...] = ("I", "we", "you")
 EN_SELF_PRONOUNS: frozenset[str] = frozenset({"I", "we"})
 EN_AUDIENCE_PRONOUNS: frozenset[str] = frozenset({"you"})
-_EN_SELF_I_RE = re.compile(r"(?<![A-Za-z0-9_'])I(?:(?='(?:m|ve|d|ll)\b)|(?![A-Za-z0-9_']))")
-_EN_SELF_WE_RE = re.compile(r"(?<![A-Za-z0-9_'])(?:we|we'(?:re|ve|d|ll))(?![A-Za-z0-9_'])", re.IGNORECASE)
-_EN_AUD_YOU_RE = re.compile(r"(?<![A-Za-z0-9_'])(?:you|you'(?:re|ve|d|ll))(?![A-Za-z0-9_'])", re.IGNORECASE)
+_EN_SELF_I_RE = re.compile(r"(?<![A-Za-z0-9_])I(?:(?=['\u2019](?:m|ve|d|ll)\b)|(?![A-Za-z0-9_]))")
+_EN_ROMAN_PREFIX_RE = re.compile(
+    r"(?:\b(?:Part|Chapter|Section|Act|Phase|Volume|Vol\.?|Book|Tier|Type|Stage|Level|Class|Grade|Schedule|War|Annex|Appendix|Rule|Article|Title)\s+)$",
+    re.IGNORECASE,
+)
+_EN_LINE_START_RE = re.compile(r"(?:^|\n)[ \t]*$")
+_EN_SELF_WE_RE = re.compile(r"(?<![A-Za-z0-9_])(?:we|we['\u2019](?:re|ve|d|ll))(?![A-Za-z0-9_])", re.IGNORECASE)
+_EN_AUD_YOU_RE = re.compile(r"(?<![A-Za-z0-9_])(?:you|you['\u2019](?:re|ve|d|ll))(?![A-Za-z0-9_])", re.IGNORECASE)
 
 
-_VI_UNIQUE_RE = re.compile(
-    r"[ăâđêôơưĂÂĐÊÔƠƯảãạắằẳẵặấầẩẫậẻẽẹếềểễệỉĩịỏõọốồổỗộớờởỡợủũụứừửữựỳỷỹỵ"
-    r"ẢÃẠẮẰẲẴẶẤẦẨẪẬẺẼẸẾỀỂỄỆỈĨỊỎÕỌỐỒỔỖỘỚỜỞỠỢỦŨỤỨỪỬỮỰỲỶỸỴ]"
+def _count_en_self_i(masked: str) -> int:
+    count = 0
+    for m in _EN_SELF_I_RE.finditer(masked):
+        s, e = m.start(), m.end()
+        # Bỏ qua nháy đơn nằm giữa từ (vd foo'I), giữ nguyên nháy đơn mở trích dẫn ('I built...)
+        if s >= 2 and masked[s - 1] in ("'", "\u2019") and masked[s - 2].isalpha():
+            continue
+        # Bỏ qua chữ số La Mã sau danh từ phân mục ("Part I", "Chapter I", "World War I"...)
+        if _EN_ROMAN_PREFIX_RE.search(masked[max(0, s - 24):s]):
+            continue
+        # Bỏ qua đề mục La Mã đầu dòng ("I. First principle")
+        if e < len(masked) and masked[e] == "." and _EN_LINE_START_RE.search(masked[max(0, s - 16):s]):
+            continue
+        count += 1
+    return count
+
+
+def _count_en_token(rx: re.Pattern[str], masked: str) -> int:
+    count = 0
+    for m in rx.finditer(masked):
+        s = m.start()
+        if s >= 2 and masked[s - 1] in ("'", "\u2019") and masked[s - 2].isalpha():
+            continue
+        count += 1
+    return count
+
+
+# Chỉ giữ ký tự ĐỘC QUYỀN tiếng Việt (không trùng nguyên âm đơn dấu tiếng Pháp/TBN/BĐN như â, ê, ô, é, è, à, ã, õ)
+_VI_EXCLUSIVE_RE = re.compile(
+    r"[ăđơưĂĐƠƯảẻỉỏủỷẢẺỈỎỦỶạẹịọụỵẠẸỊỌỤỴ"
+    r"ắằẳẵặẮẰẲẴẶấầẩẫậẤẦẨẪẬếềểễệẾỀỂỄỆốồổỗộỐỒỔỖỘớờởỡợỚỜỞỠỢứừửữựỨỪỬỮỰ]"
+)
+_VI_FUNCTION_WORDS_RE = re.compile(
+    r"(?<![^\W_])(?:không|mình|của|và|là|nhé|nha|này|ngày|cũng|đã|sẽ|với|cho|vào|nào|có|lúc|bài|hàng|sáng|chiều|tối|tuần|tháng|năm|xem|chốt|kho|lô|anh|chị|em|bạn|tui)(?![^\W_])",
+    re.IGNORECASE | re.UNICODE,
+)
+_VI_UNACCENTED_CUES_RE = re.compile(
+    r"(?<![^\W_])(?:tui|nha|nhen|nghen|anh\s+em|mọi\s+người|moi\s+nguoi|don\s+hang|chot\s+don|khong\s+co)(?![^\W_])",
+    re.IGNORECASE | re.UNICODE,
+)
+_EN_FUNCTION_WORDS_RE = re.compile(
+    r"\b(?:the|and|with|this|that|from|have|your|because|about|which|their|would|should)\b",
+    re.IGNORECASE,
 )
 
 
 def _is_vi_text(text: str) -> bool:
-    if len(_VI_UNIQUE_RE.findall(text)) >= 2:
-        return True
-    vi_hits = len(core.VI_CHAR_RE.findall(text))
-    if vi_hits < 3:
+    norm = _nfc(text)
+    if not norm:
         return False
-    alpha = sum(1 for ch in text if ch.isalpha())
-    return (vi_hits / max(1, alpha)) >= 0.03
+    if _VI_EXCLUSIVE_RE.search(norm):
+        return True
+    vi_hits = len(core.VI_CHAR_RE.findall(norm))
+    if vi_hits >= 1 and len(_VI_FUNCTION_WORDS_RE.findall(norm)) >= 2:
+        return True
+    if vi_hits == 0 and len(_VI_UNACCENTED_CUES_RE.findall(norm)) >= 2 and not _EN_FUNCTION_WORDS_RE.search(norm):
+        return True
+    return False
 
 # Ưu tiên khớp cụm dài trước; chặn danh từ ghép không phải đại từ xưng hô ("bạn bè", "bạn hàng", "một mình", "Tiếng Anh", "anh trai", "người ta", "cô gái", "cậu bé"...)
 _PRONOUN_RE = re.compile(
@@ -22453,12 +22583,12 @@ _PRONOUN_RE = re.compile(
     r"|(?<!một\s)(?<!hết\s)(?<!giật\s)(?<!chuyển\s)(?<!của\s)mình(?!\s+(?:mẩy|hạc))"
     r"|tôi|tui|tớ"
     r"|(?<!người\s)(?<!anh\s)(?<!chị\s)(?<!cô\s)(?<!ông\s)(?<!hắn\s)(?<!chúng\s)ta(?!\s+(?:ấy|đó))"
-    r"|(?<!ông\s)(?<!bà\s)thầy(?!\s+(?:bói|cúng|mo|đồ))"
-    r"|(?<!cái\s)cô(?!\s+(?:gái|ấy|ta|đơn|lập|chủ|bé|dâu|nàng))"
+    r"|(?<!ông\s)(?<!bà\s)thầy(?!\s+(?:bói|cúng|mo|đồ|giáo|thuốc|lang|tu|cô))"
+    r"|(?<!cái\s)cô(?!\s+(?:gái|ấy|ta|đơn|lập|chủ|bé|dâu|nàng|giáo|thư|nhân|y|dược))"
     r"|cậu(?!\s+(?:bé|ấy|ta|ấm|mợ))"
     r"|(?<!trẻ\s)(?<!trai\s)em(?!\s+(?:bé|út|trai|gái))"
-    r"|(?<!tiếng\s)(?<!nước\s)(?<!người\s)(?<!chữ\s)anh(?!\s+(?:trai|hùng|ấy|ta))"
-    r"|chị(?!\s+(?:gái|ấy|ta))"
+    r"|(?<!tiếng\s)(?<!nước\s)(?<!người\s)(?<!chữ\s)anh(?!\s+(?:trai|hùng|ấy|ta|shipper|khách|tài|nhân))"
+    r"|chị(?!\s+(?:gái|ấy|ta|khách|nhân))"
     r"|(?<!thằng\s)(?<!con\s)(?<!đứa\s)(?<!mấy\s)(?<!kết\s)bạn(?!\s+(?:bè|hàng|thân|học|cũ|đời|gái|trai|tui|tôi|mình|của))"
     r")(?![^\W_])",
     re.IGNORECASE | re.UNICODE,
@@ -22939,9 +23069,9 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
                 if key in PRONOUN_KEYS:
                     pron_counts[key] += 1
         else:
-            en_pron_counts["I"] += len(_EN_SELF_I_RE.findall(masked))
-            en_pron_counts["we"] += len(_EN_SELF_WE_RE.findall(masked))
-            en_pron_counts["you"] += len(_EN_AUD_YOU_RE.findall(masked))
+            en_pron_counts["I"] += _count_en_self_i(masked)
+            en_pron_counts["we"] += _count_en_token(_EN_SELF_WE_RE, masked)
+            en_pron_counts["you"] += _count_en_token(_EN_AUD_YOU_RE, masked)
 
         sents = core.split_sentences(text)
         opener_counts[_classify_opener(text, sents)] += 1
@@ -23873,14 +24003,19 @@ def _unwrap_outer_noncap(pattern: str) -> str:
     return pattern
 
 
-def _fallback_lexical_bans(limit: int = MAX_LEARNED_BANS) -> list[dict[str, Any]]:
+def _fallback_lexical_bans(limit: int = MAX_LEARNED_BANS, *, lang: str = "vi") -> list[dict[str, Any]]:
     """Rút danh sách cụm lexical cấm trực tiếp từ rules/rules.json khi không có tệp mẫu AI."""
     rules_data = core.load_rules()
+    target_lang = "en" if lang == "en" else "vi"
     candidates = [
         r for r in rules_data.get("rules", [])
         if r.get("dimension") == "lexical"
-        and r.get("lang") == "vi"
-        and (not r.get("genres_only") or "social" in r.get("genres_only", []))
+        and r.get("lang") == target_lang
+        and (
+            not r.get("genres_only")
+            or ("english" if target_lang == "en" else "social") in r.get("genres_only", [])
+            or "general" in r.get("genres_only", [])
+        )
     ]
     candidates.sort(key=lambda r: (-int(r.get("weight", 5)), str(r.get("id", ""))))
     out: list[dict[str, Any]] = []
@@ -24012,7 +24147,7 @@ def _build_pack_from_prepared_docs(
         learned_bans = compute_log_odds_bans(ai_texts, [d["text"] for d in docs])
         bans_source = "log_odds"
     else:
-        learned_bans = _fallback_lexical_bans(limit=MAX_LEARNED_BANS)
+        learned_bans = _fallback_lexical_bans(limit=MAX_LEARNED_BANS, lang=str(moves.get("language") or "vi"))
         bans_source = "rules_fallback"
 
     signature_phrases, protect_candidates = _extract_signature_phrases(
@@ -24722,29 +24857,35 @@ def learn_edit_into_voice_pack(
     new_shifts: list[dict[str, Any]] = []
 
     def _pronoun_role(p: str) -> str | None:
-        if p in SELF_PRONOUNS:
+        if p in SELF_PRONOUNS or p in EN_SELF_PRONOUNS:
             return "self"
-        if p in AUDIENCE_PRONOUNS:
+        if p in AUDIENCE_PRONOUNS or p in EN_AUDIENCE_PRONOUNS:
             return "audience"
         return None
 
+    edit_is_vi = _is_vi_text(ai_clean) or _is_vi_text(uf_clean)
+
     def _count_prons(txt: str) -> Counter[str]:
         c: Counter[str] = Counter()
-        if not _is_vi_text(txt):
-            return c
         masked = core._mask_quoted_text(txt)
-        for m in _PRONOUN_RE.finditer(masked):
-            raw_m = m.group(0)
-            if raw_m == "Anh" and m.start() > 0 and masked[m.start() - 1] not in "\n.!?…(":
-                continue
-            k = re.sub(r"\s+", " ", raw_m.lower()).strip()
-            if k in PRONOUN_KEYS:
-                c[k] += 1
+        if edit_is_vi:
+            for m in _PRONOUN_RE.finditer(masked):
+                raw_m = m.group(0)
+                if raw_m == "Anh" and m.start() > 0 and masked[m.start() - 1] not in "\n.!?…(":
+                    continue
+                k = re.sub(r"\s+", " ", raw_m.lower()).strip()
+                if k in PRONOUN_KEYS:
+                    c[k] += 1
+        else:
+            c["I"] = _count_en_self_i(masked)
+            c["we"] = _count_en_token(_EN_SELF_WE_RE, masked)
+            c["you"] = _count_en_token(_EN_AUD_YOU_RE, masked)
         return c
 
     ai_prons = _count_prons(ai_clean)
     uf_prons = _count_prons(uf_clean)
-    for role_set, role_name in ((SELF_PRONOUNS, "self"), (AUDIENCE_PRONOUNS, "audience")):
+    role_pairs = ((SELF_PRONOUNS, "self"), (AUDIENCE_PRONOUNS, "audience")) if edit_is_vi else ((EN_SELF_PRONOUNS, "self"), (EN_AUDIENCE_PRONOUNS, "audience"))
+    for role_set, role_name in role_pairs:
         dropped_p = [p for p in role_set if ai_prons[p] >= 1 and uf_prons[p] == 0]
         gained_p = [p for p in role_set if uf_prons[p] >= 1 and ai_prons[p] == 0]
         if len(dropped_p) == 1 and len(gained_p) == 1:
@@ -25648,14 +25789,17 @@ def score_voice_fidelity(
         suggestions.append("Điều chỉnh độ dài câu trung vị và trộn câu ngắn/dài sát hơn với nhịp bài mẫu.")
 
     # 4. voice_signature_fit (0.20)
-    is_both_en = (moves.get("language") == "en" and d_moves.get("language") == "en")
+    ref_lang = str(moves.get("language") or "vi")
+    draft_lang = str(d_moves.get("language") or "vi")
+    is_both_en = (ref_lang == "en" and draft_lang == "en")
+    cross_lang = (ref_lang != draft_lang)
     ref_prons = (moves.get("en_pronoun_shares") or {}) if is_both_en else (moves.get("pronoun_shares") or {})
     draft_prons = (d_moves.get("en_pronoun_shares") or {}) if is_both_en else d_moves["pronoun_shares"]
     has_ref_prons = sum(_safe_float(v) for v in ref_prons.values()) > 0.0
     has_draft_prons = sum(_safe_float(v) for v in draft_prons.values()) > 0.0
-    if has_ref_prons and has_draft_prons:
-        p_zero = {k for k, v in ref_prons.items() if _safe_float(v) < 0.02}
-        # Chỉ tính đại từ đã xuất hiện trong bản nháp
+    if has_ref_prons and has_draft_prons and not cross_lang:
+        # Duyệt từ draft_prons để bắt được cả đại từ mới chưa có khóa trong pack v1 cũ
+        p_zero = {k for k, dv in draft_prons.items() if _safe_float(dv) > 0.0 and _safe_float(ref_prons.get(k), 0.0) < 0.02}
         clash_share = sum(_safe_float(draft_prons.get(k)) for k in p_zero)
         overlap = sum(min(_safe_float(draft_prons.get(k)), _safe_float(ref_prons.get(k))) for k in ref_prons)
         s_pron = _clamp(100.0 - 110.0 * clash_share - 35.0 * max(0.0, 0.5 - overlap))
@@ -25668,20 +25812,24 @@ def score_voice_fidelity(
     else:
         s_pron = 100.0
 
-    ref_parts = moves.get("particles_per_100_sentences") or {}
-    draft_parts = d_moves["particles_per_100_sentences"]
-    ref_part_tot = sum(_safe_float(v) for v in ref_parts.values())
-    draft_part_tot = sum(_safe_float(v) for v in draft_parts.values())
-    d_part_tot = _scalar_dist(draft_part_tot, ref_part_tot, rel_tol=0.50, abs_tol=12.0) * alpha_s
-    alien_parts = [p for p, v in draft_parts.items() if _safe_float(v) > 0 and _safe_float(ref_parts.get(p), 0.0) == 0.0]
-    alien_pen = min(40.0, 15.0 * len(alien_parts)) if (ref_part_tot > 0 or int(voice_pack.get("doc_count") or 0) >= 3) else 0.0
-    s_part = _clamp(100.0 - 30.0 * d_part_tot - alien_pen)
-    if alien_parts and alien_pen > 0:
-        gaps.append(f"voice_signature_fit: dùng trợ từ lệch thói quen tác giả ({', '.join(alien_parts[:3])}).")
-        suggestions.append("Bỏ trợ từ lạc giọng hoặc đổi sang trợ từ quen của tác giả.")
+    if cross_lang:
+        s_part = 100.0
+        s_cm = 100.0
+    else:
+        ref_parts = moves.get("particles_per_100_sentences") or {}
+        draft_parts = d_moves["particles_per_100_sentences"]
+        ref_part_tot = sum(_safe_float(v) for v in ref_parts.values())
+        draft_part_tot = sum(_safe_float(v) for v in draft_parts.values())
+        d_part_tot = _scalar_dist(draft_part_tot, ref_part_tot, rel_tol=0.50, abs_tol=12.0) * alpha_s
+        alien_parts = [p for p, v in draft_parts.items() if _safe_float(v) > 0 and _safe_float(ref_parts.get(p), 0.0) == 0.0]
+        alien_pen = min(40.0, 15.0 * len(alien_parts)) if (ref_part_tot > 0 or int(voice_pack.get("doc_count") or 0) >= 3) else 0.0
+        s_part = _clamp(100.0 - 30.0 * d_part_tot - alien_pen)
+        if alien_parts and alien_pen > 0:
+            gaps.append(f"voice_signature_fit: dùng trợ từ lệch thói quen tác giả ({', '.join(alien_parts[:3])}).")
+            suggestions.append("Bỏ trợ từ lạc giọng hoặc đổi sang trợ từ quen của tác giả.")
 
-    d_cm = _scalar_dist(d_moves["english_code_mix_rate"], _safe_float(moves.get("english_code_mix_rate"), 0.0), rel_tol=0.45, abs_tol=0.04)
-    s_cm = _clamp(100.0 - 33.33 * d_cm)
+        d_cm = _scalar_dist(d_moves["english_code_mix_rate"], _safe_float(moves.get("english_code_mix_rate"), 0.0), rel_tol=0.45, abs_tol=0.04)
+        s_cm = _clamp(100.0 - 33.33 * d_cm)
 
     sig_obj = voice_pack.get("signature_phrases")
     sig_pool: list[str] = []

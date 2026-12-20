@@ -3,11 +3,11 @@ type: api-map
 feature: "corpus-style-engine"
 status: approved
 version: 1.0.0
-owner: "@ags-ba"
-updated: 2026-12-15
+owner: "unslop-maintainers"
+updated: 2026-12-20
 links: ["docs/corpus-style-engine/srs/spec.md"]
 changelog:
-  - "2026-12-15 | /init | Khởi tạo tài liệu chuẩn AGS-BA"
+  - "2026-12-15 | /init | Khởi tạo tài liệu đặc tả"
   - "2026-12-15 | v6.3.0 | Hợp đồng CLI/MCP cục bộ của Corpus Style Engine"
 ---
 
@@ -15,7 +15,7 @@ changelog:
 
 > **Mục đích tài liệu:** Liệt kê mọi bề mặt CLI/MCP, dữ liệu vào/ra, tệp lưu và mã lỗi. Sản phẩm chạy cục bộ, không có HTTP và không có cơ sở dữ liệu.
 
-<!-- ags-ba-interface: local-cli-mcp -->
+<!-- interface-type: local-cli-mcp -->
 
 | Surface | CLI | MCP | Input | Output | Persistence | Errors |
 |---|---|---|---|---|---|---|

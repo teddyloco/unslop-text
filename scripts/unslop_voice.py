@@ -91,25 +91,74 @@ AUDIENCE_PRONOUNS: frozenset[str] = frozenset({
 EN_PRONOUN_KEYS: tuple[str, ...] = ("I", "we", "you")
 EN_SELF_PRONOUNS: frozenset[str] = frozenset({"I", "we"})
 EN_AUDIENCE_PRONOUNS: frozenset[str] = frozenset({"you"})
-_EN_SELF_I_RE = re.compile(r"(?<![A-Za-z0-9_'])I(?:(?='(?:m|ve|d|ll)\b)|(?![A-Za-z0-9_']))")
-_EN_SELF_WE_RE = re.compile(r"(?<![A-Za-z0-9_'])(?:we|we'(?:re|ve|d|ll))(?![A-Za-z0-9_'])", re.IGNORECASE)
-_EN_AUD_YOU_RE = re.compile(r"(?<![A-Za-z0-9_'])(?:you|you'(?:re|ve|d|ll))(?![A-Za-z0-9_'])", re.IGNORECASE)
+_EN_SELF_I_RE = re.compile(r"(?<![A-Za-z0-9_])I(?:(?=['\u2019](?:m|ve|d|ll)\b)|(?![A-Za-z0-9_]))")
+_EN_ROMAN_PREFIX_RE = re.compile(
+    r"(?:\b(?:Part|Chapter|Section|Act|Phase|Volume|Vol\.?|Book|Tier|Type|Stage|Level|Class|Grade|Schedule|War|Annex|Appendix|Rule|Article|Title)\s+)$",
+    re.IGNORECASE,
+)
+_EN_LINE_START_RE = re.compile(r"(?:^|\n)[ \t]*$")
+_EN_SELF_WE_RE = re.compile(r"(?<![A-Za-z0-9_])(?:we|we['\u2019](?:re|ve|d|ll))(?![A-Za-z0-9_])", re.IGNORECASE)
+_EN_AUD_YOU_RE = re.compile(r"(?<![A-Za-z0-9_])(?:you|you['\u2019](?:re|ve|d|ll))(?![A-Za-z0-9_])", re.IGNORECASE)
 
 
-_VI_UNIQUE_RE = re.compile(
-    r"[ăâđêôơưĂÂĐÊÔƠƯảãạắằẳẵặấầẩẫậẻẽẹếềểễệỉĩịỏõọốồổỗộớờởỡợủũụứừửữựỳỷỹỵ"
-    r"ẢÃẠẮẰẲẴẶẤẦẨẪẬẺẼẸẾỀỂỄỆỈĨỊỎÕỌỐỒỔỖỘỚỜỞỠỢỦŨỤỨỪỬỮỰỲỶỸỴ]"
+def _count_en_self_i(masked: str) -> int:
+    count = 0
+    for m in _EN_SELF_I_RE.finditer(masked):
+        s, e = m.start(), m.end()
+        # Bỏ qua nháy đơn nằm giữa từ (vd foo'I), giữ nguyên nháy đơn mở trích dẫn ('I built...)
+        if s >= 2 and masked[s - 1] in ("'", "\u2019") and masked[s - 2].isalpha():
+            continue
+        # Bỏ qua chữ số La Mã sau danh từ phân mục ("Part I", "Chapter I", "World War I"...)
+        if _EN_ROMAN_PREFIX_RE.search(masked[max(0, s - 24):s]):
+            continue
+        # Bỏ qua đề mục La Mã đầu dòng ("I. First principle")
+        if e < len(masked) and masked[e] == "." and _EN_LINE_START_RE.search(masked[max(0, s - 16):s]):
+            continue
+        count += 1
+    return count
+
+
+def _count_en_token(rx: re.Pattern[str], masked: str) -> int:
+    count = 0
+    for m in rx.finditer(masked):
+        s = m.start()
+        if s >= 2 and masked[s - 1] in ("'", "\u2019") and masked[s - 2].isalpha():
+            continue
+        count += 1
+    return count
+
+
+# Chỉ giữ ký tự ĐỘC QUYỀN tiếng Việt (không trùng nguyên âm đơn dấu tiếng Pháp/TBN/BĐN như â, ê, ô, é, è, à, ã, õ)
+_VI_EXCLUSIVE_RE = re.compile(
+    r"[ăđơưĂĐƠƯảẻỉỏủỷẢẺỈỎỦỶạẹịọụỵẠẸỊỌỤỴ"
+    r"ắằẳẵặẮẰẲẴẶấầẩẫậẤẦẨẪẬếềểễệẾỀỂỄỆốồổỗộỐỒỔỖỘớờởỡợỚỜỞỠỢứừửữựỨỪỬỮỰ]"
+)
+_VI_FUNCTION_WORDS_RE = re.compile(
+    r"(?<![^\W_])(?:không|mình|của|và|là|nhé|nha|này|ngày|cũng|đã|sẽ|với|cho|vào|nào|có|lúc|bài|hàng|sáng|chiều|tối|tuần|tháng|năm|xem|chốt|kho|lô|anh|chị|em|bạn|tui)(?![^\W_])",
+    re.IGNORECASE | re.UNICODE,
+)
+_VI_UNACCENTED_CUES_RE = re.compile(
+    r"(?<![^\W_])(?:tui|nha|nhen|nghen|anh\s+em|mọi\s+người|moi\s+nguoi|don\s+hang|chot\s+don|khong\s+co)(?![^\W_])",
+    re.IGNORECASE | re.UNICODE,
+)
+_EN_FUNCTION_WORDS_RE = re.compile(
+    r"\b(?:the|and|with|this|that|from|have|your|because|about|which|their|would|should)\b",
+    re.IGNORECASE,
 )
 
 
 def _is_vi_text(text: str) -> bool:
-    if len(_VI_UNIQUE_RE.findall(text)) >= 2:
-        return True
-    vi_hits = len(core.VI_CHAR_RE.findall(text))
-    if vi_hits < 3:
+    norm = _nfc(text)
+    if not norm:
         return False
-    alpha = sum(1 for ch in text if ch.isalpha())
-    return (vi_hits / max(1, alpha)) >= 0.03
+    if _VI_EXCLUSIVE_RE.search(norm):
+        return True
+    vi_hits = len(core.VI_CHAR_RE.findall(norm))
+    if vi_hits >= 1 and len(_VI_FUNCTION_WORDS_RE.findall(norm)) >= 2:
+        return True
+    if vi_hits == 0 and len(_VI_UNACCENTED_CUES_RE.findall(norm)) >= 2 and not _EN_FUNCTION_WORDS_RE.search(norm):
+        return True
+    return False
 
 # Ưu tiên khớp cụm dài trước; chặn danh từ ghép không phải đại từ xưng hô ("bạn bè", "bạn hàng", "một mình", "Tiếng Anh", "anh trai", "người ta", "cô gái", "cậu bé"...)
 _PRONOUN_RE = re.compile(
@@ -120,12 +169,12 @@ _PRONOUN_RE = re.compile(
     r"|(?<!một\s)(?<!hết\s)(?<!giật\s)(?<!chuyển\s)(?<!của\s)mình(?!\s+(?:mẩy|hạc))"
     r"|tôi|tui|tớ"
     r"|(?<!người\s)(?<!anh\s)(?<!chị\s)(?<!cô\s)(?<!ông\s)(?<!hắn\s)(?<!chúng\s)ta(?!\s+(?:ấy|đó))"
-    r"|(?<!ông\s)(?<!bà\s)thầy(?!\s+(?:bói|cúng|mo|đồ))"
-    r"|(?<!cái\s)cô(?!\s+(?:gái|ấy|ta|đơn|lập|chủ|bé|dâu|nàng))"
+    r"|(?<!ông\s)(?<!bà\s)thầy(?!\s+(?:bói|cúng|mo|đồ|giáo|thuốc|lang|tu|cô))"
+    r"|(?<!cái\s)cô(?!\s+(?:gái|ấy|ta|đơn|lập|chủ|bé|dâu|nàng|giáo|thư|nhân|y|dược))"
     r"|cậu(?!\s+(?:bé|ấy|ta|ấm|mợ))"
     r"|(?<!trẻ\s)(?<!trai\s)em(?!\s+(?:bé|út|trai|gái))"
-    r"|(?<!tiếng\s)(?<!nước\s)(?<!người\s)(?<!chữ\s)anh(?!\s+(?:trai|hùng|ấy|ta))"
-    r"|chị(?!\s+(?:gái|ấy|ta))"
+    r"|(?<!tiếng\s)(?<!nước\s)(?<!người\s)(?<!chữ\s)anh(?!\s+(?:trai|hùng|ấy|ta|shipper|khách|tài|nhân))"
+    r"|chị(?!\s+(?:gái|ấy|ta|khách|nhân))"
     r"|(?<!thằng\s)(?<!con\s)(?<!đứa\s)(?<!mấy\s)(?<!kết\s)bạn(?!\s+(?:bè|hàng|thân|học|cũ|đời|gái|trai|tui|tôi|mình|của))"
     r")(?![^\W_])",
     re.IGNORECASE | re.UNICODE,
@@ -606,9 +655,9 @@ def _measure_moves(docs: list[dict[str, Any]]) -> dict[str, Any]:
                 if key in PRONOUN_KEYS:
                     pron_counts[key] += 1
         else:
-            en_pron_counts["I"] += len(_EN_SELF_I_RE.findall(masked))
-            en_pron_counts["we"] += len(_EN_SELF_WE_RE.findall(masked))
-            en_pron_counts["you"] += len(_EN_AUD_YOU_RE.findall(masked))
+            en_pron_counts["I"] += _count_en_self_i(masked)
+            en_pron_counts["we"] += _count_en_token(_EN_SELF_WE_RE, masked)
+            en_pron_counts["you"] += _count_en_token(_EN_AUD_YOU_RE, masked)
 
         sents = core.split_sentences(text)
         opener_counts[_classify_opener(text, sents)] += 1
@@ -1540,14 +1589,19 @@ def _unwrap_outer_noncap(pattern: str) -> str:
     return pattern
 
 
-def _fallback_lexical_bans(limit: int = MAX_LEARNED_BANS) -> list[dict[str, Any]]:
+def _fallback_lexical_bans(limit: int = MAX_LEARNED_BANS, *, lang: str = "vi") -> list[dict[str, Any]]:
     """Rút danh sách cụm lexical cấm trực tiếp từ rules/rules.json khi không có tệp mẫu AI."""
     rules_data = core.load_rules()
+    target_lang = "en" if lang == "en" else "vi"
     candidates = [
         r for r in rules_data.get("rules", [])
         if r.get("dimension") == "lexical"
-        and r.get("lang") == "vi"
-        and (not r.get("genres_only") or "social" in r.get("genres_only", []))
+        and r.get("lang") == target_lang
+        and (
+            not r.get("genres_only")
+            or ("english" if target_lang == "en" else "social") in r.get("genres_only", [])
+            or "general" in r.get("genres_only", [])
+        )
     ]
     candidates.sort(key=lambda r: (-int(r.get("weight", 5)), str(r.get("id", ""))))
     out: list[dict[str, Any]] = []
@@ -1679,7 +1733,7 @@ def _build_pack_from_prepared_docs(
         learned_bans = compute_log_odds_bans(ai_texts, [d["text"] for d in docs])
         bans_source = "log_odds"
     else:
-        learned_bans = _fallback_lexical_bans(limit=MAX_LEARNED_BANS)
+        learned_bans = _fallback_lexical_bans(limit=MAX_LEARNED_BANS, lang=str(moves.get("language") or "vi"))
         bans_source = "rules_fallback"
 
     signature_phrases, protect_candidates = _extract_signature_phrases(
@@ -2389,29 +2443,35 @@ def learn_edit_into_voice_pack(
     new_shifts: list[dict[str, Any]] = []
 
     def _pronoun_role(p: str) -> str | None:
-        if p in SELF_PRONOUNS:
+        if p in SELF_PRONOUNS or p in EN_SELF_PRONOUNS:
             return "self"
-        if p in AUDIENCE_PRONOUNS:
+        if p in AUDIENCE_PRONOUNS or p in EN_AUDIENCE_PRONOUNS:
             return "audience"
         return None
 
+    edit_is_vi = _is_vi_text(ai_clean) or _is_vi_text(uf_clean)
+
     def _count_prons(txt: str) -> Counter[str]:
         c: Counter[str] = Counter()
-        if not _is_vi_text(txt):
-            return c
         masked = core._mask_quoted_text(txt)
-        for m in _PRONOUN_RE.finditer(masked):
-            raw_m = m.group(0)
-            if raw_m == "Anh" and m.start() > 0 and masked[m.start() - 1] not in "\n.!?…(":
-                continue
-            k = re.sub(r"\s+", " ", raw_m.lower()).strip()
-            if k in PRONOUN_KEYS:
-                c[k] += 1
+        if edit_is_vi:
+            for m in _PRONOUN_RE.finditer(masked):
+                raw_m = m.group(0)
+                if raw_m == "Anh" and m.start() > 0 and masked[m.start() - 1] not in "\n.!?…(":
+                    continue
+                k = re.sub(r"\s+", " ", raw_m.lower()).strip()
+                if k in PRONOUN_KEYS:
+                    c[k] += 1
+        else:
+            c["I"] = _count_en_self_i(masked)
+            c["we"] = _count_en_token(_EN_SELF_WE_RE, masked)
+            c["you"] = _count_en_token(_EN_AUD_YOU_RE, masked)
         return c
 
     ai_prons = _count_prons(ai_clean)
     uf_prons = _count_prons(uf_clean)
-    for role_set, role_name in ((SELF_PRONOUNS, "self"), (AUDIENCE_PRONOUNS, "audience")):
+    role_pairs = ((SELF_PRONOUNS, "self"), (AUDIENCE_PRONOUNS, "audience")) if edit_is_vi else ((EN_SELF_PRONOUNS, "self"), (EN_AUDIENCE_PRONOUNS, "audience"))
+    for role_set, role_name in role_pairs:
         dropped_p = [p for p in role_set if ai_prons[p] >= 1 and uf_prons[p] == 0]
         gained_p = [p for p in role_set if uf_prons[p] >= 1 and ai_prons[p] == 0]
         if len(dropped_p) == 1 and len(gained_p) == 1:
@@ -3315,14 +3375,17 @@ def score_voice_fidelity(
         suggestions.append("Điều chỉnh độ dài câu trung vị và trộn câu ngắn/dài sát hơn với nhịp bài mẫu.")
 
     # 4. voice_signature_fit (0.20)
-    is_both_en = (moves.get("language") == "en" and d_moves.get("language") == "en")
+    ref_lang = str(moves.get("language") or "vi")
+    draft_lang = str(d_moves.get("language") or "vi")
+    is_both_en = (ref_lang == "en" and draft_lang == "en")
+    cross_lang = (ref_lang != draft_lang)
     ref_prons = (moves.get("en_pronoun_shares") or {}) if is_both_en else (moves.get("pronoun_shares") or {})
     draft_prons = (d_moves.get("en_pronoun_shares") or {}) if is_both_en else d_moves["pronoun_shares"]
     has_ref_prons = sum(_safe_float(v) for v in ref_prons.values()) > 0.0
     has_draft_prons = sum(_safe_float(v) for v in draft_prons.values()) > 0.0
-    if has_ref_prons and has_draft_prons:
-        p_zero = {k for k, v in ref_prons.items() if _safe_float(v) < 0.02}
-        # Chỉ tính đại từ đã xuất hiện trong bản nháp
+    if has_ref_prons and has_draft_prons and not cross_lang:
+        # Duyệt từ draft_prons để bắt được cả đại từ mới chưa có khóa trong pack v1 cũ
+        p_zero = {k for k, dv in draft_prons.items() if _safe_float(dv) > 0.0 and _safe_float(ref_prons.get(k), 0.0) < 0.02}
         clash_share = sum(_safe_float(draft_prons.get(k)) for k in p_zero)
         overlap = sum(min(_safe_float(draft_prons.get(k)), _safe_float(ref_prons.get(k))) for k in ref_prons)
         s_pron = _clamp(100.0 - 110.0 * clash_share - 35.0 * max(0.0, 0.5 - overlap))
@@ -3335,20 +3398,24 @@ def score_voice_fidelity(
     else:
         s_pron = 100.0
 
-    ref_parts = moves.get("particles_per_100_sentences") or {}
-    draft_parts = d_moves["particles_per_100_sentences"]
-    ref_part_tot = sum(_safe_float(v) for v in ref_parts.values())
-    draft_part_tot = sum(_safe_float(v) for v in draft_parts.values())
-    d_part_tot = _scalar_dist(draft_part_tot, ref_part_tot, rel_tol=0.50, abs_tol=12.0) * alpha_s
-    alien_parts = [p for p, v in draft_parts.items() if _safe_float(v) > 0 and _safe_float(ref_parts.get(p), 0.0) == 0.0]
-    alien_pen = min(40.0, 15.0 * len(alien_parts)) if (ref_part_tot > 0 or int(voice_pack.get("doc_count") or 0) >= 3) else 0.0
-    s_part = _clamp(100.0 - 30.0 * d_part_tot - alien_pen)
-    if alien_parts and alien_pen > 0:
-        gaps.append(f"voice_signature_fit: dùng trợ từ lệch thói quen tác giả ({', '.join(alien_parts[:3])}).")
-        suggestions.append("Bỏ trợ từ lạc giọng hoặc đổi sang trợ từ quen của tác giả.")
+    if cross_lang:
+        s_part = 100.0
+        s_cm = 100.0
+    else:
+        ref_parts = moves.get("particles_per_100_sentences") or {}
+        draft_parts = d_moves["particles_per_100_sentences"]
+        ref_part_tot = sum(_safe_float(v) for v in ref_parts.values())
+        draft_part_tot = sum(_safe_float(v) for v in draft_parts.values())
+        d_part_tot = _scalar_dist(draft_part_tot, ref_part_tot, rel_tol=0.50, abs_tol=12.0) * alpha_s
+        alien_parts = [p for p, v in draft_parts.items() if _safe_float(v) > 0 and _safe_float(ref_parts.get(p), 0.0) == 0.0]
+        alien_pen = min(40.0, 15.0 * len(alien_parts)) if (ref_part_tot > 0 or int(voice_pack.get("doc_count") or 0) >= 3) else 0.0
+        s_part = _clamp(100.0 - 30.0 * d_part_tot - alien_pen)
+        if alien_parts and alien_pen > 0:
+            gaps.append(f"voice_signature_fit: dùng trợ từ lệch thói quen tác giả ({', '.join(alien_parts[:3])}).")
+            suggestions.append("Bỏ trợ từ lạc giọng hoặc đổi sang trợ từ quen của tác giả.")
 
-    d_cm = _scalar_dist(d_moves["english_code_mix_rate"], _safe_float(moves.get("english_code_mix_rate"), 0.0), rel_tol=0.45, abs_tol=0.04)
-    s_cm = _clamp(100.0 - 33.33 * d_cm)
+        d_cm = _scalar_dist(d_moves["english_code_mix_rate"], _safe_float(moves.get("english_code_mix_rate"), 0.0), rel_tol=0.45, abs_tol=0.04)
+        s_cm = _clamp(100.0 - 33.33 * d_cm)
 
     sig_obj = voice_pack.get("signature_phrases")
     sig_pool: list[str] = []

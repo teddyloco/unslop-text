@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests cho toàn bộ 12 findings (3 P1 + 9 P2) từ review chéo ags-advisor trên feat/v7-viral-engine."""
+"""Regression tests cho toàn bộ 12 findings (3 P1 + 9 P2) từ independent review trên feat/v7-viral-engine."""
 from __future__ import annotations
 
 import json

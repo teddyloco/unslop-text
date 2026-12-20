@@ -4,8 +4,8 @@ BA audit: PASS
 
 ## Phase 1 — Architecture & Plan Lock
 
-Agents: planner, ags-advisor, advisor
-Skills: ags-plan, ags-advise, ags-fable-thinking, ags-vibe, ags-context-engineering
+Agents: planner, advisor
+Skills: planning, architecture-review, context-engineering
 
 - [ ] Lock scope from docs/corpus-style-engine/srs/spec.md: 3 BR, 4 error codes
 - [ ] Confirm 0 screen(s), 11 local CLI/MCP interface(s), 1 user story file(s) before coding
@@ -13,13 +13,13 @@ Skills: ags-plan, ags-advise, ags-fable-thinking, ags-vibe, ags-context-engineer
 ## Phase 2 — Frontend UX/UI
 
 Agents: ui-ux-designer
-Skills: ags-frontend-design, ags-ui-ux-pro-max, ags-ui-styling, ags-frontend-development, ags-page-builder, ags-preview
+Skills: ui-design, frontend-development
 
 
 ## Phase 3 — Backend API & DB
 
 Agents: fullstack-developer
-Skills: ags-backend-development, ags-databases, ags-mcp-builder, ags-security
+Skills: backend-development, mcp-builder, security-audit
 
 - [ ] Implement local CLI/MCP interface: Surface: corpus-ingest; CLI: unslop corpus ingest; MCP: none; Input: label, sources (.jsonl: text, likes, comments, shares); Output: doc_count, top_count, shingle_count; Persistence: $UNSLOP_HOME/corpora/LABEL/profile.json, docs.jsonl, tệp băm 8-gram (shingles, nhị phân); Errors: E-corpus-style-engine-001
 - [ ] Implement local CLI/MCP interface: Surface: corpus-calibrate; CLI: unslop corpus calibrate; MCP: none; Input: label, negatives (.jsonl), others (labels); Output: auc, p_ref, per-source metrics; Persistence: $UNSLOP_HOME/corpora/LABEL/profile.json (classifier); Errors: E-corpus-style-engine-001
@@ -38,10 +38,10 @@ Skills: ags-backend-development, ags-databases, ags-mcp-builder, ags-security
 ## Phase 4 — BDD Verification & Review
 
 Agents: tester, code-reviewer, code-simplifier
-Skills: ags-test, ags-verify, ags-web-testing, ags-agent-browser, ags-code-review, ags-review-pr, ags-skill-creator, ags-ship
+Skills: unit-testing, verification, code-review, release-check
 
 - [ ] Automate docs/corpus-style-engine/userstories/us-001.md: 21 Given/When/Then scenario(s) via E2E
-- [ ] Run 7-layer deterministic gate (`ai-sdlc verify --target . --deep --review-brief`, plus `ai-sdlc mutate --strict` for critical logic) before independent review
+- [ ] Run deterministic verification suite (`unslop doctor`, `unslop eval`, `unslop benchmark --suite all`, `unittest`) before independent review
 - [ ] Review diff against srs/spec.md, api-map.md and the prototype before merge
 
 ## Generated from

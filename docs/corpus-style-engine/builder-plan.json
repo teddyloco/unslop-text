@@ -7,15 +7,12 @@
       "name": "Architecture & Plan Lock",
       "agents": [
         "planner",
-        "ags-advisor",
         "advisor"
       ],
       "skills": [
-        "ags-plan",
-        "ags-advise",
-        "ags-fable-thinking",
-        "ags-vibe",
-        "ags-context-engineering"
+        "planning",
+        "architecture-review",
+        "context-engineering"
       ],
       "tasks": [
         "Lock scope from docs/corpus-style-engine/srs/spec.md: 3 BR, 4 error codes",
@@ -29,12 +26,8 @@
         "ui-ux-designer"
       ],
       "skills": [
-        "ags-frontend-design",
-        "ags-ui-ux-pro-max",
-        "ags-ui-styling",
-        "ags-frontend-development",
-        "ags-page-builder",
-        "ags-preview"
+        "ui-design",
+        "frontend-development"
       ],
       "tasks": []
     },
@@ -45,10 +38,9 @@
         "fullstack-developer"
       ],
       "skills": [
-        "ags-backend-development",
-        "ags-databases",
-        "ags-mcp-builder",
-        "ags-security"
+        "backend-development",
+        "mcp-builder",
+        "security-audit"
       ],
       "tasks": [
         "Implement local CLI/MCP interface: Surface: corpus-ingest; CLI: unslop corpus ingest; MCP: none; Input: label, sources (.jsonl: text, likes, comments, shares); Output: doc_count, top_count, shingle_count; Persistence: $UNSLOP_HOME/corpora/LABEL/profile.json, docs.jsonl, tệp băm 8-gram (shingles, nhị phân); Errors: E-corpus-style-engine-001",
@@ -75,18 +67,14 @@
         "code-simplifier"
       ],
       "skills": [
-        "ags-test",
-        "ags-verify",
-        "ags-web-testing",
-        "ags-agent-browser",
-        "ags-code-review",
-        "ags-review-pr",
-        "ags-skill-creator",
-        "ags-ship"
+        "unit-testing",
+        "verification",
+        "code-review",
+        "release-check"
       ],
       "tasks": [
         "Automate docs/corpus-style-engine/userstories/us-001.md: 21 Given/When/Then scenario(s) via E2E",
-        "Run 7-layer deterministic gate (`ai-sdlc verify --target . --deep --review-brief`, plus `ai-sdlc mutate --strict` for critical logic) before independent review",
+        "Run deterministic verification suite (`unslop doctor`, `unslop eval`, `unslop benchmark --suite all`, `unittest`) before independent review",
         "Review diff against srs/spec.md, api-map.md and the prototype before merge"
       ]
     }
@@ -97,8 +85,8 @@
     "docs/corpus-style-engine/userstories/us-001.md"
   ],
   "sha256": {
-    "docs/corpus-style-engine/userstories/us-001.md": "sha256:6add2825cc2c6d9b210866a531bfd1954d33234faba2851fb6dd5c71f5b03694",
-    "docs/corpus-style-engine/srs/spec.md": "sha256:c4566c9efa78e8b1fa4f7b2f1c2ed58e3e439ac686fab06540d5c7e3dd086c9d",
-    "docs/corpus-style-engine/api/api-map.md": "sha256:9626b7368587213071860c5b25f45767c6360738c4c24f33475beada8b8d71e7"
+    "docs/corpus-style-engine/userstories/us-001.md": "sha256:9a32e5b57cd4293afd79c96907b377b25f7ccf736c9e0fc13ec7d9fa44decc18",
+    "docs/corpus-style-engine/srs/spec.md": "sha256:3adff3c28cdc020a0623390dcfe761d748bebafef477c75a1444fc210173a2e6",
+    "docs/corpus-style-engine/api/api-map.md": "sha256:0f173e5dd37d0dc4b53faf2ff1a80da3831545cd61e02496e4e3f9007600a2a5"
   }
 }

@@ -19,7 +19,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run doctor integrity & plugin manifest check
         run: python3 scripts/unslop_cli.py doctor --no-star-prompt
-      - name: Run built-in evals (44 cases)
+      - name: Run built-in evals (105 cases)
         run: python3 scripts/unslop_cli.py eval --no-star-prompt
       - name: Run 4-axis full benchmark gate (F1, FPR, Speed, Fact Guard, Corpus Learn)
         run: python3 scripts/unslop_bench.py --rounds 8

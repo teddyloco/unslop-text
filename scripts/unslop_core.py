@@ -15,8 +15,10 @@ import functools
 import html as html_lib
 import json
 import math
+import os
 import pathlib
 import re
+import stat
 import statistics
 import sys
 import unicodedata
@@ -150,7 +152,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "LEX_BORROWED_AUTHORITY_2026": ("chuyên gia hàng đầu", "thực tế đã chứng minh", "phủ nhận tầm quan trọng"),
     "LEX_ENGAGEMENT_HOLLOW_PROMPT": ("thuộc nhóm nào", "số 1 nếu bạn", "tag ngay"),
     "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết", "đảm bảo"),
-    "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
+    "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "akia", "aiza", "xoxb-", "xoxa-", "xoxp-", "xoxr-", "xoxs-"),
     "G3_VAGUE_PLURAL_OPENER": ("có những",),
     "G3_IMAGINE_SCENE_CUE": ("hình dung", "tưởng tượng"),
     "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì"),
@@ -583,8 +585,8 @@ def match_archetype(text: str, target_id: str | None = None, *, include_custom_t
     rep = analyze_text(norm_text, label="archetype-check", genre="social", include_custom_tells=include_custom_tells)
     has_double_nl = bool(re.search(r"\n\s*\n", norm_text))
     if has_double_nl:
-        blocks = [b.strip() for b in re.split(r"\n\s*\n", norm_text) if b.strip() and not re.match(r"^[-=*_]{3,}$", b.strip())]
-        paras = [{"text": b, "word_count": len(WORD_RE.findall(b))} for b in blocks]
+        blocks = [b.strip() for b in re.split(r"\n\s*\n", norm_text) if b.strip() and not SEP_LINE_RE.match(b.strip())]
+        paras = [p for p in ({"text": b, "word_count": len(WORD_RE.findall(b))} for b in blocks) if p["word_count"] > 0]
     else:
         paras = split_paragraphs(norm_text)
     words = rep["metrics"].get("total_words", 0)
@@ -3100,7 +3102,7 @@ PII_PATH_RE = re.compile(
     r"(?:/Users/[A-Za-z0-9._/-]+|/home/[A-Za-z0-9._/-]+|/root/[A-Za-z0-9._/-]+|/srv/[A-Za-z0-9._/-]+|[A-Za-z]:\\Users\\[^\s\"']+)"
 )
 PII_SECRET_RE = re.compile(
-    r"\b(?:sk-[A-Za-z0-9_\-]{16,}|gh[pou]_[A-Za-z0-9_]{16,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{20,}|xox[baprs]-[A-Za-z0-9\-]{12,})\b"
+    r"\b(?:sk-[A-Za-z0-9_\-]{16,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{22,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{20,}|xox[baprs]-[A-Za-z0-9\-]{12,})\b"
 )
 PII_THINK_RE = re.compile(r"<think>[\s\S]*?(?:</think>|$)", re.IGNORECASE)
 
@@ -3120,37 +3122,53 @@ def sanitize_for_learning(text: str) -> tuple[str, int]:
     return cleaned.strip(), redactions
 
 
+_THOUSANDS_NUM_RE = re.compile(r"^\d{1,3}(?:,\d{3})+(?:\.\d+)?$")
+
+
+def _parse_num_metric(val: Any) -> float | None:
+    if val in (None, ""):
+        return None
+    if isinstance(val, str):
+        s = val.strip()
+        if _THOUSANDS_NUM_RE.match(s):
+            s = s.replace(",", "")
+        try:
+            return float(s)
+        except ValueError:
+            return None
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return None
+
+
 def _extract_engagement(row: dict[str, Any]) -> float:
     for key in ("engagement", "score", "total_engagement"):
-        if key in row and row[key] not in (None, ""):
-            try:
-                return float(row[key])
-            except (TypeError, ValueError):
-                pass
+        if key in row:
+            v = _parse_num_metric(row[key])
+            if v is not None:
+                return v
     likes = 0.0
     comments = 0.0
     shares = 0.0
     for k in ("reactions", "reaction_count", "likes", "like_count", "reactions_count"):
-        if k in row and row[k] not in (None, ""):
-            try:
-                likes = float(row[k])
+        if k in row:
+            v = _parse_num_metric(row[k])
+            if v is not None:
+                likes = v
                 break
-            except (TypeError, ValueError):
-                pass
     for k in ("comments", "comment_count", "comments_count"):
-        if k in row and row[k] not in (None, ""):
-            try:
-                comments = float(row[k])
+        if k in row:
+            v = _parse_num_metric(row[k])
+            if v is not None:
+                comments = v
                 break
-            except (TypeError, ValueError):
-                pass
     for k in ("shares", "share_count", "shares_count"):
-        if k in row and row[k] not in (None, ""):
-            try:
-                shares = float(row[k])
+        if k in row:
+            v = _parse_num_metric(row[k])
+            if v is not None:
+                shares = v
                 break
-            except (TypeError, ValueError):
-                pass
     return likes + comments * 2.0 + shares * 4.0
 
 
@@ -3179,25 +3197,42 @@ def _normalize_record(obj: Any) -> dict[str, Any] | None:
     }
 
 
+MAX_CORPUS_FILE_BYTES = 20 * 1024 * 1024
+
+
+def _assert_safe_corpus_file(p: pathlib.Path) -> None:
+    if p.is_symlink():
+        raise ValueError(f"Từ chối đường dẫn symlink không an toàn: {p}")
+    st = os.lstat(p)
+    if not stat.S_ISREG(st.st_mode):
+        raise ValueError(f"Đường dẫn nguồn corpus phải là tệp thường: {p}")
+    if st.st_size > MAX_CORPUS_FILE_BYTES:
+        raise ValueError(f"Tệp corpus '{p.name}' vượt giới hạn {MAX_CORPUS_FILE_BYTES:,} byte.")
+
+
 def load_corpus_records(source: pathlib.Path | str) -> list[dict[str, Any]]:
     """Đọc tập 10–500+ bài mẫu từ tệp .jsonl / .json / .csv / .md / .txt hoặc cả thư mục."""
     p = pathlib.Path(source)
+    if p.is_symlink():
+        raise ValueError(f"Từ chối đường dẫn symlink không an toàn: {source}")
     if not p.exists():
         raise FileNotFoundError(f"Không tìm thấy nguồn corpus: {source}")
     records: list[dict[str, Any]] = []
     if p.is_dir():
         for f in sorted(p.rglob("*")):
-            if any(part in SKIP_DIRS for part in f.parts) or not f.is_file():
+            if any(part in SKIP_DIRS for part in f.parts) or f.is_symlink() or not f.is_file():
                 continue
             ext = f.suffix.lower()
             if ext in {".jsonl", ".json", ".csv"}:
                 records.extend(load_corpus_records(f))
             elif ext in {".md", ".markdown", ".txt"}:
+                _assert_safe_corpus_file(f)
                 txt = f.read_text(encoding="utf-8", errors="replace").strip()
                 if txt:
                     records.append({"text": txt, "engagement": 0.0, "has_image": False, "created_at": ""})
         return records
 
+    _assert_safe_corpus_file(p)
     ext = p.suffix.lower()
     if ext == ".jsonl":
         for line in p.read_text(encoding="utf-8", errors="replace").splitlines():

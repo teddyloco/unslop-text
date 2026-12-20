@@ -22,5 +22,5 @@ def mcp_main() -> int:
     return unslop_mcp.serve_stdio()
 
 
-__version__ = "7.0.0"
+__version__ = "7.1.0"
 __all__ = ["cli_main", "mcp_main", "__version__"]

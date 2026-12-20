@@ -82,26 +82,51 @@ def build_compact_doc() -> str:
     return "\n\n---\n\n".join(parts)
 
 
+ZIP_INCLUDE_GLOBS = [
+    "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt",
+    "rules/*.json", "references/*.md", "references/giong/*.md",
+    "scripts/*.py", "bin/*", "evals/*.json", "benchmarks/*.json",
+]
+
+
+def _collect_zip_sources() -> list[tuple[str, pathlib.Path]]:
+    items: list[tuple[str, pathlib.Path]] = []
+    seen: set[str] = set()
+    for pat in ZIP_INCLUDE_GLOBS:
+        for p in sorted(ROOT.glob(pat)):
+            if not p.is_file() or p.name.startswith("."):
+                continue
+            rel = p.relative_to(ROOT).as_posix()
+            if rel in seen:
+                continue
+            seen.add(rel)
+            items.append((f"unslop-text/{rel}", p))
+    return items
+
+
 def build_zip(out_path: pathlib.Path) -> int:
-    count = 0
-    include_globs = [
-        "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt",
-        "rules/*.json", "references/*.md", "references/giong/*.md",
-        "scripts/*.py", "bin/*", "evals/*.json", "benchmarks/*.json",
-    ]
+    items = _collect_zip_sources()
     with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        seen: set[str] = set()
-        for pat in include_globs:
-            for p in sorted(ROOT.glob(pat)):
-                if not p.is_file() or p.name.startswith("."):
-                    continue
-                rel = p.relative_to(ROOT).as_posix()
-                if rel in seen:
-                    continue
-                seen.add(rel)
-                zf.write(p, arcname=f"unslop-text/{rel}")
-                count += 1
-    return count
+        for arcname, p in items:
+            zf.write(p, arcname=arcname)
+    return len(items)
+
+
+def _zip_matches_sources(zip_path: pathlib.Path) -> bool:
+    if not zip_path.exists():
+        return False
+    expected = _collect_zip_sources()
+    try:
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            names = [n for n in zf.namelist() if not n.endswith("/")]
+            if names != [arc for arc, _ in expected]:
+                return False
+            for arc, src in expected:
+                if zf.read(arc) != src.read_bytes():
+                    return False
+    except zipfile.BadZipFile:
+        return False
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -115,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
             stale.append(OUT_FULL.relative_to(ROOT).as_posix())
         if not OUT_COMPACT.exists() or OUT_COMPACT.read_text(encoding="utf-8") != compact_doc:
             stale.append(OUT_COMPACT.relative_to(ROOT).as_posix())
-        if not OUT_ZIP.exists():
+        if not _zip_matches_sources(OUT_ZIP):
             stale.append(OUT_ZIP.relative_to(ROOT).as_posix())
         if stale:
             print(f"STALE: cần chạy lại `python3 scripts/build_full.py` cho: {', '.join(stale)}", file=sys.stderr)

@@ -1,14 +1,14 @@
-<!-- ags-ba-profile: minimal -->
+<!-- spec-profile: minimal -->
 ---
 type: srs
 feature: "corpus-style-engine"
 status: approved
 version: 1.0.0
-owner: "@ags-ba"
-updated: 2026-12-15
+owner: "unslop-maintainers"
+updated: 2026-12-20
 links: ["docs/decisions/2026-12-15-gate2-corpus-mode.md"]
 changelog:
-  - "2026-12-15 | /init | Khởi tạo tài liệu chuẩn AGS-BA"
+  - "2026-12-15 | /init | Khởi tạo tài liệu đặc tả"
   - "2026-12-15 | v6.3.0 | Điền đặc tả Corpus Style Engine theo mã nguồn và số đo benchmark"
 ---
 

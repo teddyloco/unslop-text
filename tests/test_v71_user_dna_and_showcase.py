@@ -921,6 +921,69 @@ class TestV71UserDNAAndShowcase(unittest.TestCase):
         )
         self.assertGreaterEqual(fid_en["axes"]["voice_signature_fit"]["score"], 80.0)
 
+        # Carbon P1-1: French loanwords (tête-à-tête, café, résumé) in EN must stay 'en'; short VN stays 'vi'
+        self.assertFalse(voice_mod._is_vi_text("We had a quick tête-à-tête at the café to rewrite our résumé."))
+        self.assertTrue(voice_mod._is_vi_text("Mai anh qua kho xem 12 lô."))
+        self.assertTrue(voice_mod._is_vi_text("Em chốt 5 ca sáng nay."))
+        self.assertTrue(voice_mod._is_vi_text("Sang nay tui ra 14 don hang o kho quan 3 nha anh em."))
+        # EN draft with café/résumé using 'we' on 'I – you' pack must still catch pronoun shift
+        fid_en_we = voice_mod.score_voice_fidelity(
+            "We sat in a café to rewrite our résumé.\n\nWe cut 9 meetings and we shipped two tools.",
+            p_en,
+        )
+        self.assertLess(fid_en_we["axes"]["voice_signature_fit"]["score"], 80.0)
+
+        # Carbon P1-2: Cross-language EN pack -> VN draft must not penalize VN particles or code-mix;
+        # Legacy v1 pack missing new pronoun keys must still catch pronoun clash
+        fid_cross = voice_mod.score_voice_fidelity(
+            "Mình cắt 9 cuộc họp trong tuần này nha.\n\nBạn lấy lại được 12 tiếng tập trung mỗi sáng luôn.",
+            p_en,
+        )
+        self.assertGreaterEqual(fid_cross["axes"]["voice_signature_fit"]["score"], 85.0)
+        legacy_v1_pack = json.loads(json.dumps(voice_mod.load_voice_pack("hard-v")))
+        legacy_v1_pack["moves"]["pronoun_shares"] = {"mình": 0.6, "bạn": 0.4, "tôi": 0.0}
+        legacy_v1_pack["moves"].pop("language", None)
+        fid_legacy = voice_mod.score_voice_fidelity(
+            "Tụi tui dặn các bác kiểm kho 14 đơn.\n\nCác bác nhớ chốt sổ sớm giúp tụi tui.",
+            legacy_v1_pack,
+        )
+        self.assertLess(fid_legacy["axes"]["voice_signature_fit"]["score"], 75.0)
+
+        # Carbon P1-3: Roman numeral 'Part I', 'Chapter I', 'I.' must not be counted as pronoun 'I'
+        roman_txt = "Part I: Why we quit meetings.\nChapter I covers how we scaled.\nI. First principle: you own your calendar."
+        self.assertEqual(voice_mod._count_en_self_i(roman_txt), 0)
+        self.assertEqual(voice_mod._count_en_self_i("'I built this' and I\u2019ve shipped it."), 2)
+
+        # Carbon P1-4: match_archetype must ignore '...' section dividers (same as SEP_LINE_RE)
+        ar_base = (
+            "Sáng thứ Hai mình mở bảng chi phí tháng trước ra soi từng dòng, thấy ba khoản chạy quảng cáo đốt gần hai mươi triệu mà đơn trả về vẫn đếm trên đầu ngón tay.\n\n"
+            "Mình không đổ thêm ngân sách nữa mà ngồi đọc lại đúng mười lăm đoạn chat khách rời đi ở bước báo giá để tìm chỗ nghẽn thật sự nằm đâu.\n\n"
+            "Chỉ cần viết lại đúng hai câu giải thích phí giao hàng và thời gian bảo hành, tỷ lệ chốt trong tuần này nhích lên hẳn mà không tốn thêm đồng quảng cáo nào."
+        )
+        ar_div = ar_base.replace("\n\nMình không", "\n\n...\n\nMình không")
+        m_base = core.match_archetype(ar_base, target_id="AR-14", include_custom_tells=False)
+        m_div = core.match_archetype(ar_div, target_id="AR-14", include_custom_tells=False)
+        self.assertEqual(m_base["selected"]["fit_score"], m_div["selected"]["fit_score"])
+
+        # Carbon P1-01: RED3_SECRET_LEAK & PII_SECRET_RE catch sk-proj-, sk-ant-, AKIA, xoxb-, github_pat_
+        for tok in (
+            "sk-proj-1234567890abcdef1234567890",
+            "sk-ant-api03-1234567890abcdef1234567890",
+            "AKIAIOSFODNN7EXAMPLE",
+            "xoxb-123456789012-123456789012-abcdefgh",
+            "github_pat_11ABCDEF0123456789_abcdefghijklmnopqrstuv",
+        ):
+            rep_sec = core.analyze_text(f"Cấu hình token {tok} ở đây.", genre="technical", include_custom_tells=False)
+            self.assertIn("RED3_SECRET_LEAK", [f["rule_id"] for f in rep_sec["findings"]], msg=f"Missed {tok}")
+            san, cnt = core.sanitize_for_learning(f"Token {tok} test.")
+            self.assertGreaterEqual(cnt, 1, msg=f"Not redacted {tok}")
+            self.assertNotIn(tok, san)
+
+        # Carbon P2-2 & P2-3: CSV thousands engagement & occupational noun exclusions
+        self.assertEqual(core._extract_engagement({"reaction_count": "1,200", "comments": "10", "shares": "5"}), 1240.0)
+        mv_occ = voice_mod._measure_moves([{"text": "Thầy giáo dạy toán, thầy thuốc kê đơn, cô giáo chấm bài, anh shipper giao hàng cho chị khách.", "word_count": 19}])
+        self.assertEqual(sum(mv_occ["pronoun_shares"].values()), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

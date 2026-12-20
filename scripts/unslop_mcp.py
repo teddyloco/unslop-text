@@ -13,9 +13,9 @@ khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách 
 `UNSLOP_PUBLIC_EXEMPLARS`; `persona_slug` chỉ nạp được khi nằm
 trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
-33 công cụ được mở (29 công cụ trong `--public-safe`):
-  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, 3 miền VN & Living Persona
-  2.  unslop_gate                 — Chạy 5 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
+38 công cụ được mở (33 công cụ trong `--public-safe`):
+  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 115 luật, 10 thể loại, 3 miền VN & Living Persona
+  2.  unslop_gate                 — Chạy 5/6 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-14 + Persona
   3.  unslop_clean                — Dọn rác kỹ thuật an toàn (H3/H4/H6)
   4.  unslop_compare              — Đối chiếu Trước → Sau (SlopScore delta + bảo toàn số liệu/chủ thể)
   5.  unslop_learn_corpus         — Học DNA ẩn danh 100% từ 10–500+ bài mẫu (có tách TOP vs BOTTOM)
@@ -23,19 +23,19 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
   7.  unslop_platform_hint        — Ước lượng xu hướng kiểu nền tảng N1–N10
   8.  unslop_rewrite_plan         — Sinh kế hoạch + prompt biên tập 2 lượt
   9.  unslop_list_voices          — Tra cứu 82 giọng văn theo mã hoặc từ khóa
-  10. unslop_list_rules           — Liệt kê 73+ luật kiểm định từ rules/rules.json
-  11. unslop_list_archetypes      — Tra cứu 12 khuôn viết (AR-01..AR-12, gồm status nền màu FB)
+  10. unslop_list_rules           — Liệt kê 115 luật kiểm định từ rules/rules.json
+  11. unslop_list_archetypes      — Tra cứu 14 khuôn viết (AR-01..AR-14, gồm status nền màu FB & bài sâu)
   12. unslop_match_archetype      — Đo độ khớp spacing/nhịp & gợi ý ảnh đi kèm
-  13. unslop_list_templates       — Tra cứu kho 23 template × 10 mảng (TPL-01..TPL-23)
+  13. unslop_list_templates       — Tra cứu kho 27 template × 10 mảng (TPL-01..TPL-27)
   14. unslop_compose_brief        — Sinh dàn ý đa góc từ 1 chủ đề
   15. unslop_persona_interview    — Phỏng vấn ngược thích ứng 2 chế độ (quick 6 câu / deep 15 câu)
   16. unslop_persona_save         — Lưu/cập nhật hồ sơ Living Persona cục bộ (ẩn ở --public-safe)
   17. unslop_persona_calibrate    — Tự học từ Edit-Diff giữa nháp AI và bản người dùng tự sửa
   18. unslop_persona_check        — Blind Voice Check đối chiếu văn bản với Living Persona
   19. unslop_dialect_guide        — Tra cứu quy chuẩn 3 miền VN (Bắc/Trung/Nam/Trung Tính) & kiểm clash
-  20. unslop_research_brief       — Lập Market Viral Research Brief + Concept Matrix (từ 5 từ nền màu FB đến Ảnh Visualize & Dài)
+  20. unslop_research_brief       — Lập Market Viral Research Brief + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh Visualize & Dài)
   21. unslop_generate_hook_angles — Sinh 4 góc mở bài khác tâm lý + biến thể status nền màu Facebook
-  22. unslop_export_bundle        — Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
+  22. unslop_export_bundle        — Xuất hợp đồng ContentBundle v1.1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
   23. unslop_tell_manage          — Nạp/xem/xóa dấu hiệu AI slop mới (Living Tells, ẩn ở --public-safe)
   24. unslop_star_repo            — Trả thông tin bản quyền/nút thả sao GitHub (ẩn ở --public-safe)
   25. unslop_persona_clone        — Học & clone DNA vi mô từ tập bài mẫu thành Living Persona
@@ -45,8 +45,13 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
   29. unslop_corpus_exemplars     — Lấy bài mẫu thật gần chủ đề nhất (BM25 + tương tác)
   30. unslop_humanness_score      — Xác suất văn người thật (p_human) theo mô hình đã huấn luyện
   31. unslop_humanize_audit       — Rà từng dòng/chữ thừa & bám raw_notes (Pha 2 Humanizer)
-  32. voice_pack_build            — Dựng Voice Pack cục bộ từ corpus đã ingest (ẩn ở --public-safe)
-  33. write_prompt                — Sinh prompt viết bài bám bài mẫu thật từ Voice Pack
+  32. voice_pack_build            — Dựng Voice Pack v2 cục bộ từ corpus đã ingest (ẩn ở --public-safe)
+  33. voice_pack_learn_edit       — Tự học User-DNA Edit-Diff vào Voice Pack v2 (ẩn ở --public-safe)
+  34. write_prompt                — Sinh prompt viết bài bám bài mẫu thật (BM25) từ Voice Pack v2
+  35. unslop_judge                — Chấm 6 trục Craft + Gen-5 + Voice Fidelity
+  36. unslop_pairwise_judge       — So sánh cặp mù 2 chiều A↔B chống Position Bias
+  37. unslop_rewrite_loop         — Theo dõi vòng lặp sửa tối đa 3 vòng chống điểm giả
+  38. unslop_voice_fidelity       — Chấm độ khớp trực tiếp với Voice Pack v2 (5 trục + Copy Guard)
 """
 from __future__ import annotations
 
@@ -138,7 +143,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_gate",
-        "description": "Chạy 5 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết) + tùy chọn Archetype AR-01..AR-12, phương ngữ 3 miền & Living Persona.",
+        "description": "Chạy 5/6 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết, tùy chọn Văn phong người thật) + Archetype AR-01..AR-14, phương ngữ 3 miền & Living Persona.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -148,7 +153,7 @@ TOOLS: list[dict[str, Any]] = [
                 "persona_slug": {"type": "string"},
                 "persona_profile": {"type": "object"},
                 "is_html": {"type": "boolean", "default": False},
-                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-12 (tùy chọn)."},
+                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-14 (tùy chọn)."},
                 "corpus_label": {"type": "string", "description": "Nhãn corpus văn phong để chạy thêm Cổng 6 (tùy chọn)."},
                 "check_humanness": {"type": "boolean", "default": False, "description": "Bật mô hình kiểm văn người thật (Cổng 6)."},
             },
@@ -259,29 +264,29 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_list_archetypes",
-        "description": "Liệt kê 12 khuôn viết, spacing, TMĐT, kịch bản video, chữ trên ảnh & status nền màu FB (AR-01..AR-12).",
+        "description": "Liệt kê 14 khuôn viết, spacing, TMĐT, kịch bản video, chữ trên ảnh, status nền màu FB & bài sâu (AR-01..AR-14).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Mã AR-01..AR-12 hoặc từ khóa (tùy chọn)."}
+                "query": {"type": "string", "description": "Mã AR-01..AR-14 hoặc từ khóa (tùy chọn)."}
             },
         },
     },
     {
         "name": "unslop_match_archetype",
-        "description": "Đo độ dài đoạn, spacing, CV nhịp câu, emoji và kết bài của văn bản rồi đối chiếu với 12 Archetype (AR-01..AR-12).",
+        "description": "Đo độ dài đoạn, spacing, CV nhịp câu, emoji và kết bài của văn bản rồi đối chiếu với 14 Archetype (AR-01..AR-14).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
-                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-12 (tùy chọn)."},
+                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-14 (tùy chọn)."},
             },
             "required": ["text"],
         },
     },
     {
         "name": "unslop_list_templates",
-        "description": "Tra cứu kho 23 template thực chiến chia theo 10 mảng (TPL-01..TPL-23, gồm Status nền màu FB TPL-23, Threads TPL-15, TikTok Caption TPL-16, Group Seeding TPL-17, Ads 3 góc TPL-18, Zalo TPL-19, Copy 2 lớp TPL-20, YouTube TPL-21, SEO/AEO TPL-22).",
+        "description": "Tra cứu kho 27 template thực chiến chia theo 10 mảng (TPL-01..TPL-27, gồm Status nền màu FB TPL-23, Threads TPL-15, TikTok Caption TPL-16, Group Seeding TPL-17, Ads 3 góc TPL-18, Zalo TPL-19, Copy 2 lớp TPL-20, YouTube TPL-21, SEO/AEO TPL-22, bài chuyên sâu TPL-25, Email 1-1 TPL-26, Website 5s TPL-27).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -291,13 +296,13 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_compose_brief",
-        "description": "Từ 1 chủ đề + dữ kiện thật, sinh trọn bộ dàn ý đa góc từ 23 template × 10 mảng kèm lệnh kiểm định từng kênh.",
+        "description": "Từ 1 chủ đề + dữ kiện thật, sinh trọn bộ dàn ý đa góc từ 27 template × 10 mảng kèm lệnh kiểm định từng kênh.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "topic": {"type": "string", "description": "Chủ đề gốc cần triển khai thành nhiều góc viết."},
                 "domain": {"type": "string", "description": "Lọc theo 1 mảng cụ thể (tùy chọn)."},
-                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-23 (tùy chọn)."},
+                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-27 (tùy chọn)."},
                 "facts": {"type": "array", "items": {"type": "string"}, "description": "Các số liệu, bối cảnh, chi tiết thật cần giữ nguyên."},
                 "icp": {"type": "string", "description": "1 ICP duy nhất (tùy chọn)."},
             },
@@ -392,7 +397,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_research_brief",
-        "description": "Lập Viral Market Research Brief + 10 Concept Matrix toàn phổ độ dài (từ Status nền màu FB 5–28 từ, Ảnh Visualize + Caption ngắn, Newsjacking đến Bài sâu & Video). Nạp market_signals vừa tìm được từ web search để bẻ góc sắc hơn đám đông.",
+        "description": "Lập Viral Market Research Brief + 11 Concept Matrix toàn phổ độ dài (từ Status nền màu FB 5–28 từ, Ảnh Visualize + Caption ngắn, Newsjacking đến Bài sâu & Video). Nạp market_signals vừa tìm được từ web search để bẻ góc sắc hơn đám đông.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -838,12 +843,40 @@ def _resolve_persona_arg(arguments: dict[str, Any], *, public_safe: bool) -> dic
     return persona_mod.load_persona(safe_slug)
 
 
+MAX_MCP_HTML_CHARS = 2 * 1024 * 1024
+MAX_MCP_BATCH_ITEMS = 2000
+MAX_MCP_BATCH_CHARS = 2 * 1024 * 1024
+
+
+def _check_mcp_html_len(raw: str, field_name: str = "text") -> None:
+    if len(raw) > MAX_MCP_HTML_CHARS:
+        raise ValueError(f"Trường '{field_name}' (HTML) vượt giới hạn {MAX_MCP_HTML_CHARS:,} ký tự.")
+
+
+def _check_mcp_batch_bounds(items: list[Any], field_name: str) -> None:
+    if len(items) > MAX_MCP_BATCH_ITEMS:
+        raise ValueError(f"Mảng '{field_name}' vượt giới hạn {MAX_MCP_BATCH_ITEMS:,} phần tử.")
+    total_chars = 0
+    for it in items:
+        if isinstance(it, str):
+            total_chars += len(it)
+        elif isinstance(it, dict):
+            total_chars += len(str(it.get("text") or it.get("content") or it.get("body") or ""))
+        if total_chars > MAX_MCP_BATCH_CHARS:
+            raise ValueError(f"Tổng dung lượng '{field_name}' vượt giới hạn {MAX_MCP_BATCH_CHARS:,} ký tự.")
+
+
 def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any]:
     _validate_tool_arguments(name, arguments)
     if name == "unslop_lint":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
-        plain = core.extract_plain_text_from_html(raw) if is_html else raw
+        if is_html:
+            _check_mcp_html_len(raw, "text")
+            plain = core.extract_plain_text_from_html(raw)
+        else:
+            plain = raw
+        _check_mcp_text_len(plain, "text")
         persona = _resolve_persona_arg(arguments, public_safe=public_safe)
         return core.analyze_text(
             plain,
@@ -859,7 +892,12 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
     if name == "unslop_gate":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
-        plain = core.extract_plain_text_from_html(raw) if is_html else raw
+        if is_html:
+            _check_mcp_html_len(raw, "text")
+            plain = core.extract_plain_text_from_html(raw)
+        else:
+            plain = raw
+        _check_mcp_text_len(plain, "text")
         persona = _resolve_persona_arg(arguments, public_safe=public_safe)
         raw_corpus = arguments.get("corpus_label")
         resolved_corpus = (
@@ -917,6 +955,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         return res
     if name == "unslop_learn_corpus":
         recs = list(arguments.get("records", []))
+        _check_mcp_batch_bounds(recs, "records")
         return core.learn_from_corpus(
             recs,
             name=str(arguments.get("name", "custom-style")),
@@ -927,6 +966,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         )
     if name == "unslop_extract_voice":
         samples = [str(s) for s in arguments.get("samples", [])]
+        _check_mcp_batch_bounds(samples, "samples")
         return core.extract_voice_fingerprint(samples, name=str(arguments.get("name", "custom-voice")))
     if name == "unslop_platform_hint":
         rep = core.analyze_text(
@@ -1019,6 +1059,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         )
     if name == "unslop_persona_clone":
         recs = list(arguments.get("records", []))
+        _check_mcp_batch_bounds(recs, "records")
         allow_save = bool(arguments.get("save", False)) and (not public_safe)
         return persona_mod.clone_persona_from_records(
             recs,
@@ -1081,6 +1122,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         )
     if name == "unslop_spy_analyze":
         recs = list(arguments.get("records", []))
+        _check_mcp_batch_bounds(recs, "records")
         allow_save = bool(arguments.get("save_persona", False)) and (not public_safe)
         return persona_mod.spy_analyze_records(
             recs,
@@ -1157,9 +1199,11 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         label = _corpus_label_arg(arguments, public_safe=public_safe)
         if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
             raise ValueError(f"Bài mẫu nguyên văn của corpus '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
+        query_s = str(arguments["query"])
+        _check_mcp_text_len(query_s, "query")
         k = min(10, max(1, int(arguments.get("k", 3))))
         tw = arguments.get("target_words")
-        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k, target_words=int(tw) if tw else None)
+        return corpus_mod.retrieve_exemplars(query_s, label, k=k, target_words=int(tw) if tw else None)
     if name == "unslop_humanness_score":
         txt_h = str(arguments["text"])
         _check_mcp_text_len(txt_h, "text")

@@ -14,7 +14,7 @@ khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách 
 trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
 38 công cụ được mở (33 công cụ trong `--public-safe`):
-  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 115 luật, 10 thể loại, 3 miền VN & Living Persona
+  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 118 luật, 10 thể loại, 3 miền VN & Living Persona
   2.  unslop_gate                 — Chạy 5/6 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-14 + Persona
   3.  unslop_clean                — Dọn rác kỹ thuật an toàn (H3/H4/H6)
   4.  unslop_compare              — Đối chiếu Trước → Sau (SlopScore delta + bảo toàn số liệu/chủ thể)
@@ -23,7 +23,7 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
   7.  unslop_platform_hint        — Ước lượng xu hướng kiểu nền tảng N1–N10
   8.  unslop_rewrite_plan         — Sinh kế hoạch + prompt biên tập 2 lượt
   9.  unslop_list_voices          — Tra cứu 82 giọng văn theo mã hoặc từ khóa
-  10. unslop_list_rules           — Liệt kê 115 luật kiểm định từ rules/rules.json
+  10. unslop_list_rules           — Liệt kê 118 luật kiểm định từ rules/rules.json
   11. unslop_list_archetypes      — Tra cứu 14 khuôn viết (AR-01..AR-14, gồm status nền màu FB & bài sâu)
   12. unslop_match_archetype      — Đo độ khớp spacing/nhịp & gợi ý ảnh đi kèm
   13. unslop_list_templates       — Tra cứu kho 27 template × 10 mảng (TPL-01..TPL-27)
@@ -85,7 +85,7 @@ DIALECT_ENUM = ["north", "central", "south", "neutral"]
 
 SERVER_INSTRUCTIONS = (
     f"unslop-text v{core.VERSION} by {core.BRAND_NAME} (Apache-2.0 License · {core.REPO_URL}). "
-    "Nền tảng gốc rễ Content Base chống AI slop toàn diện: 115 luật (Gen-3/4/5 + 2026), 10 thể loại (gồm micro_social nền màu FB), "
+    "Nền tảng gốc rễ Content Base chống AI slop toàn diện: 118 luật (Gen-3/4/5 + 2026 + Copy/Story Anti-Slop), 10 thể loại (gồm micro_social nền màu FB), "
     "Voice Pack v2 học trọn bộ User-DNA (text, spacing, dấu câu, nhịp, chữ ký từ vựng, edit-diff), "
     "Judge 6 trục Craft + Voice Fidelity + Blind Pairwise A↔B + Rewrite Loop 3 vòng, "
     "Living Persona, Phương ngữ 3 miền VN, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng và ContentBundle v1.1. "

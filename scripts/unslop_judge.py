@@ -411,9 +411,12 @@ def analyze_craft_axes(
             ))
         )
     ]
-    ws_penalty = _penalty_from_findings(ws_findings, cap=85.0)
+    ws_errors = [f for f in ws_findings if f.get("severity") == "error"]
+    ws_soft = [f for f in ws_findings if f.get("severity") != "error"]
+    soft_scale = min(2.5, total_words / 800.0) if total_words > 1000 else 1.0
+    ws_penalty = min(85.0, _penalty_from_findings(ws_errors, cap=85.0) + (_penalty_from_findings(ws_soft, cap=85.0) / soft_scale))
     bloat_hits = int(audit.get("bloat_hits", 0))
-    ws_penalty += min(15.0, bloat_hits * 3.0)
+    ws_penalty += min(15.0, (bloat_hits * 3.0) / soft_scale)
     if "G5D_FAKE_COLLOQUIAL_GRAFTING" in g5_codes:
         ws_penalty += 14.0
     ws_score = round(_clamp(100.0 - ws_penalty), 1)
@@ -618,9 +621,11 @@ def _build_surgical_rewrite_plan(
             item["line"] = line
         plan.append(item)
 
-    # 1. Hard errors & Red Zones first
+    # 1. Hard errors & Red Zones (RED1..3 / RED-1..3) first — never confuse redundancy RED_TRIGRAM_REPEAT with Red Zones
     for f in report.get("findings", []):
-        if f.get("severity") == "error" or str(f.get("rule_id", "")).startswith("RED"):
+        rid = str(f.get("rule_id", ""))
+        is_red_zone = bool(re.match(r"^RED(?:-|[123](?:_|$))", rid))
+        if f.get("severity") == "error" or is_red_zone:
             _add(
                 "P0",
                 f.get("rule_id", "ERROR"),

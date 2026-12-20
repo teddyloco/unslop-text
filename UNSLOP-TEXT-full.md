@@ -4534,6 +4534,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "social": {
       "label": "Mạng xã hội (Facebook, X, Threads, Zalo)",
       "max_words_per_paragraph": 45,
+      "max_words_per_paragraph_long": 95,
+      "max_words_per_paragraph_essay": 145,
       "check_mobile_paragraphs": true,
       "check_hook_3s": true,
       "check_admin_h7": false,
@@ -6256,6 +6258,57 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Bait ép lưu bài & hook hối tiếc rập khuôn AI 2026 ('Lưu ngay bài này lại trước khi bị trôi', '3 bài học xương máu mình ước giá như biết sớm hơn')",
       "pattern": "(?:(?:^|(?<=[\\n.!?…]))\\s*(?:hãy\\s+|nhớ\\s+)?lưu\\s+(?:ngay\\s+)?bài\\s+(?:viết\\s+)?này\\s+lại\\s+(?:trước\\s+khi|để\\s+dành|kẻo\\s+trôi|vì\\s+bạn\\s+sẽ\\s+cần)|\\b\\d+\\s+(?:bài\\s+học|điều)\\s+xương\\s+máu\\s+(?:mình|tôi)\\s+ước\\s+(?:gì\\s+)?(?:giá\\s+như\\s+)?biết\\s+sớm\\s+hơn\\b)",
       "suggestion": "Bỏ câu ép lưu bài / công thức 'xương máu ước biết sớm hơn'; nêu thẳng một sai lầm đã trả giá thật."
+    },
+    {
+      "id": "STO1_STORY_TURNING_POINT_CLICHE",
+      "code": "STO1",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
+      "label": "Storytelling AI Slop — Điểm bẻ lái & kết đạo lý mơ hồ không quay phim được ('Nhưng rồi một ngày nọ...', 'Tôi chợt nhận ra một chân lý...', 'Và bài học rút ra là...')",
+      "pattern": "(?:\\bnhưng\\s+rồi\\s+một\\s+ngày\\s+nọ\\b|\\bcho\\s+đến\\s+một\\s+ngày\\s+định\\s+mệnh\\b|\\b(?:tôi|mình|em|anh)\\s+chợt\\s+nhận\\s+ra\\s+(?:một\\s+)?(?:chân\\s+lý|sự\\s+thật|điều\\s+rằng)\\b|\\bvà\\s+bài\\s+học\\s+(?:lớn\\s+nhất\\s+)?rút\\s+ra\\s+là\\b|\\bmọi\\s+thứ\\s+đã\\s+thay\\s+đổi\\s+hoàn\\s+toàn\\s+kể\\s+từ\\s+(?:đó|khoảnh\\s+khắc\\s+ấy)\\b|\\bkhoảnh\\s+khắc\\s+ấy\\s+đã\\s+thay\\s+đổi\\s+cuộc\\s+đời\\s+(?:tôi|mình)\\b|\\bhành\\s+trình\\s+chữa\\s+lành\\s+của\\s+(?:tôi|mình)\\s+bắt\\s+đầu\\b)",
+      "suggestion": "Thay điểm bẻ lái mơ hồ bằng đúng 1 khoảnh khắc quay phim được: mốc giờ/ngày cụ thể, bối cảnh nhìn thấy được và 1 câu nói nguyên văn."
+    },
+    {
+      "id": "STO2_STORY_SOFT_PITCH_CLICHE",
+      "code": "STO2",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
+      "label": "Storytelling AI Slop — Lời kết sến/chữa lành công nghiệp ('Nếu bạn cũng đang chông chênh...', 'Tôi để lại bản đồ ở đây...', 'Giữa thế giới đầy ồn ào...')",
+      "pattern": "(?:\\bnếu\\s+bạn\\s+cũng\\s+đang\\s+(?:ở\\s+trong\\s+giai\\s+đoạn\\s+)?chông\\s+chênh\\b|\\b(?:tôi|mình)\\s+để\\s+lại\\s+bản\\s+đồ\\s+ở\\s+đây\\b|\\bnếu\\s+bạn\\s+cần\\s+một\\s+người\\s+bạn\\s+đồng\\s+hành\\s+trên\\s+hành\\s+trình\\b|\\bgiữa\\s+(?:một\\s+)?thế\\s+giới\\s+(?:đầy\\s+|quá\\s+)?ồn\\s+ào\\b|\\bhành\\s+trình\\s+vạn\\s+dặm\\s+bắt\\s+đầu\\s+từ\\b)",
+      "suggestion": "Cắt câu kết sến kiểu chữa lành công nghiệp; kết bằng 1 quan sát đời thật hoặc 1 bước cụ thể người đọc làm được trong 10 phút."
+    },
+    {
+      "id": "CPY1_COPY_TEMPLATE_SHIELD_SLOP",
+      "code": "CPY1",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
+      "label": "Copywriting AI Slop — Khuôn rập bán hàng dịch thô/hô hào ('Đó không phải là lỗi của bạn!', 'Đừng cố gắng..., đó là lý do vì sao', 'Bí mật các chuyên gia giấu', 'Mảnh ghép còn thiếu')",
+      "pattern": "(?:\\bđó\\s+không\\s+phải\\s+(?:là\\s+)?lỗi\\s+của\\s+bạn\\b|\\bkhông\\s+phải\\s+lỗi\\s+của\\s+bạn\\s+đâu\\b|\\bđừng\\s+cố\\s+gắng\\s+[^.\\n!?]{3,50},\\s*đó\\s+là\\s+lý\\s+do\\s+vì\\s+sao\\b|\\bbí\\s+mật\\s+mà\\s+(?:các\\s+chuyên\\s+gia|ít\\s+ai|không\\s+ai)\\s+(?:muốn|nói\\s+cho)\\s+bạn\\s+biết\\b|\\bchỉ\\s+cần\\s+\\d+\\s+bước\\s+đơn\\s+giản\\s+để\\s+thay\\s+đổi\\s+(?:cuộc\\s+đời|hoàn\\s+toàn)\\b|\\bđây\\s+chính\\s+là\\s+mảnh\\s+ghép\\s+còn\\s+thiếu\\b|\\bhãy\\s+hành\\s+động\\s+ngay\\s+hôm\\s+nay\\s+trước\\s+khi\\s+quá\\s+muộn\\b|\\bđừng\\s+để\\s+cơ\\s+hội\\s+(?:này\\s+)?vụt\\s+qua\\b)",
+      "suggestion": "Bỏ công thức copywriting dịch thô/hô hào; chỉ thẳng cơ chế gây lỗi của cách làm cũ bằng con số thật và tình huống thực tế của khách."
     }
   ],
   "platform_signatures": {
@@ -7930,7 +7983,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (
   template   Tra cứu 27 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
-  rules      Liệt kê toàn bộ 115 luật từ rules/rules.json
+  rules      Liệt kê toàn bộ 118 luật từ rules/rules.json
   eval       Chạy bộ kiểm định tự động trên evals/evals.json
   benchmark  Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định
   doctor     Tự kiểm toàn vẹn gói, rules, dialects, templates, archetypes, manifests & Zero-CJK
@@ -11944,7 +11997,13 @@ def _analyze_cadence(
         })
 
     # 5. Đoạn quá dài trên mobile (khi genre bật check_mobile_paragraphs)
+    # Với bài phân tích dài (long-form 801–1500 từ hoặc essay > 1500 từ), tự nới ngưỡng đoạn để tránh phạt oan bài chuyên sâu.
+    total_para_words = sum(p["word_count"] for p in paragraphs)
     max_w = int(genre_cfg.get("max_words_per_paragraph", 90))
+    if total_para_words > 1500:
+        max_w = max(max_w, int(genre_cfg.get("max_words_per_paragraph_essay", 145)))
+    elif total_para_words > 800:
+        max_w = max(max_w, int(genre_cfg.get("max_words_per_paragraph_long", 95)))
     long_paras = [p for p in paragraphs if not p["is_heading"] and p["word_count"] > max_w]
     if genre_cfg.get("check_mobile_paragraphs") and long_paras:
         for lp in long_paras[:5]:
@@ -12065,10 +12124,11 @@ def _analyze_redundancy(text: str, words: list[str], genre_cfg: dict[str, Any]) 
     encoded = text.encode("utf-8")
     comp_ratio = (len(zlib.compress(encoded, level=6)) / len(encoded)) if len(encoded) >= 120 else 1.0
 
-    # Trigram repetition
+    # Trigram repetition (scale threshold with document length so long-form essays aren't penalized on core topic nouns)
     trigrams = [" ".join(low_words[i:i + 3]) for i in range(max(0, n - 2))]
     tri_counts = Counter(trigrams)
-    repeated_tris = [(ng, c) for ng, c in tri_counts.most_common(5) if c >= 4 and len(ng) >= 10]
+    min_tri_rep = max(4, (n // 250) + 2)
+    repeated_tris = [(ng, c) for ng, c in tri_counts.most_common(5) if c >= min_tri_rep and len(ng) >= 10]
     if n >= 80 and repeated_tris and not genre_cfg.get("exempt_admin_formulas"):
         top_ng, top_c = repeated_tris[0]
         findings.append({
@@ -17565,9 +17625,12 @@ def analyze_craft_axes(
             ))
         )
     ]
-    ws_penalty = _penalty_from_findings(ws_findings, cap=85.0)
+    ws_errors = [f for f in ws_findings if f.get("severity") == "error"]
+    ws_soft = [f for f in ws_findings if f.get("severity") != "error"]
+    soft_scale = min(2.5, total_words / 800.0) if total_words > 1000 else 1.0
+    ws_penalty = min(85.0, _penalty_from_findings(ws_errors, cap=85.0) + (_penalty_from_findings(ws_soft, cap=85.0) / soft_scale))
     bloat_hits = int(audit.get("bloat_hits", 0))
-    ws_penalty += min(15.0, bloat_hits * 3.0)
+    ws_penalty += min(15.0, (bloat_hits * 3.0) / soft_scale)
     if "G5D_FAKE_COLLOQUIAL_GRAFTING" in g5_codes:
         ws_penalty += 14.0
     ws_score = round(_clamp(100.0 - ws_penalty), 1)
@@ -17772,9 +17835,11 @@ def _build_surgical_rewrite_plan(
             item["line"] = line
         plan.append(item)
 
-    # 1. Hard errors & Red Zones first
+    # 1. Hard errors & Red Zones (RED1..3 / RED-1..3) first — never confuse redundancy RED_TRIGRAM_REPEAT with Red Zones
     for f in report.get("findings", []):
-        if f.get("severity") == "error" or str(f.get("rule_id", "")).startswith("RED"):
+        rid = str(f.get("rule_id", ""))
+        is_red_zone = bool(re.match(r"^RED(?:-|[123](?:_|$))", rid))
+        if f.get("severity") == "error" or is_red_zone:
             _add(
                 "P0",
                 f.get("rule_id", "ERROR"),
@@ -18659,7 +18724,7 @@ khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách 
 trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
 38 công cụ được mở (33 công cụ trong `--public-safe`):
-  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 115 luật, 10 thể loại, 3 miền VN & Living Persona
+  1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 118 luật, 10 thể loại, 3 miền VN & Living Persona
   2.  unslop_gate                 — Chạy 5/6 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-14 + Persona
   3.  unslop_clean                — Dọn rác kỹ thuật an toàn (H3/H4/H6)
   4.  unslop_compare              — Đối chiếu Trước → Sau (SlopScore delta + bảo toàn số liệu/chủ thể)
@@ -18668,7 +18733,7 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
   7.  unslop_platform_hint        — Ước lượng xu hướng kiểu nền tảng N1–N10
   8.  unslop_rewrite_plan         — Sinh kế hoạch + prompt biên tập 2 lượt
   9.  unslop_list_voices          — Tra cứu 82 giọng văn theo mã hoặc từ khóa
-  10. unslop_list_rules           — Liệt kê 115 luật kiểm định từ rules/rules.json
+  10. unslop_list_rules           — Liệt kê 118 luật kiểm định từ rules/rules.json
   11. unslop_list_archetypes      — Tra cứu 14 khuôn viết (AR-01..AR-14, gồm status nền màu FB & bài sâu)
   12. unslop_match_archetype      — Đo độ khớp spacing/nhịp & gợi ý ảnh đi kèm
   13. unslop_list_templates       — Tra cứu kho 27 template × 10 mảng (TPL-01..TPL-27)
@@ -18730,7 +18795,7 @@ DIALECT_ENUM = ["north", "central", "south", "neutral"]
 
 SERVER_INSTRUCTIONS = (
     f"unslop-text v{core.VERSION} by {core.BRAND_NAME} (Apache-2.0 License · {core.REPO_URL}). "
-    "Nền tảng gốc rễ Content Base chống AI slop toàn diện: 115 luật (Gen-3/4/5 + 2026), 10 thể loại (gồm micro_social nền màu FB), "
+    "Nền tảng gốc rễ Content Base chống AI slop toàn diện: 118 luật (Gen-3/4/5 + 2026 + Copy/Story Anti-Slop), 10 thể loại (gồm micro_social nền màu FB), "
     "Voice Pack v2 học trọn bộ User-DNA (text, spacing, dấu câu, nhịp, chữ ký từ vựng, edit-diff), "
     "Judge 6 trục Craft + Voice Fidelity + Blind Pairwise A↔B + Rewrite Loop 3 vòng, "
     "Living Persona, Phương ngữ 3 miền VN, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng và ContentBundle v1.1. "

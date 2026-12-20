@@ -50,6 +50,8 @@
     "social": {
       "label": "Mạng xã hội (Facebook, X, Threads, Zalo)",
       "max_words_per_paragraph": 45,
+      "max_words_per_paragraph_long": 95,
+      "max_words_per_paragraph_essay": 145,
       "check_mobile_paragraphs": true,
       "check_hook_3s": true,
       "check_admin_h7": false,
@@ -1772,6 +1774,57 @@
       "label": "Bait ép lưu bài & hook hối tiếc rập khuôn AI 2026 ('Lưu ngay bài này lại trước khi bị trôi', '3 bài học xương máu mình ước giá như biết sớm hơn')",
       "pattern": "(?:(?:^|(?<=[\\n.!?…]))\\s*(?:hãy\\s+|nhớ\\s+)?lưu\\s+(?:ngay\\s+)?bài\\s+(?:viết\\s+)?này\\s+lại\\s+(?:trước\\s+khi|để\\s+dành|kẻo\\s+trôi|vì\\s+bạn\\s+sẽ\\s+cần)|\\b\\d+\\s+(?:bài\\s+học|điều)\\s+xương\\s+máu\\s+(?:mình|tôi)\\s+ước\\s+(?:gì\\s+)?(?:giá\\s+như\\s+)?biết\\s+sớm\\s+hơn\\b)",
       "suggestion": "Bỏ câu ép lưu bài / công thức 'xương máu ước biết sớm hơn'; nêu thẳng một sai lầm đã trả giá thật."
+    },
+    {
+      "id": "STO1_STORY_TURNING_POINT_CLICHE",
+      "code": "STO1",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
+      "label": "Storytelling AI Slop — Điểm bẻ lái & kết đạo lý mơ hồ không quay phim được ('Nhưng rồi một ngày nọ...', 'Tôi chợt nhận ra một chân lý...', 'Và bài học rút ra là...')",
+      "pattern": "(?:\\bnhưng\\s+rồi\\s+một\\s+ngày\\s+nọ\\b|\\bcho\\s+đến\\s+một\\s+ngày\\s+định\\s+mệnh\\b|\\b(?:tôi|mình|em|anh)\\s+chợt\\s+nhận\\s+ra\\s+(?:một\\s+)?(?:chân\\s+lý|sự\\s+thật|điều\\s+rằng)\\b|\\bvà\\s+bài\\s+học\\s+(?:lớn\\s+nhất\\s+)?rút\\s+ra\\s+là\\b|\\bmọi\\s+thứ\\s+đã\\s+thay\\s+đổi\\s+hoàn\\s+toàn\\s+kể\\s+từ\\s+(?:đó|khoảnh\\s+khắc\\s+ấy)\\b|\\bkhoảnh\\s+khắc\\s+ấy\\s+đã\\s+thay\\s+đổi\\s+cuộc\\s+đời\\s+(?:tôi|mình)\\b|\\bhành\\s+trình\\s+chữa\\s+lành\\s+của\\s+(?:tôi|mình)\\s+bắt\\s+đầu\\b)",
+      "suggestion": "Thay điểm bẻ lái mơ hồ bằng đúng 1 khoảnh khắc quay phim được: mốc giờ/ngày cụ thể, bối cảnh nhìn thấy được và 1 câu nói nguyên văn."
+    },
+    {
+      "id": "STO2_STORY_SOFT_PITCH_CLICHE",
+      "code": "STO2",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
+      "label": "Storytelling AI Slop — Lời kết sến/chữa lành công nghiệp ('Nếu bạn cũng đang chông chênh...', 'Tôi để lại bản đồ ở đây...', 'Giữa thế giới đầy ồn ào...')",
+      "pattern": "(?:\\bnếu\\s+bạn\\s+cũng\\s+đang\\s+(?:ở\\s+trong\\s+giai\\s+đoạn\\s+)?chông\\s+chênh\\b|\\b(?:tôi|mình)\\s+để\\s+lại\\s+bản\\s+đồ\\s+ở\\s+đây\\b|\\bnếu\\s+bạn\\s+cần\\s+một\\s+người\\s+bạn\\s+đồng\\s+hành\\s+trên\\s+hành\\s+trình\\b|\\bgiữa\\s+(?:một\\s+)?thế\\s+giới\\s+(?:đầy\\s+|quá\\s+)?ồn\\s+ào\\b|\\bhành\\s+trình\\s+vạn\\s+dặm\\s+bắt\\s+đầu\\s+từ\\b)",
+      "suggestion": "Cắt câu kết sến kiểu chữa lành công nghiệp; kết bằng 1 quan sát đời thật hoặc 1 bước cụ thể người đọc làm được trong 10 phút."
+    },
+    {
+      "id": "CPY1_COPY_TEMPLATE_SHIELD_SLOP",
+      "code": "CPY1",
+      "family": "G4",
+      "dimension": "discourse",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
+      "label": "Copywriting AI Slop — Khuôn rập bán hàng dịch thô/hô hào ('Đó không phải là lỗi của bạn!', 'Đừng cố gắng..., đó là lý do vì sao', 'Bí mật các chuyên gia giấu', 'Mảnh ghép còn thiếu')",
+      "pattern": "(?:\\bđó\\s+không\\s+phải\\s+(?:là\\s+)?lỗi\\s+của\\s+bạn\\b|\\bkhông\\s+phải\\s+lỗi\\s+của\\s+bạn\\s+đâu\\b|\\bđừng\\s+cố\\s+gắng\\s+[^.\\n!?]{3,50},\\s*đó\\s+là\\s+lý\\s+do\\s+vì\\s+sao\\b|\\bbí\\s+mật\\s+mà\\s+(?:các\\s+chuyên\\s+gia|ít\\s+ai|không\\s+ai)\\s+(?:muốn|nói\\s+cho)\\s+bạn\\s+biết\\b|\\bchỉ\\s+cần\\s+\\d+\\s+bước\\s+đơn\\s+giản\\s+để\\s+thay\\s+đổi\\s+(?:cuộc\\s+đời|hoàn\\s+toàn)\\b|\\bđây\\s+chính\\s+là\\s+mảnh\\s+ghép\\s+còn\\s+thiếu\\b|\\bhãy\\s+hành\\s+động\\s+ngay\\s+hôm\\s+nay\\s+trước\\s+khi\\s+quá\\s+muộn\\b|\\bđừng\\s+để\\s+cơ\\s+hội\\s+(?:này\\s+)?vụt\\s+qua\\b)",
+      "suggestion": "Bỏ công thức copywriting dịch thô/hô hào; chỉ thẳng cơ chế gây lỗi của cách làm cũ bằng con số thật và tình huống thực tế của khách."
     }
   ],
   "platform_signatures": {

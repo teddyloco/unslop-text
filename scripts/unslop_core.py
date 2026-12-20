@@ -1198,7 +1198,13 @@ def _analyze_cadence(
         })
 
     # 5. Đoạn quá dài trên mobile (khi genre bật check_mobile_paragraphs)
+    # Với bài phân tích dài (long-form 801–1500 từ hoặc essay > 1500 từ), tự nới ngưỡng đoạn để tránh phạt oan bài chuyên sâu.
+    total_para_words = sum(p["word_count"] for p in paragraphs)
     max_w = int(genre_cfg.get("max_words_per_paragraph", 90))
+    if total_para_words > 1500:
+        max_w = max(max_w, int(genre_cfg.get("max_words_per_paragraph_essay", 145)))
+    elif total_para_words > 800:
+        max_w = max(max_w, int(genre_cfg.get("max_words_per_paragraph_long", 95)))
     long_paras = [p for p in paragraphs if not p["is_heading"] and p["word_count"] > max_w]
     if genre_cfg.get("check_mobile_paragraphs") and long_paras:
         for lp in long_paras[:5]:
@@ -1319,10 +1325,11 @@ def _analyze_redundancy(text: str, words: list[str], genre_cfg: dict[str, Any]) 
     encoded = text.encode("utf-8")
     comp_ratio = (len(zlib.compress(encoded, level=6)) / len(encoded)) if len(encoded) >= 120 else 1.0
 
-    # Trigram repetition
+    # Trigram repetition (scale threshold with document length so long-form essays aren't penalized on core topic nouns)
     trigrams = [" ".join(low_words[i:i + 3]) for i in range(max(0, n - 2))]
     tri_counts = Counter(trigrams)
-    repeated_tris = [(ng, c) for ng, c in tri_counts.most_common(5) if c >= 4 and len(ng) >= 10]
+    min_tri_rep = max(4, (n // 250) + 2)
+    repeated_tris = [(ng, c) for ng, c in tri_counts.most_common(5) if c >= min_tri_rep and len(ng) >= 10]
     if n >= 80 and repeated_tris and not genre_cfg.get("exempt_admin_formulas"):
         top_ng, top_c = repeated_tris[0]
         findings.append({

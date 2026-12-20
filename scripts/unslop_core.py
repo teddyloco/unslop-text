@@ -2590,6 +2590,7 @@ def build_rewrite_prompt(
     mode: str = "sua",
     voice_code: str | None = None,
     voice_profile: dict[str, Any] | None = None,
+    voice_pack: dict[str, Any] | None = None,
 ) -> str:
     """Tạo prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng."""
     lines = [
@@ -2624,6 +2625,48 @@ def build_rewrite_prompt(
         "--- VĂN BẢN GỐC ---",
         text.strip(),
     ])
+    if voice_pack:
+        raw_ex = voice_pack.get("exemplars")
+        ex_pool: list[tuple[float, str]] = []
+        if isinstance(raw_ex, dict):
+            bucket_order = [b for b in ("short", "micro", "long", "sales") if b in raw_ex]
+            bucket_order += sorted(b for b in raw_ex if b not in bucket_order)
+            for b in bucket_order:
+                for item in (raw_ex.get(b) or []):
+                    if isinstance(item, dict) and str(item.get("text") or "").strip():
+                        ex_pool.append((float(item.get("engagement") or 0.0), str(item["text"]).strip()))
+        elif isinstance(raw_ex, list):
+            for item in raw_ex:
+                if isinstance(item, dict) and str(item.get("text") or "").strip():
+                    ex_pool.append((float(item.get("engagement") or 0.0), str(item["text"]).strip()))
+                elif isinstance(item, str) and item.strip():
+                    ex_pool.append((0.0, item.strip()))
+        ex_pool.sort(key=lambda pair: (-pair[0], pair[1]))
+        chosen_ex: list[str] = []
+        seen_ex: set[str] = set()
+        for _, ex_txt in ex_pool:
+            if ex_txt in seen_ex:
+                continue
+            seen_ex.add(ex_txt)
+            chosen_ex.append(ex_txt)
+            if len(chosen_ex) >= 2:
+                break
+        raw_moves = voice_pack.get("moves")
+        move_bullets = (
+            raw_moves.get("bullets") if isinstance(raw_moves, dict)
+            else raw_moves if isinstance(raw_moves, list)
+            else []
+        )
+        bullets = [str(b).strip() for b in (move_bullets or []) if str(b).strip()][:10]
+        if chosen_ex:
+            lines.extend(["", "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu"])
+            for idx, ex_txt in enumerate(chosen_ex, 1):
+                lines.append(f"### Mẫu {idx}")
+                lines.append(ex_txt)
+        if bullets:
+            lines.extend(["", "## THÓI QUEN VIẾT TỪ VOICE PACK"])
+            for b in bullets:
+                lines.append(f"- {b}")
     return "\n".join(lines)
 
 

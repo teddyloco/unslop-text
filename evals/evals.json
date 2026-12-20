@@ -849,7 +849,6 @@
       ]
     },
     {
-<<<<<<< HEAD
       "id": "script-chi-dan-canh-khong-dinh-g4",
       "mode": "Chấm",
       "genre": "script",
@@ -973,7 +972,9 @@
       "input": "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp. Chúc bạn một ngày làm việc tràn đầy năng lượng!\n\nChúng tôi tự hào là đơn vị hàng đầu cung cấp dịch vụ in ấn. Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
       "expect": [
         "Bắt câu mở/kết cold email dịch máy kiểu AI ('hy vọng email này tìm đến bạn', 'tràn đầy năng lượng', 'tự hào là đơn vị hàng đầu', 'nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ')"
-=======
+      ]
+    },
+    {
       "id": "g4-opener-ai-native-reveal",
       "mode": "Chấm",
       "genre": "social",
@@ -1138,7 +1139,6 @@
       "input": "Lúc 17h45 chiều nay mình đi ngang bến xe Miền Đông thấy mưa tạt ướt cả hàng ghế ngoài sân.\n\nHai bác bảo vệ kéo bạt che giúp khách lên chuyến đi Vũng Tàu lúc 18h.\n\nĐó là hình ảnh quen thuộc mỗi mùa mưa ở góc đường này.",
       "expect": [
         "'hình ảnh quen thuộc' nằm ở câu 3, không phải câu mở bài, nên không dính G4-SCENE-CLICHE"
->>>>>>> origin/hands/20261217T012920Z-0c625c
       ]
     }
   ]

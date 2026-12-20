@@ -2,7 +2,7 @@
 """
 unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
 
-23 lệnh chính:
+25 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
   gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
@@ -11,6 +11,8 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (
   persona    Living Persona Engine: interview (quick/deep), init, show, list, calibrate, check
   spy        Giải phẫu DNA kênh công khai (.jsonl/.csv/thư mục/URL) → báo cáo + Living Persona
   corpus     Corpus Style Engine: ingest, list, remove, card, calibrate, fit, exemplars, copy-risk, train/score-humanness
+  voice-pack Dựng và xem Voice Pack ($UNSLOP_HOME/voices/<label>/pack.json) từ corpus đã nạp
+  write-prompt Sinh prompt viết bài tiếng Việt bám bài mẫu thật (exemplar-grounded) từ Voice Pack
   dialect    Bộ phương ngữ 3 miền VN (Bắc · Trung · Nam · Trung Tính): list, show, check
   research   Market Viral Research Blueprint + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
@@ -51,6 +53,7 @@ import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
+import unslop_voice as voice_mod  # noqa: E402
 
 STATE_PATH = pathlib.Path.home() / ".config" / "unslop-text" / "state.json"
 MAX_TEXT_BYTES = core.MAX_TEXT_CHARS * 4
@@ -565,6 +568,50 @@ def cmd_corpus(args: argparse.Namespace) -> int:
         return 2
     print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else msg)
     return rc
+
+
+def cmd_voice_pack(args: argparse.Namespace) -> int:
+    sub = args.voice_pack_cmd
+    if sub == "build":
+        pack = voice_mod.build_voice_pack(
+            args.label,
+            ai_samples_path=args.ai_samples,
+            per_format=args.per_format,
+        )
+        if args.json:
+            print(json.dumps(pack, ensure_ascii=False, indent=2))
+        else:
+            print(f"✅ Đã dựng voice pack '{pack['label']}' → {voice_mod.voice_pack_path(pack['label'])}")
+            print(voice_mod.format_voice_pack_summary(pack))
+        return 0
+    if sub == "show":
+        pack = voice_mod.load_voice_pack(args.label)
+        if args.json:
+            print(json.dumps(pack, ensure_ascii=False, indent=2))
+        else:
+            print(voice_mod.format_voice_pack_summary(pack))
+        return 0
+    return 2
+
+
+def cmd_write_prompt(args: argparse.Namespace) -> int:
+    if args.brief == "-":
+        raw = sys.stdin.read()
+        src = "stdin"
+    else:
+        p = pathlib.Path(args.brief)
+        if not p.is_file():
+            raise FileNotFoundError(f"Không tìm thấy tệp brief: {p}")
+        raw = p.read_text(encoding="utf-8")
+        src = str(p)
+    try:
+        brief = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Tệp brief '{src}' không phải JSON hợp lệ ({exc.msg}).") from exc
+    if not isinstance(brief, dict):
+        raise ValueError(f"Tệp brief '{src}' phải là đối tượng JSON.")
+    print(voice_mod.build_write_prompt(brief, args.voice, args.format, k=args.k))
+    return 0
 
 
 def cmd_clean(args: argparse.Namespace) -> int:
@@ -1383,7 +1430,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml",
         "rules/rules.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
         "evals/evals.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
@@ -1802,6 +1849,27 @@ def build_parser() -> argparse.ArgumentParser:
     for c_p in (c_ing, c_list, c_rm, c_card, c_fit, c_ex, c_cr, c_cal, c_tr, c_sc):
         c_p.add_argument("--json", action="store_true")
     p_cor.set_defaults(func=cmd_corpus)
+
+    # voice-pack
+    p_vp = sub.add_parser("voice-pack", parents=[common], help="Dựng và xem Voice Pack ($UNSLOP_HOME/voices/<label>/pack.json)")
+    vpsub = p_vp.add_subparsers(dest="voice_pack_cmd", required=True)
+    vp_b = vpsub.add_parser("build", parents=[common], help="Dựng Voice Pack từ corpus LABEL đã ingest")
+    vp_b.add_argument("label")
+    vp_b.add_argument("--ai-samples", default=None, metavar="JSONL", help="Tệp JSONL bài AI (trường text) để học cụm cấm bằng log-odds")
+    vp_b.add_argument("--per-format", type=int, default=4, help="Số bài mẫu tối đa mỗi nhóm định dạng (mặc định: 4)")
+    vp_b.add_argument("--json", action="store_true")
+    vp_s = vpsub.add_parser("show", parents=[common], help="Xem tóm tắt Voice Pack đã dựng cho LABEL")
+    vp_s.add_argument("label")
+    vp_s.add_argument("--json", action="store_true")
+    p_vp.set_defaults(func=cmd_voice_pack)
+
+    # write-prompt
+    p_wp = sub.add_parser("write-prompt", parents=[common], help="Sinh prompt viết bài tiếng Việt bám bài mẫu thật từ Voice Pack")
+    p_wp.add_argument("--brief", required=True, metavar="JSON", help="Tệp brief.json (hoặc '-' để đọc stdin)")
+    p_wp.add_argument("--voice", required=True, metavar="LABEL", help="Nhãn Voice Pack đã dựng")
+    p_wp.add_argument("--format", required=True, choices=list(voice_mod.FORMAT_BUCKETS), help="Nhóm định dạng bài viết")
+    p_wp.add_argument("--k", type=int, default=3, help="Số bài mẫu thật đính kèm (mặc định: 3)")
+    p_wp.set_defaults(func=cmd_write_prompt)
 
     # doctor
     p_doc = sub.add_parser("doctor", parents=[common], help="Tự kiểm tính toàn vẹn của gói & plugin manifests")

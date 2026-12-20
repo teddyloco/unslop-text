@@ -4,6 +4,14 @@
 - **Chỉ số `anchor_density` & cảnh báo `G4-NO-ANCHOR`:** báo cáo `anchor_density` (số mốc cụ thể trên 100 từ: số/giá/giờ/ngày, tên riêng giữa câu, lời thoại trích dẫn, hành động ngôi thứ nhất quá khứ, địa điểm cụ thể) và `anchor_count` trong `metrics` (và báo cáo text). Ở các thể loại `social`, `micro_social`, `sales`, `script`, bài dài hơn 60 từ có `anchor_density < 1.5` phát sinh cảnh báo `G4-NO-ANCHOR`.
 - **Kiểm định & tài liệu kiến trúc v7:** nối thêm 15 ca eval mới vào `evals/evals.json` (gồm 2 câu mở bài thực tế, 7 ca slop theo từng luật G4 và 6 bài người thật có mốc cụ thể gắn `forbid_rules`), thêm bộ test `tests/test_g4_soft_slop.py` và ghi nhận quyết định kiến trúc v7 trong `docs/decisions/2026-12-17-v7-generate-judge-loop.md`.
 
+### Voice Pack Learner & Exemplar-Grounded Write Prompt (v7 slice 2)
+- **`scripts/unslop_voice.py` (stdlib-only):** bổ sung `build_voice_pack(label, *, ai_samples_path=None, per_format=4)` lưu nguyên tử vào `$UNSLOP_HOME/voices/<label>/pack.json` (quyền `700`/`600`), tái sử dụng loader và khử PII (`sanitize_for_learning`) cùng `_engagement` từ `unslop_corpus`/`unslop_core`:
+  - `exemplars`: phân 4 nhóm `micro` (<40 từ), `short` (40–150 từ), `long` (>150 từ), `sales` (giá/CTA), xếp theo tương tác và chọn đa dạng bằng MMR trên 3-gram Jaccard (`lambda=0.7`).
+  - `moves`: đo kiểu mở bài, tỷ trọng đại từ, trợ từ cuối câu/100 câu, code-mix Anh-Việt, emoji/100 từ, trung vị câu/đoạn, tỷ lệ đoạn 1 câu, mẫu CTA và xuất 6–10 gạch đầu dòng tiếng Việt.
+  - `learned_bans`: tính weighted log-odds với informative Dirichlet prior (Monroe et al. 2008) cho 1–3 gram khi có `--ai-samples` (top 40, `z > 2.5`, `count >= 3`, bỏ cụm toàn stopword); fallback về cụm `lexical` trong `rules/rules.json` khi không có mẫu AI.
+- **`build_write_prompt` & `build_rewrite_prompt`:** dựng prompt viết bài tiếng Việt chứa khối dữ kiện khóa cứng (`không bịa thêm số liệu/tên/giá`), `k` bài mẫu gần nhất (BM25 qua `retrieve_exemplars` giới hạn trong pack, tự mượn nhóm khác nếu thiếu), `moves.bullets`, danh sách `không dùng` và 5 luật cứng; thêm tham số tùy chọn `voice_pack: dict | None = None` vào `unslop_core.build_rewrite_prompt` (nối tối đa 2 bài mẫu + `moves.bullets`, giữ nguyên mặc định).
+- **CLI, MCP & tài liệu:** thêm `unslop voice-pack build|show` và `unslop write-prompt`; thêm tool MCP `voice_pack_build` (ẩn ở `--public-safe`) và `write_prompt` (khóa theo `UNSLOP_PUBLIC_CORPORA` + `UNSLOP_PUBLIC_EXEMPLARS`); thêm `tests/test_voice_pack.py` và `docs/corpus-style-engine/voice-pack.md`.
+
 ## [6.4.0] — 2026-12-15
 ### Nâng Cấp Khung Cấu Trúc (`writing_blueprint`), Nối Gate 6 vào MCP `unslop_gate` & Chặn Soft-AI Nhật Ký (`G3O..G3Q`)
 - **90 luật tích hợp (`17` luật Lá Chắn Soft-AI Thế Hệ 3 `G3A..G3Q`):**

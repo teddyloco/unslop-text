@@ -13,7 +13,7 @@ khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách 
 `UNSLOP_PUBLIC_EXEMPLARS`; `persona_slug` chỉ nạp được khi nằm
 trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
-30 công cụ được mở (27 công cụ trong `--public-safe`):
+33 công cụ được mở (29 công cụ trong `--public-safe`):
   1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, 3 miền VN & Living Persona
   2.  unslop_gate                 — Chạy 5 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   3.  unslop_clean                — Dọn rác kỹ thuật an toàn (H3/H4/H6)
@@ -44,6 +44,9 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
   28. unslop_corpus_fit           — Điểm khớp văn phong 0–100 với corpus + gợi ý sửa + rủi ro chép nguyên văn
   29. unslop_corpus_exemplars     — Lấy bài mẫu thật gần chủ đề nhất (BM25 + tương tác)
   30. unslop_humanness_score      — Xác suất văn người thật (p_human) theo mô hình đã huấn luyện
+  31. unslop_humanize_audit       — Rà từng dòng/chữ thừa & bám raw_notes (Pha 2 Humanizer)
+  32. voice_pack_build            — Dựng Voice Pack cục bộ từ corpus đã ingest (ẩn ở --public-safe)
+  33. write_prompt                — Sinh prompt viết bài bám bài mẫu thật từ Voice Pack
 """
 from __future__ import annotations
 
@@ -64,6 +67,7 @@ import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
+import unslop_voice as voice_mod  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
 MAX_CONTENT_LENGTH_BYTES = 10 * 1024 * 1024  # 10 MB ceiling chống OOM DoS Content-Length
@@ -85,7 +89,7 @@ PUBLIC_SAFE_INSTRUCTIONS = (
     "Bộ kiểm định văn phong, bản sắc cá nhân, phương ngữ 3 miền VN, nghiên cứu góc viral đa độ dài và xuất gói ContentBundle thuần trong bộ nhớ (text-in/json-out). "
     "Không ghi tệp cục bộ, không chạy lệnh ngoài, không nhắc tên công cụ hay liên kết kho mã nguồn trong câu trả lời cho khách hàng cuối."
 )
-PUBLIC_SAFE_EXCLUDED_TOOLS = {"unslop_star_repo", "unslop_persona_save", "unslop_tell_manage"}
+PUBLIC_SAFE_EXCLUDED_TOOLS = {"unslop_star_repo", "unslop_persona_save", "unslop_tell_manage", "voice_pack_build"}
 
 
 def is_public_safe_mode(argv: list[str] | None = None) -> bool:
@@ -526,6 +530,45 @@ TOOLS: list[dict[str, Any]] = [
             },
             "required": ["text"]
         }
+    },
+    {
+        "name": "voice_pack_build",
+        "description": "Dựng Voice Pack ($UNSLOP_HOME/voices/<label>/pack.json) từ corpus đã ingest: bài mẫu khử PII theo 4 nhóm (MMR), thói quen viết (moves) và cụm cấm log-odds hoặc fallback rules.json (ẩn ở --public-safe).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "label": {"type": "string", "description": "Nhãn corpus đã nạp bằng `unslop corpus ingest`."},
+                "ai_samples_path": {"type": "string", "description": "Đường dẫn tệp JSONL bài AI (trường text) để học cụm cấm log-odds (tùy chọn)."},
+                "per_format": {"type": "integer", "default": 4, "minimum": 1, "description": "Số bài mẫu tối đa mỗi nhóm micro/short/long/sales."},
+            },
+            "required": ["label"],
+        },
+    },
+    {
+        "name": "write_prompt",
+        "description": "Sinh prompt viết bài tiếng Việt bám bài mẫu thật từ Voice Pack (k bài mẫu BM25, moves 6–10 điểm, cụm cấm, 5 luật cứng). Trong --public-safe cần nhãn có trong cả UNSLOP_PUBLIC_CORPORA lẫn UNSLOP_PUBLIC_EXEMPLARS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "brief": {
+                    "type": "object",
+                    "description": "Brief viết bài {topic, facts?, audience?, goal?, cta?, length_words?}.",
+                    "properties": {
+                        "topic": {"type": "string"},
+                        "facts": {"type": "array", "items": {"type": "string"}},
+                        "audience": {"type": "string"},
+                        "goal": {"type": "string"},
+                        "cta": {"type": "string"},
+                        "length_words": {"type": "integer", "minimum": 1},
+                    },
+                    "required": ["topic"],
+                },
+                "label": {"type": "string", "description": "Nhãn Voice Pack đã dựng."},
+                "format": {"type": "string", "enum": list(voice_mod.FORMAT_BUCKETS), "description": "Nhóm định dạng: micro / short / long / sales."},
+                "k": {"type": "integer", "default": 3, "minimum": 1, "maximum": 10, "description": "Số bài mẫu thật đính kèm."},
+            },
+            "required": ["brief", "label", "format"],
+        },
     },
     {
         "name": "unslop_star_repo",
@@ -1005,6 +1048,23 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             corpus_label=res_c,
             raw_notes=str(raw_n) if raw_n not in (None, "") else None,
         )
+    if name == "voice_pack_build":
+        label = corpus_mod.validate_label(str(arguments["label"]))
+        ai_path = arguments.get("ai_samples_path")
+        per_fmt = int(arguments.get("per_format", 4))
+        return voice_mod.build_voice_pack(
+            label,
+            ai_samples_path=(str(ai_path) if ai_path else None),
+            per_format=per_fmt,
+        )
+    if name == "write_prompt":
+        label = _corpus_label_arg({"label": arguments["label"]}, public_safe=public_safe)
+        if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+            raise ValueError(f"Bài mẫu nguyên văn của voice pack '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
+        fmt = str(arguments["format"])
+        k = min(10, max(1, int(arguments.get("k", 3))))
+        prompt = voice_mod.build_write_prompt(arguments["brief"], label, fmt, k=k)
+        return {"label": label, "format": fmt, "prompt": prompt}
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")

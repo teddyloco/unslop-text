@@ -77,6 +77,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `scripts/unslop_persona.py` | Living Persona Engine (phỏng vấn ngược `quick`/`deep`, Protect-List Seam, Edit-Diff Calibration & Living Tells). |
 | `scripts/unslop_research.py` | Market Viral Research Blueprint, 11 Concept Matrix, 4 Hook Angles & Hợp đồng `ContentBundle v1`. |
 | `scripts/unslop_corpus.py` | Corpus Style Engine (`unslop corpus`): học văn phong từ kho bài thật riêng, điểm khớp 0–100, bài mẫu BM25, rủi ro chép nguyên văn 8-gram, mô hình humanness & Cổng 6 `gate --corpus/--humanness`. |
+| `scripts/unslop_voice.py` | Voice Pack & Write Prompt (`unslop voice-pack build/show`, `unslop write-prompt`; MCP `voice_pack_build`, `write_prompt`) — xem `docs/corpus-style-engine/voice-pack.md`. |
 | `scripts/unslop_lint.py` | Cổng linter tương thích ngược (`check_slop`, `--demo`, `--genre`, `--format`). |
 | `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**30 công cụ**; `--public-safe` mở 27 công cụ, corpus riêng chỉ mở theo `UNSLOP_PUBLIC_CORPORA`, zero-dependency). |
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |

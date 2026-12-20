@@ -1339,9 +1339,18 @@ def _bm25_terms(tokens: list[str]) -> list[str]:
     return content + [f"{a} {b}" for a, b in zip(tokens, tokens[1:]) if a not in _BM25_STOP or b not in _BM25_STOP]
 
 
-def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1500, target_words: int | None = None) -> dict[str, Any]:
+def retrieve_exemplars(
+    query: str,
+    label: str,
+    k: int = 3,
+    *,
+    max_chars: int = 1500,
+    target_words: int | None = None,
+    docs: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Lấy k bài mẫu gần chủ đề nhất (BM25 unigram + bigram) có cộng điểm log-tương tác."""
-    docs = _load_docs(label)
+    if docs is None:
+        docs = _load_docs(label)
     q_terms = set(_bm25_terms(_tokens(query)))
     results: list[dict[str, Any]] = []
     if q_terms and docs:

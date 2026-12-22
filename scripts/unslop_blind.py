@@ -108,13 +108,14 @@ def cut_prompt(draft: str, brief: dict[str, Any]) -> str:
 def step_prompt(
     step: str, brief: dict[str, Any], label: str | None, fmt: str | None, *,
     k: int = 3, draft: str | None = None, tells: Any = None, seed: int | str = 0,
+    khen: str | None = None, che: str | None = None,
 ) -> dict[str, Any]:
     """Một cửa cho CLI và MCP. Mọi bước đều đi qua phiếu nên phiếu thiếu thì bước nào cũng dừng."""
     import unslop_voice as voice
 
     if step not in STEPS:
         raise ValueError(f"step phải là một trong: {', '.join(STEPS)}.")
-    base = voice.build_write_prompt(brief, label, fmt, k=k)
+    base = voice.build_write_prompt(brief, label, fmt, k=k, khen=khen, che=che)
     if step == "write":
         return {"prompt": base}
     if step == "cut":

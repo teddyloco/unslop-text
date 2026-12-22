@@ -955,6 +955,22 @@ def _get_rule_plan(rules_data: dict[str, Any], genre: str, lang: str) -> dict[st
     return plan
 
 
+def _reported_cliche(text: str, start: int, end: int) -> bool:
+    """Chỉ hạ C4 khi chính câu/vế chứa nó đang thuật lời hoặc bác bỏ lời sáo."""
+    left = max((text.rfind(ch, 0, start) for ch in ".!?…\n;"), default=-1) + 1
+    right = min((pos for ch in ".!?…\n;" if (pos := text.find(ch, end)) >= 0), default=len(text))
+    before = text[max(left, start - 160):start]
+    after = text[end:min(right, end + 120)]
+    # Thuật lời rồi công khai tán thành vẫn là dùng sáo, không phải khoảng miễn phạt.
+    if re.search(r"\b(?:(?:tôi|mình|tui|chúng tôi)\s+(?:(?:hoàn toàn|cũng|vẫn)\s+)?(?:đồng ý|tán thành|tin vậy)|(?:và\s+)?đúng\s+(?:thế|vậy)\s+thật)\b", before + " " + after, FLAGS_IU):
+        return False
+    return bool(
+        re.search(r"\b(?:(?:được|đc|bị)\s+(?:tung hô|quảng cáo|ca tụng)(?:\s+\w+){0,5}\s+(?:như|là)|(?:người ta|họ|thiên hạ|nhiều người)\s+(?:hay\s+|thường\s+|vẫn\s+)?gọi(?:\s+\w+){0,5}|không\s+(?:phải|hề là)|đừng\s+(?:gọi|coi)(?:\s+\w+){0,5})\s+[\"“']?$", before, FLAGS_IU)
+        or re.search(r"\b(?:cụm từ|cách gọi|lối ví von|ẩn dụ)\s+[\"“']?$", before, FLAGS_IU)
+        and re.search(r"\b(?:sáo|rỗng|cường điệu|phóng đại)\b", after, FLAGS_IU)
+    )
+
+
 def _match_regex_rules(
     text: str,
     rules_data: dict[str, Any],
@@ -1036,6 +1052,8 @@ def _match_regex_rules(
             "end": m.end(),
             "suggestion": rule.get("suggestion", ""),
         })
+        if rule.get("code") == "C4" and _reported_cliche(text, m.start(), m.end()):
+            raw_hits[-1].update(severity="warn", weight=0, gate_warning_only=True)
 
     # 1. Quét nhanh với tiền lọc C-level substring trên chuỗi chuẩn hóa khoảng trắng (bỏ qua 90%+ regex không thể khớp)
     for rule, rx, pref in plan["indiv"]:
@@ -2275,6 +2293,11 @@ def analyze_text(
     # Chấm cả bài: giống bài AI thì chặn; rõ giọng người thì lỗi hình thức chỉ còn để tham khảo
     likeness = ai_likeness_mod.apply(analysis_text, findings, genre=genre, lang=lang, disabled=disabled)
 
+
+    # Ngoại lệ HV1 chỉ xét sau HV21; không miễn HV2/HV3/HV21 dù ở cuối bài.
+    teasers = [f for f in findings if f.get("code") == "HV1"]
+    if len(words) > 800 and len(teasers) == 1 and not any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
+        teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
     # Tổng hợp điểm theo các chiều đo (gồm chiều discourse cho Tropes 2026)
     dim_raw: dict[str, int] = {
         "artifacts": 0,
@@ -2548,7 +2571,7 @@ def run_publish_gate(
 
     # Cổng 2: Bộ lọc slop 7 chiều
     slop_hard = [f for f in findings if f["severity"] == "error"]
-    warn_count = sum(1 for f in findings if f["severity"] == "warn")
+    warn_count = sum(1 for f in findings if f["severity"] == "warn" and not f.get("gate_warning_only"))
     many_warns = genre in {"social", "micro_social", "sales", "script"} and warn_count >= 5
     # Chế độ corpus (docs/decisions/2026-12-15-gate2-corpus-mode.md): "≥ 5 cảnh báo" làm trượt 45,1% bài người thật
     # (AI 18,6%) nên không còn là tiêu chí trượt; vẫn giữ lỗi cứng & trần SlopScore, Cổng 6 đo văn phong.

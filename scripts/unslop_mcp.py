@@ -628,12 +628,14 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "brief": BRIEF_SCHEMA,
                 "label": {"type": "string", "description": "Nhãn Voice Pack đã dựng (bỏ trống khi chưa có kho giọng)."},
-                "format": {"type": "string", "enum": list(voice_mod.FORMAT_BUCKETS), "description": "Nhóm định dạng: micro / short / long / sales. Bỏ trống thì theo kênh trong brief."},
+                "format": {"type": "string", "enum": [*voice_mod.FORMAT_BUCKETS, "bai-hoc"], "description": "Nhóm định dạng: micro / short / long / sales / bai-hoc (danh sách bài học). Bỏ trống thì theo kênh trong brief."},
                 "k": {"type": "integer", "default": 3, "minimum": 1, "maximum": 10, "description": "Số bài mẫu thật đính kèm."},
                 "step": {"type": "string", "enum": list(blind_mod.STEPS), "default": "write", "description": "write: viết. lineup: trộn nháp với 3 bài thật (cần label), trả thêm answer là vị trí bản nháp, đừng đưa answer cho model soát. revise: viết lại theo tells. cut: lượt chỉ xoá."},
                 "draft": {"type": "string", "description": "Bản nháp, cho lineup, revise, cut."},
                 "tells": {"type": "array", "items": {"type": "string"}, "description": "Chỗ lộ lấy từ bước lineup, cho revise."},
                 "seed": {"type": "integer", "default": 0, "description": "Đổi số để lineup trộn với bài khác."},
+                "khen": {"type": "string", "description": "Mẫu cục bộ nên học nhịp (không mượn ý/hình ảnh). Tùy chọn."},
+                "che": {"type": "string", "description": "Mẫu cục bộ phải tránh. Tùy chọn."},
             },
             "required": ["brief"],
         },
@@ -1313,10 +1315,12 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         step = str(arguments.get("step") or "write")
         draft = arguments.get("draft")
         tells = arguments.get("tells")
-        for field, value in (("brief", brief), ("draft", draft), ("tells", tells)):
+        khen = arguments.get("khen")
+        che = arguments.get("che")
+        for field, value in (("brief", brief), ("draft", draft), ("tells", tells), ("khen", khen), ("che", che)):
             if value is not None:
                 _check_mcp_text_len(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), field)
-        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=tells, seed=int(arguments.get("seed", 0)))
+        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=tells, seed=int(arguments.get("seed", 0)), khen=khen, che=che)
         return {"label": label, "format": fmt, "step": step, **prompt}
     if name == "unslop_judge":
         txt = str(arguments["text"])

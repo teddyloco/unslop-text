@@ -6,6 +6,12 @@
 - Phiếu thêm hai ô không bắt buộc `consent`, `raw_words`.
 
 ## Chưa phát hành
+### Judge relay: giữ gu và giữ giọng khi soát bịa
+- C4 trong câu phê phán hoặc thuật lời được giữ dưới dạng cảnh báo, không chặn cổng 2. HV1 đúng một lần trong bài trên 800 từ, không kèm HV2/HV3/HV21, chỉ cảnh báo; không hạ ngưỡng chung.
+- `write-prompt --format bai-hoc`: mục 2–4 câu, nhận định → chuyện thật có số → cảnh/hệ quả; thiếu chuyện bớt mục; kết một câu hỏi cụ thể. `--khen TỆP --che TỆP` đọc mẫu cục bộ, cấm mượn ý/hình ảnh, không lưu mẫu.
+- `fact-check-prompt --facts TỆP --draft TỆP`: in đề cho model khác trích nguyên văn cụm gán bịa, rồi đề cho người viết chỉ sửa đúng cụm, giữ nguyên mọi câu khác; không gọi mạng/model.
+- `judged TỆP.jsonl`: bảng đối chiếu gate với nhãn khen/che cục bộ; exit khác 0 khi lệch nhãn hoặc dữ liệu lỗi. Không đưa dữ liệu nhãn riêng vào gói công khai.
+
 ### Chữ nghe như người thật: phiếu trước khi viết, 21 dấu "nghe là biết AI", chấm cả bài
 - **Đổi cách dùng:** `unslop write-prompt` (và MCP `write_prompt`) dừng lại khi phiếu thiếu một trong 6 ô `topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight`, hoặc trả lời chung chung. Trước đây chỉ cần `topic`.
 - **Đường viết:** 19 cách viết rút từ bài người thật, mỗi cách có số bài ủng hộ, trường hợp ngược lại, và ghi rõ cái nào còn là giả thuyết; chia theo 5 kênh `post`, `caption`, `visual_text`, `script`, `message`. `--voice` không còn bắt buộc. Có mức trần cho tiếng đệm, emoji, chữ tiếng Anh khi học theo giọng.

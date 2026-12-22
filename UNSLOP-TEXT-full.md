@@ -87,6 +87,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `scripts/unslop_content_bench.py` | **Micro-Content Craft Benchmark:** 120 ca (60 Golden / 60 Adversarial) × 6 tầng × 10 thể loại, đo F1/FPR/Contract/Craft Separation & xuất `benchmarks/BENCHMARK-REPORT.md`. |
 | `scripts/unslop_gen_eval.py` | **v7 Lát cắt 4 (Fixed Gen-Eval):** 18 cặp Trước → Sau cố định trên 6 kênh (`benchmarks/gen_eval_prompts.json`), đo win rate mù 2 chiều & bảo toàn số liệu, xuất `benchmarks/GEN-EVAL-REPORT.md`. |
 | `scripts/unslop_human_voice.py` / `scripts/unslop_ai_likeness.py` | Bắt câu nghe là biết AI, đối chiếu bài với phiếu, soi thói quen lặp qua nhiều bài (`--recent`), chấm cả bài giống AI. |
+| `scripts/unslop_factory.py` | Nối content-factory (`unslop factory brief/pack`): nhận nguyên liệu, trả prompt và gói bàn giao nháp — xem `docs/factory-contract.md`. |
 | `scripts/unslop_persona.py` | Living Persona Engine (phỏng vấn ngược `quick`/`deep`, Protect-List Seam, Edit-Diff Calibration & Living Tells). |
 | `scripts/unslop_research.py` | Market Viral Research Blueprint, 11 Concept Matrix, 4 Hook Angles & Hợp đồng `ContentBundle v1.1` (`unslop.content_bundle.v1`). |
 | `scripts/unslop_corpus.py` | Corpus Style Engine (`unslop corpus`): học văn phong từ kho bài thật riêng, điểm khớp 0–100, bài mẫu BM25, rủi ro chép nguyên văn 8-gram, mô hình humanness & Cổng 6 `gate --corpus/--humanness`. |
@@ -9658,6 +9659,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (
   research   Market Viral Research Blueprint + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
   bundle     Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
+  factory    Nối content-factory: brief (xin prompt viết) và pack (chấm nháp, trả gói bàn giao)
   tell       Living Slop Tell Ingestion: nạp/xem/xóa dấu hiệu AI slop mới cục bộ
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
   archetype  Tra cứu & đối chiếu 14 khuôn viết (AR-01..AR-14)
@@ -9695,6 +9697,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import unslop_content_bench as content_bench_mod  # noqa: E402
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
+import unslop_factory as factory_mod  # noqa: E402
 import unslop_gen_eval as gen_eval_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
@@ -9827,7 +9830,7 @@ def _maybe_print_star_nudge(args: argparse.Namespace) -> None:
         return
     if getattr(args, "json", False) or getattr(args, "format", "text") in {"json", "sarif"}:
         return
-    if getattr(args, "command", "") in {"star", "clean"}:
+    if getattr(args, "command", "") in {"star", "clean", "factory"}:
         return
     state = _load_cli_state()
     if state.get("starred") or state.get("star_prompt_dismissed"):
@@ -11255,6 +11258,37 @@ def cmd_bundle(args: argparse.Namespace) -> int:
     return 0 if bundle["gate_verdict"]["passed"] else 1
 
 
+def _factory_error(message: str) -> int:
+    print(_dump_json({"schema": "unslop.factory_error.v1", "ok": False, "status": "invalid_request", "error": message}))
+    return 2
+
+
+class _FactoryParser(argparse.ArgumentParser):
+    """Sai tham số `factory` cũng trả JSON trên stdout, stderr để trống."""
+
+    def error(self, message: str) -> None:  # type: ignore[override]
+        raise SystemExit(_factory_error(message))
+
+
+def cmd_factory(args: argparse.Namespace) -> int:
+    try:
+        path = args.request
+        if args.factory_cmd == "pack" and path == "-" and args.target == "-":
+            raise ValueError("Không thể đọc cả bản nháp lẫn request từ stdin ('-').")
+        request = _load_brief_arg(path)
+        if request is None:
+            raise ValueError("Thiếu tệp request.")
+        if args.factory_cmd == "brief":
+            res = factory_mod.build_brief(request, voice=args.voice)
+        else:
+            plain, _, _ = _read_target(args.target)
+            res = factory_mod.build_pack(plain, request)
+        print(_dump_json(res))
+    except (ValueError, OSError, RecursionError) as exc:
+        return _factory_error(str(exc))
+    return 0 if res["status"] == "ready" else 1
+
+
 def cmd_star(args: argparse.Namespace) -> int:
     """Nút thả sao 1 chạm cho repo GitHub teddyloco/unslop-text."""
     state = _load_cli_state()
@@ -11791,6 +11825,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_bd.add_argument("--json", action="store_true")
     p_bd.set_defaults(func=cmd_bundle)
 
+    # factory
+    p_fac = sub.add_parser("factory", parents=[common], help="Nối content-factory: xin prompt viết bài và đóng gói bản nháp (JSON)")
+    p_fac.__class__ = _FactoryParser
+    facsub = p_fac.add_subparsers(dest="factory_cmd", required=True, parser_class=_FactoryParser)
+    f_brief = facsub.add_parser("brief", parents=[common], help="Phiếu đủ thì trả prompt; thiếu thì trả câu cần hỏi")
+    f_brief.add_argument("request", help="Tệp request JSON hoặc '-'")
+    f_brief.add_argument("--voice", default=None, metavar="LABEL")
+    f_pack = facsub.add_parser("pack", parents=[common], help="Chấm bản nháp; đạt thì trả handoff")
+    f_pack.add_argument("target", help="Tệp bản nháp hoặc '-'")
+    f_pack.add_argument("--request", required=True, help="Tệp request JSON hoặc '-'")
+    p_fac.set_defaults(func=cmd_factory)
+
     # corpus
     p_cor = sub.add_parser("corpus", parents=[common], help="Corpus Style Engine: học văn phong người thật từ kho bài riêng (JSONL)")
     csub = p_cor.add_subparsers(dest="corpus_cmd", required=True)
@@ -11897,7 +11943,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args, extra = parser.parse_known_args(argv)
+    if extra:
+        message = f"unrecognized arguments: {' '.join(extra)}"
+        if args.command == "factory":
+            return _factory_error(message)
+        parser.error(message)
     if not getattr(args, "command", None):
         parser.print_help()
         return 0
@@ -18681,6 +18732,252 @@ def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict
 
 ---
 
+# FILE: scripts/unslop_factory.py
+
+```python
+#!/usr/bin/env python3
+"""
+unslop_factory.py — Nối unslop-text với content-factory: nhận nguyên liệu (`build_brief`), trả gói bàn giao (`build_pack`).
+
+Hàm thuần, không gọi model, không mạng, không ghi tệp. Hợp đồng: docs/factory-contract.md, mục "Đường viết".
+Lỗi request ném ValueError và chỉ nêu tên khóa, không lặp lại giá trị (có thể là dữ kiện không được công khai).
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+import unicodedata
+from typing import Any
+
+import unslop_core as core
+import unslop_human_voice as human_voice
+import unslop_voice as voice_mod
+
+REQUEST_SCHEMA = "unslop.factory_request.v1"
+CHANNELS = ("post", "caption", "script")
+DIALECTS = ("south", "north", "central", "neutral")
+_TEXT_FIELDS = ("topic", "audience", "reader_mind", "own_view", "insight", "doubt", "knowledge", "vision", "goal", "cta")
+_BRIEF_FIELDS = ("channel", "facts", "length_words", *_TEXT_FIELDS)
+_LIST_MARKER_RE = re.compile(r"(?m)^[ \t]*\d{1,2}[.)][ \t]+")
+_DIGITS_RE = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _need(value: Any, kind: type, key: str) -> Any:
+    """None là không có; sai kiểu thì báo đúng tên khóa."""
+    if value is None:
+        return kind()
+    if not isinstance(value, kind):
+        names = {str: "chuỗi", list: "danh sách", dict: "đối tượng JSON", bool: "true/false"}
+        raise ValueError(f"'{key}' phải là {names[kind]}.")
+    return value
+
+
+def _strings(value: Any, key: str) -> list[str]:
+    items = _need(value, list, key)
+    if not all(isinstance(x, str) for x in items):
+        raise ValueError(f"'{key}' phải là danh sách chuỗi.")
+    return items
+
+
+def _clean(text: str) -> str:
+    return unicodedata.normalize("NFC", text).strip()
+
+
+def _parse(request: Any, dialect: str) -> dict[str, Any]:
+    if not isinstance(request, dict):
+        raise ValueError("request phải là đối tượng JSON.")
+    if request.get("schema") != REQUEST_SCHEMA:
+        raise ValueError(f"'schema' phải đúng là '{REQUEST_SCHEMA}'.")
+    dialect = _need(request.get("dialect"), str, "dialect") or dialect
+    if dialect not in DIALECTS:
+        raise ValueError(f"'dialect' phải là một trong: {', '.join(DIALECTS)}.")
+
+    mix = _need(request.get("mix"), dict, "mix")
+    title = _clean(_need(mix.get("title"), str, "mix.title"))
+    source = {k: _need(mix.get(k), str, f"mix.{k}") or None for k in ("post_key", "icp_id", "pain_id")}
+    source["fact_ids"] = _strings(mix.get("fact_ids"), "mix.fact_ids")
+    combo = _need(mix.get("matrix_combo"), dict, "mix.matrix_combo")
+    archetype = _need(combo.get("archetype"), str, "mix.matrix_combo.archetype") or None
+
+    raw = _need(request.get("brief"), dict, "brief")
+    unknown = sorted(set(raw) - set(_BRIEF_FIELDS))
+    if unknown:
+        raise ValueError(f"'brief' có khóa lạ: {', '.join(unknown)}. Khóa được nhận: {', '.join(_BRIEF_FIELDS)}.")
+    channel = human_voice.resolve_channel(raw)
+    if channel not in CHANNELS:
+        raise ValueError(f"'brief.channel' phải là một trong: {', '.join(CHANNELS)}.")
+    texts = {k: _clean(_need(raw.get(k), str, f"brief.{k}")) for k in _TEXT_FIELDS}
+    facts = [_clean(f) for f in _strings(raw.get("facts"), "brief.facts")]
+
+    notes: dict[str, str] = {}
+    private: list[str] = []
+    excluded: list[str] = []
+    for i, item in enumerate(_need(mix.get("allowed_facts"), list, "mix.allowed_facts")):
+        key = f"mix.allowed_facts[{i}]"
+        if not isinstance(item, dict):
+            raise ValueError(f"'{key}' phải là đối tượng JSON.")
+        fact_id = _need(item.get("fact_id"), str, f"{key}.fact_id")
+        value = _clean(_need(item.get("value"), str, f"{key}.value"))
+        note = _clean(_need(item.get("scope_note"), str, f"{key}.scope_note"))
+        if _need(item.get("public_allowed"), bool, f"{key}.public_allowed"):
+            facts.append(value)
+            if value and note:
+                notes[value] = note
+        else:
+            private.append(value)
+            if fact_id:
+                excluded.append(fact_id)
+
+    brief: dict[str, Any] = {
+        "channel": channel,
+        "topic": texts.pop("topic") or title,
+        "facts": [f for f in dict.fromkeys(facts) if f],
+        **{k: v for k, v in texts.items() if v},
+    }
+    length = raw.get("length_words")
+    if length is not None and length != "":
+        if isinstance(length, bool) or not str(length).strip().isdigit() or int(str(length)) <= 0:
+            raise ValueError("'brief.length_words' phải là số nguyên dương.")
+        brief["length_words"] = int(str(length))
+
+    names = human_voice.load_rules()["prewrite"]["field_names"]
+    missing = [
+        {"field": p["field"], "label": names[p["field"]], "why": p["why"], "question": p["question"]}
+        for p in human_voice.prewrite_problems(brief)
+    ]
+    return {
+        "brief": brief, "missing": missing, "notes": notes, "private": [p for p in private if p],
+        "excluded": excluded, "dialect": dialect, "title": title or brief["topic"], "source": source,
+        "archetype": archetype,
+    }
+
+
+def build_brief(request: dict[str, Any], *, voice: str | None = None) -> dict[str, Any]:
+    req = _parse(request, "south")
+    prompt = None
+    if not req["missing"]:
+        prompt = voice_mod.build_write_prompt(req["brief"], voice, None)
+        if req["notes"]:
+            prompt += "\n\n## PHẠM VI DÙNG SỐ LIỆU\n" + "\n".join(f"- {v}: {n}" for v, n in req["notes"].items())
+    ok = not req["missing"]
+    return {
+        "schema": "unslop.factory_brief.v1",
+        "ok": ok,
+        "status": "ready" if ok else "needs_input",
+        "missing": req["missing"],
+        "brief": req["brief"],
+        "prompt": prompt,
+        "excluded_fact_ids": req["excluded"],
+    }
+
+
+def _finding(rule_id: str, code: str, label: str, snippet: str, suggestion: str) -> dict[str, Any]:
+    return {
+        "rule_id": rule_id, "code": code, "dimension": "discourse", "severity": "error", "weight": 8,
+        "label": label, "snippet": snippet, "line": 1, "col": 1, "suggestion": suggestion, "blocks_publish": True,
+    }
+
+
+def _leaks(caption: str, private: list[str], brief: dict[str, Any]) -> bool:
+    """Bản nháp chép nguyên văn một dữ kiện không được công khai (mà người viết không tự ghi vào phiếu)."""
+    def flat(text: str) -> str:
+        return " ".join(unicodedata.normalize("NFC", text).casefold().split())
+
+    body = flat(caption)
+    own = flat(" ".join([*brief["facts"], *(str(v) for k, v in brief.items() if k != "facts")]))
+    return any(
+        re.search(rf"(?<!\w){re.escape(flat(value))}(?!\w)", body) and flat(value) not in own for value in private
+    )
+
+
+def build_pack(draft: str, request: dict[str, Any], *, dialect: str = "south") -> dict[str, Any]:
+    req = _parse(request, dialect)
+    caption = _clean(draft)
+    out: dict[str, Any] = {
+        "schema": "unslop.factory_output.v1",
+        "ok": False,
+        "status": "needs_input" if req["missing"] else "needs_revision",
+        "missing": req["missing"],
+        "gates": [],
+        "violations": [],
+        "red_zones": [],
+        "needs_human_read": [],
+        "content_sha256": hashlib.sha256(caption.encode("utf-8")).hexdigest(),
+        "handoff": None,
+    }
+    if req["missing"]:
+        return out
+
+    from unslop_cli import _extract_red_zones  # nạp muộn: unslop_cli nạp module này
+
+    # length_words là độ dài mong muốn, không phải số được phép viết vào bài
+    brief = {k: v for k, v in req["brief"].items() if k != "length_words"}
+    genre = human_voice.channels()[brief["channel"]]["genre"]
+    findings: dict[tuple[Any, ...], dict[str, Any]] = {}
+    human: dict[str, None] = {}
+    passed = bool(caption)
+    for g in dict.fromkeys((genre, "social")):
+        res = core.run_publish_gate(
+            caption, genre=g, dialect=req["dialect"], target_archetype=req["archetype"], brief=brief
+        )
+        passed = passed and res["passed"]
+        out["gates"].append({k: res[k] for k in ("genre", "passed", "verdict", "slop_score")})
+        human.update(dict.fromkeys(res["needs_human_read"]))
+        for f in res["report"]["findings"]:
+            findings.setdefault((f["rule_id"], f["line"], f["col"], f["snippet"]), f)
+
+    # Cổng chỉ soi số đi kèm đơn vị; ở đường này số trần không có trong phiếu cũng chặn
+    if not any(f["rule_id"] == "HV_BRIEF_NEW_NUMBER" for f in findings.values()):
+        known = human_voice.known_numbers(brief) | {"1", "2", "3"}
+        extra = [
+            n for n in dict.fromkeys(_DIGITS_RE.findall(_LIST_MARKER_RE.sub("", caption)))
+            if (re.sub(r"[.,]", "", n).lstrip("0") or "0") not in known | {"0"}
+        ]
+        if extra:
+            passed = False
+            nums = ", ".join(extra[:5])
+            findings[("HV_BRIEF_NEW_NUMBER",)] = _finding(
+                "HV_BRIEF_NEW_NUMBER", "HV20", f"Bài có số không nằm trong phiếu: {nums}", nums,
+                "Bỏ số đó, hoặc hỏi lại người đứng tên bài. Đúng thì ghi vào phiếu trước rồi mới viết.",
+            )
+
+    out["violations"] = list(findings.values())
+    out["red_zones"] = _extract_red_zones(out["violations"])
+    out["needs_human_read"] = list(human)
+    if _leaks(caption, req["private"], brief):
+        # không trả lại đoạn trích nào để dữ kiện riêng không lọt ra qua phần báo lỗi
+        out["violations"] = [_finding(
+            "FACTORY_PRIVATE_FACT", "FAC1", "Bài chép một dữ kiện không được công khai (public_allowed khác true).",
+            "", "Bỏ dữ kiện đó khỏi bài.",
+        )]
+        out["red_zones"] = []
+        return out
+    if not passed:
+        return out
+
+    bundle = core.export_content_bundle(
+        caption, genre=genre, topic=req["title"], dialect=req["dialect"], target_archetype=req["archetype"]
+    )
+    if not bundle["export_ready"]:
+        return out
+    out.update(ok=True, status="ready")
+    out["handoff"] = {
+        "mode": "draft",
+        "requires_human_approval": True,
+        "title": req["title"],
+        "caption": caption,
+        "genre": genre,
+        "dialect": req["dialect"],
+        "beats": [line.strip() for line in caption.splitlines() if line.strip()][:4],
+        "source": req["source"],
+        "unslop_v1": bundle,
+    }
+    return out
+```
+
+
+---
+
 # FILE: scripts/unslop_gen_eval.py
 
 ```python
@@ -19522,6 +19819,16 @@ def _numbers(text: str) -> set[str]:
     return nums | {_NUM_WORDS[t] for t in _tokens(text) if t in _NUM_WORDS}
 
 
+def known_numbers(brief: dict[str, Any]) -> set[str]:
+    """Số được phép xuất hiện trong bài: số có trong phiếu, cộng tổng/hiệu của hai số trong cùng một chi tiết."""
+    known = _numbers(" ".join(json.dumps(v, ensure_ascii=False) for v in brief.values()))
+    # 6 bánh trừ 2 bánh quên là 4: số tính ra từ phiếu không phải số bịa
+    for fact in [f for f in (brief.get("facts") or []) if isinstance(f, str)]:
+        ints = [int(n) for n in _numbers(fact) if n.isdigit() and len(n) <= 9]
+        known |= {str(v) for a in ints for b in ints if a > b for v in (a + b, a - b)}
+    return known
+
+
 def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] | None = None) -> list[dict[str, Any]]:
     """Đối chiếu bản nháp với phiếu: phiếu đủ chưa, bài có dùng chi tiết thật không, có tự thêm số không."""
     import unslop_core as core
@@ -19548,11 +19855,7 @@ def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] |
         findings.append(_finding(_rule("HV_BRIEF_DETAIL_UNUSED"), norm, 0, norm[:110]))
 
     if "HV_BRIEF_NEW_NUMBER" not in disabled:
-        known = _numbers(" ".join(json.dumps(v, ensure_ascii=False) for v in brief.values()))
-        # 6 bánh trừ 2 bánh quên là 4: số tính ra từ phiếu không phải số bịa
-        for fact in facts:
-            ints = [int(n) for n in _numbers(fact) if n.isdigit() and len(n) <= 9]
-            known |= {str(v) for a in ints for b in ints if a > b for v in (a + b, a - b)}
+        known = known_numbers(brief)
         extra: list[str] = []
         for tok in [t for t, _ctx in core._extract_fact_occurrences(norm)] + [m.group(0) for m in core.VI_COUNTED_RE.finditer(norm.lower())]:
             missing = {re.sub(r"[.,]", "", n).lstrip("0") for n in _NUM_RE.findall(tok)} - known - {"", "1", "2", "3"}

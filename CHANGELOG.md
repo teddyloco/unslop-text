@@ -7,6 +7,10 @@
 - **Bài mẫu viết lại:** 3 mẫu trong `bai-viet-chuan-xin.md`, 3 bản trong `vi-du-1-chu-de-5-goc.md`, mẫu `TPL-25`, 4 cặp gen-eval và vài ví dụ đọc ra giống AI. Lời khuyên "mở bằng mốc giờ" đã gỡ.
 - Số đo, cách đo và phần chưa biết: `references/nguoi-that-va-ai.md`.
 
+### Đường viết cho content-factory: `factory brief` / `factory pack`
+- `unslop factory brief` nhận request kèm `mix.json`, trả prompt viết bài hoặc danh sách ô còn thiếu kèm câu cần hỏi.
+- `unslop factory pack` chấm bản nháp, đạt thì trả gói bàn giao dạng nháp cần người duyệt. Hợp đồng: `docs/factory-contract.md`.
+
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập
 - **Voice Pack v2 (`unslop.voice_pack.v2` — tương thích ngược 100% `v1`, `scripts/unslop_voice.py`):**

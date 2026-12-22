@@ -78,12 +78,12 @@ class FactoryBridgeTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = pathlib.Path(tmp.name)
 
-    def run_cli(self, *args: str, stdin: str = "") -> tuple[int, dict]:
+    def run_cli(self, *args: str, stdin: str = "", timeout: float = 120) -> tuple[int, dict]:
         env = {k: v for k, v in os.environ.items() if k not in {"CI", "UNSLOP_NO_STAR_PROMPT"}}
         env.update(HOME=str(self.tmp), UNSLOP_HOME=str(self.tmp / "home"), PYTHONIOENCODING="utf-8")
         proc = subprocess.run(
             [sys.executable, str(CLI), "factory", *args], input=stdin, capture_output=True,
-            text=True, encoding="utf-8", env=env, cwd=self.tmp, timeout=120,
+            text=True, encoding="utf-8", env=env, cwd=self.tmp, timeout=timeout,
         )
         self.assertEqual(proc.stderr, "")
         return proc.returncode, json.loads(proc.stdout)
@@ -462,6 +462,11 @@ class FactoryBridgeTests(unittest.TestCase):
                           ("Mỗi tháng tiệm lãi 2-3 triệu.", profit), ("Mỗi tháng tiệm lãi 2 đến 3 triệu.", profit)):
             with self.subTest(line=line):
                 self.assertEqual(self.rules(BASE + line, req), ("needs_revision", ["HV_BRIEF_NEW_NUMBER"]))
+
+    def test_long_dot_run_does_not_hang(self) -> None:
+        draft = self.write("cham.txt", BASE + "Giá 2" + "." * 2000 + " abc 3 triệu.")
+        _, out = self.run_cli("pack", draft, "--request", self.write("req.json", REQUEST), timeout=20)
+        self.assertEqual(out["status"], "needs_revision")
 
     def test_gate_verdict_alone_blocks(self) -> None:
         slop = "Trong thời đại công nghệ số hiện nay, việc quản lý đơn hàng đóng vai trò vô cùng quan trọng."

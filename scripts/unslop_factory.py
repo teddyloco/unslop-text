@@ -37,7 +37,7 @@ _TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+|\n|\S")
 _RANGE_RE = re.compile(r"\s*(?:[-–—~]|(?:cho\s+)?(?:đến|tới)|hoặc|hay|lên|xuống)\s*")
 # nối lỏng ("2, 3 triệu", "2 và gần 3 triệu"): mọi ký hiệu không ngắt câu, hoặc các từ này
 _LOOSE_RE = re.compile(
-    r"(?:[^\w.;:!?()\n]|\.{2,}|(?:cho|đến|tới|hoặc|hay|lên|xuống|và|với|còn|rồi|thành|gần|hơn|khoảng|chừng|tầm"
+    r"(?:[^\w.;:!?()\n]|\.{2,}(?!\.)|(?:cho|đến|tới|hoặc|hay|lên|xuống|và|với|còn|rồi|thành|gần|hơn|khoảng|chừng|tầm"
     r"|hoặc là|hay là|có khi|thậm chí|tối đa|tối thiểu)\b)*"
 )
 

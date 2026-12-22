@@ -17,6 +17,7 @@ import json
 import math
 import pathlib
 import random
+import re
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -28,19 +29,41 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import unslop_ai_likeness as likeness  # noqa: E402
 
 FOLDS, STEPS, L2, RATE = 5, 250, 0.03, 0.05
-# Phần bài người thật chấp nhận bị gắn "giống AI". Để 5% thì bắt thêm được 4 điểm bài đăng AI, nhưng người viết gọn gàng
-# (không viết tắt, đủ dấu chấm) bị oan gấp ba mức chung, nên giữ 3%.
-AI_FALSE_ALARM = {"post": 0.03, "reply": 0.01}
-HUMAN_MISS = {"post": 0.06, "reply": 0.20}  # phần bài AI chấp nhận lọt vào nhóm "rõ giọng người", đo trên nguồn AI chưa từng thấy
+# Phần bài người thật chấp nhận bị gắn "giống AI", đo trên tác giả chưa từng thấy. Lên 3% thì bắt thêm được 4 điểm bài
+# đăng AI, nhưng người viết gọn gàng (không viết tắt, đủ dấu chấm) bị oan gấp đôi mức chung, nên dừng ở 2,5%.
+AI_FALSE_ALARM = {"post": 0.025, "reply": 0.01}
+# Phần bài AI chấp nhận lọt vào nhóm "rõ giọng người", đo trên nguồn AI chưa từng thấy.
+HUMAN_MISS = {"post": 0.10, "reply": 0.20}
 Row = tuple[list[float], int, float]
 
 
-def read(path: str, min_words: int) -> list[tuple[str, list[float]]]:
+def _commas(text: str) -> str:
+    """Nối các câu trong một dòng bằng dấu phẩy."""
+    return re.sub(r"\.[ \t]+(\w)", lambda m: ", " + m.group(1).lower(), text)
+
+
+def _trailing(text: str) -> str:
+    """Cuối đoạn đổi luân phiên thành "..." và "!!"."""
+    paras = re.split(r"\n\s*\n", text)
+    return "\n\n".join(re.sub(r"\.$", "!!" if i % 2 else "...", p.rstrip()) for i, p in enumerate(paras))
+
+
+def _one_per_line(text: str) -> str:
+    return re.sub(r"(?<=[.!?…])[ \t]+", "\n", text)
+
+
+# Người dùng hay sửa bài AI kiểu này trước khi đăng, và prompt viết cũng dặn nối bằng phẩy. Bài AI đã sửa vẫn là bài AI,
+# nên học cả bản sửa. Bản gốc tính hai lần để không bị lấn.
+DISGUISES = (_commas, _trailing, _one_per_line)
+
+
+def read(path: str, min_words: int) -> list[tuple[str, str]]:
     rows = [json.loads(ln) for ln in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if ln.strip()]
-    return [
-        (str(r.get("author", "?")), list(likeness.voice_features(r["text"]).values()))
-        for r in rows if len(likeness._WORD_RE.findall(r["text"])) >= min_words
-    ]
+    return [(str(r.get("author", "?")), r["text"]) for r in rows if len(likeness._WORD_RE.findall(r["text"])) >= min_words]
+
+
+def measure(rows: list[tuple[str, str]], change: Any = None) -> list[tuple[str, list[float]]]:
+    return [(a, list(likeness.voice_features(change(t) if change else t).values())) for a, t in rows]
 
 
 def weigh(rows: list[tuple[str, list[float]]], label: int) -> list[Row]:
@@ -94,9 +117,10 @@ def quantile(values: list[float], q: float) -> float:
 def _fold(job: tuple[Any, ...]) -> tuple[Any, list[float]]:
     """Một lần học. `hide_ai=False` để lấy ngưỡng (mô hình đã thấy đủ nguồn AI, như bản dùng thật);
     `hide_ai=True` để đo tỉ lệ bắt trên nguồn AI chưa từng thấy."""
-    human, ai, k, hide_ai = job
+    human, ai, disguised, k, hide_ai = job
+    lessons = ai + ai + disguised
     if k == FOLDS:  # không giữ lại phần nào: mô hình cuối
-        return fit(weigh(human, 0) + weigh(ai, 1)), []
+        return fit(weigh(human, 0) + weigh(lessons, 1)), []
 
     def held_out(rows: list[tuple[str, list[float]]]) -> set[str]:
         names = sorted({a for a, _ in rows})
@@ -104,7 +128,7 @@ def _fold(job: tuple[Any, ...]) -> tuple[Any, list[float]]:
         return {a for i, a in enumerate(names) if i % FOLDS == k}
 
     held, held_ai = held_out(human), held_out(ai) if hide_ai else set()
-    model = fit(weigh([r for r in human if r[0] not in held], 0) + weigh([r for r in ai if r[0] not in held_ai], 1))
+    model = fit(weigh([r for r in human if r[0] not in held], 0) + weigh([r for r in lessons if r[0] not in held_ai], 1))
     return [predict(model, x) for a, x in human if a in held], [predict(model, x) for a, x in ai if a in held_ai]
 
 
@@ -116,10 +140,10 @@ def main() -> int:
     args = ap.parse_args()
     out = likeness.load_model()
     names = list(likeness.voice_features("một hai ba"))
-    human = read(args.human, out["min_words"])
-    groups = {"post": read(args.post, out["min_words"]), "reply": read(args.reply, out["min_words"])}
-    for rows in groups.values():
-        random.Random(5).shuffle(rows)
+    human = measure(read(args.human, out["min_words"]))
+    raw = {"post": read(args.post, out["min_words"]), "reply": read(args.reply, out["min_words"])}
+    groups = {kind: measure(rows) for kind, rows in raw.items()}
+    disguised = {kind: [r for change in DISGUISES for r in measure(rows, change)] for kind, rows in raw.items()}
 
     def typical(rows: list[tuple[str, list[float]]]) -> list[float]:
         weighed = weigh(rows, 0)
@@ -133,7 +157,7 @@ def main() -> int:
     out["models"] = {}
     jobs = [(kind, k, hide) for kind in groups for hide in (False, True) for k in range(FOLDS + (not hide))]
     with ProcessPoolExecutor() as pool:
-        results = dict(zip(jobs, pool.map(_fold, [(human, groups[kind], k, hide) for kind, k, hide in jobs])))
+        results = dict(zip(jobs, pool.map(_fold, [(human, groups[kind], disguised[kind], k, hide) for kind, k, hide in jobs])))
     for kind, ai in groups.items():
         h = [s for k in range(FOLDS) for s in results[kind, k, False][0]]
         blind_h = [s for k in range(FOLDS) for s in results[kind, k, True][0]]

@@ -1121,6 +1121,7 @@ def cmd_judge(args: argparse.Namespace) -> int:
         include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
         recent_texts=_load_recent_arg(args.recent),
         brief=_load_brief_arg(args.brief),
+        user_config=_load_config_arg(args.config),
     )
     if _is_json_mode(args):
         print(_dump_json(res))
@@ -1959,6 +1960,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg.add_argument("--rewrite-prompt", action="store_true", help="Kèm prompt biên tập lại cho vòng lặp kế tiếp")
     p_jdg.add_argument("--format", default="text", choices=["text", "json"])
     p_jdg.add_argument("--json", action="store_true", help="Bí danh của --format json")
+    p_jdg.add_argument("--config", default=None, help="Đường dẫn .unsloprc.json (mặc định đọc ở thư mục đang chạy lệnh)")
     _add_human_voice_args(p_jdg)
     p_jdg.set_defaults(func=cmd_judge)
 

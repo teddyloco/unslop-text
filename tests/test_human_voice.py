@@ -52,8 +52,8 @@ PERSON_POST = (
 )
 
 
-def run_cli(*args: str, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, CLI, *args, "--no-star-prompt"], input=stdin, capture_output=True, text=True, timeout=60)
+def run_cli(*args: str, stdin: str | None = None, cwd: str | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, CLI, *args, "--no-star-prompt"], input=stdin, capture_output=True, text=True, timeout=60, cwd=cwd)
 
 
 def codes(text: str, **kw) -> set[str]:
@@ -116,6 +116,18 @@ class TestHumanVoice(unittest.TestCase):
             self.assertFalse(check(AI_POST, genre="social")["passed"])
             self.assertTrue(check(PERSON_POST, genre="social")["passed"])
         self.assertIn("HV21", codes(AI_POST))
+
+    def test_a_rule_the_user_turned_off_is_off_in_lint_gate_and_judge(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            post, config = pathlib.Path(tmp, "bai.txt"), pathlib.Path(tmp, ".unsloprc.json")
+            post.write_text(AI_POST, encoding="utf-8")
+            config.write_text('{"disable_rules": ["HV21", "SYN_NOT_X_BUT_Y_VI"]}', encoding="utf-8")
+            for cmd in ("lint", "gate", "judge"):
+                with self.subTest(cmd=cmd):
+                    self.assertIn("HV21", run_cli(cmd, str(post), "--genre", "social").stdout)
+                    for off in (run_cli(cmd, str(post), "--genre", "social", "--config", str(config)), run_cli(cmd, str(post), "--genre", "social", cwd=tmp)):
+                        self.assertNotIn("HV21", off.stdout)
+                        self.assertEqual(off.returncode, 0, off.stdout + off.stderr)
 
     def test_whole_post_verdict_stays_out_of_what_it_never_learned(self) -> None:
         self.assertEqual(likeness.ai_likeness("Bánh hết rồi, mai ghé nha.")["verdict"], "skipped")
@@ -233,9 +245,10 @@ class TestHumanVoice(unittest.TestCase):
     def test_long_input_stays_fast(self) -> None:
         quoted = '"Chị ơi cái này còn hàng không vậy chị"\n'
         for unit, size in (("máy viết ", 100_000), ("AI máy viết bài. ", 100_000), ("Khoan.\n", 100_000), (quoted, 30_000), ("\n", 30_000), (" ", 30_000)):
-            started = time.perf_counter()
-            core.run_publish_gate("Quán mở lại rồi, 14 thùng.\n" + (unit * size)[:size] + "\nhết", genre="social")
-            self.assertLess(time.perf_counter() - started, 20, repr(unit))
+            for check in (core.run_publish_gate, judge.judge_text):
+                started = time.perf_counter()
+                check("Quán mở lại rồi, 14 thùng.\n" + (unit * size)[:size] + "\nhết", genre="social")
+                self.assertLess(time.perf_counter() - started, 10, (check.__name__, unit))
 
     def test_one_long_paragraph_among_short_ones_is_not_a_fault(self) -> None:
         long_para = "Khách bảo tưởng tiệm giao luôn, " + ", ".join(["mình thì cứ gói hết hộp này tới hộp kia"] * 6)

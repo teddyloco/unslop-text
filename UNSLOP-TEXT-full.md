@@ -474,9 +474,9 @@ Cái nồi áp suất dưới bếp hầm xương suốt 45 phút chẳng sao, n
 
 Chuyện giữ một nhóm 7, 8 anh em làm nghề cùng nhau cũng y vậy.
 
-Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn hai triệu.
+Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn 2 triệu.
 
-Phần nhiều là suốt ba tháng chạy dự án tháng 11 không có nổi mười lăm phút ngồi uống ly trà đá ngoài hiên...
+Phần nhiều là suốt 3 tháng chạy dự án không có nổi 15 phút ngồi uống ly trà đá ngoài hiên...
 chỉ để nói thật câu "khâu này em đuối quá" mà khỏi lo bị ghi vào sổ họp.
 
 Người mới lên quản lý hay thích đậy vung thật kín cho bếp phẳng phiu (nhất là hôm có sếp ghé ngang).
@@ -485,7 +485,7 @@ Hơi nóng đâu tự mất đi.
 
 Nó nén dưới nắp nồi, chờ đúng tuần dồn đơn căng nhất mới bung một lượt.
 
-Chiều thứ sáu bớt hai mươi phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
+Chiều thứ sáu bớt 20 phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
 
 Cơm chín mềm, nồi còn nguyên. Mình cũng đỡ tốn tiền thuốc dạ dày (khoản này nhẩm ra lời nhất).
 ```
@@ -2232,39 +2232,54 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
-`HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan.
+`HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan. Lúc học, mỗi bài AI còn được học kèm bản đã sửa vặt: nối câu bằng dấu phẩy, đổi cuối đoạn thành "..." và "!!", tách mỗi câu một dòng.
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
+Phần để riêng, không bài nào trong đó được đưa vào học. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
 
-Số "sau" đo lại sau mỗi đợt sửa lỗi người duyệt mã tìm ra; bảng ghi lần cuối. Không lần nào chỉnh luật theo phần này. Lần cuối bắt AI ít hơn các lần trước, có nhóm ít hơn 9 điểm, vì đã bỏ những dấu dễ giả và nâng mức chặn.
+**Phần này không còn "mù" hoàn toàn.** Người duyệt mã đo trên chính nó rồi chỉ ra lỗi, và ba quyết định sau đó đi theo: bỏ 6 thói quen dễ giả, hạ mức chặn oan từ 5% xuống 2,5% bài người, cho học thêm bài AI đã sửa vặt. Trọng số và mức chặn vẫn chỉ tính từ phần học. Số "sau" vì vậy có thể đẹp hơn thực tế một chút; bảng ghi lần đo cuối. Muốn số sạch hẳn thì cần bài mới.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
-| AI: bài đăng | 108 | 52,8% | 87,0% | 91,7% | 91,7% |
-| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 69,7% | 54,5% | 72,7% |
-| AI: trả lời chat | 292 | 38,0% | 62,3% | 74,0% | 76,0% |
-| Người thật | 1.545 | 42,3% | 29,9% | 65,8% | 42,1% |
-| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 40,0% |
+| AI: bài đăng | 108 | 52,8% | 83,3% | 91,7% | 92,6% |
+| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 60,6% | 54,5% | 69,7% |
+| AI: trả lời chat | 292 | 38,0% | 63,7% | 74,0% | 77,4% |
+| Người thật | 1.545 | 42,3% | 30,7% | 65,8% | 42,8% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,7% | 69,0% | 40,8% |
 
-Riêng kết luận "nghe ra AI" (mức chặn): bắt 69,4% bài đăng AI và 51,0% câu trả lời chat của AI.
+Tính cả hai lệnh cùng lúc: bài AI lọt cả hai 18,9% → 17,3%, bài người thật qua được cả hai 29,7% → 52,2%. Cái được lớn nhất là bớt oan người thật, vì bản cũ `judge` đã trượt phần lớn bài AI, nhưng trượt luôn hai phần ba bài người.
 
-Chặn oan bài người thật, chỉ tính bài từ 60 chữ (ngắn hơn thì `HV21` không chấm):
+Riêng kết luận "nghe ra AI" (`HV21`, mức chặn): bắt 66,7% bài đăng AI, 51,5% bài ngắn đã chỉnh và 49,0% câu trả lời chat của AI.
+
+Chặn oan bài người thật, chỉ tính bài từ 60 chữ (ngắn hơn thì `HV21` không chấm), mỗi tác giả lấy tối đa 80 bài để người viết nhiều không lấn:
 
 | Bài người thật | Số bài | `HV21` chặn oan |
 |---|---:|---:|
-| Tất cả | 1.774 | 3,7% |
-| Viết trước 12/2022, lúc chưa có ChatGPT | 328 | 2,4% |
-| Viết sạch: không viết tắt, không ngoặc đơn, đủ dấu chấm cuối | 446 | 7,6% |
-| Câu mở có mốc thời gian | 91 | 12,1% |
+| Tất cả (lấy hết, không giới hạn: 2.750 bài, 3,5%) | 1.774 | 4,1% |
+| Viết trước 12/2022, lúc chưa có ChatGPT | 289 | 3,1% |
+| Viết sạch: không viết tắt, không ngoặc đơn, đủ dấu chấm cuối | 448 | 6,7% |
+| Câu mở có mốc thời gian | 91 | 16,5% |
 
-- **Người viết gọn, sạch vẫn bị oan nhiều gấp đôi.** Gặp bài mình biết chắc là người viết mà dính `HV21` thì tắt luật này: ở thư mục đang chạy lệnh, đặt tệp `.unsloprc.json` có dòng `{"disable_rules": ["HV21"]}`.
-- **Giả người bằng cách sửa bề mặt:** đổi "không" thành "ko", "được" thành "đc", bỏ dấu chấm cuối, thêm "haha" vào 433 bài AI. Số bài lọt cả `gate` lẫn `judge` gần như không đổi: 18,5% trước khi sửa, 17,3% sau khi sửa.
+Mức oan lệch nhiều theo người viết: trong 27 tác giả có từ 20 bài trở lên, một nửa bị oan dưới 3%, 4 người trên 10%, người cao nhất 19% (4 trên 21 bài).
 
-- **Bài người thật vẫn trượt `gate` 29,9%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
-- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 3% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 68,6% bài đăng AI và 41,3% câu trả lời chat.
-- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 48/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 2/6.
+- **Người viết gọn, sạch hoặc hay mở bài bằng mốc giờ bị oan nhiều hơn.** Gặp bài mình biết chắc là người viết mà dính `HV21` thì tắt luật này: ở thư mục đang chạy lệnh, đặt tệp `.unsloprc.json` có dòng `{"disable_rules": ["HV21"]}`. `lint`, `gate` và `judge` đều đọc tệp này, hoặc nhận `--config <tệp>`. So sánh hai bản và chấm vòng viết lại vẫn dùng đủ luật. Qua MCP thì không tắt được, để AI khỏi tự tắt luật rồi báo đạt.
+- **Giả người bằng cách sửa bề mặt** vẫn làm được với vài kiểu. Bảng dưới: phần trăm bài AI lọt cả `gate` lẫn `judge` sau khi sửa vặt, trước → sau nâng cấp.
+
+| Kiểu sửa | Cả 433 bài AI | Riêng 108 bài đăng |
+|---|---:|---:|
+| Để nguyên | 18,9% → 17,3% | 7,4% → 6,5% |
+| "ko", "đc", bỏ chấm cuối, thêm "haha" | 19,2% → 18,2% | 8,3% → 7,4% |
+| Viết thường đầu câu, bỏ chấm cuối dòng | 19,2% → 16,4% | 7,4% → 7,4% |
+| "t", "mk" thay cho "tôi", "mình" | 18,7% → 18,5% | 6,5% → 10,2% |
+| Nối các câu bằng dấu phẩy (có trong phần học) | 19,6% → 16,6% | 12,0% → 7,4% |
+| Đổi thành "..." và "!!" (có trong phần học) | 18,9% → 13,6% | 7,4% → 5,6% |
+| Dồn cả bài thành một khối | 18,5% → 17,8% | 24,1% → 5,6% |
+| Mỗi câu một dòng (có trong phần học) | 36,5% → 25,2% | 27,8% → 12,0% |
+
+- **Bài người thật vẫn trượt `gate` 30,7%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 2,5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 61,6% bài đăng AI và 37,4% câu trả lời chat.
+- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 46/60, bản cũ 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 3/6.
 - **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 37,2% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
 - Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.
 
@@ -3891,16 +3906,16 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "post": {
    "ai_texts": 172,
    "ai_sources": 4,
-   "ai_caught": 0.686,
-   "human_flagged": 0.03,
-   "human_cleared": 0.838
+   "ai_caught": 0.616,
+   "human_flagged": 0.025,
+   "human_cleared": 0.855
   },
   "reply": {
    "ai_texts": 455,
    "ai_sources": 2,
-   "ai_caught": 0.413,
+   "ai_caught": 0.374,
    "human_flagged": 0.01,
-   "human_cleared": 0.84
+   "human_cleared": 0.83
   },
   "human_texts": 4138,
   "human_authors": 27
@@ -4121,29 +4136,29 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
  "models": {
   "post": {
    "mean": [
-    15.96208,
-    25.8628,
-    0.22888,
-    21.2151,
-    0.29805,
+    17.37359,
+    24.30969,
+    0.23428,
+    19.77993,
+    0.33077,
     0.08673,
-    16.072,
-    0.55009,
-    0.06217,
-    0.10339,
-    0.53269,
-    0.18303,
-    0.53466,
-    37.37909,
-    4.54729,
-    5.30072,
+    17.66313,
+    0.5466,
+    0.06002,
+    0.14509,
+    0.53185,
+    0.18398,
+    0.47989,
+    37.23528,
+    4.89788,
+    4.73866,
     0.87408,
-    0.19017,
+    0.29522,
     1.14035,
-    0.1776,
+    0.34569,
     0.36567,
     0.09844,
-    0.72466,
+    0.72424,
     2.10071,
     0.62512,
     0.42506,
@@ -4151,32 +4166,32 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.36508,
     0.92326,
     0.08018,
-    0.07607
+    0.0737
    ],
    "scale": [
-    9.26602,
-    19.31626,
-    0.42011,
-    16.03331,
-    0.44848,
+    11.62883,
+    18.41269,
+    0.42355,
+    15.8123,
+    0.46284,
     0.28144,
-    5.47374,
-    0.15327,
-    0.09365,
-    0.14195,
-    0.26281,
-    0.188,
-    0.27396,
-    19.56045,
-    2.22511,
-    2.12599,
+    7.49913,
+    0.17112,
+    0.09371,
+    0.20318,
+    0.2632,
+    0.18917,
+    0.29139,
+    19.63949,
+    2.47286,
+    2.24239,
     1.11194,
-    0.42251,
+    0.54443,
     1.37434,
-    0.49312,
+    0.72578,
     0.52315,
     0.31184,
-    1.38556,
+    1.38565,
     2.44007,
     0.72465,
     0.54026,
@@ -4184,70 +4199,70 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.40142,
     0.97478,
     0.27158,
-    0.16652
+    0.16478
    ],
    "weight": [
-    0.06216,
-    0.29211,
-    0.33269,
-    0.26497,
-    -0.03495,
-    0.30383,
-    -0.31339,
-    -0.13771,
-    -0.19186,
-    -0.3915,
-    -0.19277,
-    -0.16517,
-    0.52942,
-    0.28407,
-    -0.09889,
-    0.10008,
+    0.10601,
+    0.1025,
+    0.33034,
+    0.10715,
+    -0.03557,
+    0.34524,
+    0.06161,
+    -0.04497,
+    -0.21549,
+    -0.07077,
+    -0.39612,
+    -0.23271,
+    0.24974,
+    0.11695,
+    0.10645,
+    0.12086,
     0.0,
+    0.08345,
+    0.20954,
+    0.48381,
+    -0.02263,
+    -0.34468,
+    -0.63168,
     0.0,
-    0.27047,
-    0.0,
-    -0.05559,
-    -0.26254,
-    -0.47273,
-    -0.0469,
-    0.2041,
-    0.48063,
-    0.37099,
-    -0.59548,
-    0.5528,
-    0.70051,
-    -0.29798
+    0.3041,
+    0.44506,
+    0.3461,
+    -0.70024,
+    0.64104,
+    0.72555,
+    -0.3385
    ],
-   "bias": -0.13166,
-   "ai_at": 0.88292,
-   "human_at": -0.82444
+   "bias": -0.15475,
+   "ai_at": 0.95412,
+   "human_at": -0.73078
   },
   "reply": {
    "mean": [
-    16.84753,
-    22.90367,
-    0.03591,
-    23.62148,
-    0.2287,
+    17.49218,
+    22.05062,
+    0.03747,
+    22.69916,
+    0.23788,
     0.07626,
-    17.14132,
-    0.58361,
-    0.10028,
-    0.14799,
+    17.82936,
+    0.58134,
+    0.09277,
+    0.16792,
     0.5751,
     0.1816,
-    0.45767,
+    0.44148,
     38.93192,
-    4.75704,
-    4.33562,
+    4.91683,
+    4.02581,
     1.62352,
-    0.17643,
+    0.2475,
     0.72229,
-    0.30102,
+    0.4173,
     0.33103,
     0.50395,
-    1.3665,
+    1.3651,
     3.16977,
     0.45906,
     0.20444,
@@ -4255,32 +4270,32 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.3913,
     0.39952,
     0.0098,
-    0.2668
+    0.23757
    ],
    "scale": [
-    11.03726,
-    16.43501,
-    0.18607,
-    16.90849,
-    0.41857,
+    11.81937,
+    15.99648,
+    0.1899,
+    16.56488,
+    0.42434,
     0.26542,
-    6.18664,
-    0.18636,
-    0.1163,
-    0.16945,
+    6.83834,
+    0.18815,
+    0.11472,
+    0.19027,
     0.24896,
     0.19692,
-    0.26714,
+    0.26909,
     20.18399,
-    2.44778,
-    2.31517,
+    2.5512,
+    2.36746,
     1.49843,
-    0.41656,
+    0.47965,
     1.12687,
-    0.63556,
+    0.75823,
     0.57603,
     0.82981,
-    1.66182,
+    1.6606,
     2.75837,
     0.63256,
     0.40754,
@@ -4288,44 +4303,44 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.40585,
     0.58419,
     0.09849,
-    0.32205
+    0.29496
    ],
    "weight": [
-    0.18068,
-    0.35573,
-    -0.26438,
-    0.30717,
-    -0.34067,
-    0.29479,
-    -0.08489,
-    -0.18925,
-    0.212,
-    -0.06615,
-    -0.29972,
-    -0.37882,
-    0.31733,
-    0.03523,
-    0.09511,
-    -0.19734,
-    0.60947,
-    -0.31319,
-    -0.14384,
-    0.35992,
+    0.3034,
+    0.1696,
+    -0.26878,
+    0.15604,
+    -0.34579,
+    0.30935,
+    0.00722,
+    -0.11541,
+    0.1848,
+    0.04983,
+    -0.30766,
+    -0.37739,
+    0.26673,
+    0.02832,
+    0.21668,
+    -0.27506,
+    0.60609,
+    -0.14393,
+    -0.13952,
+    0.52435,
     0.0,
-    0.48467,
+    0.50475,
     0.0,
     0.0,
-    0.18404,
-    0.06898,
-    -0.16944,
-    -0.61874,
-    -0.23066,
-    0.06005,
-    0.72755
+    0.18724,
+    0.02857,
+    -0.20292,
+    -0.6317,
+    -0.20869,
+    0.06096,
+    0.64939
    ],
-   "bias": -0.04372,
-   "ai_at": 1.90637,
-   "human_at": -0.44453
+   "bias": 0.0033,
+   "ai_at": 1.87831,
+   "human_at": -0.50282
   }
  },
  "finding": {
@@ -5358,11 +5373,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "(?<!\\w)máy(?: (?:<<MODAL>>)){0,4} (?:<<COG>>)\\b",
         "(?<!\\w)máy (?:gõ|viết|soạn) (?:bài|chữ|văn|caption|nội dung)\\b"
       ],
-      "local_device": "\\b(?:laptop|pc|điện thoại|iphone|ipad|macbook|tablet|ram|ổ cứng|pin|sạc|màn hình|bàn phím|chip|máy tính|máy in|cài lại|win)\\b",
+      "local_device": "\\b(?:tổng đài|cuộc gọi|nhà mạng|bấm số|hộp thư thoại|laptop|pc|điện thoại|iphone|ipad|macbook|tablet|ram|ổ cứng|pin|sạc|màn hình|bàn phím|chip|máy tính|máy in|cài lại|win)\\b",
       "machine_work_patterns": [
         "\\b(?:để|nhờ|giao|kêu|bảo|bắt|thuê|dùng|xài|cho)(?: cho)? máy(?: (?:nó|tự|cứ))? (?:lo|làm) (?:phần|việc|chuyện|khâu|mấy|hết|thay|giùm|hộ)\\b"
       ],
-      "only_ai_does": "\\b(?:soạn|trả lời|rep|nghĩ|tóm tắt|tư vấn|sáng tác|sáng tạo|bịa)\\b"
+      "only_ai_does": "\\b(?:soạn|nghĩ|tóm tắt|tư vấn|sáng tác|sáng tạo|bịa)\\b"
     },
     {
       "id": "HV_SERIES_QUESTION_END",
@@ -8749,9 +8764,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 unslop_ai_likeness.py — Chấm cả bài: cách mở, cách kết, nhịp, dấu câu có giống bài AI hơn bài người thật không.
 
 Luật từng câu (rules/rules.json, rules/human_voice.json) chỉ thấy câu nào phạm khuôn. Bài AI đời mới né hết từ sáo
-mà vẫn đọc ra AI, vì cái lộ nằm ở cả bài: câu mở dài, mốc giờ đặt ngay đầu, đoạn nào cũng 2-4 câu, không ngoặc đơn,
-không viết tắt, dòng cuối dài và chấm hết đàng hoàng. Mô-đun này đếm các thói quen đó rồi cộng điểm theo trọng số
-trong rules/ai_likeness.json (hồi quy logistic, chỉ chứa số tổng hợp, không chứa câu chữ của bài nào).
+mà vẫn đọc ra AI, vì cái lộ nằm ở cả bài: câu mở dài, mốc giờ đặt ngay đầu, đoạn nào cũng 2-4 câu, dòng cuối dài.
+Mô-đun này đếm các thói quen đó rồi cộng điểm theo trọng số trong rules/ai_likeness.json (hồi quy logistic, chỉ chứa
+số tổng hợp, không chứa câu chữ của bài nào).
 
 Chỉ chấm tiếng Việt, từ `min_words` chữ trở lên. Tiếng Anh chưa có bài AI để học nên không chấm.
 Huấn luyện lại: evals/train_ai_likeness.py.
@@ -10747,6 +10762,7 @@ def cmd_judge(args: argparse.Namespace) -> int:
         include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
         recent_texts=_load_recent_arg(args.recent),
         brief=_load_brief_arg(args.brief),
+        user_config=_load_config_arg(args.config),
     )
     if _is_json_mode(args):
         print(_dump_json(res))
@@ -11585,6 +11601,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg.add_argument("--rewrite-prompt", action="store_true", help="Kèm prompt biên tập lại cho vòng lặp kế tiếp")
     p_jdg.add_argument("--format", default="text", choices=["text", "json"])
     p_jdg.add_argument("--json", action="store_true", help="Bí danh của --format json")
+    p_jdg.add_argument("--config", default=None, help="Đường dẫn .unsloprc.json (mặc định đọc ở thư mục đang chạy lệnh)")
     _add_human_voice_args(p_jdg)
     p_jdg.set_defaults(func=cmd_judge)
 
@@ -16597,7 +16614,7 @@ def humanize_line_audit(
         global_flags.append(
             "Fake colloquial cosplay: có gắn chữ 'tui' nhưng 0 khẩu ngữ sống/tự giễu/ngoặc đơn/cười nhẹ — đọc vẫn như văn giáo trình dịch."
         )
-    if genre in ("social", "general", "sales") and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
+    if genre in ("social", "general", "sales") and re.search(r"(?:^|\n)[^\S\n]*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
         global_flags.append(
             "Tránh bịa truyện ngắn ngôi 3 ('Chị chủ shop...') trong bài chia sẻ chuyên sâu — dùng luận điểm gai góc + góc nhìn trực diện ngôi 1."
         )
@@ -20305,6 +20322,7 @@ def judge_text(
     include_custom_tells: bool = True,
     recent_texts: list[str] | None = None,
     brief: dict[str, Any] | None = None,
+    user_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Chấm hợp nhất một bài viết theo kiến trúc v7.1 (Linter G4 + 6 trục Craft + Gen-5 + Corpus/Humanness + Voice Fidelity)."""
     norm_text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
@@ -20334,6 +20352,7 @@ def judge_text(
         genre=genre,
         dialect=dialect,
         rules_data=rules,
+        user_config=user_config,
         voice_profile=vp_for_linter,
         target_archetype=target_archetype,
         include_custom_tells=include_custom_tells,
@@ -30404,6 +30423,14 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "near": "HV5",
    "text": "Tổng đài để máy trả lời tự động, khách bấm số 2 mới gặp người."
+  },
+  {
+   "near": "HV5",
+   "text": "Gọi nhà mạng 3 lần toàn máy trả lời, bấm phím 1 xong lại về phím 1."
+  },
+  {
+   "near": "HV5",
+   "text": "Điện thoại cũ quá, máy không trả lời cuộc gọi được, phải mượn máy con."
   }
  ],
  "series": {

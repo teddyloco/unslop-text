@@ -124,9 +124,9 @@ Cái nồi áp suất dưới bếp hầm xương suốt 45 phút chẳng sao, n
 
 Chuyện giữ một nhóm 7, 8 anh em làm nghề cùng nhau cũng y vậy.
 
-Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn hai triệu.
+Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn 2 triệu.
 
-Phần nhiều là suốt ba tháng chạy dự án tháng 11 không có nổi mười lăm phút ngồi uống ly trà đá ngoài hiên...
+Phần nhiều là suốt 3 tháng chạy dự án không có nổi 15 phút ngồi uống ly trà đá ngoài hiên...
 chỉ để nói thật câu "khâu này em đuối quá" mà khỏi lo bị ghi vào sổ họp.
 
 Người mới lên quản lý hay thích đậy vung thật kín cho bếp phẳng phiu (nhất là hôm có sếp ghé ngang).
@@ -135,7 +135,7 @@ Hơi nóng đâu tự mất đi.
 
 Nó nén dưới nắp nồi, chờ đúng tuần dồn đơn căng nhất mới bung một lượt.
 
-Chiều thứ sáu bớt hai mươi phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
+Chiều thứ sáu bớt 20 phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
 
 Cơm chín mềm, nồi còn nguyên. Mình cũng đỡ tốn tiền thuốc dạ dày (khoản này nhẩm ra lời nhất).
 ```

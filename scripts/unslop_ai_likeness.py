@@ -3,9 +3,9 @@
 unslop_ai_likeness.py — Chấm cả bài: cách mở, cách kết, nhịp, dấu câu có giống bài AI hơn bài người thật không.
 
 Luật từng câu (rules/rules.json, rules/human_voice.json) chỉ thấy câu nào phạm khuôn. Bài AI đời mới né hết từ sáo
-mà vẫn đọc ra AI, vì cái lộ nằm ở cả bài: câu mở dài, mốc giờ đặt ngay đầu, đoạn nào cũng 2-4 câu, không ngoặc đơn,
-không viết tắt, dòng cuối dài và chấm hết đàng hoàng. Mô-đun này đếm các thói quen đó rồi cộng điểm theo trọng số
-trong rules/ai_likeness.json (hồi quy logistic, chỉ chứa số tổng hợp, không chứa câu chữ của bài nào).
+mà vẫn đọc ra AI, vì cái lộ nằm ở cả bài: câu mở dài, mốc giờ đặt ngay đầu, đoạn nào cũng 2-4 câu, dòng cuối dài.
+Mô-đun này đếm các thói quen đó rồi cộng điểm theo trọng số trong rules/ai_likeness.json (hồi quy logistic, chỉ chứa
+số tổng hợp, không chứa câu chữ của bài nào).
 
 Chỉ chấm tiếng Việt, từ `min_words` chữ trở lên. Tiếng Anh chưa có bài AI để học nên không chấm.
 Huấn luyện lại: evals/train_ai_likeness.py.

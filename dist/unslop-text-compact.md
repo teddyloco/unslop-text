@@ -326,39 +326,54 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
-`HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan.
+`HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan. Lúc học, mỗi bài AI còn được học kèm bản đã sửa vặt: nối câu bằng dấu phẩy, đổi cuối đoạn thành "..." và "!!", tách mỗi câu một dòng.
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
+Phần để riêng, không bài nào trong đó được đưa vào học. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
 
-Số "sau" đo lại sau mỗi đợt sửa lỗi người duyệt mã tìm ra; bảng ghi lần cuối. Không lần nào chỉnh luật theo phần này. Lần cuối bắt AI ít hơn các lần trước, có nhóm ít hơn 9 điểm, vì đã bỏ những dấu dễ giả và nâng mức chặn.
+**Phần này không còn "mù" hoàn toàn.** Người duyệt mã đo trên chính nó rồi chỉ ra lỗi, và ba quyết định sau đó đi theo: bỏ 6 thói quen dễ giả, hạ mức chặn oan từ 5% xuống 2,5% bài người, cho học thêm bài AI đã sửa vặt. Trọng số và mức chặn vẫn chỉ tính từ phần học. Số "sau" vì vậy có thể đẹp hơn thực tế một chút; bảng ghi lần đo cuối. Muốn số sạch hẳn thì cần bài mới.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
-| AI: bài đăng | 108 | 52,8% | 87,0% | 91,7% | 91,7% |
-| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 69,7% | 54,5% | 72,7% |
-| AI: trả lời chat | 292 | 38,0% | 62,3% | 74,0% | 76,0% |
-| Người thật | 1.545 | 42,3% | 29,9% | 65,8% | 42,1% |
-| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 40,0% |
+| AI: bài đăng | 108 | 52,8% | 83,3% | 91,7% | 92,6% |
+| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 60,6% | 54,5% | 69,7% |
+| AI: trả lời chat | 292 | 38,0% | 63,7% | 74,0% | 77,4% |
+| Người thật | 1.545 | 42,3% | 30,7% | 65,8% | 42,8% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,7% | 69,0% | 40,8% |
 
-Riêng kết luận "nghe ra AI" (mức chặn): bắt 69,4% bài đăng AI và 51,0% câu trả lời chat của AI.
+Tính cả hai lệnh cùng lúc: bài AI lọt cả hai 18,9% → 17,3%, bài người thật qua được cả hai 29,7% → 52,2%. Cái được lớn nhất là bớt oan người thật, vì bản cũ `judge` đã trượt phần lớn bài AI, nhưng trượt luôn hai phần ba bài người.
 
-Chặn oan bài người thật, chỉ tính bài từ 60 chữ (ngắn hơn thì `HV21` không chấm):
+Riêng kết luận "nghe ra AI" (`HV21`, mức chặn): bắt 66,7% bài đăng AI, 51,5% bài ngắn đã chỉnh và 49,0% câu trả lời chat của AI.
+
+Chặn oan bài người thật, chỉ tính bài từ 60 chữ (ngắn hơn thì `HV21` không chấm), mỗi tác giả lấy tối đa 80 bài để người viết nhiều không lấn:
 
 | Bài người thật | Số bài | `HV21` chặn oan |
 |---|---:|---:|
-| Tất cả | 1.774 | 3,7% |
-| Viết trước 12/2022, lúc chưa có ChatGPT | 328 | 2,4% |
-| Viết sạch: không viết tắt, không ngoặc đơn, đủ dấu chấm cuối | 446 | 7,6% |
-| Câu mở có mốc thời gian | 91 | 12,1% |
+| Tất cả (lấy hết, không giới hạn: 2.750 bài, 3,5%) | 1.774 | 4,1% |
+| Viết trước 12/2022, lúc chưa có ChatGPT | 289 | 3,1% |
+| Viết sạch: không viết tắt, không ngoặc đơn, đủ dấu chấm cuối | 448 | 6,7% |
+| Câu mở có mốc thời gian | 91 | 16,5% |
 
-- **Người viết gọn, sạch vẫn bị oan nhiều gấp đôi.** Gặp bài mình biết chắc là người viết mà dính `HV21` thì tắt luật này: ở thư mục đang chạy lệnh, đặt tệp `.unsloprc.json` có dòng `{"disable_rules": ["HV21"]}`.
-- **Giả người bằng cách sửa bề mặt:** đổi "không" thành "ko", "được" thành "đc", bỏ dấu chấm cuối, thêm "haha" vào 433 bài AI. Số bài lọt cả `gate` lẫn `judge` gần như không đổi: 18,5% trước khi sửa, 17,3% sau khi sửa.
+Mức oan lệch nhiều theo người viết: trong 27 tác giả có từ 20 bài trở lên, một nửa bị oan dưới 3%, 4 người trên 10%, người cao nhất 19% (4 trên 21 bài).
 
-- **Bài người thật vẫn trượt `gate` 29,9%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
-- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 3% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 68,6% bài đăng AI và 41,3% câu trả lời chat.
-- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 48/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 2/6.
+- **Người viết gọn, sạch hoặc hay mở bài bằng mốc giờ bị oan nhiều hơn.** Gặp bài mình biết chắc là người viết mà dính `HV21` thì tắt luật này: ở thư mục đang chạy lệnh, đặt tệp `.unsloprc.json` có dòng `{"disable_rules": ["HV21"]}`. `lint`, `gate` và `judge` đều đọc tệp này, hoặc nhận `--config <tệp>`. So sánh hai bản và chấm vòng viết lại vẫn dùng đủ luật. Qua MCP thì không tắt được, để AI khỏi tự tắt luật rồi báo đạt.
+- **Giả người bằng cách sửa bề mặt** vẫn làm được với vài kiểu. Bảng dưới: phần trăm bài AI lọt cả `gate` lẫn `judge` sau khi sửa vặt, trước → sau nâng cấp.
+
+| Kiểu sửa | Cả 433 bài AI | Riêng 108 bài đăng |
+|---|---:|---:|
+| Để nguyên | 18,9% → 17,3% | 7,4% → 6,5% |
+| "ko", "đc", bỏ chấm cuối, thêm "haha" | 19,2% → 18,2% | 8,3% → 7,4% |
+| Viết thường đầu câu, bỏ chấm cuối dòng | 19,2% → 16,4% | 7,4% → 7,4% |
+| "t", "mk" thay cho "tôi", "mình" | 18,7% → 18,5% | 6,5% → 10,2% |
+| Nối các câu bằng dấu phẩy (có trong phần học) | 19,6% → 16,6% | 12,0% → 7,4% |
+| Đổi thành "..." và "!!" (có trong phần học) | 18,9% → 13,6% | 7,4% → 5,6% |
+| Dồn cả bài thành một khối | 18,5% → 17,8% | 24,1% → 5,6% |
+| Mỗi câu một dòng (có trong phần học) | 36,5% → 25,2% | 27,8% → 12,0% |
+
+- **Bài người thật vẫn trượt `gate` 30,7%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 2,5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 61,6% bài đăng AI và 37,4% câu trả lời chat.
+- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 46/60, bản cũ 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 3/6.
 - **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 37,2% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
 - Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.
 
@@ -1392,9 +1407,9 @@ Cái nồi áp suất dưới bếp hầm xương suốt 45 phút chẳng sao, n
 
 Chuyện giữ một nhóm 7, 8 anh em làm nghề cùng nhau cũng y vậy.
 
-Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn hai triệu.
+Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn 2 triệu.
 
-Phần nhiều là suốt ba tháng chạy dự án tháng 11 không có nổi mười lăm phút ngồi uống ly trà đá ngoài hiên...
+Phần nhiều là suốt 3 tháng chạy dự án không có nổi 15 phút ngồi uống ly trà đá ngoài hiên...
 chỉ để nói thật câu "khâu này em đuối quá" mà khỏi lo bị ghi vào sổ họp.
 
 Người mới lên quản lý hay thích đậy vung thật kín cho bếp phẳng phiu (nhất là hôm có sếp ghé ngang).
@@ -1403,7 +1418,7 @@ Hơi nóng đâu tự mất đi.
 
 Nó nén dưới nắp nồi, chờ đúng tuần dồn đơn căng nhất mới bung một lượt.
 
-Chiều thứ sáu bớt hai mươi phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
+Chiều thứ sáu bớt 20 phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
 
 Cơm chín mềm, nồi còn nguyên. Mình cũng đỡ tốn tiền thuốc dạ dày (khoản này nhẩm ra lời nhất).
 ```

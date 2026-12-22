@@ -173,11 +173,11 @@
         "(?<!\\w)máy(?: (?:<<MODAL>>)){0,4} (?:<<COG>>)\\b",
         "(?<!\\w)máy (?:gõ|viết|soạn) (?:bài|chữ|văn|caption|nội dung)\\b"
       ],
-      "local_device": "\\b(?:laptop|pc|điện thoại|iphone|ipad|macbook|tablet|ram|ổ cứng|pin|sạc|màn hình|bàn phím|chip|máy tính|máy in|cài lại|win)\\b",
+      "local_device": "\\b(?:tổng đài|cuộc gọi|nhà mạng|bấm số|hộp thư thoại|laptop|pc|điện thoại|iphone|ipad|macbook|tablet|ram|ổ cứng|pin|sạc|màn hình|bàn phím|chip|máy tính|máy in|cài lại|win)\\b",
       "machine_work_patterns": [
         "\\b(?:để|nhờ|giao|kêu|bảo|bắt|thuê|dùng|xài|cho)(?: cho)? máy(?: (?:nó|tự|cứ))? (?:lo|làm) (?:phần|việc|chuyện|khâu|mấy|hết|thay|giùm|hộ)\\b"
       ],
-      "only_ai_does": "\\b(?:soạn|trả lời|rep|nghĩ|tóm tắt|tư vấn|sáng tác|sáng tạo|bịa)\\b"
+      "only_ai_does": "\\b(?:soạn|nghĩ|tóm tắt|tư vấn|sáng tác|sáng tạo|bịa)\\b"
     },
     {
       "id": "HV_SERIES_QUESTION_END",

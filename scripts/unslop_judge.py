@@ -730,6 +730,7 @@ def judge_text(
     include_custom_tells: bool = True,
     recent_texts: list[str] | None = None,
     brief: dict[str, Any] | None = None,
+    user_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Chấm hợp nhất một bài viết theo kiến trúc v7.1 (Linter G4 + 6 trục Craft + Gen-5 + Corpus/Humanness + Voice Fidelity)."""
     norm_text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
@@ -759,6 +760,7 @@ def judge_text(
         genre=genre,
         dialect=dialect,
         rules_data=rules,
+        user_config=user_config,
         voice_profile=vp_for_linter,
         target_archetype=target_archetype,
         include_custom_tells=include_custom_tells,

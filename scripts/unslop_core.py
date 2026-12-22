@@ -4071,7 +4071,7 @@ def humanize_line_audit(
         global_flags.append(
             "Fake colloquial cosplay: có gắn chữ 'tui' nhưng 0 khẩu ngữ sống/tự giễu/ngoặc đơn/cười nhẹ — đọc vẫn như văn giáo trình dịch."
         )
-    if genre in ("social", "general", "sales") and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
+    if genre in ("social", "general", "sales") and re.search(r"(?:^|\n)[^\S\n]*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
         global_flags.append(
             "Tránh bịa truyện ngắn ngôi 3 ('Chị chủ shop...') trong bài chia sẻ chuyên sâu — dùng luận điểm gai góc + góc nhìn trực diện ngôi 1."
         )

@@ -455,14 +455,16 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(default["verdict"], "XUẤT BẢN (PASS 5/5)")
 
     def test_gate2_warning_count_only_fails_outside_corpus_mode(self) -> None:
-        plain = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social")
+        # Bài mẫu này do AI viết nên HV21 cũng bắt. Ca này chỉ thử nhánh đếm cảnh báo của Cổng 2, nên tắt HV21 ra.
+        only_warnings = {"disable_rules": ["HV21"]}
+        plain = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social", user_config=only_warnings)
         warns = sum(f["severity"] == "warn" for f in plain["report"]["findings"])
         self.assertGreaterEqual(warns, 5)
         self.assertLessEqual(plain["slop_score"], 25)
         self.assertFalse(plain["gates"][1]["passed"])
         self.assertIn("cảnh báo cần gọt", plain["gates"][1]["detail"])
 
-        in_corpus = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social", corpus_label="mau")
+        in_corpus = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social", corpus_label="mau", user_config=only_warnings)
         self.assertTrue(in_corpus["gates"][1]["passed"])
         self.assertIn(f"Chế độ corpus: {warns} cảnh báo", in_corpus["gates"][1]["detail"])
         self.assertEqual(plain["report"]["findings"], in_corpus["report"]["findings"])

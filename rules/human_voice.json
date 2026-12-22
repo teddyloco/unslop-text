@@ -21,7 +21,7 @@
     "ONE": "(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:một|1|vài|mấy|đôi|hai|ba|2|3)",
     "THING": "điều|chuyện|bài học|sự thật|chân lý|triết lý|nghịch lý|kết luận",
     "SOFTEN": "(?:(?:nghe|nghĩ|nói ra|kể ra|thấy|có vẻ|tưởng|coi bộ|mà|thì|lại|cũng|là|này|nọ) )*(?:(?:hơi|khá|rất|cực|quá|có chút|hết sức|vừa) )*",
-    "SELF_A": "<<SOFTEN>>(?:quê(?: quê| mùa| kiểng)?|ngược(?: đời| ngạo)?|nghịch(?: lý| đời| nhĩ)|buồn cười|mắc cười|tức cười|xấu hổ|mắc cỡ|ngượng|khó nói|ngại(?: nói| kể)?|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi|kỳ (?:cục|lạ|khôi))(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|một chút|chút))*",
+    "SELF_A": "<<SOFTEN>>(?:quê(?: quê| mùa| kiểng)?|ngược(?: đời| ngạo)?|nghịch(?: lý| đời| nhĩ)|buồn cười|mắc cười|tức cười|xấu hổ|mắc cỡ|ngượng|khó nói|ngại(?: nói| kể)?|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi|kỳ(?: (?:cục|lạ|khôi))?)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|một chút|chút))*",
     "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
     "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
@@ -31,7 +31,7 @@
     "COG": "viết(?! tay)|soạn(?! thảo)|đăng(?! (?:ký|kiểm|nhập))|trả lời(?! tự động)|rep|nghĩ|suy nghĩ|tóm tắt|gợi ý|đề xuất|tư vấn|sáng tác|sáng tạo|lên (?:bài|ý|kế hoạch|kịch bản|nội dung|content|caption|lịch đăng)|làm (?:bài|content|nội dung|thơ|văn|nháp|thay|giùm|dùm|hộ)|nhắn(?! tin\\b(?! cho))|bịa|biên(?: tập)?|sửa (?:bài|câu|chữ|văn)|chấm (?:bài|văn)|chốt (?:đơn|khách|sale)|tạo (?:ảnh|bài|nội dung|video|caption)|vẽ (?:hình|ảnh|tranh)|thay (?:mình|người|bạn|con người|tui|tôi|anh|chị|nhân viên)|nói (?:thay|giùm|hộ|chuyện)|(?:hiểu|quen|thương|chăm|tiếp) (?:khách|người|lòng)|đoán (?:ý|khách)",
     "MODAL": "giờ|bây giờ|nó|thì|sẽ|đã|đang|cũng|chỉ|có thể|mới|tự|tự động|hay|lại|vẫn|còn|toàn|phải|không|chẳng|hổng|chưa|biết|cứ|chắc|đâu|làm sao|sao|giỏi|rành|được|bị|lo|giúp|giùm",
     "LEAD": "(?:bây )?giờ(?: đây)?(?: thì)?|thật ra(?: thì)?|thực ra(?: thì)?|nói thật(?: là)?|rốt cuộc(?: thì)?|cuối cùng(?: thì)?|suy cho cùng|nói gì thì nói|(?:cái )?thời (?:buổi )?(?:này|nay|giờ)|thời AI|ngày nay|hồi này|dạo này|tới giờ|đến giờ|công nhận(?: là)?|đúng là|biết là|hiểu là|mình thấy|tui thấy|tôi thấy|có điều|dĩ nhiên(?: là)?|tất nhiên(?: là)?|ừ thì|thôi thì|ok",
-    "MACHINE_WORK": "(?:viết|soạn|đăng|lên|làm|chốt|tóm tắt|dịch|trả lời|rep|nhắn)(?: \\w+){0,3}"
+    "MACHINE_WORK": "(?:viết|soạn|đăng(?! (?:ký|kiểm|nhập))|lên|làm|chốt|tóm tắt|dịch|trả lời|rep|nhắn)(?: \\w+){0,3}"
   },
   "rules": [
     {
@@ -63,6 +63,7 @@
       "patterns": [
         "<<START>>(?:<<TOOL>>)\\b(?=[^.!?\\n]{0,70}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,40}(?:[.;]\\s*)?\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b[^.!?\\n]{0,30}\\b(?:<<NOT>>)\\b(?=[^.!?\\n]{0,40}\\b(?:<<REL_V>>|<<REL_OBJ>>|<<REL_SOLO>>)\\b)[^.!?\\n]{0,60}\\b(?:<<HELP>>)\\b)[^.!?\\n]+",
         "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:nó |máy |(?-i:AI) |thì )*(?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề|ai|đời nào|làm sao))* (?:(?:<<REL_V>>) (?:<<REL_OBJ>>)|<<REL_SOLO>>)(?: (?:được|nổi|đâu|cho|giùm|dùm|hộ|thay|mình|bạn|tui|em|anh|chị|cả))*<<END>>",
+        "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:<<REL_V>>) (?:<<REL_OBJ>>) thì (?:(?:nó|máy|(?-i:AI)|đành|cũng) )*(?:không|chẳng|hổng|hông|chịu|thua|bó tay)(?: [^.!?\\n]{1,25})?<<END>>",
         "\\b(?:chứ|chớ|nhưng|mà|còn|song) (?:<<TOOL>>) (?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề))* (?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,15}<<END>>",
         "\\b(?:<<NOT>>)(?: có)? (?:<<TOOL>>) nào(?=[^.!?\\n]*\\b(?:<<HELP>>)\\b)(?=[^.!?\\n]*\\b(?:<<REL_V>>|<<REL_SOLO>>) ?(?:<<REL_OBJ>>)?)[^.!?\\n]+",
         "(?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\bthì (?:<<TOOL>>) (?:đành |cũng )?(?:chịu|thua|bó tay|không làm|không quen|không giúp)[^.!?\\n]{0,20}<<END>>"
@@ -97,9 +98,10 @@
       "matcher": "whole_sentence",
       "any_lang": true,
       "patterns": [
-        "(?:(?:ủa|ơ|mà|á|ê|thôi|nè|rồi|và) )?(?:khoan(?: đã)?(?: nào| nè| nha| nhé| nghen)?|(?:hượm|từ từ)(?: đã)?(?: nào)?|khoan (?:vội|lướt|đã nào)|(?:hãy |tạm )?dừng(?: lại)?(?: (?:đã|một chút|chút|một nhịp|một giây|một khoảnh khắc))?|(?:chờ|đợi) đã(?: nào)?|đừng (?:lướt|cuộn)(?: vội| tiếp)?|khoan (?:đã )?dừng(?: lại)?(?: đã)?|khựng lại(?: một nhịp)?)"
+        "(?:(?:ủa|ơ|mà|á|ê|thôi|nè|rồi|và) )?(?:khoan(?: khoan| đã)?(?: nào| nè| nha| nhé| nghen)?|(?:hượm|từ từ)(?: đã)?(?: nào)?|khoan (?:vội|lướt|đã nào)|(?:hãy |tạm )?dừng(?: lại)?(?: (?:đã|một chút|chút|một nhịp|một giây|một khoảnh khắc))?|(?:chờ|đợi) đã(?: nào)?|đừng (?:lướt|cuộn)(?: vội| tiếp)?|khoan (?:đã )?dừng(?: lại)?(?: đã)?|khựng lại(?: một nhịp)?)"
       ],
-      "reported_after": "^\\s*(?:\\w+ ){0,4}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh|biển báo)\\b"
+      "reported_after": "^\\s*(?:(?!(?:tui|tôi|mình|nói)\\b)(?:\\w+ ){1,4}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)(?: \\w+){0,2} (?:vậy|thế|vầy)\\b|(?:đó|đấy|đây|này) là (?:chữ|lời|câu|tiếng) (?:\\w+ ){1,6}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)\\b|(?:\\w+ ){0,3}biển báo\\b)",
+      "spoken_if_line_goes_on": "khoan khoan"
     },
     {
       "id": "HV_MAY_FOR_AI",

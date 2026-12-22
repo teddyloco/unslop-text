@@ -201,7 +201,7 @@ Mấy lời khuyên cũ như "mở bằng mốc giờ", "thêm con số lẻ cho
 
 ## 2. So từng thứ một
 
-Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 46 chữ, 27 người viết. Bên AI: 177 bài, 4 nguồn. Bảng này lấy tối đa 80 bài mỗi người; lúc dạy máy chấm thì dùng cả 4.138 bài từ 60 chữ, mỗi người nặng ngang nhau.
+Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 46 chữ, 27 người viết. Bên AI: 177 bài, 4 nguồn. Bảng này lấy tối đa 80 bài mỗi người. Lúc dạy máy chấm thì lấy bài từ 60 chữ: 4.138 bài người (mỗi người nặng ngang nhau), 172 bài đăng AI và 455 câu trả lời chat của AI.
 
 | Chỗ nhìn | Người | AI | AI hay viết | Người ta hay viết |
 |---|---:|---:|---|---|
@@ -328,20 +328,20 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo hai lần: lần đầu trước khi duyệt mã, lần hai (bảng này) sau khi sửa lỗi người duyệt tìm ra; hai lần lệch nhau không quá 2 điểm.
+Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo ba lần: một lần trước khi duyệt mã, hai lần sau hai đợt sửa lỗi người duyệt tìm ra; bảng ghi lần cuối. Không số nào trong bảng lệch quá 3 điểm giữa ba lần, và không lần nào chỉnh luật theo phần này.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
 | AI: bài đăng | 108 | 52,8% | 89,8% | 91,7% | 92,6% |
 | AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 78,8% | 54,5% | 78,8% |
-| AI: trả lời chat | 292 | 38,0% | 65,4% | 74,0% | 77,4% |
-| Người thật | 1.545 | 42,3% | 30,0% | 65,8% | 41,7% |
-| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 38,4% |
+| AI: trả lời chat | 292 | 38,0% | 67,1% | 74,0% | 79,1% |
+| Người thật | 1.545 | 42,3% | 29,7% | 65,8% | 41,3% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 38,0% |
 
-Riêng kết luận "nghe ra AI" (mức chặn): bắt 79,6% bài đăng AI, 54,1% câu trả lời chat của AI, và nhầm 3,5% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
+Riêng kết luận "nghe ra AI" (mức chặn): bắt 78,7% bài đăng AI, 56,8% câu trả lời chat của AI, và nhầm 3,6% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
 
-- **Bài người thật vẫn trượt `gate` 30%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
-- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 83,7% bài đăng AI và 40,7% câu trả lời chat.
+- **Bài người thật vẫn trượt `gate` 29,7%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 84,9% bài đăng AI và 42,9% câu trả lời chat.
 - **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 52/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 3/6.
 - **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 37,2% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
 - Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.

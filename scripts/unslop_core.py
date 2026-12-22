@@ -266,9 +266,13 @@ HOOK_BAD_RE = re.compile(
 
 
 # Mốc cụ thể trong bài tiếng Anh: con số, ngày giờ, tên riêng đứng giữa câu. Tên nền tảng, tên công cụ AI thì bài nào
-# cũng nhắc được, và số viết bằng chữ ("ten minutes a day") hay là số ước chừng: hai loại này không tính.
+# cũng nhắc được nên không tính. Số viết bằng chữ chỉ tính khi gắn với chuyện đã xảy ra hoặc người của mình
+# ("we waited three hours", "my two kids"), không tính số ước chừng ("ten minutes a day").
+_EN_NUM_WORD = r"(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)"
 EN_CONCRETE_RE = re.compile(
-    r"\d|\b(?i:yesterday|tonight|this morning|last (?:night|week|month|year|summer|winter)|(?:days?|weeks?|months?|years?|hours?) ago"
+    r"\d|\b(?i:(?:my|our|his|her) " + _EN_NUM_WORD + r" [a-z]+"
+    r"|(?:i|we|he|she|they) (?:spent|waited|drove|walked|lost|paid|sold|baked|slept|wasted|broke) (?:about |nearly |almost )?"
+    + _EN_NUM_WORD + r" [a-z]+|yesterday|tonight|this morning|last (?:night|week|month|year|summer|winter)|(?:days?|weeks?|months?|years?|hours?) ago"
     r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b"
     r"|(?<=[a-z,] )(?!(?:I|AI|API|CEO|SEO|ROI|CTA|SaaS|B2B|DM|PM|ChatGPT|GPT|OpenAI|Claude|Gemini|Copilot|Grok|LLMs?"
     r"|LinkedIn|Facebook|Instagram|TikTok|YouTube|Twitter|Google|Threads|Meta|Internet|English)\b)[A-Z][A-Za-z]+"

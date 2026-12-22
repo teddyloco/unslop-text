@@ -14,6 +14,7 @@ trong bài dài bị pha loãng điểm, nhưng người đọc chỉ cần gặ
 
 from __future__ import annotations
 
+import bisect
 import json
 import pathlib
 import re
@@ -126,7 +127,7 @@ def _finding(rule: dict[str, Any], text: str, start: int, snippet: str, **label_
 
 def _is_dialogue(text: str, start: int) -> bool:
     line_start = text.rfind("\n", 0, start) + 1
-    return bool(re.match(r"\s*[-–—]", text[line_start:start + 1]))
+    return bool(re.match(r"\s*[-–—]", text[line_start:line_start + 20]))
 
 
 def _has_scene_anchor(snippet: str) -> bool:
@@ -155,8 +156,12 @@ def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[
         if s["word_count"] > 7 or not rx.fullmatch(" ".join(_tokens(s["text"]))) or _is_dialogue(text, s["start"]):
             continue
         # "Khoan… để tui coi lại": dấu lửng rồi viết thường là đang nói tiếp, không phải đứng riêng
-        tail = text[s["start"] + len(s["text"]):].lstrip(" \t")
+        end = s["start"] + len(s["text"])
+        tail = text[end:end + 300].lstrip(" \t")
         if s["text"].endswith(("…", "...")) and tail[:1].islower():
+            continue
+        # "Khoan, khoan. Đừng đóng hộp": gọi giật lại rồi nói tiếp cùng dòng
+        if tail.strip(" \t")[:1] not in ("", "\n") and _compile(rule["spoken_if_line_goes_on"]).match(" ".join(_tokens(s["text"]))):
             continue
         # "Dừng lại." rồi "Tài xế nói vậy": kể lại lời người khác
         if _compile(rule["reported_after"]).search(tail.lstrip("\n").split("\n", 1)[0]):
@@ -171,16 +176,18 @@ def _match_may_for_ai(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
         return []
     pats = rule["patterns"] + (rule["ai_context_patterns"] if has_ai else [])
     skip_prev, local_device = set(rule["not_after"]), _compile(rule["local_device"])
+    # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó
+    starts = [0] + [m.end() for m in _SENT_BREAK_RE.finditer(text)]
+    names_device = [bool(local_device.search(text, a, b)) for a, b in zip(starts, starts[1:] + [len(text)])]
     hits = []
     for pat in pats:
         for m in _compile(pat).finditer(text):
+            i = bisect.bisect_right(starts, m.start()) - 1
+            if any(names_device[max(0, i - 1):i + 1]):
+                continue
             prev = _tokens(text[max(0, m.start() - 20):m.start()].rsplit("\n", 1)[-1])
             gap = text[max(0, m.start() - 1):m.start()]
             if prev and gap.isspace() and (prev[-1] in skip_prev or prev[-1].isdigit()):
-                continue
-            # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó
-            near = _SENT_BREAK_RE.split(text[:m.start()])[-2:] + _SENT_BREAK_RE.split(text[m.start():])[:1]
-            if local_device.search(" ".join(near)):
                 continue
             hits.append((m.start(), m.group(0)))
     return hits

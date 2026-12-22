@@ -293,6 +293,42 @@
   {
    "code": "HV5",
    "text": "Máy viết hộ thì nhanh, nhưng đọc lên không giống mình."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan.\nKhách nhắn lúc 11 giờ đêm."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan.\nNói thật là tui sai từ đầu."
+  },
+  {
+   "code": "HV4",
+   "text": "Dừng lại.\nMình nói chuyện này một chút."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan đã.\nKhách gọi tui lúc 6 giờ sáng."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan. Bữa đó khách nhắn cho tui 3 tin."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan khoan.\nCòn 1 chuyện nữa."
+  },
+  {
+   "code": "HV1",
+   "text": "Sau vụ đó tui ngộ ra một điều nghe hơi kỳ."
+  },
+  {
+   "code": "HV2",
+   "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
+  },
+  {
+   "code": "HV2",
+   "text": "AI đăng giùm được hết, chứ quen khách thì chịu."
   }
  ],
  "must_pass": [
@@ -519,6 +555,14 @@
   {
    "near": "HV5",
    "text": "Con máy pha cà phê viết chữ Ý không ai đọc được."
+  },
+  {
+   "near": "HV4",
+   "text": "Dừng.\nĐó là chữ ông chú tui hét lên lúc xe lùi."
+  },
+  {
+   "near": "HV3",
+   "text": "Đăng ký thì để app làm, chứ gặp khách thì phải là mình."
   }
  ],
  "series": {

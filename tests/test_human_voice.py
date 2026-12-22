@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -205,6 +206,7 @@ class TestHumanVoice(unittest.TestCase):
             return core.run_publish_gate(text, genre="english")["gates"][0]["passed"]
 
         self.assertFalse(gate1("Content creation has never been easier, thanks to AI and LinkedIn. Ten minutes a day is all it takes."))
+        self.assertTrue(gate1("We spent three hours on hold with the bank."))
         self.assertTrue(gate1("The oven died yesterday and Marisol drove the dough across town."))
 
     def test_rules_can_be_turned_off_by_id_or_code(self) -> None:
@@ -218,7 +220,15 @@ class TestHumanVoice(unittest.TestCase):
         self.assertLessEqual(sum(f["code"] == "HV4" for f in flood), human.MAX_HITS_PER_RULE)
         with self.assertRaises(ValueError):
             mcp._human_voice_args({"recent_texts": ["Bánh hết rồi."] * 51})
-        self.assertEqual(run_cli("gate", "-", "--genre", "social", "--recent", "/khong/co/that", stdin="Bánh hết rồi.").returncode, 2)
+        missing = run_cli("gate", "-", "--genre", "social", "--recent", "/khong/co/that", stdin="Bánh hết rồi.")
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("/khong/co/that", missing.stdout + missing.stderr)
+
+    def test_long_input_stays_fast(self) -> None:
+        for unit in ("máy viết ", "AI máy viết bài. ", "Khoan.\n"):
+            started = time.perf_counter()
+            core.analyze_text((unit * 12_000)[:100_000], genre="social")
+            self.assertLess(time.perf_counter() - started, 20, unit)
 
     def test_one_long_paragraph_among_short_ones_is_not_a_fault(self) -> None:
         long_para = "Khách bảo tưởng tiệm giao luôn, " + ", ".join(["mình thì cứ gói hết hộp này tới hộp kia"] * 6)

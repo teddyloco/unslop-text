@@ -37,11 +37,17 @@ def _phrases(alternatives: str, flags: int = re.IGNORECASE) -> re.Pattern[str]:
 
 _TIME_RE = _phrases(
     r"hôm (?:nay|qua|kia|trước|rồi|nọ|bữa)|(?:sáng|trưa|chiều|tối|đêm|khuya) (?:nay|qua|kia|hôm|thứ)"
-    r"|(?:tuần|tháng|năm) (?:trước|này|rồi|ngoái|vừa)|thứ (?:hai|ba|tư|năm|sáu|bảy)|mấy (?:hôm|bữa|ngày) (?:nay|trước|rồi)"
+    r"|(?<!\d )(?:tuần|tháng|năm) (?:trước|này|rồi|ngoái|vừa)|thứ (?:hai|ba|tư|năm|sáu|bảy)|mấy (?:hôm|bữa|ngày) (?:nay|trước|rồi)"
     r"|bữa (?:nay|trước|kia)|hồi (?:trước|xưa|đó|đầu|mới|còn|đi|học|năm|tháng|nãy|sáng|chiều|tối|lớp)"
 )
 _ME_RE = _phrases(r"mình|tôi|tui|em")
-_NUM_WORD_RE = _phrases(r"(?:hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|vài|mấy)(?= [^\W\d_])")
+# "ba" là cha, "năm" là năm tháng thì không phải con số
+_NUM_WORD_RE = _phrases(
+    r"(?:hai|ba(?! (?:mẹ|má|rọi|tui|tôi|mình|em|nó|chỉ|ơi)\b)"
+    r"|(?<!\d )(?<!mỗi )(?<!một )(?<!nhiều )(?<!hai )(?<!ba )(?<!vài )(?<!mấy )(?<!mười )năm"
+    r"(?! (?:nay|ngoái|rồi|trước|này|sau|tới|nào|kia|mới|cũ|học|đầu|cuối)\b)"
+    r"|bốn|sáu|bảy|tám|chín|mười|vài|mấy)(?= [^\W\d_])"
+)
 _ABBR_RE = _phrases(r"ko|k|đc|dc|ae|mn|mng|ng|vs|cx|j|z|ntn|r|a|e|b|bn|trc|nc|lm|sp|dn|cty|ok|oke", 0)
 _PLAIN_RE = _phrases(
     r"thực sự|cực kỳ|đặc biệt|tuy nhiên|thậm chí|bởi vì|hoàn toàn|ngày càng|đồng thời|đối với|sử dụng|khả năng"

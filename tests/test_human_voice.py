@@ -207,6 +207,7 @@ class TestHumanVoice(unittest.TestCase):
 
         self.assertFalse(gate1("Content creation has never been easier, thanks to AI and LinkedIn. Ten minutes a day is all it takes."))
         self.assertTrue(gate1("We spent three hours on hold with the bank."))
+        self.assertFalse(gate1("Our five pillars of growth will change how you think."))
         self.assertTrue(gate1("The oven died yesterday and Marisol drove the dough across town."))
 
     def test_rules_can_be_turned_off_by_id_or_code(self) -> None:

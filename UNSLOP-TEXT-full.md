@@ -2125,8 +2125,8 @@ Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 4
 | Có ngoặc đơn | 41 | 10 | | "(giá này chưa tính ship)" |
 | Có ba chấm | 41 | 19 | | "để coi sao..." |
 | Có viết tắt | 25 | 1 | "không", "được", "khách hàng" | "ko", "dc", "kh" (tùy người) |
-| Số viết bằng chữ | 59 | 76 | "hai mươi ba đơn", "ba lần" | "23 đơn", "3 lần" |
-| Có giờ hoặc thứ trong tuần | 37 | 81 | rải khắp bài | chỉ ghi khi cần |
+| Số viết bằng chữ | 52 | 73 | "hai mươi ba đơn", "ba lần" | "23 đơn", "3 lần" |
+| Có mốc thời gian (sáng nay, hôm qua, tuần trước, thứ ba) | 37 | 81 | rải khắp bài | chỉ ghi khi cần |
 
 Dấu phẩy gần như bằng nhau (4,5 và 4,6 dấu trên 100 chữ), dấu chấm thì AI nhiều hơn (5,8 so với 4,2). Khác nhau nằm ở việc: người dùng phẩy để kể nối, AI dùng phẩy để liệt kê cho đủ.
 
@@ -2156,7 +2156,7 @@ Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa ho�
 | **Dòng đầu ngắn** | Dòng đầu gọn, thường dưới 15 chữ, rồi xuống dòng kể tiếp. Đừng nhồi cả bối cảnh vào đoạn mở. | Dòng đầu từ 15 chữ trở xuống: người 57%, AI 19%. Từ 30 chữ trở lên: người 17%, AI 54%. | Bài kể chuyện liền mạch vẫn có dòng đầu dài (17%). | có số |
 | **Dẫn ý** | Đi theo đầu người đang nghĩ: kể, sực nhớ, quay lại, bỏ qua. Biết gì nói luôn từ đầu, đừng giấu lại để dựng khúc ngoặt ('ai ngờ', 'tới lúc đó mới thấy'). Không xếp thành cảnh, rồi vỡ lẽ, rồi bài học. Không có bài học thì thôi. | 33/77 bài đọc không rút ra bài học nào, 17/77 để ý chính ở giữa bài. Khúc ngoặt kiểu 'mới thấy', 'ai ngờ', 'hoá ra': người 9%, AI 19%, bản nháp Claude viết theo prompt mới 22%. | 23/77 bài để ý chính ở câu cuối, đa số là mẩu ngắn hoặc câu đùa. | có số |
 | **Đặt chi tiết** | Dùng thứ chỉ người trong nghề biết: tên món, tên công cụ, phí lặt vặt, câu khách nói. Buông ra như chuyện thường, không dừng lại giải thích. Một hai chi tiết đắt là đủ, đừng nhét hết phiếu vào bài. | 60/77 bài đọc có ít nhất một chi tiết loại này. | 17/77 bài không có, hầu hết là câu đùa hoặc than ngắn. | có số |
-| **Con số** | Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật. | Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%. | 82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số. | có số |
+| **Con số** | Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật. | Bài có viết số bằng chữ (hai, ba, mười): người 52%, AI 73%. Có mốc thời gian (sáng nay, hôm qua, tuần trước, thứ ba): người 37%, AI 81%. | 82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số. | có số |
 | **Chỗ lệch** | Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người. | 50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12. | 27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc. | có số |
 | **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | giả thuyết |
 | **Kể hở** | Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao. | So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng. | Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ. | giả thuyết |
@@ -2234,7 +2234,7 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo ba lần: một lần trước khi duyệt mã, hai lần sau hai đợt sửa lỗi người duyệt tìm ra; bảng ghi lần cuối. Không số nào trong bảng lệch quá 3 điểm giữa ba lần, và không lần nào chỉnh luật theo phần này.
+Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo bốn lần: một lần trước khi duyệt mã, ba lần sau ba đợt sửa lỗi người duyệt tìm ra; bảng ghi lần cuối. Không số nào trong bảng lệch quá 3 điểm giữa bốn lần, và không lần nào chỉnh luật theo phần này.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
@@ -5249,7 +5249,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
     "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
-    "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
+    "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|chăm(?: sóc)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
     "REL_SOLO": "hỏi thăm|đồng cảm|tâm sự|bắt tay(?: khách| ai)?|uống cà phê|đi cà phê|nhậu|xin lỗi|chịu trách nhiệm|có (?:trái tim|cảm xúc|tình cảm|linh hồn|tâm)|biết (?:thương|buồn|đau|lo|quan tâm|xin lỗi|nhớ|quen)|làm người",
     "REL_TASK": "(?:nói chuyện|trò chuyện|tâm sự|ngồi|gặp|bắt tay)(?: (?:với|nghe|cùng))? (?:<<REL_OBJ>>)|nói chuyện|trò chuyện|lắng nghe|(?:hiểu|thương|chăm|giữ|quen|nhớ|an ủi|quan tâm|chăm sóc|thấu hiểu|kết nối(?: với)?)(?: tới| chân)? (?:<<REL_OBJ>>)|(?:lo )?phần (?:con )?người|phần hồn|cái hồn|linh hồn|(?:cái|phần) tình|tình cảm|cảm xúc|trái tim|niềm tin|lòng tin|sự tử tế|(?:lo )?con người|chuyện (?:con )?người|(?:việc |phần )?cần (?:trái tim|cảm xúc|con người|sự thấu hiểu)|dành (?:thời gian|sức) cho (?:khách|người|con người|gia đình|điều quan trọng|việc quan trọng)",
     "COG": "viết(?! tay)|soạn(?! thảo)|đăng(?! (?:ký|kiểm|nhập))|trả lời(?! tự động)|rep|nghĩ|suy nghĩ|tóm tắt|gợi ý|đề xuất|tư vấn|sáng tác|sáng tạo|lên (?:bài|ý|kế hoạch|kịch bản|nội dung|content|caption|lịch đăng)|làm (?:bài|content|nội dung|thơ|văn|nháp|thay|giùm|dùm|hộ)|nhắn(?! tin\\b(?! cho))|bịa|biên(?: tập)?|sửa (?:bài|câu|chữ|văn)|chấm (?:bài|văn)|chốt (?:đơn|khách|sale)|tạo (?:ảnh|bài|nội dung|video|caption)|vẽ (?:hình|ảnh|tranh)|thay (?:mình|người|bạn|con người|tui|tôi|anh|chị|nhân viên)|nói (?:thay|giùm|hộ|chuyện)|(?:hiểu|quen|thương|chăm|tiếp) (?:khách|người|lòng)|đoán (?:ý|khách)",
@@ -5287,7 +5287,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "patterns": [
         "<<START>>(?:<<TOOL>>)\\b(?=[^.!?\\n]{0,70}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,40}(?:[.;]\\s*)?\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b[^.!?\\n]{0,30}\\b(?:<<NOT>>)\\b(?=[^.!?\\n]{0,40}\\b(?:<<REL_V>>|<<REL_OBJ>>|<<REL_SOLO>>)\\b)[^.!?\\n]{0,60}\\b(?:<<HELP>>)\\b)[^.!?\\n]+",
         "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:nó |máy |(?-i:AI) |thì )*(?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề|ai|đời nào|làm sao))* (?:(?:<<REL_V>>) (?:<<REL_OBJ>>)|<<REL_SOLO>>)(?: (?:được|nổi|đâu|cho|giùm|dùm|hộ|thay|mình|bạn|tui|em|anh|chị|cả))*<<END>>",
-        "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:<<REL_V>>) (?:<<REL_OBJ>>) thì (?:(?:nó|máy|(?-i:AI)|đành|cũng) )*(?:không|chẳng|hổng|hông|chịu|thua|bó tay)(?: [^.!?\\n]{1,25})?<<END>>",
+        "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:<<REL_V>>) (?:<<REL_OBJ>>) thì (?:(?:nó|máy|(?-i:AI)|đành|cũng) )*(?:(?:<<NOT>>)[^.!?\\n]{0,25} (?:<<HELP>>)(?: (?:được|nổi|đâu|ai))*|(?:chịu|thua|bó tay)(?: (?:thôi|luôn|rồi|nha|chết))*)<<END>>",
         "\\b(?:chứ|chớ|nhưng|mà|còn|song) (?:<<TOOL>>) (?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề))* (?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,15}<<END>>",
         "\\b(?:<<NOT>>)(?: có)? (?:<<TOOL>>) nào(?=[^.!?\\n]*\\b(?:<<HELP>>)\\b)(?=[^.!?\\n]*\\b(?:<<REL_V>>|<<REL_SOLO>>) ?(?:<<REL_OBJ>>)?)[^.!?\\n]+",
         "(?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\bthì (?:<<TOOL>>) (?:đành |cũng )?(?:chịu|thua|bó tay|không làm|không quen|không giúp)[^.!?\\n]{0,20}<<END>>"
@@ -5324,7 +5324,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "patterns": [
         "(?:(?:ủa|ơ|mà|á|ê|thôi|nè|rồi|và) )?(?:khoan(?: khoan| đã)?(?: nào| nè| nha| nhé| nghen)?|(?:hượm|từ từ)(?: đã)?(?: nào)?|khoan (?:vội|lướt|đã nào)|(?:hãy |tạm )?dừng(?: lại)?(?: (?:đã|một chút|chút|một nhịp|một giây|một khoảnh khắc))?|(?:chờ|đợi) đã(?: nào)?|đừng (?:lướt|cuộn)(?: vội| tiếp)?|khoan (?:đã )?dừng(?: lại)?(?: đã)?|khựng lại(?: một nhịp)?)"
       ],
-      "reported_after": "^\\s*(?:(?!(?:tui|tôi|mình|nói)\\b)(?:\\w+ ){1,4}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)(?: \\w+){0,2} (?:vậy|thế|vầy)\\b|(?:đó|đấy|đây|này) là (?:chữ|lời|câu|tiếng) (?:\\w+ ){1,6}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)\\b|(?:\\w+ ){0,3}biển báo\\b)",
+      "reported_after": "^\\s*(?:(?!(?:tui|tôi|mình|nói|người ta|mọi người|nhiều người|ai cũng)\\b)(?:\\w+ ){1,4}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)(?: \\w+){0,2} (?:vậy|thế|vầy)\\b|(?:đó|đấy|đây|này) là (?:chữ|lời|câu|tiếng) (?:\\w+ ){1,6}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)\\b|(?:\\w+ ){0,3}biển báo\\b)",
       "spoken_if_line_goes_on": "khoan khoan"
     },
     {
@@ -5758,7 +5758,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "id": "con_so",
         "name": "Con số",
         "do": "Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật.",
-        "evidence": "Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%.",
+        "evidence": "Bài có viết số bằng chữ (hai, ba, mười): người 52%, AI 73%. Có mốc thời gian (sáng nay, hôm qua, tuần trước, thứ ba): người 37%, AI 81%.",
         "counter": "82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số.",
         "channels": [
           "post",
@@ -12838,7 +12838,8 @@ HOOK_BAD_RE = re.compile(
 # ("we waited three hours", "my two kids"), không tính số ước chừng ("ten minutes a day").
 _EN_NUM_WORD = r"(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)"
 EN_CONCRETE_RE = re.compile(
-    r"\d|\b(?i:(?:my|our|his|her) " + _EN_NUM_WORD + r" [a-z]+"
+    r"\d|\b(?i:(?:my|our|his|her) " + _EN_NUM_WORD + r" (?:kids|boys|girls|sons|daughters|brothers|sisters|cousins|friends|roommates"
+    r"|neighbou?rs|dogs|cats|cooks|drivers|employees|staff|partners)"
     r"|(?:i|we|he|she|they) (?:spent|waited|drove|walked|lost|paid|sold|baked|slept|wasted|broke) (?:about |nearly |almost )?"
     + _EN_NUM_WORD + r" [a-z]+|yesterday|tonight|this morning|last (?:night|week|month|year|summer|winter)|(?:days?|weeks?|months?|years?|hours?) ago"
     r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b"
@@ -30113,6 +30114,14 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "code": "HV2",
    "text": "AI đăng giùm được hết, chứ quen khách thì chịu."
+  },
+  {
+   "code": "HV2",
+   "text": "AI làm content nhanh, mà chăm khách thì không làm thay được."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan.\nMọi người hay nói vậy, nhưng sự thật khác."
   }
  ],
  "must_pass": [
@@ -30347,6 +30356,34 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "near": "HV3",
    "text": "Đăng ký thì để app làm, chứ gặp khách thì phải là mình."
+  },
+  {
+   "near": "HV2",
+   "text": "App giao hàng tiện thật, mà quen khách thì không bằng chạy xe tận nơi."
+  },
+  {
+   "near": "HV2",
+   "text": "Phần mềm bán hàng tiện lắm, nhưng bán người quen thì không cần dùng."
+  },
+  {
+   "near": "HV2",
+   "text": "App ngân hàng chuyển khoản nhanh, mà tin người thì không nên."
+  },
+  {
+   "near": "HV2",
+   "text": "Công cụ quản lý kho tốt, nhưng tin người thì không được, phải kiểm."
+  },
+  {
+   "near": "HV2",
+   "text": "Phần mềm bán hàng xài ổn, mà tạo lòng tin thì không phải một sớm một chiều."
+  },
+  {
+   "near": "HV2",
+   "text": "Ứng dụng ngân hàng báo số dư liền, còn tin người thì không được đâu mấy chị."
+  },
+  {
+   "near": "HV2",
+   "text": "Tool đăng bài tự động có cũng được, mà thương khách thì không cần tool."
   }
  ],
  "series": {

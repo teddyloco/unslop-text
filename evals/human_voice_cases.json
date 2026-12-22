@@ -329,6 +329,14 @@
   {
    "code": "HV2",
    "text": "AI đăng giùm được hết, chứ quen khách thì chịu."
+  },
+  {
+   "code": "HV2",
+   "text": "AI làm content nhanh, mà chăm khách thì không làm thay được."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan.\nMọi người hay nói vậy, nhưng sự thật khác."
   }
  ],
  "must_pass": [
@@ -563,6 +571,34 @@
   {
    "near": "HV3",
    "text": "Đăng ký thì để app làm, chứ gặp khách thì phải là mình."
+  },
+  {
+   "near": "HV2",
+   "text": "App giao hàng tiện thật, mà quen khách thì không bằng chạy xe tận nơi."
+  },
+  {
+   "near": "HV2",
+   "text": "Phần mềm bán hàng tiện lắm, nhưng bán người quen thì không cần dùng."
+  },
+  {
+   "near": "HV2",
+   "text": "App ngân hàng chuyển khoản nhanh, mà tin người thì không nên."
+  },
+  {
+   "near": "HV2",
+   "text": "Công cụ quản lý kho tốt, nhưng tin người thì không được, phải kiểm."
+  },
+  {
+   "near": "HV2",
+   "text": "Phần mềm bán hàng xài ổn, mà tạo lòng tin thì không phải một sớm một chiều."
+  },
+  {
+   "near": "HV2",
+   "text": "Ứng dụng ngân hàng báo số dư liền, còn tin người thì không được đâu mấy chị."
+  },
+  {
+   "near": "HV2",
+   "text": "Tool đăng bài tự động có cũng được, mà thương khách thì không cần tool."
   }
  ],
  "series": {

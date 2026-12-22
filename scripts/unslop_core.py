@@ -270,7 +270,8 @@ HOOK_BAD_RE = re.compile(
 # ("we waited three hours", "my two kids"), không tính số ước chừng ("ten minutes a day").
 _EN_NUM_WORD = r"(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)"
 EN_CONCRETE_RE = re.compile(
-    r"\d|\b(?i:(?:my|our|his|her) " + _EN_NUM_WORD + r" [a-z]+"
+    r"\d|\b(?i:(?:my|our|his|her) " + _EN_NUM_WORD + r" (?:kids|boys|girls|sons|daughters|brothers|sisters|cousins|friends|roommates"
+    r"|neighbou?rs|dogs|cats|cooks|drivers|employees|staff|partners)"
     r"|(?:i|we|he|she|they) (?:spent|waited|drove|walked|lost|paid|sold|baked|slept|wasted|broke) (?:about |nearly |almost )?"
     + _EN_NUM_WORD + r" [a-z]+|yesterday|tonight|this morning|last (?:night|week|month|year|summer|winter)|(?:days?|weeks?|months?|years?|hours?) ago"
     r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b"

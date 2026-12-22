@@ -25,7 +25,7 @@
     "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
     "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
-    "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
+    "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|chăm(?: sóc)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
     "REL_SOLO": "hỏi thăm|đồng cảm|tâm sự|bắt tay(?: khách| ai)?|uống cà phê|đi cà phê|nhậu|xin lỗi|chịu trách nhiệm|có (?:trái tim|cảm xúc|tình cảm|linh hồn|tâm)|biết (?:thương|buồn|đau|lo|quan tâm|xin lỗi|nhớ|quen)|làm người",
     "REL_TASK": "(?:nói chuyện|trò chuyện|tâm sự|ngồi|gặp|bắt tay)(?: (?:với|nghe|cùng))? (?:<<REL_OBJ>>)|nói chuyện|trò chuyện|lắng nghe|(?:hiểu|thương|chăm|giữ|quen|nhớ|an ủi|quan tâm|chăm sóc|thấu hiểu|kết nối(?: với)?)(?: tới| chân)? (?:<<REL_OBJ>>)|(?:lo )?phần (?:con )?người|phần hồn|cái hồn|linh hồn|(?:cái|phần) tình|tình cảm|cảm xúc|trái tim|niềm tin|lòng tin|sự tử tế|(?:lo )?con người|chuyện (?:con )?người|(?:việc |phần )?cần (?:trái tim|cảm xúc|con người|sự thấu hiểu)|dành (?:thời gian|sức) cho (?:khách|người|con người|gia đình|điều quan trọng|việc quan trọng)",
     "COG": "viết(?! tay)|soạn(?! thảo)|đăng(?! (?:ký|kiểm|nhập))|trả lời(?! tự động)|rep|nghĩ|suy nghĩ|tóm tắt|gợi ý|đề xuất|tư vấn|sáng tác|sáng tạo|lên (?:bài|ý|kế hoạch|kịch bản|nội dung|content|caption|lịch đăng)|làm (?:bài|content|nội dung|thơ|văn|nháp|thay|giùm|dùm|hộ)|nhắn(?! tin\\b(?! cho))|bịa|biên(?: tập)?|sửa (?:bài|câu|chữ|văn)|chấm (?:bài|văn)|chốt (?:đơn|khách|sale)|tạo (?:ảnh|bài|nội dung|video|caption)|vẽ (?:hình|ảnh|tranh)|thay (?:mình|người|bạn|con người|tui|tôi|anh|chị|nhân viên)|nói (?:thay|giùm|hộ|chuyện)|(?:hiểu|quen|thương|chăm|tiếp) (?:khách|người|lòng)|đoán (?:ý|khách)",
@@ -63,7 +63,7 @@
       "patterns": [
         "<<START>>(?:<<TOOL>>)\\b(?=[^.!?\\n]{0,70}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,40}(?:[.;]\\s*)?\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b[^.!?\\n]{0,30}\\b(?:<<NOT>>)\\b(?=[^.!?\\n]{0,40}\\b(?:<<REL_V>>|<<REL_OBJ>>|<<REL_SOLO>>)\\b)[^.!?\\n]{0,60}\\b(?:<<HELP>>)\\b)[^.!?\\n]+",
         "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:nó |máy |(?-i:AI) |thì )*(?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề|ai|đời nào|làm sao))* (?:(?:<<REL_V>>) (?:<<REL_OBJ>>)|<<REL_SOLO>>)(?: (?:được|nổi|đâu|cho|giùm|dùm|hộ|thay|mình|bạn|tui|em|anh|chị|cả))*<<END>>",
-        "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:<<REL_V>>) (?:<<REL_OBJ>>) thì (?:(?:nó|máy|(?-i:AI)|đành|cũng) )*(?:không|chẳng|hổng|hông|chịu|thua|bó tay)(?: [^.!?\\n]{1,25})?<<END>>",
+        "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:<<REL_V>>) (?:<<REL_OBJ>>) thì (?:(?:nó|máy|(?-i:AI)|đành|cũng) )*(?:(?:<<NOT>>)[^.!?\\n]{0,25} (?:<<HELP>>)(?: (?:được|nổi|đâu|ai))*|(?:chịu|thua|bó tay)(?: (?:thôi|luôn|rồi|nha|chết))*)<<END>>",
         "\\b(?:chứ|chớ|nhưng|mà|còn|song) (?:<<TOOL>>) (?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề))* (?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,15}<<END>>",
         "\\b(?:<<NOT>>)(?: có)? (?:<<TOOL>>) nào(?=[^.!?\\n]*\\b(?:<<HELP>>)\\b)(?=[^.!?\\n]*\\b(?:<<REL_V>>|<<REL_SOLO>>) ?(?:<<REL_OBJ>>)?)[^.!?\\n]+",
         "(?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\bthì (?:<<TOOL>>) (?:đành |cũng )?(?:chịu|thua|bó tay|không làm|không quen|không giúp)[^.!?\\n]{0,20}<<END>>"
@@ -100,7 +100,7 @@
       "patterns": [
         "(?:(?:ủa|ơ|mà|á|ê|thôi|nè|rồi|và) )?(?:khoan(?: khoan| đã)?(?: nào| nè| nha| nhé| nghen)?|(?:hượm|từ từ)(?: đã)?(?: nào)?|khoan (?:vội|lướt|đã nào)|(?:hãy |tạm )?dừng(?: lại)?(?: (?:đã|một chút|chút|một nhịp|một giây|một khoảnh khắc))?|(?:chờ|đợi) đã(?: nào)?|đừng (?:lướt|cuộn)(?: vội| tiếp)?|khoan (?:đã )?dừng(?: lại)?(?: đã)?|khựng lại(?: một nhịp)?)"
       ],
-      "reported_after": "^\\s*(?:(?!(?:tui|tôi|mình|nói)\\b)(?:\\w+ ){1,4}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)(?: \\w+){0,2} (?:vậy|thế|vầy)\\b|(?:đó|đấy|đây|này) là (?:chữ|lời|câu|tiếng) (?:\\w+ ){1,6}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)\\b|(?:\\w+ ){0,3}biển báo\\b)",
+      "reported_after": "^\\s*(?:(?!(?:tui|tôi|mình|nói|người ta|mọi người|nhiều người|ai cũng)\\b)(?:\\w+ ){1,4}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)(?: \\w+){0,2} (?:vậy|thế|vầy)\\b|(?:đó|đấy|đây|này) là (?:chữ|lời|câu|tiếng) (?:\\w+ ){1,6}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh)\\b|(?:\\w+ ){0,3}biển báo\\b)",
       "spoken_if_line_goes_on": "khoan khoan"
     },
     {
@@ -534,7 +534,7 @@
         "id": "con_so",
         "name": "Con số",
         "do": "Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật.",
-        "evidence": "Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%.",
+        "evidence": "Bài có viết số bằng chữ (hai, ba, mười): người 52%, AI 73%. Có mốc thời gian (sáng nay, hôm qua, tuần trước, thứ ba): người 37%, AI 81%.",
         "counter": "82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số.",
         "channels": [
           "post",

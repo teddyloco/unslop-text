@@ -30,8 +30,8 @@ Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 4
 | Có ngoặc đơn | 41 | 10 | | "(giá này chưa tính ship)" |
 | Có ba chấm | 41 | 19 | | "để coi sao..." |
 | Có viết tắt | 25 | 1 | "không", "được", "khách hàng" | "ko", "dc", "kh" (tùy người) |
-| Số viết bằng chữ | 59 | 76 | "hai mươi ba đơn", "ba lần" | "23 đơn", "3 lần" |
-| Có giờ hoặc thứ trong tuần | 37 | 81 | rải khắp bài | chỉ ghi khi cần |
+| Số viết bằng chữ | 52 | 73 | "hai mươi ba đơn", "ba lần" | "23 đơn", "3 lần" |
+| Có mốc thời gian (sáng nay, hôm qua, tuần trước, thứ ba) | 37 | 81 | rải khắp bài | chỉ ghi khi cần |
 
 Dấu phẩy gần như bằng nhau (4,5 và 4,6 dấu trên 100 chữ), dấu chấm thì AI nhiều hơn (5,8 so với 4,2). Khác nhau nằm ở việc: người dùng phẩy để kể nối, AI dùng phẩy để liệt kê cho đủ.
 
@@ -61,7 +61,7 @@ Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa ho�
 | **Dòng đầu ngắn** | Dòng đầu gọn, thường dưới 15 chữ, rồi xuống dòng kể tiếp. Đừng nhồi cả bối cảnh vào đoạn mở. | Dòng đầu từ 15 chữ trở xuống: người 57%, AI 19%. Từ 30 chữ trở lên: người 17%, AI 54%. | Bài kể chuyện liền mạch vẫn có dòng đầu dài (17%). | có số |
 | **Dẫn ý** | Đi theo đầu người đang nghĩ: kể, sực nhớ, quay lại, bỏ qua. Biết gì nói luôn từ đầu, đừng giấu lại để dựng khúc ngoặt ('ai ngờ', 'tới lúc đó mới thấy'). Không xếp thành cảnh, rồi vỡ lẽ, rồi bài học. Không có bài học thì thôi. | 33/77 bài đọc không rút ra bài học nào, 17/77 để ý chính ở giữa bài. Khúc ngoặt kiểu 'mới thấy', 'ai ngờ', 'hoá ra': người 9%, AI 19%, bản nháp Claude viết theo prompt mới 22%. | 23/77 bài để ý chính ở câu cuối, đa số là mẩu ngắn hoặc câu đùa. | có số |
 | **Đặt chi tiết** | Dùng thứ chỉ người trong nghề biết: tên món, tên công cụ, phí lặt vặt, câu khách nói. Buông ra như chuyện thường, không dừng lại giải thích. Một hai chi tiết đắt là đủ, đừng nhét hết phiếu vào bài. | 60/77 bài đọc có ít nhất một chi tiết loại này. | 17/77 bài không có, hầu hết là câu đùa hoặc than ngắn. | có số |
-| **Con số** | Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật. | Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%. | 82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số. | có số |
+| **Con số** | Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật. | Bài có viết số bằng chữ (hai, ba, mười): người 52%, AI 73%. Có mốc thời gian (sáng nay, hôm qua, tuần trước, thứ ba): người 37%, AI 81%. | 82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số. | có số |
 | **Chỗ lệch** | Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người. | 50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12. | 27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc. | có số |
 | **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | giả thuyết |
 | **Kể hở** | Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao. | So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng. | Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ. | giả thuyết |
@@ -139,7 +139,7 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo ba lần: một lần trước khi duyệt mã, hai lần sau hai đợt sửa lỗi người duyệt tìm ra; bảng ghi lần cuối. Không số nào trong bảng lệch quá 3 điểm giữa ba lần, và không lần nào chỉnh luật theo phần này.
+Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo bốn lần: một lần trước khi duyệt mã, ba lần sau ba đợt sửa lỗi người duyệt tìm ra; bảng ghi lần cuối. Không số nào trong bảng lệch quá 3 điểm giữa bốn lần, và không lần nào chỉnh luật theo phần này.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|

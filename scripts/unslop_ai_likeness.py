@@ -58,10 +58,16 @@ _LAUGH_RE = re.compile(r"[:=]\)+|:D|:v|\^\^|(?i:haha|hihi|kk+)")
 
 
 def voice_features(text: str) -> dict[str, float]:
-    """Đếm thói quen viết của cả bài. Không số nào phụ thuộc chủ đề."""
+    """Đếm thói quen viết của cả bài. Không số nào phụ thuộc chủ đề.
+
+    Bài chỉ có một khối chữ (dán qua lại hay mất xuống dòng) thì không biết người viết chia đoạn ra sao: các thói quen
+    về dòng và đoạn trả về NaN và không được tính điểm.
+    """
     t = _URL_RE.sub("link", unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")).strip()
     words = _WORD_RE.findall(t)
     per100 = 100.0 / max(1, len(words))
+    # Thứ hiếm gặp: bài dưới 100 chữ mà có 1 lần thì đừng coi là dày đặc
+    per100_rare = 100.0 / max(100, len(words))
     lines = [ln.strip() for ln in t.split("\n") if ln.strip()]
     paras = [p for p in _PARA_RE.split(t) if p.strip()]
     if len(paras) < 2:
@@ -77,44 +83,50 @@ def voice_features(text: str) -> dict[str, float]:
     def rate(n: int, cap: float) -> float:
         return min(cap, n * per100)
 
+    def rare(n: int, cap: float) -> float:
+        return min(cap, n * per100_rare)
+
+    def layout(value: float) -> float:
+        return value if len(lines) > 1 else math.nan
+
     def count(rx: re.Pattern[str]) -> int:
         return len(rx.findall(t))
 
     return {
         "open_len": float(min(60, sent_len[0])),
-        "open_line": float(min(80, len(_WORD_RE.findall(first_line)))),
+        "open_line": layout(float(min(80, len(_WORD_RE.findall(first_line))))),
         "open_time": float(bool(_TIME_RE.search(first))),
         "open_me": float(bool(_ME_RE.search(first))),
-        "close_len": float(min(60, last_words)),
-        "close_short": float(last_words <= 8),
+        "close_len": layout(float(min(60, last_words))),
+        "close_short": layout(float(last_words <= 8)),
         "close_unended": float(not _ENDED_RE.search(last_line)),
         "close_question": float(last_line.endswith("?")),
         "sent_mean": min(40.0, sent_mean),
         "sent_cv": statistics.pstdev(sent_len) / sent_mean if sent_mean else 0.0,
         "sent_tiny": sum(n <= 3 for n in sent_len) / len(sent_len),
         "sent_long": sum(n >= 30 for n in sent_len) / len(sent_len),
-        "para_cv": statistics.pstdev(para_len) / para_mean if para_mean else 0.0,
-        "para_short": sum(n <= 12 for n in para_len) / len(para_len),
-        "para_2_4": sum(2 <= n <= 4 for n in para_sents) / len(para_sents),
-        "para_mean": min(150.0, para_mean),
+        "para_cv": layout(statistics.pstdev(para_len) / para_mean if para_mean else 0.0),
+        "para_short": layout(sum(n <= 12 for n in para_len) / len(para_len)),
+        "para_2_4": layout(sum(2 <= n <= 4 for n in para_sents) / len(para_sents)),
+        "para_mean": layout(min(150.0, para_mean)),
         "comma": rate(t.count(","), 12),
         "period": rate(len(re.findall(r"(?<!\.)\.(?!\.|\d)", t)), 12),
-        "colon": rate(t.count(":"), 6),
-        "paren": rate(t.count("("), 3),
-        "ellipsis": rate(t.count("...") + t.count("…"), 3),
-        "quote": rate(len(re.findall('["“”]', t)), 5),
-        "exclaim": rate(t.count("!"), 3),
-        "question": rate(t.count("?"), 3),
-        "dash": rate(len(re.findall(r"[–—]| - ", t)), 4),
-        "slash": rate(len(re.findall(r"\w/\w", t)), 3),
-        "caps": rate(sum(w.isupper() and len(w) > 1 for w in words), 5),
-        "abbr": rate(count(_ABBR_RE), 4),
+        "colon": rare(t.count(":"), 6),
+        "paren": rare(t.count("("), 3),
+        "ellipsis": rare(t.count("...") + t.count("…"), 3),
+        "quote": rare(len(re.findall('["“”]', t)), 5),
+        "exclaim": rare(t.count("!"), 3),
+        "question": rare(t.count("?"), 3),
+        "dash": rare(len(re.findall(r"[–—]| - ", t)), 4),
+        "slash": rare(len(re.findall(r"\w/\w", t)), 3),
+        "caps": rare(sum(w.isupper() and len(w) > 1 for w in words), 5),
+        "abbr": rare(count(_ABBR_RE), 4),
         "digits": rate(len(re.findall(r"\d+", t)), 8),
-        "num_words": rate(count(_NUM_WORD_RE), 6),
-        "time_marks": rate(count(_TIME_RE), 3),
+        "num_words": rare(count(_NUM_WORD_RE), 6),
+        "time_marks": rare(count(_TIME_RE), 3),
         "me": rate(count(_ME_RE), 8),
-        "plain_words": rate(count(_PLAIN_RE), 1),
-        "confiding": rate(count(_CONFIDING_RE), 6),
+        "plain_words": rare(count(_PLAIN_RE), 1),
+        "confiding": rare(count(_CONFIDING_RE), 6),
         "bold": float("**" in t),
         "laugh": float(bool(_LAUGH_RE.search(t))),
         "bullets": sum(bool(_BULLET_RE.match(ln)) for ln in lines) / max(1, len(lines)),
@@ -128,7 +140,7 @@ def load_model() -> dict[str, Any]:
 
 def _score(model: dict[str, Any], names: list[str], feats: dict[str, float]) -> tuple[float, list[tuple[float, str]]]:
     parts = [
-        (w * (feats[n] - m) / s, n)
+        (0.0 if math.isnan(feats[n]) else w * (feats[n] - m) / s, n)
         for n, m, s, w in zip(names, model["mean"], model["scale"], model["weight"])
     ]
     return model["bias"] + sum(p for p, _ in parts), sorted(parts, reverse=True)
@@ -183,7 +195,7 @@ def apply(
     """
     data = load_model()
     rule = data["finding"]
-    if genre not in data["genres"] or rule["rule_id"] in (disabled or ()):
+    if genre not in data["genres"] or {rule["rule_id"], rule["code"]} & set(disabled or ()):
         return {"verdict": "skipped", "percent": None, "reasons": [], "note": "thể loại này chưa có bài mẫu để so"}
     result = ai_likeness(text, lang=lang)
     if result["verdict"] == "ai":

@@ -2107,7 +2107,7 @@ Mấy lời khuyên cũ như "mở bằng mốc giờ", "thêm con số lẻ cho
 
 ## 2. So từng thứ một
 
-Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 46 chữ, 27 người viết. Bên AI: 177 bài, 4 nguồn.
+Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 46 chữ, 27 người viết. Bên AI: 177 bài, 4 nguồn. Bảng này lấy tối đa 80 bài mỗi người; lúc dạy máy chấm thì dùng cả 4.138 bài từ 60 chữ, mỗi người nặng ngang nhau.
 
 | Chỗ nhìn | Người | AI | AI hay viết | Người ta hay viết |
 |---|---:|---:|---|---|
@@ -2158,7 +2158,7 @@ Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa ho�
 | **Đặt chi tiết** | Dùng thứ chỉ người trong nghề biết: tên món, tên công cụ, phí lặt vặt, câu khách nói. Buông ra như chuyện thường, không dừng lại giải thích. Một hai chi tiết đắt là đủ, đừng nhét hết phiếu vào bài. | 60/77 bài đọc có ít nhất một chi tiết loại này. | 17/77 bài không có, hầu hết là câu đùa hoặc than ngắn. | có số |
 | **Con số** | Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật. | Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%. | 82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số. | có số |
 | **Chỗ lệch** | Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người. | 50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12. | 27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc. | có số |
-| **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | có số |
+| **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | giả thuyết |
 | **Kể hở** | Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao. | So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng. | Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ. | giả thuyết |
 | **Ngắt câu** | Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau. | Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. | Gần nửa số bài người thật không có câu dài nào. | có số |
 | **Chia đoạn** | Đoạn lệch nhau: có đoạn 1 câu, có ít nhất một đoạn 3 câu trở lên viết liền một mạch. Xuống dòng khi hết hơi, không phải cứ mỗi câu một dòng hay cứ 3 câu một đoạn. | Bài mà đoạn nào cũng 2 đến 4 câu: người 1%, AI 17%. Bài mà gần như câu nào cũng đứng một dòng: người 23%, nháp Claude học theo giọng 50%. | Bài ngắn dưới 3 đoạn thì không xét. | có số |
@@ -2234,22 +2234,22 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, chưa dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác.
+Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo hai lần: lần đầu trước khi duyệt mã, lần hai (bảng này) sau khi sửa lỗi người duyệt tìm ra; hai lần lệch nhau không quá 2 điểm.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
-| AI: bài đăng | 108 | 52,8% | 91,7% | 91,7% | 93,5% |
+| AI: bài đăng | 108 | 52,8% | 89,8% | 91,7% | 92,6% |
 | AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 78,8% | 54,5% | 78,8% |
-| AI: trả lời chat | 292 | 38,0% | 66,1% | 74,0% | 79,1% |
-| Người thật | 1.545 | 42,3% | 29,9% | 65,8% | 40,8% |
-| Người thật, viết trước 12/2022 | 245 | 44,5% | 22,4% | 69,0% | 38,0% |
+| AI: trả lời chat | 292 | 38,0% | 65,4% | 74,0% | 77,4% |
+| Người thật | 1.545 | 42,3% | 30,0% | 65,8% | 41,7% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 38,4% |
 
-Riêng kết luận "nghe ra AI" (mức chặn): bắt 82,4% bài đăng AI, 56,2% câu trả lời chat của AI, và nhầm 4,1% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
+Riêng kết luận "nghe ra AI" (mức chặn): bắt 79,6% bài đăng AI, 54,1% câu trả lời chat của AI, và nhầm 3,5% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
 
-- **Bài người thật vẫn trượt `gate` 29,9%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
-- **Chấm chéo theo tác giả** (người chưa từng gặp lúc học): bắt 94,2% bài AI, nhầm 5,0% bài người; câu trả lời chat bắt 55,6%, nhầm 1,0%.
-- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 53/60, trước đó 15/60.
-- **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 33,4% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
+- **Bài người thật vẫn trượt `gate` 30%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 83,7% bài đăng AI và 40,7% câu trả lời chat.
+- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 52/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 3/6.
+- **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 37,2% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
 - Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.
 
 ## 8. So mù
@@ -2275,7 +2275,8 @@ Cùng đề, bản viết trước và sau nâng cấp, trộn với bài ngư�
 - Insight có mới không, hay đúng mà ai cũng biết rồi.
 - Đọc to lên có ngượng miệng không, có đúng giọng người đứng tên không.
 - Đùa có duyên không, có đụng chạm ai không.
-- Bài dưới 60 chữ: chỉ có luật từng câu canh, không có kết luận cả bài.
+- Bài dưới 60 chữ, tiếng Việt không dấu, câu trộn nhiều tiếng Anh: chỉ có luật từng câu canh (không dấu thì gần như không có gì canh).
+- Số bịa viết bằng chữ ("mười khách"): `HV20` chỉ so chữ số.
 - Chữ trên ảnh, kịch bản, tin nhắn: cách viết còn là giả thuyết, vì chưa có mẫu người thật để đếm.
 - "Máy" chỉ AI hay chỉ máy móc: luật bắt khi câu có việc của AI đi kèm (soạn, viết, trả lời tin). Câu mơ hồ thì để người đọc quyết.
 
@@ -3854,15 +3855,17 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
  "trained_on": {
   "post": {
    "ai_texts": 172,
-   "ai_caught": 0.942,
+   "ai_sources": 4,
+   "ai_caught": 0.837,
    "human_flagged": 0.05,
-   "human_cleared": 0.894
+   "human_cleared": 0.865
   },
   "reply": {
    "ai_texts": 455,
-   "ai_caught": 0.556,
+   "ai_sources": 2,
+   "ai_caught": 0.407,
    "human_flagged": 0.01,
-   "human_cleared": 0.878
+   "human_cleared": 0.859
   },
   "human_texts": 4138,
   "human_authors": 27
@@ -3938,8 +3941,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "reply": 19.05
   },
   "open_line": {
-   "human": 18.986,
-   "post": 36.808,
+   "human": 18.258,
+   "post": 33.875,
    "reply": 27.486
   },
   "open_time": {
@@ -3953,13 +3956,13 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "reply": 0.293
   },
   "close_len": {
-   "human": 18.366,
-   "post": 27.061,
+   "human": 17.795,
+   "post": 24.819,
    "reply": 29.369
   },
   "close_short": {
-   "human": 0.406,
-   "post": 0.168,
+   "human": 0.411,
+   "post": 0.179,
    "reply": 0.049
   },
   "close_unended": {
@@ -3993,23 +3996,23 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "reply": 0.146
   },
   "para_cv": {
-   "human": 0.633,
-   "post": 0.391,
+   "human": 0.641,
+   "post": 0.418,
    "reply": 0.51
   },
   "para_short": {
-   "human": 0.256,
-   "post": 0.096,
+   "human": 0.26,
+   "post": 0.102,
    "reply": 0.105
   },
   "para_2_4": {
-   "human": 0.388,
-   "post": 0.656,
+   "human": 0.385,
+   "post": 0.692,
    "reply": 0.529
   },
   "para_mean": {
-   "human": 35.164,
-   "post": 44.071,
+   "human": 34.465,
+   "post": 40.449,
    "reply": 43.338
   },
   "comma": {
@@ -4023,52 +4026,52 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "reply": 4.08
   },
   "colon": {
-   "human": 1.036,
-   "post": 0.755,
-   "reply": 2.28
+   "human": 1.005,
+   "post": 0.743,
+   "reply": 2.242
   },
   "paren": {
-   "human": 0.29,
-   "post": 0.041,
-   "reply": 0.997
+   "human": 0.283,
+   "post": 0.04,
+   "reply": 0.986
   },
   "ellipsis": {
-   "human": 0.26,
-   "post": 0.139,
-   "reply": 0.105
+   "human": 0.249,
+   "post": 0.131,
+   "reply": 0.104
   },
   "quote": {
-   "human": 0.934,
-   "post": 1.396,
-   "reply": 0.553
+   "human": 0.911,
+   "post": 1.37,
+   "reply": 0.534
   },
   "exclaim": {
-   "human": 0.184,
-   "post": 0.182,
-   "reply": 0.439
+   "human": 0.179,
+   "post": 0.176,
+   "reply": 0.423
   },
   "question": {
-   "human": 0.376,
-   "post": 0.371,
-   "reply": 0.308
+   "human": 0.369,
+   "post": 0.363,
+   "reply": 0.293
   },
   "dash": {
-   "human": 0.337,
-   "post": 0.026,
-   "reply": 0.737
+   "human": 0.33,
+   "post": 0.025,
+   "reply": 0.726
   },
   "slash": {
-   "human": 0.178,
+   "human": 0.173,
    "post": 0.024,
-   "reply": 0.845
+   "reply": 0.835
   },
   "caps": {
-   "human": 1.337,
+   "human": 1.314,
    "post": 0.135,
-   "reply": 1.426
+   "reply": 1.419
   },
   "abbr": {
-   "human": 0.318,
+   "human": 0.302,
    "post": 0.001,
    "reply": 0.057
   },
@@ -4078,14 +4081,14 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "reply": 4.04
   },
   "num_words": {
-   "human": 0.472,
-   "post": 1.128,
-   "reply": 0.672
+   "human": 0.459,
+   "post": 1.092,
+   "reply": 0.649
   },
   "time_marks": {
-   "human": 0.188,
-   "post": 0.712,
-   "reply": 0.244
+   "human": 0.18,
+   "post": 0.685,
+   "reply": 0.237
   },
   "me": {
    "human": 1.872,
@@ -4098,9 +4101,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "reply": 0.211
   },
   "confiding": {
-   "human": 0.546,
-   "post": 1.343,
-   "reply": 0.277
+   "human": 0.53,
+   "post": 1.316,
+   "reply": 0.269
   },
   "bold": {
    "human": 0.005,
@@ -4122,246 +4125,246 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "post": {
    "mean": [
     15.96208,
-    27.89674,
+    25.8628,
     0.23414,
     0.47315,
-    22.71331,
-    0.28654,
+    21.2151,
+    0.29805,
     0.37567,
     0.08673,
     16.072,
     0.55009,
     0.06217,
     0.10339,
-    0.51212,
-    0.17596,
-    0.52227,
-    39.61775,
+    0.53269,
+    0.18303,
+    0.53466,
+    37.37909,
     4.54729,
     5.30072,
-    0.89543,
-    0.16513,
-    0.19964,
-    1.16495,
-    0.1831,
-    0.37367,
-    0.18131,
-    0.10111,
-    0.73617,
-    0.1599,
+    0.87408,
+    0.16121,
+    0.19017,
+    1.14035,
+    0.1776,
+    0.36567,
+    0.17759,
+    0.09844,
+    0.72466,
+    0.15172,
     2.10071,
-    0.79989,
-    0.44983,
+    0.77575,
+    0.43283,
     2.64448,
     0.36508,
-    0.94478,
+    0.92326,
     0.08018,
     0.0635,
     0.07607
    ],
    "scale": [
     9.26602,
-    21.83438,
+    19.31626,
     0.42346,
     0.49928,
-    17.68984,
-    0.45214,
+    16.03331,
+    0.44848,
     0.4843,
     0.28144,
     5.47374,
     0.15327,
     0.09365,
     0.14195,
-    0.28215,
-    0.19128,
-    0.29218,
-    22.73111,
+    0.26281,
+    0.188,
+    0.27396,
+    19.56045,
     2.22511,
     2.12599,
-    1.14095,
-    0.40608,
-    0.45497,
-    1.4038,
-    0.50847,
-    0.53833,
-    0.52894,
-    0.32642,
-    1.40068,
-    0.6045,
+    1.11194,
+    0.39407,
+    0.42251,
+    1.37434,
+    0.49312,
+    0.52315,
+    0.51519,
+    0.31184,
+    1.38556,
+    0.57389,
     2.44007,
-    0.87288,
-    0.57773,
+    0.83265,
+    0.54336,
     1.9741,
     0.40142,
-    0.99762,
+    0.97478,
     0.27158,
     0.24386,
     0.16652
    ],
    "weight": [
-    0.02768,
-    0.25364,
-    0.31075,
-    0.25367,
-    0.28957,
-    -0.03418,
-    -0.01448,
-    0.2984,
-    -0.33309,
-    -0.03149,
-    -0.17928,
-    -0.42047,
-    -0.20188,
-    -0.18803,
-    0.44507,
-    0.2928,
-    -0.12048,
-    0.01452,
+    0.02168,
+    0.23837,
+    0.26869,
+    0.28963,
+    0.27601,
+    -0.01548,
+    -0.04603,
+    0.28064,
+    -0.30225,
+    -0.10751,
+    -0.17793,
+    -0.38315,
+    -0.18372,
+    -0.13746,
+    0.4893,
+    0.25217,
+    -0.08705,
+    0.03129,
     0.0,
-    -0.25404,
+    -0.22724,
     0.0,
-    0.25985,
+    0.29129,
     0.0,
-    -0.00456,
-    -0.35921,
-    -0.20365,
-    -0.43361,
-    -0.42809,
+    -0.0383,
+    -0.38033,
+    -0.22154,
+    -0.41193,
+    -0.42934,
     0.0,
-    0.25783,
-    0.45193,
-    0.24566,
-    -0.5296,
-    0.44985,
-    0.69197,
-    -0.3314,
-    -0.24878
+    0.19003,
+    0.43746,
+    0.26975,
+    -0.58061,
+    0.46271,
+    0.66993,
+    -0.34012,
+    -0.26268
    ],
-   "bias": -0.23287,
-   "ai_at": 0.28178,
-   "human_at": -0.50994
+   "bias": -0.24638,
+   "ai_at": 0.41356,
+   "human_at": -0.71428
   },
   "reply": {
    "mean": [
     16.84753,
-    23.236,
+    22.90367,
     0.03805,
     0.26934,
-    23.86749,
-    0.22715,
+    23.62148,
+    0.2287,
     0.36202,
     0.07626,
     17.14132,
     0.58361,
     0.10028,
     0.14799,
-    0.57121,
-    0.18038,
-    0.45867,
-    39.25132,
+    0.5751,
+    0.1816,
+    0.45767,
+    38.93192,
     4.75704,
     4.33562,
-    1.6576,
-    0.64354,
-    0.18227,
-    0.74332,
-    0.31148,
-    0.34216,
-    0.53703,
-    0.51159,
-    1.38178,
-    0.1876,
+    1.62352,
+    0.63415,
+    0.17643,
+    0.72229,
+    0.30102,
+    0.33103,
+    0.52784,
+    0.50395,
+    1.3665,
+    0.17939,
     3.16977,
-    0.57186,
-    0.21617,
+    0.55436,
+    0.20848,
     1.5155,
     0.3913,
-    0.41135,
+    0.39952,
     0.0098,
     0.07304,
     0.2668
    ],
    "scale": [
     11.03726,
-    16.93061,
+    16.43501,
     0.19131,
     0.44361,
-    17.16934,
-    0.41899,
+    16.90849,
+    0.41857,
     0.48058,
     0.26542,
     6.18664,
     0.18636,
     0.1163,
     0.16945,
-    0.25338,
-    0.19748,
-    0.27042,
-    20.68942,
+    0.24896,
+    0.19692,
+    0.26714,
+    20.18399,
     2.44778,
     2.31517,
-    1.51171,
-    0.85471,
-    0.43767,
-    1.16689,
-    0.66193,
-    0.59681,
-    0.8359,
-    0.84177,
-    1.67109,
-    0.6285,
+    1.49843,
+    0.84369,
+    0.41656,
+    1.12687,
+    0.63556,
+    0.57603,
+    0.82073,
+    0.82981,
+    1.66182,
+    0.59946,
     2.75837,
-    0.73137,
-    0.43996,
+    0.70539,
+    0.41007,
     1.69447,
     0.40585,
-    0.60923,
+    0.58419,
     0.09849,
     0.2602,
     0.32205
    ],
    "weight": [
-    0.19181,
-    0.30878,
-    -0.25993,
-    0.09712,
-    0.21525,
-    -0.31003,
-    -0.20306,
-    0.24516,
-    -0.06164,
-    -0.19112,
-    0.19589,
-    -0.10162,
-    -0.21708,
-    -0.42353,
-    0.31097,
+    0.17297,
+    0.37709,
+    -0.27104,
+    0.09558,
+    0.27447,
+    -0.30198,
+    -0.18605,
+    0.24721,
+    -0.07896,
+    -0.20968,
+    0.20043,
+    -0.087,
+    -0.28645,
+    -0.3835,
+    0.30335,
+    0.04284,
+    0.11301,
+    -0.19554,
+    0.55315,
+    0.27868,
+    -0.27715,
+    -0.14862,
+    0.28987,
     0.0,
-    0.12138,
-    -0.20474,
-    0.54134,
-    0.29031,
-    -0.2805,
-    -0.1393,
-    0.30547,
+    0.10726,
+    0.43052,
     0.0,
-    0.10993,
-    0.43758,
+    -0.44712,
     0.0,
-    -0.47777,
-    0.0,
-    0.16076,
-    0.00177,
-    -0.21502,
-    -0.60512,
-    -0.21249,
-    0.03776,
-    -0.23125,
-    0.64497
+    0.13187,
+    0.03111,
+    -0.19826,
+    -0.62167,
+    -0.22822,
+    0.03856,
+    -0.22636,
+    0.63381
    ],
-   "bias": -0.04029,
-   "ai_at": 1.8505,
-   "human_at": -0.16063
+   "bias": -0.03255,
+   "ai_at": 1.98255,
+   "human_at": -0.26697
   }
  },
  "finding": {
@@ -5237,7 +5240,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "HELP": "giùm|dùm|hộ|giúp|thay",
     "MACHINE_TAIL": "giặt|lạnh|in|tính|may|bơm|pha|ép|xay|ảnh|bay|móc|nén|khoan|cắt|sấy|rửa|chủ|quét|đo|đếm|điều hòa|quay|photo|photocopy|bộ|trạm|pos|chấm công|học|dịch|nhắn tin|trả lời tự động|đọc (?:sách|mã|thẻ|chỉ số)|đánh chữ|phân tích|hát|tạo (?:oxy|ẩm|khói|nhịp|bọt)|soạn thảo|cày|cấy|gặt|xúc|ủi|hút|lọc|nước|phát|thở|siêu âm|chiếu|cưa|mài|hàn|tiện|phay|dập|đóng|dán|ghi|nghe|tập|cạo|uốn|nướng|rút tiền|bán (?:hàng|nước)|này|đó|kia|ấy|nhà|em|tui|tôi|mình|anh|chị|cũ|mới|xịn",
     "TOOL": "máy(?! (?:<<MACHINE_TAIL>>)\\b)|(?-i:AI)|trí tuệ nhân tạo|chatgpt|gpt|gemini|claude|grok|copilot|(?:con )?(?:chat)?bot|robot|công cụ|phần mềm|tool|app|ứng dụng|thuật toán|hệ thống tự động|tự động hóa|trợ lý (?:ảo|(?-i:AI))|agent",
-    "START": "(?:^|(?<=[.!?…:;,\\n–—]))\\s*(?:[-•*>]\\s*)?(?:(?:chứ|còn|mà|thì|vì|dù|tuy|để|cứ|nhờ|có|mấy|cái|con) ){0,2}",
+    "START": "(?:^|(?<=[.!?…:;,\\n–—]))\\s*(?:[-•*>]\\s*)?(?:(?:<<LEAD>>),? ){0,2}(?:(?:chứ|còn|mà|thì|vì|dù|tuy|để|cứ|nhờ|có|mấy|cái|con) ){0,2}",
     "LEARN": "rút ra|nhận ra|học được|ngộ ra|hiểu ra|nghiệm ra|ngẫm ra|vỡ ra|phát hiện ra|đúc kết(?: ra)?|chợt hiểu|học lại|lượm được|thấm ra",
     "ONE": "(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:một|1|vài|mấy|đôi|hai|ba|2|3)",
     "THING": "điều|chuyện|bài học|sự thật|chân lý|triết lý|nghịch lý|kết luận",
@@ -5250,7 +5253,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "REL_SOLO": "hỏi thăm|đồng cảm|tâm sự|bắt tay(?: khách| ai)?|uống cà phê|đi cà phê|nhậu|xin lỗi|chịu trách nhiệm|có (?:trái tim|cảm xúc|tình cảm|linh hồn|tâm)|biết (?:thương|buồn|đau|lo|quan tâm|xin lỗi|nhớ|quen)|làm người",
     "REL_TASK": "(?:nói chuyện|trò chuyện|tâm sự|ngồi|gặp|bắt tay)(?: (?:với|nghe|cùng))? (?:<<REL_OBJ>>)|nói chuyện|trò chuyện|lắng nghe|(?:hiểu|thương|chăm|giữ|quen|nhớ|an ủi|quan tâm|chăm sóc|thấu hiểu|kết nối(?: với)?)(?: tới| chân)? (?:<<REL_OBJ>>)|(?:lo )?phần (?:con )?người|phần hồn|cái hồn|linh hồn|(?:cái|phần) tình|tình cảm|cảm xúc|trái tim|niềm tin|lòng tin|sự tử tế|(?:lo )?con người|chuyện (?:con )?người|(?:việc |phần )?cần (?:trái tim|cảm xúc|con người|sự thấu hiểu)|dành (?:thời gian|sức) cho (?:khách|người|con người|gia đình|điều quan trọng|việc quan trọng)",
     "COG": "viết(?! tay)|soạn(?! thảo)|đăng(?! (?:ký|kiểm|nhập))|trả lời(?! tự động)|rep|nghĩ|suy nghĩ|tóm tắt|gợi ý|đề xuất|tư vấn|sáng tác|sáng tạo|lên (?:bài|ý|kế hoạch|kịch bản|nội dung|content|caption|lịch đăng)|làm (?:bài|content|nội dung|thơ|văn|nháp|thay|giùm|dùm|hộ)|nhắn(?! tin\\b(?! cho))|bịa|biên(?: tập)?|sửa (?:bài|câu|chữ|văn)|chấm (?:bài|văn)|chốt (?:đơn|khách|sale)|tạo (?:ảnh|bài|nội dung|video|caption)|vẽ (?:hình|ảnh|tranh)|thay (?:mình|người|bạn|con người|tui|tôi|anh|chị|nhân viên)|nói (?:thay|giùm|hộ|chuyện)|(?:hiểu|quen|thương|chăm|tiếp) (?:khách|người|lòng)|đoán (?:ý|khách)",
-    "MODAL": "nó|thì|sẽ|đã|đang|cũng|chỉ|có thể|mới|tự|tự động|hay|lại|vẫn|còn|toàn|phải|không|chẳng|hổng|chưa|biết|cứ|chắc|đâu|làm sao|sao|giỏi|rành|được|bị|lo|giúp|giùm"
+    "MODAL": "giờ|bây giờ|nó|thì|sẽ|đã|đang|cũng|chỉ|có thể|mới|tự|tự động|hay|lại|vẫn|còn|toàn|phải|không|chẳng|hổng|chưa|biết|cứ|chắc|đâu|làm sao|sao|giỏi|rành|được|bị|lo|giúp|giùm",
+    "LEAD": "(?:bây )?giờ(?: đây)?(?: thì)?|thật ra(?: thì)?|thực ra(?: thì)?|nói thật(?: là)?|rốt cuộc(?: thì)?|cuối cùng(?: thì)?|suy cho cùng|nói gì thì nói|(?:cái )?thời (?:buổi )?(?:này|nay|giờ)|thời AI|ngày nay|hồi này|dạo này|tới giờ|đến giờ|công nhận(?: là)?|đúng là|biết là|hiểu là|mình thấy|tui thấy|tôi thấy|có điều|dĩ nhiên(?: là)?|tất nhiên(?: là)?|ừ thì|thôi thì|ok",
+    "MACHINE_WORK": "(?:viết|soạn|đăng|lên|làm|chốt|tóm tắt|dịch|trả lời|rep|nhắn)(?: \\w+){0,3}"
   },
   "rules": [
     {
@@ -5262,11 +5267,13 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Báo trước bài học rồi tự chê cho dễ thương ('Tui rút ra một điều hơi quê'), chưa nói điều đó là gì",
       "suggestion": "Bỏ câu báo trước. Nói thẳng điều mình thấy, kèm lúc nó xảy ra: ngày nào, ai nói câu gì, mất bao nhiêu.",
       "patterns": [
-        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)? (?:<<SELF_A>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:<<LEARN>>)(?: được)?(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)?,? (?:<<SELF_A>>)(?: mọi người(?: ơi)?| cả nhà(?: ơi)?| các bạn(?: ơi)?)?(?:<<END>>| (?:là|rằng)\\b)",
         "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
         "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
         "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b"
+        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
+        "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)"
       ]
     },
     {
@@ -5298,7 +5305,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "<<START>>(?:<<TOOL>>) [^.!?;,:\\n]{2,60}[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|chuyện|việc|phần|khúc|đoạn) )*(?P<s2>(?:<<REL_TASK>>)(?: \\w+){0,3}?(?: (?:thì|là|để|vẫn là|phải là|mới là|cứ để))?(?: (?:để|tới|việc của|phần của|phần|chuyện của))* (?:<<ME>>)(?: (?:tự|phải|vẫn|sẽ))*(?: (?:làm|lo|giữ|lãnh|gánh|nói|ngồi|đi|chịu|nghe|đảm nhận|phụ trách|nhận))?(?: (?:hết|thôi|nha|nhé|nghen|nè|chứ))*)<<END>>",
         "<<START>>(?:<<TOOL>>) [^.!?;,:\\n]{2,60}[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|phần|để) )*(?P<s2>(?:<<ME>>)(?: (?:thì|sẽ|vẫn|chỉ|tự|cứ|lo|giữ|làm|để|được|phải|việc|phần|chuyện|có|mới))* (?:<<REL_TASK>>))(?: (?:thôi|nha|nhé|nghen|hơn|nhiều hơn))*<<END>>",
         "\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:<<TOOL>>)\\b[^\\n]{0,70}?(?P<s2>\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:con người|người|mình|tui|tôi|bạn)\\b)",
-        "\\b(?:việc|phần|chuyện)(?: của)? (?:con người|người|mình|tui|tôi|bạn)\\b[^\\n]{0,70}?(?P<s2>\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:<<TOOL>>)\\b)"
+        "\\b(?:việc|phần|chuyện)(?: của)? (?:con người|người|mình|tui|tôi|bạn)\\b[^\\n]{0,70}?(?P<s2>\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:<<TOOL>>)\\b)",
+        "(?:^|(?<=[.!?…:;,\\n–—]))\\s*(?:(?:<<LEAD>>),? )?(?:<<MACHINE_WORK>>) thì (?:cứ |đã |có )?(?:(?:để|giao|nhờ)(?: cho)? )?(?:<<TOOL>>)(?: (?:làm|lo|viết|soạn))?(?: (?:được|hết|tốt|ngon|rồi|giùm|dùm))*[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|chứ|chuyện|việc) )*(?P<s2>(?:<<REL_TASK>>|(?:<<REL_V>>) (?:<<REL_OBJ>>))(?: \\w+){0,3}? (?:thì |là |vẫn )*(?:phải |để |cứ để |vẫn |tới |chỉ )*(?:là )?(?:<<ME>>)(?: (?:tự|phải|làm|lo|đi|gặp))*)<<END>>",
+        "<<START>>(?:<<TOOL>>) (?:lo|giữ|làm|viết|gánh) (?:phần |chuyện |cái )?(?:chữ(?: nghĩa)?|câu chữ|bài vở|nội dung|con chữ|bản nháp|nháp)[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà) )?(?P<s2>(?:<<ME>>) (?:lo|giữ|làm|gánh) (?:phần |chuyện |cái )?(?:khách(?: khứa| hàng)?|người|lòng người|tình cảm|cái tình|con người))<<END>>"
       ]
     },
     {
@@ -5312,8 +5321,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "matcher": "whole_sentence",
       "any_lang": true,
       "patterns": [
-        "(?:(?:ủa|mà|á|ê|thôi|nè|rồi|và) )?(?:khoan(?: khoan)*(?: đã)?(?: nào| nè)?|khoan (?:vội|lướt|đã nào)|(?:hãy |tạm )?dừng(?: lại)?(?: (?:đã|một chút|chút|một nhịp|một giây|một khoảnh khắc))?|(?:chờ|đợi) đã(?: nào)?|đừng (?:lướt|cuộn)(?: vội| tiếp)?|khoan (?:đã )?dừng(?: lại)?(?: đã)?|khựng lại(?: một nhịp)?)"
-      ]
+        "(?:(?:ủa|ơ|mà|á|ê|thôi|nè|rồi|và) )?(?:khoan(?: đã)?(?: nào| nè| nha| nhé| nghen)?|(?:hượm|từ từ)(?: đã)?(?: nào)?|khoan (?:vội|lướt|đã nào)|(?:hãy |tạm )?dừng(?: lại)?(?: (?:đã|một chút|chút|một nhịp|một giây|một khoảnh khắc))?|(?:chờ|đợi) đã(?: nào)?|đừng (?:lướt|cuộn)(?: vội| tiếp)?|khoan (?:đã )?dừng(?: lại)?(?: đã)?|khựng lại(?: một nhịp)?)"
+      ],
+      "reported_after": "^\\s*(?:\\w+ ){0,4}(?:nói|bảo|la|hét|kêu|gọi|nhắn|quát|hô|dặn|ra lệnh|biển báo)\\b"
     },
     {
       "id": "HV_MAY_FOR_AI",
@@ -5333,7 +5343,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "xe",
         "thang",
         "cái",
-        "con",
         "chiếc",
         "bộ",
         "dàn",
@@ -5380,12 +5389,14 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "trên",
         "trong"
       ],
-      "ai_context": "\\b(?:AI|trí tuệ nhân tạo|chatgpt|gpt|gemini|claude|grok|copilot|chatbot|bot|prompt|agent|tự động h[óo]a|automation|mô hình ngôn ngữ)\\b",
+      "ai_context": "\\b(?:(?-i:AI)|(?:con|dùng|xài|nhờ|hỏi|bằng) ai (?=viết|soạn|làm bài|đăng|vẽ|trả lời)|trí tuệ nhân tạo|chatgpt|gpt|gemini|claude|grok|copilot|chatbot|bot|prompt|agent|tự động h[óo]a|automation|mô hình ngôn ngữ)\\b",
       "device_context": "\\b(?:điện thoại|laptop|pc|iphone|ipad|samsung|oppo|xiaomi|android|macbook|tablet|máy (?:tính|ảnh|in|may|bàn|giặt|pos|chủ|này|đó|em|tui|mình|anh|chị|cũ|mới|hư|đơ|lag|nóng|treo)|pin|sạc|màn hình|bàn phím|ram|ổ cứng|wifi|cài (?:win|lại)|hư máy|giật lag|khởi động|tổng đài|xưởng|nhà máy|công nhân|thợ máy|động cơ|bảo trì|vận hành máy|hết dung lượng)\\b",
       "patterns": [
         "(?<!\\w)máy(?: (?:<<MODAL>>)){0,4} (?:<<COG>>)\\b",
-        "\\b(?:để|nhờ|giao|kêu|bảo|bắt|thuê|dùng|xài|cho)(?: cho)? máy(?: (?:nó|tự|cứ))? (?:lo|làm) (?:phần|việc|chuyện|khâu|mấy|hết|thay|giùm|hộ)\\b"
-      ]
+        "\\b(?:để|nhờ|giao|kêu|bảo|bắt|thuê|dùng|xài|cho)(?: cho)? máy(?: (?:nó|tự|cứ))? (?:lo|làm) (?:phần|việc|chuyện|khâu|mấy|hết|thay|giùm|hộ)\\b",
+        "(?<!\\w)máy (?:gõ|viết|soạn) (?:bài|chữ|văn|caption|nội dung)\\b"
+      ],
+      "local_device": "\\b(?:laptop|pc|điện thoại|iphone|ipad|macbook|tablet|ram|ổ cứng|pin|sạc|màn hình|bàn phím|chip|máy tính|máy in|cài lại|win)\\b"
     },
     {
       "id": "HV_SERIES_QUESTION_END",
@@ -5441,7 +5452,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "abstract_weight": 8,
       "abstract": "\\b(?:sự|niềm|nỗi|giấc|giải pháp|giá trị|cảm xúc|yên tâm|an tâm|cách|tư duy|thói quen|hy vọng|trải nghiệm|đúng|kỷ luật|thời gian|tự do|kết nối|câu chuyện|con người)\\b",
       "patterns": [
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:(?:đó|đây|chuyện này|vấn đề|cái này) )?không phải (?:là |vì |do |tại )?[^.!?\\n]{2,60}[.!?]\\s+(?:mà )?(?:là|vì|do|tại|đó là|chỉ là) "
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:(?:đó|đây|chuyện này|vấn đề|cái này) )?không phải (?:là |vì |do |tại )?[^.!?\\n]{2,60}[.!?]\\s+(?:mà )?(?:là|vì|do|tại|đó là|chỉ là) ",
+        "\\bkhông (?:hề |có gì )?khó[.,]\\s+(?:cái |chỗ |điều )?khó (?:là|ở chỗ|nhất là|nằm ở)\\b"
       ]
     },
     {
@@ -5780,7 +5792,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
           "caption",
           "script"
         ],
-        "status": "có số"
+        "status": "giả thuyết"
       },
       {
         "id": "ke_ho",
@@ -8826,10 +8838,16 @@ _LAUGH_RE = re.compile(r"[:=]\)+|:D|:v|\^\^|(?i:haha|hihi|kk+)")
 
 
 def voice_features(text: str) -> dict[str, float]:
-    """Đếm thói quen viết của cả bài. Không số nào phụ thuộc chủ đề."""
+    """Đếm thói quen viết của cả bài. Không số nào phụ thuộc chủ đề.
+
+    Bài chỉ có một khối chữ (dán qua lại hay mất xuống dòng) thì không biết người viết chia đoạn ra sao: các thói quen
+    về dòng và đoạn trả về NaN và không được tính điểm.
+    """
     t = _URL_RE.sub("link", unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")).strip()
     words = _WORD_RE.findall(t)
     per100 = 100.0 / max(1, len(words))
+    # Thứ hiếm gặp: bài dưới 100 chữ mà có 1 lần thì đừng coi là dày đặc
+    per100_rare = 100.0 / max(100, len(words))
     lines = [ln.strip() for ln in t.split("\n") if ln.strip()]
     paras = [p for p in _PARA_RE.split(t) if p.strip()]
     if len(paras) < 2:
@@ -8845,44 +8863,50 @@ def voice_features(text: str) -> dict[str, float]:
     def rate(n: int, cap: float) -> float:
         return min(cap, n * per100)
 
+    def rare(n: int, cap: float) -> float:
+        return min(cap, n * per100_rare)
+
+    def layout(value: float) -> float:
+        return value if len(lines) > 1 else math.nan
+
     def count(rx: re.Pattern[str]) -> int:
         return len(rx.findall(t))
 
     return {
         "open_len": float(min(60, sent_len[0])),
-        "open_line": float(min(80, len(_WORD_RE.findall(first_line)))),
+        "open_line": layout(float(min(80, len(_WORD_RE.findall(first_line))))),
         "open_time": float(bool(_TIME_RE.search(first))),
         "open_me": float(bool(_ME_RE.search(first))),
-        "close_len": float(min(60, last_words)),
-        "close_short": float(last_words <= 8),
+        "close_len": layout(float(min(60, last_words))),
+        "close_short": layout(float(last_words <= 8)),
         "close_unended": float(not _ENDED_RE.search(last_line)),
         "close_question": float(last_line.endswith("?")),
         "sent_mean": min(40.0, sent_mean),
         "sent_cv": statistics.pstdev(sent_len) / sent_mean if sent_mean else 0.0,
         "sent_tiny": sum(n <= 3 for n in sent_len) / len(sent_len),
         "sent_long": sum(n >= 30 for n in sent_len) / len(sent_len),
-        "para_cv": statistics.pstdev(para_len) / para_mean if para_mean else 0.0,
-        "para_short": sum(n <= 12 for n in para_len) / len(para_len),
-        "para_2_4": sum(2 <= n <= 4 for n in para_sents) / len(para_sents),
-        "para_mean": min(150.0, para_mean),
+        "para_cv": layout(statistics.pstdev(para_len) / para_mean if para_mean else 0.0),
+        "para_short": layout(sum(n <= 12 for n in para_len) / len(para_len)),
+        "para_2_4": layout(sum(2 <= n <= 4 for n in para_sents) / len(para_sents)),
+        "para_mean": layout(min(150.0, para_mean)),
         "comma": rate(t.count(","), 12),
         "period": rate(len(re.findall(r"(?<!\.)\.(?!\.|\d)", t)), 12),
-        "colon": rate(t.count(":"), 6),
-        "paren": rate(t.count("("), 3),
-        "ellipsis": rate(t.count("...") + t.count("…"), 3),
-        "quote": rate(len(re.findall('["“”]', t)), 5),
-        "exclaim": rate(t.count("!"), 3),
-        "question": rate(t.count("?"), 3),
-        "dash": rate(len(re.findall(r"[–—]| - ", t)), 4),
-        "slash": rate(len(re.findall(r"\w/\w", t)), 3),
-        "caps": rate(sum(w.isupper() and len(w) > 1 for w in words), 5),
-        "abbr": rate(count(_ABBR_RE), 4),
+        "colon": rare(t.count(":"), 6),
+        "paren": rare(t.count("("), 3),
+        "ellipsis": rare(t.count("...") + t.count("…"), 3),
+        "quote": rare(len(re.findall('["“”]', t)), 5),
+        "exclaim": rare(t.count("!"), 3),
+        "question": rare(t.count("?"), 3),
+        "dash": rare(len(re.findall(r"[–—]| - ", t)), 4),
+        "slash": rare(len(re.findall(r"\w/\w", t)), 3),
+        "caps": rare(sum(w.isupper() and len(w) > 1 for w in words), 5),
+        "abbr": rare(count(_ABBR_RE), 4),
         "digits": rate(len(re.findall(r"\d+", t)), 8),
-        "num_words": rate(count(_NUM_WORD_RE), 6),
-        "time_marks": rate(count(_TIME_RE), 3),
+        "num_words": rare(count(_NUM_WORD_RE), 6),
+        "time_marks": rare(count(_TIME_RE), 3),
         "me": rate(count(_ME_RE), 8),
-        "plain_words": rate(count(_PLAIN_RE), 1),
-        "confiding": rate(count(_CONFIDING_RE), 6),
+        "plain_words": rare(count(_PLAIN_RE), 1),
+        "confiding": rare(count(_CONFIDING_RE), 6),
         "bold": float("**" in t),
         "laugh": float(bool(_LAUGH_RE.search(t))),
         "bullets": sum(bool(_BULLET_RE.match(ln)) for ln in lines) / max(1, len(lines)),
@@ -8896,7 +8920,7 @@ def load_model() -> dict[str, Any]:
 
 def _score(model: dict[str, Any], names: list[str], feats: dict[str, float]) -> tuple[float, list[tuple[float, str]]]:
     parts = [
-        (w * (feats[n] - m) / s, n)
+        (0.0 if math.isnan(feats[n]) else w * (feats[n] - m) / s, n)
         for n, m, s, w in zip(names, model["mean"], model["scale"], model["weight"])
     ]
     return model["bias"] + sum(p for p, _ in parts), sorted(parts, reverse=True)
@@ -8951,7 +8975,7 @@ def apply(
     """
     data = load_model()
     rule = data["finding"]
-    if genre not in data["genres"] or rule["rule_id"] in (disabled or ()):
+    if genre not in data["genres"] or {rule["rule_id"], rule["code"]} & set(disabled or ()):
         return {"verdict": "skipped", "percent": None, "reasons": [], "note": "thể loại này chưa có bài mẫu để so"}
     result = ai_likeness(text, lang=lang)
     if result["verdict"] == "ai":
@@ -10120,6 +10144,8 @@ def _load_recent_arg(path: str | None) -> list[str] | None:
     if not path:
         return None
     p = pathlib.Path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"--recent: không thấy tệp hoặc thư mục {p}")
     if p.is_dir():
         files = [f for f in p.iterdir() if f.is_file() and not f.is_symlink() and f.suffix.lower() in {".md", ".markdown", ".txt", ".json", ".jsonl", ".csv"}]
         files.sort(key=lambda f: (f.stat().st_mtime, f.name), reverse=True)
@@ -12799,11 +12825,13 @@ HOOK_BAD_RE = re.compile(
 )
 
 
-# Mốc cụ thể trong bài tiếng Anh: con số, ngày giờ, tên riêng đứng giữa câu
+# Mốc cụ thể trong bài tiếng Anh: con số, ngày giờ, tên riêng đứng giữa câu. Tên nền tảng, tên công cụ AI thì bài nào
+# cũng nhắc được, và số viết bằng chữ ("ten minutes a day") hay là số ước chừng: hai loại này không tính.
 EN_CONCRETE_RE = re.compile(
     r"\d|\b(?i:yesterday|tonight|this morning|last (?:night|week|month|year|summer|winter)|(?:days?|weeks?|months?|years?|hours?) ago"
-    r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day|two|three|four|five|six|seven|eight|nine|ten|dozen|hundred|thousand|million|billion)\b"
-    r"|(?<=[a-z,] )(?!I\b)[A-Z][A-Za-z]+"
+    r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b"
+    r"|(?<=[a-z,] )(?!(?:I|AI|API|CEO|SEO|ROI|CTA|SaaS|B2B|DM|PM|ChatGPT|GPT|OpenAI|Claude|Gemini|Copilot|Grok|LLMs?"
+    r"|LinkedIn|Facebook|Instagram|TikTok|YouTube|Twitter|Google|Threads|Meta|Internet|English)\b)[A-Z][A-Za-z]+"
 )
 
 
@@ -19040,7 +19068,10 @@ _VOCAB_RE = re.compile(r"<<([A-Z_]+)>>")
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 _TAIL_NOISE_RE = re.compile(r"(?:\s|#[^\s#]+|https?://\S+|[^\w\s?!.…])+$", re.UNICODE)
 _POST_SEP_RE = re.compile(r"\n[ \t]*(?:-{3,}|={3,}|\*{3,})[ \t]*(?=\n)")
+_SENT_BREAK_RE = re.compile(r"(?<=[.!?…])\s+|\n+")
+_SINGLE_QUOTED_RE = re.compile(r"(?<!\w)'[^'\n]{4,200}'(?!\w)")
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
+MAX_HITS_PER_RULE = 20
 _NUM_WORDS = {
     "một": "1", "hai": "2", "ba": "3", "bốn": "4", "tư": "4", "năm": "5",
     "sáu": "6", "bảy": "7", "tám": "8", "chín": "9", "mười": "10",
@@ -19093,6 +19124,12 @@ def blocking_findings(findings: Iterable[dict[str, Any]]) -> list[dict[str, Any]
 
 def _rule(rule_id: str) -> dict[str, Any]:
     return next(r for r in load_rules()["rules"] if r["id"] == rule_id)
+
+
+def _disabled_ids(disabled: Iterable[str] | None) -> set[str]:
+    """Tắt luật bằng id hoặc bằng mã (HV2) đều được."""
+    off = set(disabled or ())
+    return off | {r["id"] for r in load_rules()["rules"] if r["code"] in off}
 
 
 def _finding(rule: dict[str, Any], text: str, start: int, snippet: str, **label_args: Any) -> dict[str, Any]:
@@ -19154,6 +19191,9 @@ def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[
         tail = text[s["start"] + len(s["text"]):].lstrip(" \t")
         if s["text"].endswith(("…", "...")) and tail[:1].islower():
             continue
+        # "Dừng lại." rồi "Tài xế nói vậy": kể lại lời người khác
+        if _compile(rule["reported_after"]).search(tail.lstrip("\n").split("\n", 1)[0]):
+            continue
         hits.append((s["start"], s["text"]))
     return hits
 
@@ -19163,13 +19203,17 @@ def _match_may_for_ai(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
     if not has_ai and _compile(rule["device_context"]).search(text):
         return []
     pats = rule["patterns"] + (rule["ai_context_patterns"] if has_ai else [])
-    skip_prev = set(rule["not_after"])
+    skip_prev, local_device = set(rule["not_after"]), _compile(rule["local_device"])
     hits = []
     for pat in pats:
         for m in _compile(pat).finditer(text):
             prev = _tokens(text[max(0, m.start() - 20):m.start()].rsplit("\n", 1)[-1])
             gap = text[max(0, m.start() - 1):m.start()]
             if prev and gap.isspace() and (prev[-1] in skip_prev or prev[-1].isdigit()):
+                continue
+            # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó
+            near = _SENT_BREAK_RE.split(text[:m.start()])[-2:] + _SENT_BREAK_RE.split(text[m.start():])[:1]
+            if local_device.search(" ".join(near)):
                 continue
             hits.append((m.start(), m.group(0)))
     return hits
@@ -19213,11 +19257,11 @@ def scan_text(
     data = load_rules()
     if genre not in data["genres"]:
         return []
-    masked = core._mask_quoted_text(core._mask_code_spans(text))
+    masked = _SINGLE_QUOTED_RE.sub(lambda m: " " * len(m.group(0)), core._mask_quoted_text(core._mask_code_spans(text)))
     sents = [s for s in sentences if masked[s["start"]:s["start"] + len(s["text"])].strip()]
     findings: list[dict[str, Any]] = []
     for rule in data["rules"]:
-        if rule["id"] in (disabled or ()) or rule.get("matcher") in {"series", "brief"}:
+        if disabled and {rule["id"], rule["code"]} & disabled or rule.get("matcher") in {"series", "brief"}:
             continue
         if lang != "vi" and not rule.get("any_lang"):
             continue
@@ -19238,7 +19282,7 @@ def scan_text(
                 continue
             hits = [min(hits)]
         last_end = -1
-        for start, snippet in sorted(set(hits)):
+        for start, snippet in sorted(set(hits))[:MAX_HITS_PER_RULE]:
             if start < last_end:
                 continue
             last_end = start + len(snippet)
@@ -19284,10 +19328,10 @@ def scan_series(text: str, recent_texts: Iterable[str] | None = None, *, disable
     posts = split_posts(text)
     if recent_texts:
         current = _nfc(text).strip()
-        others = [p for p in (_nfc(t).strip() for t in recent_texts) if p and p != current]
+        others = [p for p in (_nfc(t).strip() for t in recent_texts) if len(_tokens(p)) >= 6 and p != current]
         posts = [current, *dict.fromkeys(others)]
     findings: list[dict[str, Any]] = []
-    disabled = disabled or set()
+    disabled = _disabled_ids(disabled)
 
     rule = _rule("HV_SERIES_QUESTION_END")
     window = posts[:rule["window"]] if recent_texts else posts
@@ -19469,7 +19513,7 @@ def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] |
     """Đối chiếu bản nháp với phiếu: phiếu đủ chưa, bài có dùng chi tiết thật không, có tự thêm số không."""
     import unslop_core as core
 
-    disabled = disabled or set()
+    disabled = _disabled_ids(disabled)
     norm = _nfc(text)
     findings: list[dict[str, Any]] = []
     problems = prewrite_problems(brief)
@@ -19493,8 +19537,9 @@ def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] |
     if "HV_BRIEF_NEW_NUMBER" not in disabled:
         known = _numbers(" ".join(json.dumps(v, ensure_ascii=False) for v in brief.values()))
         # 6 bánh trừ 2 bánh quên là 4: số tính ra từ phiếu không phải số bịa
-        ints = [int(n) for n in known if n.isdigit() and len(n) <= 9]
-        known |= {str(v) for a in ints for b in ints for v in (a + b, a - b) if v > 0}
+        for fact in facts:
+            ints = [int(n) for n in _numbers(fact) if n.isdigit() and len(n) <= 9]
+            known |= {str(v) for a in ints for b in ints if a > b for v in (a + b, a - b)}
         extra: list[str] = []
         for tok in [t for t, _ctx in core._extract_fact_occurrences(norm)] + [m.group(0) for m in core.VI_COUNTED_RE.finditer(norm.lower())]:
             missing = {re.sub(r"[.,]", "", n).lstrip("0") for n in _NUM_RE.findall(tok)} - known - {"", "1", "2", "3"}
@@ -21156,7 +21201,7 @@ BRIEF_SCHEMA: dict[str, Any] = {
     "required": ["topic"],
 }
 HUMAN_VOICE_PROPS: dict[str, Any] = {
-    "recent_texts": {"type": "array", "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
+    "recent_texts": {"type": "array", "maxItems": 50, "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
     "brief": {**BRIEF_SCHEMA, "required": []},
 }
 
@@ -21883,6 +21928,8 @@ def _check_mcp_text_len(text: str, field: str = "text") -> None:
 
 def _human_voice_args(arguments: dict[str, Any]) -> dict[str, Any]:
     recent = [str(t) for t in (arguments.get("recent_texts") or []) if str(t).strip()]
+    if len(recent) > 50:
+        raise ValueError("Tham số 'recent_texts' tối đa 50 bài gần nhất.")
     for i, t in enumerate(recent):
         _check_mcp_text_len(t, f"recent_texts[{i}]")
     return {"recent_texts": recent or None, "brief": arguments.get("brief")}
@@ -29717,431 +29764,579 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
 
 ```json
 {
-  "schema_version": "1.0",
-  "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai.",
+ "schema_version": "1.0",
+ "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai.",
+ "must_fail": [
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê"
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê: khách nhắn sau 9 giờ tối chốt nhanh hơn."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình nhận ra một chuyện nghe hơi ngược."
+  },
+  {
+   "code": "HV1",
+   "text": "Sau 3 tháng bán online, em học được một bài học nhỏ thôi."
+  },
+  {
+   "code": "HV1",
+   "text": "Làm hoài mới ngộ ra một điều đơn giản đến buồn cười:\nkhách không cần nhiều món."
+  },
+  {
+   "code": "HV1",
+   "text": "Hôm đó tôi hiểu ra một sự thật hơi phũ."
+  },
+  {
+   "code": "HV1",
+   "text": "Bài học tui rút ra nghe hơi sến: khách nhớ người, không nhớ món."
+  },
+  {
+   "code": "HV1",
+   "text": "Có một điều hơi quê tui mới nhận ra tuần này."
+  },
+  {
+   "code": "HV1",
+   "text": "Tới lúc đóng tiệm mình mới nghiệm ra một điều khá buồn cười."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình rút ra mấy điều hơi khó nghe, ghi lại đây."
+  },
+  {
+   "code": "HV2",
+   "text": "Máy đăng giùm được, chứ không quen khách giùm được"
+  },
+  {
+   "code": "HV2",
+   "text": "Máy trả lời giùm được, nhưng không thương khách giùm được."
+  },
+  {
+   "code": "HV2",
+   "text": "AI viết hộ được, chứ không hiểu khách hộ mình được."
+  },
+  {
+   "code": "HV2",
+   "text": "Phần mềm nhắc lịch thay mình được, còn hỏi thăm khách thì không ai làm thay được, chứ nó không biết quen khách thay mình."
+  },
+  {
+   "code": "HV2",
+   "text": "Con bot trả tin nhanh, nhưng không biết xin lỗi."
+  },
+  {
+   "code": "HV2",
+   "text": "ChatGPT viết hay, nhưng không hiểu khách."
+  },
+  {
+   "code": "HV2",
+   "text": "Không máy nào quen khách giùm mình được."
+  },
+  {
+   "code": "HV2",
+   "text": "Công cụ chạy được cả đêm, chứ đâu có trái tim."
+  },
+  {
+   "code": "HV2",
+   "text": "Đăng bài thì AI làm giùm. Quen khách thì AI chịu."
+  },
+  {
+   "code": "HV2",
+   "text": "Nó soạn bài hay, nhưng AI không giữ chân khách thay bạn được."
+  },
+  {
+   "code": "HV3",
+   "text": "Máy soạn nháp. Nói chuyện với người thì mình làm."
+  },
+  {
+   "code": "HV3",
+   "text": "AI soạn nháp. Trò chuyện với khách là việc của mình."
+  },
+  {
+   "code": "HV3",
+   "text": "AI lo phần chữ, mình lo phần người."
+  },
+  {
+   "code": "HV3",
+   "text": "Để bot trả tin, còn hiểu khách thì để mình."
+  },
+  {
+   "code": "HV3",
+   "text": "Công cụ lo việc lặp lại. Con người lo việc cần trái tim."
+  },
+  {
+   "code": "HV3",
+   "text": "Việc của máy là gõ chữ. Việc của người là hiểu nhau."
+  },
+  {
+   "code": "HV3",
+   "text": "Phần của AI là tốc độ, phần của mình là sự tử tế."
+  },
+  {
+   "code": "HV3",
+   "text": "ChatGPT viết caption. Còn giữ khách thì tui lo."
+  },
+  {
+   "code": "HV3",
+   "text": "AI giúp viết nhanh hơn, để mình dành thời gian cho khách."
+  },
+  {
+   "code": "HV3",
+   "text": "Máy làm việc của máy. Người làm việc của người."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan.\nTuần rồi tui gửi nhầm 12 đơn đi Cần Thơ, khách gọi từ 6 giờ sáng."
+  },
+  {
+   "code": "HV4",
+   "text": "Tuần rồi tui gửi nhầm 12 đơn đi Cần Thơ. Khoan. Chuyện chưa hết."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan đã.\n\nBữa đó có 3 khách trả hàng cùng lúc."
+  },
+  {
+   "code": "HV4",
+   "text": "Ủa khoan. Giá này là giá năm ngoái mà."
+  },
+  {
+   "code": "HV4",
+   "text": "Dừng lại một chút. Hôm qua tiệm bán được 41 ly."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan lướt!\nTiệm còn 5 suất cho thứ Bảy."
+  },
+  {
+   "code": "HV4",
+   "text": "Mà khoan… Bữa đó tui quên thu tiền 2 bàn."
+  },
+  {
+   "code": "HV4",
+   "text": "Đợi đã. Đơn 300 ngàn đó là của chị Hạnh."
+  },
+  {
+   "code": "HV4",
+   "text": "Lời khách nhắn lúc 11 giờ đêm.\nDừng lại.\nĐọc lại lần nữa."
+  },
+  {
+   "code": "HV5",
+   "text": "Hôm qua máy viết cho tui 5 bài, tui bỏ 4."
+  },
+  {
+   "code": "HV5",
+   "text": "Tui để máy soạn nháp rồi sửa lại giá."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy trả lời khách lúc 2 giờ sáng, 7 giờ tui mới đọc lại."
+  },
+  {
+   "code": "HV5",
+   "text": "Đừng để máy nghĩ thay mình."
+  },
+  {
+   "code": "HV5",
+   "text": "Bài máy viết thì trơn tru, đọc xong không nhớ gì."
+  },
+  {
+   "code": "HV5",
+   "text": "Nhờ máy tóm tắt 200 bình luận, mất 3 phút."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy nó gợi ý 10 tiêu đề, chọn được 1."
+  },
+  {
+   "code": "HV5",
+   "text": "Tui xài AI hơn một năm. Máy không biết hôm nay tiệm hết sữa tươi."
+  },
+  {
+   "code": "HV5",
+   "text": "Cho máy lo phần chữ, tui đi giao hàng tới 8 giờ tối."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy tự đăng bài lúc 6 giờ sáng, tui còn ngủ."
+  },
+  {
+   "code": "HV2",
+   "text": "Giờ AI đăng giùm được, chứ không quen khách giùm được."
+  },
+  {
+   "code": "HV2",
+   "text": "Thật ra AI đăng giùm được, chứ không quen khách giùm được."
+  },
+  {
+   "code": "HV2",
+   "text": "Tiệm tui bán bánh bò 7 năm, mỗi sáng 200 cái. Giờ AI đăng bài giùm được, chứ không quen khách giùm được. Khách quen vẫn ghé 6 giờ sáng."
+  },
+  {
+   "code": "HV3",
+   "text": "Bây giờ ChatGPT soạn nháp. Nói chuyện với người thì mình làm."
+  },
+  {
+   "code": "HV3",
+   "text": "Thời buổi này AI soạn nháp. Nói chuyện với khách thì mình làm."
+  },
+  {
+   "code": "HV3",
+   "text": "Rốt cuộc AI soạn nháp, còn trò chuyện với khách là việc của mình."
+  },
+  {
+   "code": "HV3",
+   "text": "Viết bài thì AI làm được. Quen khách thì phải là mình."
+  },
+  {
+   "code": "HV3",
+   "text": "Máy lo chữ nghĩa, tui lo khách khứa."
+  },
+  {
+   "code": "HV3",
+   "text": "Đăng bài thì để máy, còn gặp khách thì để mình."
+  },
+  {
+   "code": "HV3",
+   "text": "AI lo chữ nghĩa, tui lo khách khứa."
+  },
+  {
+   "code": "HV4",
+   "text": "Ơ khoan."
+  },
+  {
+   "code": "HV4",
+   "text": "Hượm."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan nha."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan đã."
+  },
+  {
+   "code": "HV4",
+   "text": "Dừng lại."
+  },
+  {
+   "code": "HV1",
+   "text": "Bài học hôm nay hơi quê: khách không cần rẻ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra được một điều, hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Rút ra 1 điều hơi quê thôi mọi người ơi"
+  },
+  {
+   "code": "HV1",
+   "text": "Tui có một bài học hơi quê muốn kể."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy giờ viết còn hay hơn tui."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy gõ bài nhanh thiệt."
+  },
+  {
+   "code": "HV5",
+   "text": "Con máy nó trả lời khách nhanh hơn tui."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy viết hộ thì nhanh, nhưng đọc lên không giống mình."
+  }
+ ],
+ "must_pass": [
+  {
+   "near": "HV1",
+   "text": "Hôm qua đi chợ tui rút ra tờ 500 ngàn mà cô bán cá không có tiền thối."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình học được cách nêm nước lèo từ bà nội, hồi 12 tuổi."
+  },
+  {
+   "near": "HV1",
+   "text": "Em nhận ra chị Hạnh liền, chị hay mua 2 ly bạc xỉu mỗi sáng thứ hai."
+  },
+  {
+   "near": "HV1",
+   "text": "Bữa đó tui mới biết khách bỏ đi vì tiệm không có chỗ đậu xe hơi."
+  },
+  {
+   "near": "HV1",
+   "text": "Con tui học được bài hát mới ở lớp, về hát cả tối."
+  },
+  {
+   "near": "HV1",
+   "text": "Nói ra hơi quê chứ hồi đó tui còn chưa biết gửi mail."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra điều đó hồi tháng 3, lúc coi lại sổ thấy 14 khách quen không ghé nữa."
+  },
+  {
+   "near": "HV1",
+   "text": "Từ bữa mất 2 thùng hàng, mình rút kinh nghiệm chụp hình trước khi giao."
+  },
+  {
+   "near": "HV2",
+   "text": "Máy giặt nhà em giặt giùm được áo khoác chứ không giặt giùm được giày."
+  },
+  {
+   "near": "HV2",
+   "text": "App ngân hàng chuyển được tiền rồi nhưng không in được biên lai."
+  },
+  {
+   "near": "HV2",
+   "text": "AI dịch được hợp đồng nhưng sai chỗ điều khoản phạt 8%."
+  },
+  {
+   "near": "HV2",
+   "text": "Con bot trả lời được giá mà không biết hôm nay hết size M."
+  },
+  {
+   "near": "HV2",
+   "text": "Phần mềm này xuất hóa đơn được chứ không in tem được, phải mua thêm máy in."
+  },
+  {
+   "near": "HV2",
+   "text": "Anh giao hàng đem lên lầu giùm được, chứ không lắp giùm."
+  },
+  {
+   "near": "HV2",
+   "text": "ChatGPT trả lời nhanh nhưng không hiểu khách hỏi giá sỉ hay giá lẻ."
+  },
+  {
+   "near": "HV2",
+   "text": "Chị Tư giữ tiệm giùm tui được buổi sáng, chứ chiều chị phải đón con."
+  },
+  {
+   "near": "HV3",
+   "text": "Bot trả lời tin nhắn, mình lo đóng hàng."
+  },
+  {
+   "near": "HV3",
+   "text": "AI viết nháp, tui sửa lại giá với giờ mở cửa rồi mới đăng."
+  },
+  {
+   "near": "HV3",
+   "text": "Con bot trực từ 10 giờ đêm tới 6 giờ sáng, ban ngày thì Hạnh trả lời."
+  },
+  {
+   "near": "HV3",
+   "text": "Phần mềm tính lương xong, em in ra cho mọi người ký."
+  },
+  {
+   "near": "HV3",
+   "text": "Claude soạn hợp đồng, mình gửi luật sư coi lại mất 2 ngày."
+  },
+  {
+   "near": "HV3",
+   "text": "Máy pha cà phê chạy trước, em ra mở cửa."
+  },
+  {
+   "near": "HV3",
+   "text": "Tui nói chuyện với khách xong mới nhờ AI ghi lại biên bản."
+  },
+  {
+   "near": "HV3",
+   "text": "Bot báo hết hàng là tui gọi cho mối liền."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan, để tui coi lại đơn này đã."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan... để em hỏi lại kho."
+  },
+  {
+   "near": "HV4",
+   "text": "Chị kêu: \"Khoan. Đừng giao vội.\" Tui đứng lại liền."
+  },
+  {
+   "near": "HV4",
+   "text": "- Khoan.\n- Gì nữa anh?\n- Thiếu 1 thùng."
+  },
+  {
+   "near": "HV4",
+   "text": "Thợ khoan. Lỗ thứ ba thì trúng ống nước."
+  },
+  {
+   "near": "HV4",
+   "text": "Xe dừng lại trước tiệm lúc 5 giờ, chở theo 40 ký bột."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan hãy đặt nha, tuần sau có mẫu mới rẻ hơn 30 ngàn."
+  },
+  {
+   "near": "HV4",
+   "text": "Đợi em chút nha chị, em đang đóng gói 3 đơn."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy hư, tui gửi tin cho chị bằng điện thoại của nhỏ em."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy viết chậm quá nên tui mua thêm RAM cho laptop."
+  },
+  {
+   "near": "HV5",
+   "text": "Xe máy tui đăng bán tuần rồi, 9 triệu."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy in kẹt giấy từ sáng, 20 đơn chưa có tem."
+  },
+  {
+   "near": "HV5",
+   "text": "Ông bấm máy nói chuyện với đầu dây bên kia như với một người bạn."
+  },
+  {
+   "near": "HV5",
+   "text": "Tắt máy đi ngủ, sáng dậy thấy 14 tin nhắn."
+  },
+  {
+   "near": "HV5",
+   "text": "Cái máy này đăng video hay bị treo, chắc đầy bộ nhớ."
+  },
+  {
+   "near": "HV5",
+   "text": "Xưởng có 4 máy may, máy nào cũng chạy tới 7 giờ tối."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy em không đăng nhập được, chị coi giùm em với."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy tính tiền bữa nay in thiếu số 0, khách cười quá trời."
+  },
+  {
+   "near": "HV5",
+   "text": "Laptop Dell mới mua 14 triệu ở Phong Vũ mà máy không có cổng LAN, có ai bị giống tui không"
+  },
+  {
+   "near": "HV5",
+   "text": "Hỏi ai cũng nói máy chưa có bản cập nhật, chờ thêm tuần nữa. Con Oppo A57 của tui mua tháng 5."
+  },
+  {
+   "near": "HV5",
+   "text": "Xưởng có 4 máy may, ai tới trước thì để máy làm phần viền, 2 chị còn lại cắt vải."
+  },
+  {
+   "near": "HV4",
+   "text": "Dừng lại.\nTài xế nói vậy rồi tấp vô lề."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan, khoan. Đừng đóng hộp, khách đổi ý rồi."
+  },
+  {
+   "near": "HV5",
+   "text": "Tui xài ChatGPT trên laptop cũ. Máy viết chậm quá vì ram có 4G."
+  },
+  {
+   "near": "HV2",
+   "text": "Ổng nhắn: 'Máy đăng giùm được, chứ không quen khách giùm được', tui cười muốn xỉu"
+  },
+  {
+   "near": "HV2",
+   "text": "Giờ AI viết bài thì 5 phút, sửa lại mất 40 phút, tui thà tự viết."
+  },
+  {
+   "near": "HV3",
+   "text": "AI lo phần ảnh, tui lo chụp lại cái nắp hộp bị móp."
+  },
+  {
+   "near": "HV3",
+   "text": "Giờ khách hỏi giá thì bot trả lời, còn khách sỉ tui gọi lại lúc 8 giờ."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một chuyện hơi quê là hôm bữa tui giao nhầm 2 thùng."
+  },
+  {
+   "near": "HV1",
+   "text": "Bài học hôm nay là phép chia có dư."
+  },
+  {
+   "near": "HV4",
+   "text": "Từ từ rồi tính, kho còn 3 thùng."
+  },
+  {
+   "near": "HV5",
+   "text": "Con máy pha cà phê viết chữ Ý không ai đọc được."
+  }
+ ],
+ "series": {
   "must_fail": [
-    {
-      "code": "HV1",
-      "text": "Tui rút ra một điều hơi quê"
-    },
-    {
-      "code": "HV1",
-      "text": "Tui rút ra một điều hơi quê: khách nhắn sau 9 giờ tối chốt nhanh hơn."
-    },
-    {
-      "code": "HV1",
-      "text": "Mình nhận ra một chuyện nghe hơi ngược."
-    },
-    {
-      "code": "HV1",
-      "text": "Sau 3 tháng bán online, em học được một bài học nhỏ thôi."
-    },
-    {
-      "code": "HV1",
-      "text": "Làm hoài mới ngộ ra một điều đơn giản đến buồn cười:\nkhách không cần nhiều món."
-    },
-    {
-      "code": "HV1",
-      "text": "Hôm đó tôi hiểu ra một sự thật hơi phũ."
-    },
-    {
-      "code": "HV1",
-      "text": "Bài học tui rút ra nghe hơi sến: khách nhớ người, không nhớ món."
-    },
-    {
-      "code": "HV1",
-      "text": "Có một điều hơi quê tui mới nhận ra tuần này."
-    },
-    {
-      "code": "HV1",
-      "text": "Tới lúc đóng tiệm mình mới nghiệm ra một điều khá buồn cười."
-    },
-    {
-      "code": "HV1",
-      "text": "Mình rút ra mấy điều hơi khó nghe, ghi lại đây."
-    },
-    {
-      "code": "HV2",
-      "text": "Máy đăng giùm được, chứ không quen khách giùm được"
-    },
-    {
-      "code": "HV2",
-      "text": "Máy trả lời giùm được, nhưng không thương khách giùm được."
-    },
-    {
-      "code": "HV2",
-      "text": "AI viết hộ được, chứ không hiểu khách hộ mình được."
-    },
-    {
-      "code": "HV2",
-      "text": "Phần mềm nhắc lịch thay mình được, còn hỏi thăm khách thì không ai làm thay được, chứ nó không biết quen khách thay mình."
-    },
-    {
-      "code": "HV2",
-      "text": "Con bot trả tin nhanh, nhưng không biết xin lỗi."
-    },
-    {
-      "code": "HV2",
-      "text": "ChatGPT viết hay, nhưng không hiểu khách."
-    },
-    {
-      "code": "HV2",
-      "text": "Không máy nào quen khách giùm mình được."
-    },
-    {
-      "code": "HV2",
-      "text": "Công cụ chạy được cả đêm, chứ đâu có trái tim."
-    },
-    {
-      "code": "HV2",
-      "text": "Đăng bài thì AI làm giùm. Quen khách thì AI chịu."
-    },
-    {
-      "code": "HV2",
-      "text": "Nó soạn bài hay, nhưng AI không giữ chân khách thay bạn được."
-    },
-    {
-      "code": "HV3",
-      "text": "Máy soạn nháp. Nói chuyện với người thì mình làm."
-    },
-    {
-      "code": "HV3",
-      "text": "AI soạn nháp. Trò chuyện với khách là việc của mình."
-    },
-    {
-      "code": "HV3",
-      "text": "AI lo phần chữ, mình lo phần người."
-    },
-    {
-      "code": "HV3",
-      "text": "Để bot trả tin, còn hiểu khách thì để mình."
-    },
-    {
-      "code": "HV3",
-      "text": "Công cụ lo việc lặp lại. Con người lo việc cần trái tim."
-    },
-    {
-      "code": "HV3",
-      "text": "Việc của máy là gõ chữ. Việc của người là hiểu nhau."
-    },
-    {
-      "code": "HV3",
-      "text": "Phần của AI là tốc độ, phần của mình là sự tử tế."
-    },
-    {
-      "code": "HV3",
-      "text": "ChatGPT viết caption. Còn giữ khách thì tui lo."
-    },
-    {
-      "code": "HV3",
-      "text": "AI giúp viết nhanh hơn, để mình dành thời gian cho khách."
-    },
-    {
-      "code": "HV3",
-      "text": "Máy làm việc của máy. Người làm việc của người."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan.\nTuần rồi tui gửi nhầm 12 đơn đi Cần Thơ, khách gọi từ 6 giờ sáng."
-    },
-    {
-      "code": "HV4",
-      "text": "Tuần rồi tui gửi nhầm 12 đơn đi Cần Thơ. Khoan. Chuyện chưa hết."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan đã.\n\nBữa đó có 3 khách trả hàng cùng lúc."
-    },
-    {
-      "code": "HV4",
-      "text": "Ủa khoan. Giá này là giá năm ngoái mà."
-    },
-    {
-      "code": "HV4",
-      "text": "Dừng lại một chút. Hôm qua tiệm bán được 41 ly."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan lướt!\nTiệm còn 5 suất cho thứ Bảy."
-    },
-    {
-      "code": "HV4",
-      "text": "Mà khoan… Bữa đó tui quên thu tiền 2 bàn."
-    },
-    {
-      "code": "HV4",
-      "text": "Đợi đã. Đơn 300 ngàn đó là của chị Hạnh."
-    },
-    {
-      "code": "HV4",
-      "text": "Lời khách nhắn lúc 11 giờ đêm.\nDừng lại.\nĐọc lại lần nữa."
-    },
-    {
-      "code": "HV5",
-      "text": "Hôm qua máy viết cho tui 5 bài, tui bỏ 4."
-    },
-    {
-      "code": "HV5",
-      "text": "Tui để máy soạn nháp rồi sửa lại giá."
-    },
-    {
-      "code": "HV5",
-      "text": "Máy trả lời khách lúc 2 giờ sáng, 7 giờ tui mới đọc lại."
-    },
-    {
-      "code": "HV5",
-      "text": "Đừng để máy nghĩ thay mình."
-    },
-    {
-      "code": "HV5",
-      "text": "Bài máy viết thì trơn tru, đọc xong không nhớ gì."
-    },
-    {
-      "code": "HV5",
-      "text": "Nhờ máy tóm tắt 200 bình luận, mất 3 phút."
-    },
-    {
-      "code": "HV5",
-      "text": "Máy nó gợi ý 10 tiêu đề, chọn được 1."
-    },
-    {
-      "code": "HV5",
-      "text": "Tui xài AI hơn một năm. Máy không biết hôm nay tiệm hết sữa tươi."
-    },
-    {
-      "code": "HV5",
-      "text": "Cho máy lo phần chữ, tui đi giao hàng tới 8 giờ tối."
-    },
-    {
-      "code": "HV5",
-      "text": "Máy tự đăng bài lúc 6 giờ sáng, tui còn ngủ."
-    }
+   {
+    "name": "3/3 bài cùng kết bằng câu hỏi",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
+    "recent": [
+     "Thứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?",
+     "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size. Shop bạn xử lý đổi size sao?"
+    ]
+   },
+   {
+    "name": "4/5 bài kết bằng câu hỏi, có hashtag và emoji phía sau",
+    "draft": "Chị Hạnh nhắn lúc 11 giờ đêm hỏi còn bánh không. Bạn có trả lời khách giờ đó không? 🙂 #banhang",
+    "recent": [
+     "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
+     "Tui đổi mối trứng, rẻ hơn 200 đồng một quả. Bạn lấy trứng ở đâu?",
+     "Nhập 20 ký bột, tới thứ sáu là hết.",
+     "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
+    ]
+   },
+   {
+    "name": "một tệp 3 bài cách nhau bằng ---",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ. Tiệm bạn hay hết món gì?\n\n---\n\nThứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?\n\n---\n\nKhách trả lại 2 áo vì chật ngực. Shop bạn xử lý đổi size sao?",
+    "recent": []
+   }
   ],
   "must_pass": [
-    {
-      "near": "HV1",
-      "text": "Hôm qua đi chợ tui rút ra tờ 500 ngàn mà cô bán cá không có tiền thối."
-    },
-    {
-      "near": "HV1",
-      "text": "Mình học được cách nêm nước lèo từ bà nội, hồi 12 tuổi."
-    },
-    {
-      "near": "HV1",
-      "text": "Em nhận ra chị Hạnh liền, chị hay mua 2 ly bạc xỉu mỗi sáng thứ hai."
-    },
-    {
-      "near": "HV1",
-      "text": "Bữa đó tui mới biết khách bỏ đi vì tiệm không có chỗ đậu xe hơi."
-    },
-    {
-      "near": "HV1",
-      "text": "Con tui học được bài hát mới ở lớp, về hát cả tối."
-    },
-    {
-      "near": "HV1",
-      "text": "Nói ra hơi quê chứ hồi đó tui còn chưa biết gửi mail."
-    },
-    {
-      "near": "HV1",
-      "text": "Tui nhận ra điều đó hồi tháng 3, lúc coi lại sổ thấy 14 khách quen không ghé nữa."
-    },
-    {
-      "near": "HV1",
-      "text": "Từ bữa mất 2 thùng hàng, mình rút kinh nghiệm chụp hình trước khi giao."
-    },
-    {
-      "near": "HV2",
-      "text": "Máy giặt nhà em giặt giùm được áo khoác chứ không giặt giùm được giày."
-    },
-    {
-      "near": "HV2",
-      "text": "App ngân hàng chuyển được tiền rồi nhưng không in được biên lai."
-    },
-    {
-      "near": "HV2",
-      "text": "AI dịch được hợp đồng nhưng sai chỗ điều khoản phạt 8%."
-    },
-    {
-      "near": "HV2",
-      "text": "Con bot trả lời được giá mà không biết hôm nay hết size M."
-    },
-    {
-      "near": "HV2",
-      "text": "Phần mềm này xuất hóa đơn được chứ không in tem được, phải mua thêm máy in."
-    },
-    {
-      "near": "HV2",
-      "text": "Anh giao hàng đem lên lầu giùm được, chứ không lắp giùm."
-    },
-    {
-      "near": "HV2",
-      "text": "ChatGPT trả lời nhanh nhưng không hiểu khách hỏi giá sỉ hay giá lẻ."
-    },
-    {
-      "near": "HV2",
-      "text": "Chị Tư giữ tiệm giùm tui được buổi sáng, chứ chiều chị phải đón con."
-    },
-    {
-      "near": "HV3",
-      "text": "Bot trả lời tin nhắn, mình lo đóng hàng."
-    },
-    {
-      "near": "HV3",
-      "text": "AI viết nháp, tui sửa lại giá với giờ mở cửa rồi mới đăng."
-    },
-    {
-      "near": "HV3",
-      "text": "Con bot trực từ 10 giờ đêm tới 6 giờ sáng, ban ngày thì Hạnh trả lời."
-    },
-    {
-      "near": "HV3",
-      "text": "Phần mềm tính lương xong, em in ra cho mọi người ký."
-    },
-    {
-      "near": "HV3",
-      "text": "Claude soạn hợp đồng, mình gửi luật sư coi lại mất 2 ngày."
-    },
-    {
-      "near": "HV3",
-      "text": "Máy pha cà phê chạy trước, em ra mở cửa."
-    },
-    {
-      "near": "HV3",
-      "text": "Tui nói chuyện với khách xong mới nhờ AI ghi lại biên bản."
-    },
-    {
-      "near": "HV3",
-      "text": "Bot báo hết hàng là tui gọi cho mối liền."
-    },
-    {
-      "near": "HV4",
-      "text": "Khoan, để tui coi lại đơn này đã."
-    },
-    {
-      "near": "HV4",
-      "text": "Khoan... để em hỏi lại kho."
-    },
-    {
-      "near": "HV4",
-      "text": "Chị kêu: \"Khoan. Đừng giao vội.\" Tui đứng lại liền."
-    },
-    {
-      "near": "HV4",
-      "text": "- Khoan.\n- Gì nữa anh?\n- Thiếu 1 thùng."
-    },
-    {
-      "near": "HV4",
-      "text": "Thợ khoan. Lỗ thứ ba thì trúng ống nước."
-    },
-    {
-      "near": "HV4",
-      "text": "Xe dừng lại trước tiệm lúc 5 giờ, chở theo 40 ký bột."
-    },
-    {
-      "near": "HV4",
-      "text": "Khoan hãy đặt nha, tuần sau có mẫu mới rẻ hơn 30 ngàn."
-    },
-    {
-      "near": "HV4",
-      "text": "Đợi em chút nha chị, em đang đóng gói 3 đơn."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy hư, tui gửi tin cho chị bằng điện thoại của nhỏ em."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy viết chậm quá nên tui mua thêm RAM cho laptop."
-    },
-    {
-      "near": "HV5",
-      "text": "Xe máy tui đăng bán tuần rồi, 9 triệu."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy in kẹt giấy từ sáng, 20 đơn chưa có tem."
-    },
-    {
-      "near": "HV5",
-      "text": "Ông bấm máy nói chuyện với đầu dây bên kia như với một người bạn."
-    },
-    {
-      "near": "HV5",
-      "text": "Tắt máy đi ngủ, sáng dậy thấy 14 tin nhắn."
-    },
-    {
-      "near": "HV5",
-      "text": "Cái máy này đăng video hay bị treo, chắc đầy bộ nhớ."
-    },
-    {
-      "near": "HV5",
-      "text": "Xưởng có 4 máy may, máy nào cũng chạy tới 7 giờ tối."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy em không đăng nhập được, chị coi giùm em với."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy tính tiền bữa nay in thiếu số 0, khách cười quá trời."
-    }
-  ],
-  "series": {
-    "must_fail": [
-      {
-        "name": "3/3 bài cùng kết bằng câu hỏi",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
-        "recent": [
-          "Thứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?",
-          "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size. Shop bạn xử lý đổi size sao?"
-        ]
-      },
-      {
-        "name": "4/5 bài kết bằng câu hỏi, có hashtag và emoji phía sau",
-        "draft": "Chị Hạnh nhắn lúc 11 giờ đêm hỏi còn bánh không. Bạn có trả lời khách giờ đó không? 🙂 #banhang",
-        "recent": [
-          "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
-          "Tui đổi mối trứng, rẻ hơn 200 đồng một quả. Bạn lấy trứng ở đâu?",
-          "Nhập 20 ký bột, tới thứ sáu là hết.",
-          "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
-        ]
-      },
-      {
-        "name": "một tệp 3 bài cách nhau bằng ---",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ. Tiệm bạn hay hết món gì?\n\n---\n\nThứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?\n\n---\n\nKhách trả lại 2 áo vì chật ngực. Shop bạn xử lý đổi size sao?",
-        "recent": []
-      }
-    ],
-    "must_pass": [
-      {
-        "name": "một bài lẻ kết bằng câu hỏi",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
-        "recent": []
-      },
-      {
-        "name": "bài này kết câu hỏi, các bài trước thì không",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
-        "recent": [
-          "Thứ hai tui giao nhầm 3 đơn qua quận 7, chạy lại mất cả buổi chiều.",
-          "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size.",
-          "Nhập 20 ký bột, tới thứ sáu là hết."
-        ]
-      },
-      {
-        "name": "các bài trước hay hỏi nhưng bài này không hỏi",
-        "draft": "Nhập 20 ký bột, tới thứ sáu là hết.",
-        "recent": [
-          "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
-          "Tui đổi mối trứng. Bạn lấy trứng ở đâu?",
-          "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
-        ]
-      }
+   {
+    "name": "một bài lẻ kết bằng câu hỏi",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
+    "recent": []
+   },
+   {
+    "name": "bài này kết câu hỏi, các bài trước thì không",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
+    "recent": [
+     "Thứ hai tui giao nhầm 3 đơn qua quận 7, chạy lại mất cả buổi chiều.",
+     "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size.",
+     "Nhập 20 ký bột, tới thứ sáu là hết."
     ]
-  }
+   },
+   {
+    "name": "các bài trước hay hỏi nhưng bài này không hỏi",
+    "draft": "Nhập 20 ký bột, tới thứ sáu là hết.",
+    "recent": [
+     "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
+     "Tui đổi mối trứng. Bạn lấy trứng ở đâu?",
+     "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
+    ]
+   }
+  ]
+ }
 }
 ```

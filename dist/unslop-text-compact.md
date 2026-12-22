@@ -201,7 +201,7 @@ Mấy lời khuyên cũ như "mở bằng mốc giờ", "thêm con số lẻ cho
 
 ## 2. So từng thứ một
 
-Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 46 chữ, 27 người viết. Bên AI: 177 bài, 4 nguồn.
+Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 46 chữ, 27 người viết. Bên AI: 177 bài, 4 nguồn. Bảng này lấy tối đa 80 bài mỗi người; lúc dạy máy chấm thì dùng cả 4.138 bài từ 60 chữ, mỗi người nặng ngang nhau.
 
 | Chỗ nhìn | Người | AI | AI hay viết | Người ta hay viết |
 |---|---:|---:|---|---|
@@ -252,7 +252,7 @@ Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa ho�
 | **Đặt chi tiết** | Dùng thứ chỉ người trong nghề biết: tên món, tên công cụ, phí lặt vặt, câu khách nói. Buông ra như chuyện thường, không dừng lại giải thích. Một hai chi tiết đắt là đủ, đừng nhét hết phiếu vào bài. | 60/77 bài đọc có ít nhất một chi tiết loại này. | 17/77 bài không có, hầu hết là câu đùa hoặc than ngắn. | có số |
 | **Con số** | Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật. | Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%. | 82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số. | có số |
 | **Chỗ lệch** | Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người. | 50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12. | 27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc. | có số |
-| **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | có số |
+| **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | giả thuyết |
 | **Kể hở** | Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao. | So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng. | Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ. | giả thuyết |
 | **Ngắt câu** | Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau. | Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. | Gần nửa số bài người thật không có câu dài nào. | có số |
 | **Chia đoạn** | Đoạn lệch nhau: có đoạn 1 câu, có ít nhất một đoạn 3 câu trở lên viết liền một mạch. Xuống dòng khi hết hơi, không phải cứ mỗi câu một dòng hay cứ 3 câu một đoạn. | Bài mà đoạn nào cũng 2 đến 4 câu: người 1%, AI 17%. Bài mà gần như câu nào cũng đứng một dòng: người 23%, nháp Claude học theo giọng 50%. | Bài ngắn dưới 3 đoạn thì không xét. | có số |
@@ -328,22 +328,22 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, chưa dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác.
+Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo hai lần: lần đầu trước khi duyệt mã, lần hai (bảng này) sau khi sửa lỗi người duyệt tìm ra; hai lần lệch nhau không quá 2 điểm.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
-| AI: bài đăng | 108 | 52,8% | 91,7% | 91,7% | 93,5% |
+| AI: bài đăng | 108 | 52,8% | 89,8% | 91,7% | 92,6% |
 | AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 78,8% | 54,5% | 78,8% |
-| AI: trả lời chat | 292 | 38,0% | 66,1% | 74,0% | 79,1% |
-| Người thật | 1.545 | 42,3% | 29,9% | 65,8% | 40,8% |
-| Người thật, viết trước 12/2022 | 245 | 44,5% | 22,4% | 69,0% | 38,0% |
+| AI: trả lời chat | 292 | 38,0% | 65,4% | 74,0% | 77,4% |
+| Người thật | 1.545 | 42,3% | 30,0% | 65,8% | 41,7% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 38,4% |
 
-Riêng kết luận "nghe ra AI" (mức chặn): bắt 82,4% bài đăng AI, 56,2% câu trả lời chat của AI, và nhầm 4,1% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
+Riêng kết luận "nghe ra AI" (mức chặn): bắt 79,6% bài đăng AI, 54,1% câu trả lời chat của AI, và nhầm 3,5% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
 
-- **Bài người thật vẫn trượt `gate` 29,9%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
-- **Chấm chéo theo tác giả** (người chưa từng gặp lúc học): bắt 94,2% bài AI, nhầm 5,0% bài người; câu trả lời chat bắt 55,6%, nhầm 1,0%.
-- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 53/60, trước đó 15/60.
-- **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 33,4% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
+- **Bài người thật vẫn trượt `gate` 30%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 83,7% bài đăng AI và 40,7% câu trả lời chat.
+- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 52/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 3/6.
+- **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 37,2% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
 - Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.
 
 ## 8. So mù
@@ -369,7 +369,8 @@ Cùng đề, bản viết trước và sau nâng cấp, trộn với bài ngư�
 - Insight có mới không, hay đúng mà ai cũng biết rồi.
 - Đọc to lên có ngượng miệng không, có đúng giọng người đứng tên không.
 - Đùa có duyên không, có đụng chạm ai không.
-- Bài dưới 60 chữ: chỉ có luật từng câu canh, không có kết luận cả bài.
+- Bài dưới 60 chữ, tiếng Việt không dấu, câu trộn nhiều tiếng Anh: chỉ có luật từng câu canh (không dấu thì gần như không có gì canh).
+- Số bịa viết bằng chữ ("mười khách"): `HV20` chỉ so chữ số.
 - Chữ trên ảnh, kịch bản, tin nhắn: cách viết còn là giả thuyết, vì chưa có mẫu người thật để đếm.
 - "Máy" chỉ AI hay chỉ máy móc: luật bắt khi câu có việc của AI đi kèm (soạn, viết, trả lời tin). Câu mơ hồ thì để người đọc quyết.
 

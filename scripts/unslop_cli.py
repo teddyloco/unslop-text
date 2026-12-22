@@ -484,6 +484,8 @@ def _load_recent_arg(path: str | None) -> list[str] | None:
     if not path:
         return None
     p = pathlib.Path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"--recent: không thấy tệp hoặc thư mục {p}")
     if p.is_dir():
         files = [f for f in p.iterdir() if f.is_file() and not f.is_symlink() and f.suffix.lower() in {".md", ".markdown", ".txt", ".json", ".jsonl", ".csv"}]
         files.sort(key=lambda f: (f.stat().st_mtime, f.name), reverse=True)

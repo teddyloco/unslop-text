@@ -123,6 +123,10 @@ class TestHumanVoice(unittest.TestCase):
             findings = core.analyze_text(AI_POST, genre=genre)["findings"]
             self.assertNotIn("HV21", {f["code"] for f in findings}, genre)
 
+    def test_pasting_a_post_into_one_block_does_not_make_it_ai(self) -> None:
+        self.assertNotEqual(likeness.ai_likeness(" ".join(PERSON_POST.split()))["verdict"], "ai")
+        self.assertEqual(likeness.ai_likeness(" ".join(AI_POST.split()))["verdict"], "ai")
+
     def test_model_file_is_consistent_and_holds_only_aggregates(self) -> None:
         data = json.loads((ROOT / "rules" / "ai_likeness.json").read_text(encoding="utf-8"))
         self.assertEqual(list(likeness.voice_features(PERSON_POST)), data["features"])
@@ -170,6 +174,7 @@ class TestHumanVoice(unittest.TestCase):
         self.assertTrue(gate["passed"], gate["gates"])
         for draft, code in (
             (PERSON_POST.replace("6 bánh đặt từ sáng, lấy có 4", "46 bánh đặt từ sáng, lấy có 44"), "HV20"),
+            (PERSON_POST.replace("6 bánh đặt từ sáng, lấy có 4", "6 bánh đặt từ sáng, tiệm mở 11 năm"), "HV20"),
             ("Khách quen thì càng phải nói cho rõ, nói rồi khỏi ai buồn ai.", "HV19"),
         ):
             with self.subTest(code=code):
@@ -195,6 +200,26 @@ class TestHumanVoice(unittest.TestCase):
         self.assertTrue(gate1("Mẻ này ra 24 ổ, ổ nào cũng méo."))
         self.assertFalse(gate1("Có 5 cách để giữ khách, cách nào cũng cần kiên nhẫn."))
 
+    def test_english_name_dropping_is_not_real_detail(self) -> None:
+        def gate1(text: str) -> bool:
+            return core.run_publish_gate(text, genre="english")["gates"][0]["passed"]
+
+        self.assertFalse(gate1("Content creation has never been easier, thanks to AI and LinkedIn. Ten minutes a day is all it takes."))
+        self.assertTrue(gate1("The oven died yesterday and Marisol drove the dough across town."))
+
+    def test_rules_can_be_turned_off_by_id_or_code(self) -> None:
+        text = "Tui rút ra một điều hơi quê"
+        for off in ("HV1", "HV_LESSON_TEASER"):
+            found = human.scan_text(text, core.split_sentences(text), genre="social", lang="vi", disabled={off})
+            self.assertEqual(found, [], off)
+
+    def test_huge_or_odd_input_stays_bounded(self) -> None:
+        flood = core.analyze_text("Khoan. " * 10_000, genre="social")["findings"]
+        self.assertLessEqual(sum(f["code"] == "HV4" for f in flood), human.MAX_HITS_PER_RULE)
+        with self.assertRaises(ValueError):
+            mcp._human_voice_args({"recent_texts": ["Bánh hết rồi."] * 51})
+        self.assertEqual(run_cli("gate", "-", "--genre", "social", "--recent", "/khong/co/that", stdin="Bánh hết rồi.").returncode, 2)
+
     def test_one_long_paragraph_among_short_ones_is_not_a_fault(self) -> None:
         long_para = "Khách bảo tưởng tiệm giao luôn, " + ", ".join(["mình thì cứ gói hết hộp này tới hộp kia"] * 6)
         lone = [f for f in core.analyze_text(f"Lấy có 4 cái\n\n{long_para}\n\nThôi ăn luôn", genre="social")["findings"] if f["code"] == "MOB1"]
@@ -211,7 +236,8 @@ class TestHumanVoice(unittest.TestCase):
                 self.assertTrue(m["do"] and m["evidence"] and m["counter"])
                 self.assertIn(m["status"], {"có số", "giả thuyết"})
                 self.assertLessEqual(set(m["channels"]), set(human.channels()))
-                self.assertIn(f"| **{m['name']}** | {m['do']} | {m['evidence']} | {m['counter']} | {m['status']} |", GUIDE)
+                row = f"| **{m['name']}** | {m['do']} | {m['evidence']} | {m['counter']} | {m['status']} |"
+                self.assertTrue(row in GUIDE, "bảng cách viết trong tài liệu lệch với rules/human_voice.json")
         for code in [r["code"] for r in human.load_rules()["rules"]] + ["HV21"]:
             self.assertIn(f"| `{code}` |", GUIDE)
 

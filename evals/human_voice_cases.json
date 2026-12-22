@@ -1,428 +1,576 @@
 {
-  "schema_version": "1.0",
-  "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai.",
+ "schema_version": "1.0",
+ "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai.",
+ "must_fail": [
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê"
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê: khách nhắn sau 9 giờ tối chốt nhanh hơn."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình nhận ra một chuyện nghe hơi ngược."
+  },
+  {
+   "code": "HV1",
+   "text": "Sau 3 tháng bán online, em học được một bài học nhỏ thôi."
+  },
+  {
+   "code": "HV1",
+   "text": "Làm hoài mới ngộ ra một điều đơn giản đến buồn cười:\nkhách không cần nhiều món."
+  },
+  {
+   "code": "HV1",
+   "text": "Hôm đó tôi hiểu ra một sự thật hơi phũ."
+  },
+  {
+   "code": "HV1",
+   "text": "Bài học tui rút ra nghe hơi sến: khách nhớ người, không nhớ món."
+  },
+  {
+   "code": "HV1",
+   "text": "Có một điều hơi quê tui mới nhận ra tuần này."
+  },
+  {
+   "code": "HV1",
+   "text": "Tới lúc đóng tiệm mình mới nghiệm ra một điều khá buồn cười."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình rút ra mấy điều hơi khó nghe, ghi lại đây."
+  },
+  {
+   "code": "HV2",
+   "text": "Máy đăng giùm được, chứ không quen khách giùm được"
+  },
+  {
+   "code": "HV2",
+   "text": "Máy trả lời giùm được, nhưng không thương khách giùm được."
+  },
+  {
+   "code": "HV2",
+   "text": "AI viết hộ được, chứ không hiểu khách hộ mình được."
+  },
+  {
+   "code": "HV2",
+   "text": "Phần mềm nhắc lịch thay mình được, còn hỏi thăm khách thì không ai làm thay được, chứ nó không biết quen khách thay mình."
+  },
+  {
+   "code": "HV2",
+   "text": "Con bot trả tin nhanh, nhưng không biết xin lỗi."
+  },
+  {
+   "code": "HV2",
+   "text": "ChatGPT viết hay, nhưng không hiểu khách."
+  },
+  {
+   "code": "HV2",
+   "text": "Không máy nào quen khách giùm mình được."
+  },
+  {
+   "code": "HV2",
+   "text": "Công cụ chạy được cả đêm, chứ đâu có trái tim."
+  },
+  {
+   "code": "HV2",
+   "text": "Đăng bài thì AI làm giùm. Quen khách thì AI chịu."
+  },
+  {
+   "code": "HV2",
+   "text": "Nó soạn bài hay, nhưng AI không giữ chân khách thay bạn được."
+  },
+  {
+   "code": "HV3",
+   "text": "Máy soạn nháp. Nói chuyện với người thì mình làm."
+  },
+  {
+   "code": "HV3",
+   "text": "AI soạn nháp. Trò chuyện với khách là việc của mình."
+  },
+  {
+   "code": "HV3",
+   "text": "AI lo phần chữ, mình lo phần người."
+  },
+  {
+   "code": "HV3",
+   "text": "Để bot trả tin, còn hiểu khách thì để mình."
+  },
+  {
+   "code": "HV3",
+   "text": "Công cụ lo việc lặp lại. Con người lo việc cần trái tim."
+  },
+  {
+   "code": "HV3",
+   "text": "Việc của máy là gõ chữ. Việc của người là hiểu nhau."
+  },
+  {
+   "code": "HV3",
+   "text": "Phần của AI là tốc độ, phần của mình là sự tử tế."
+  },
+  {
+   "code": "HV3",
+   "text": "ChatGPT viết caption. Còn giữ khách thì tui lo."
+  },
+  {
+   "code": "HV3",
+   "text": "AI giúp viết nhanh hơn, để mình dành thời gian cho khách."
+  },
+  {
+   "code": "HV3",
+   "text": "Máy làm việc của máy. Người làm việc của người."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan.\nTuần rồi tui gửi nhầm 12 đơn đi Cần Thơ, khách gọi từ 6 giờ sáng."
+  },
+  {
+   "code": "HV4",
+   "text": "Tuần rồi tui gửi nhầm 12 đơn đi Cần Thơ. Khoan. Chuyện chưa hết."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan đã.\n\nBữa đó có 3 khách trả hàng cùng lúc."
+  },
+  {
+   "code": "HV4",
+   "text": "Ủa khoan. Giá này là giá năm ngoái mà."
+  },
+  {
+   "code": "HV4",
+   "text": "Dừng lại một chút. Hôm qua tiệm bán được 41 ly."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan lướt!\nTiệm còn 5 suất cho thứ Bảy."
+  },
+  {
+   "code": "HV4",
+   "text": "Mà khoan… Bữa đó tui quên thu tiền 2 bàn."
+  },
+  {
+   "code": "HV4",
+   "text": "Đợi đã. Đơn 300 ngàn đó là của chị Hạnh."
+  },
+  {
+   "code": "HV4",
+   "text": "Lời khách nhắn lúc 11 giờ đêm.\nDừng lại.\nĐọc lại lần nữa."
+  },
+  {
+   "code": "HV5",
+   "text": "Hôm qua máy viết cho tui 5 bài, tui bỏ 4."
+  },
+  {
+   "code": "HV5",
+   "text": "Tui để máy soạn nháp rồi sửa lại giá."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy trả lời khách lúc 2 giờ sáng, 7 giờ tui mới đọc lại."
+  },
+  {
+   "code": "HV5",
+   "text": "Đừng để máy nghĩ thay mình."
+  },
+  {
+   "code": "HV5",
+   "text": "Bài máy viết thì trơn tru, đọc xong không nhớ gì."
+  },
+  {
+   "code": "HV5",
+   "text": "Nhờ máy tóm tắt 200 bình luận, mất 3 phút."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy nó gợi ý 10 tiêu đề, chọn được 1."
+  },
+  {
+   "code": "HV5",
+   "text": "Tui xài AI hơn một năm. Máy không biết hôm nay tiệm hết sữa tươi."
+  },
+  {
+   "code": "HV5",
+   "text": "Cho máy lo phần chữ, tui đi giao hàng tới 8 giờ tối."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy tự đăng bài lúc 6 giờ sáng, tui còn ngủ."
+  },
+  {
+   "code": "HV2",
+   "text": "Giờ AI đăng giùm được, chứ không quen khách giùm được."
+  },
+  {
+   "code": "HV2",
+   "text": "Thật ra AI đăng giùm được, chứ không quen khách giùm được."
+  },
+  {
+   "code": "HV2",
+   "text": "Tiệm tui bán bánh bò 7 năm, mỗi sáng 200 cái. Giờ AI đăng bài giùm được, chứ không quen khách giùm được. Khách quen vẫn ghé 6 giờ sáng."
+  },
+  {
+   "code": "HV3",
+   "text": "Bây giờ ChatGPT soạn nháp. Nói chuyện với người thì mình làm."
+  },
+  {
+   "code": "HV3",
+   "text": "Thời buổi này AI soạn nháp. Nói chuyện với khách thì mình làm."
+  },
+  {
+   "code": "HV3",
+   "text": "Rốt cuộc AI soạn nháp, còn trò chuyện với khách là việc của mình."
+  },
+  {
+   "code": "HV3",
+   "text": "Viết bài thì AI làm được. Quen khách thì phải là mình."
+  },
+  {
+   "code": "HV3",
+   "text": "Máy lo chữ nghĩa, tui lo khách khứa."
+  },
+  {
+   "code": "HV3",
+   "text": "Đăng bài thì để máy, còn gặp khách thì để mình."
+  },
+  {
+   "code": "HV3",
+   "text": "AI lo chữ nghĩa, tui lo khách khứa."
+  },
+  {
+   "code": "HV4",
+   "text": "Ơ khoan."
+  },
+  {
+   "code": "HV4",
+   "text": "Hượm."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan nha."
+  },
+  {
+   "code": "HV4",
+   "text": "Khoan đã."
+  },
+  {
+   "code": "HV4",
+   "text": "Dừng lại."
+  },
+  {
+   "code": "HV1",
+   "text": "Bài học hôm nay hơi quê: khách không cần rẻ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra được một điều, hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Rút ra 1 điều hơi quê thôi mọi người ơi"
+  },
+  {
+   "code": "HV1",
+   "text": "Tui có một bài học hơi quê muốn kể."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy giờ viết còn hay hơn tui."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy gõ bài nhanh thiệt."
+  },
+  {
+   "code": "HV5",
+   "text": "Con máy nó trả lời khách nhanh hơn tui."
+  },
+  {
+   "code": "HV5",
+   "text": "Máy viết hộ thì nhanh, nhưng đọc lên không giống mình."
+  }
+ ],
+ "must_pass": [
+  {
+   "near": "HV1",
+   "text": "Hôm qua đi chợ tui rút ra tờ 500 ngàn mà cô bán cá không có tiền thối."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình học được cách nêm nước lèo từ bà nội, hồi 12 tuổi."
+  },
+  {
+   "near": "HV1",
+   "text": "Em nhận ra chị Hạnh liền, chị hay mua 2 ly bạc xỉu mỗi sáng thứ hai."
+  },
+  {
+   "near": "HV1",
+   "text": "Bữa đó tui mới biết khách bỏ đi vì tiệm không có chỗ đậu xe hơi."
+  },
+  {
+   "near": "HV1",
+   "text": "Con tui học được bài hát mới ở lớp, về hát cả tối."
+  },
+  {
+   "near": "HV1",
+   "text": "Nói ra hơi quê chứ hồi đó tui còn chưa biết gửi mail."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra điều đó hồi tháng 3, lúc coi lại sổ thấy 14 khách quen không ghé nữa."
+  },
+  {
+   "near": "HV1",
+   "text": "Từ bữa mất 2 thùng hàng, mình rút kinh nghiệm chụp hình trước khi giao."
+  },
+  {
+   "near": "HV2",
+   "text": "Máy giặt nhà em giặt giùm được áo khoác chứ không giặt giùm được giày."
+  },
+  {
+   "near": "HV2",
+   "text": "App ngân hàng chuyển được tiền rồi nhưng không in được biên lai."
+  },
+  {
+   "near": "HV2",
+   "text": "AI dịch được hợp đồng nhưng sai chỗ điều khoản phạt 8%."
+  },
+  {
+   "near": "HV2",
+   "text": "Con bot trả lời được giá mà không biết hôm nay hết size M."
+  },
+  {
+   "near": "HV2",
+   "text": "Phần mềm này xuất hóa đơn được chứ không in tem được, phải mua thêm máy in."
+  },
+  {
+   "near": "HV2",
+   "text": "Anh giao hàng đem lên lầu giùm được, chứ không lắp giùm."
+  },
+  {
+   "near": "HV2",
+   "text": "ChatGPT trả lời nhanh nhưng không hiểu khách hỏi giá sỉ hay giá lẻ."
+  },
+  {
+   "near": "HV2",
+   "text": "Chị Tư giữ tiệm giùm tui được buổi sáng, chứ chiều chị phải đón con."
+  },
+  {
+   "near": "HV3",
+   "text": "Bot trả lời tin nhắn, mình lo đóng hàng."
+  },
+  {
+   "near": "HV3",
+   "text": "AI viết nháp, tui sửa lại giá với giờ mở cửa rồi mới đăng."
+  },
+  {
+   "near": "HV3",
+   "text": "Con bot trực từ 10 giờ đêm tới 6 giờ sáng, ban ngày thì Hạnh trả lời."
+  },
+  {
+   "near": "HV3",
+   "text": "Phần mềm tính lương xong, em in ra cho mọi người ký."
+  },
+  {
+   "near": "HV3",
+   "text": "Claude soạn hợp đồng, mình gửi luật sư coi lại mất 2 ngày."
+  },
+  {
+   "near": "HV3",
+   "text": "Máy pha cà phê chạy trước, em ra mở cửa."
+  },
+  {
+   "near": "HV3",
+   "text": "Tui nói chuyện với khách xong mới nhờ AI ghi lại biên bản."
+  },
+  {
+   "near": "HV3",
+   "text": "Bot báo hết hàng là tui gọi cho mối liền."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan, để tui coi lại đơn này đã."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan... để em hỏi lại kho."
+  },
+  {
+   "near": "HV4",
+   "text": "Chị kêu: \"Khoan. Đừng giao vội.\" Tui đứng lại liền."
+  },
+  {
+   "near": "HV4",
+   "text": "- Khoan.\n- Gì nữa anh?\n- Thiếu 1 thùng."
+  },
+  {
+   "near": "HV4",
+   "text": "Thợ khoan. Lỗ thứ ba thì trúng ống nước."
+  },
+  {
+   "near": "HV4",
+   "text": "Xe dừng lại trước tiệm lúc 5 giờ, chở theo 40 ký bột."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan hãy đặt nha, tuần sau có mẫu mới rẻ hơn 30 ngàn."
+  },
+  {
+   "near": "HV4",
+   "text": "Đợi em chút nha chị, em đang đóng gói 3 đơn."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy hư, tui gửi tin cho chị bằng điện thoại của nhỏ em."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy viết chậm quá nên tui mua thêm RAM cho laptop."
+  },
+  {
+   "near": "HV5",
+   "text": "Xe máy tui đăng bán tuần rồi, 9 triệu."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy in kẹt giấy từ sáng, 20 đơn chưa có tem."
+  },
+  {
+   "near": "HV5",
+   "text": "Ông bấm máy nói chuyện với đầu dây bên kia như với một người bạn."
+  },
+  {
+   "near": "HV5",
+   "text": "Tắt máy đi ngủ, sáng dậy thấy 14 tin nhắn."
+  },
+  {
+   "near": "HV5",
+   "text": "Cái máy này đăng video hay bị treo, chắc đầy bộ nhớ."
+  },
+  {
+   "near": "HV5",
+   "text": "Xưởng có 4 máy may, máy nào cũng chạy tới 7 giờ tối."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy em không đăng nhập được, chị coi giùm em với."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy tính tiền bữa nay in thiếu số 0, khách cười quá trời."
+  },
+  {
+   "near": "HV5",
+   "text": "Laptop Dell mới mua 14 triệu ở Phong Vũ mà máy không có cổng LAN, có ai bị giống tui không"
+  },
+  {
+   "near": "HV5",
+   "text": "Hỏi ai cũng nói máy chưa có bản cập nhật, chờ thêm tuần nữa. Con Oppo A57 của tui mua tháng 5."
+  },
+  {
+   "near": "HV5",
+   "text": "Xưởng có 4 máy may, ai tới trước thì để máy làm phần viền, 2 chị còn lại cắt vải."
+  },
+  {
+   "near": "HV4",
+   "text": "Dừng lại.\nTài xế nói vậy rồi tấp vô lề."
+  },
+  {
+   "near": "HV4",
+   "text": "Khoan, khoan. Đừng đóng hộp, khách đổi ý rồi."
+  },
+  {
+   "near": "HV5",
+   "text": "Tui xài ChatGPT trên laptop cũ. Máy viết chậm quá vì ram có 4G."
+  },
+  {
+   "near": "HV2",
+   "text": "Ổng nhắn: 'Máy đăng giùm được, chứ không quen khách giùm được', tui cười muốn xỉu"
+  },
+  {
+   "near": "HV2",
+   "text": "Giờ AI viết bài thì 5 phút, sửa lại mất 40 phút, tui thà tự viết."
+  },
+  {
+   "near": "HV3",
+   "text": "AI lo phần ảnh, tui lo chụp lại cái nắp hộp bị móp."
+  },
+  {
+   "near": "HV3",
+   "text": "Giờ khách hỏi giá thì bot trả lời, còn khách sỉ tui gọi lại lúc 8 giờ."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một chuyện hơi quê là hôm bữa tui giao nhầm 2 thùng."
+  },
+  {
+   "near": "HV1",
+   "text": "Bài học hôm nay là phép chia có dư."
+  },
+  {
+   "near": "HV4",
+   "text": "Từ từ rồi tính, kho còn 3 thùng."
+  },
+  {
+   "near": "HV5",
+   "text": "Con máy pha cà phê viết chữ Ý không ai đọc được."
+  }
+ ],
+ "series": {
   "must_fail": [
-    {
-      "code": "HV1",
-      "text": "Tui rút ra một điều hơi quê"
-    },
-    {
-      "code": "HV1",
-      "text": "Tui rút ra một điều hơi quê: khách nhắn sau 9 giờ tối chốt nhanh hơn."
-    },
-    {
-      "code": "HV1",
-      "text": "Mình nhận ra một chuyện nghe hơi ngược."
-    },
-    {
-      "code": "HV1",
-      "text": "Sau 3 tháng bán online, em học được một bài học nhỏ thôi."
-    },
-    {
-      "code": "HV1",
-      "text": "Làm hoài mới ngộ ra một điều đơn giản đến buồn cười:\nkhách không cần nhiều món."
-    },
-    {
-      "code": "HV1",
-      "text": "Hôm đó tôi hiểu ra một sự thật hơi phũ."
-    },
-    {
-      "code": "HV1",
-      "text": "Bài học tui rút ra nghe hơi sến: khách nhớ người, không nhớ món."
-    },
-    {
-      "code": "HV1",
-      "text": "Có một điều hơi quê tui mới nhận ra tuần này."
-    },
-    {
-      "code": "HV1",
-      "text": "Tới lúc đóng tiệm mình mới nghiệm ra một điều khá buồn cười."
-    },
-    {
-      "code": "HV1",
-      "text": "Mình rút ra mấy điều hơi khó nghe, ghi lại đây."
-    },
-    {
-      "code": "HV2",
-      "text": "Máy đăng giùm được, chứ không quen khách giùm được"
-    },
-    {
-      "code": "HV2",
-      "text": "Máy trả lời giùm được, nhưng không thương khách giùm được."
-    },
-    {
-      "code": "HV2",
-      "text": "AI viết hộ được, chứ không hiểu khách hộ mình được."
-    },
-    {
-      "code": "HV2",
-      "text": "Phần mềm nhắc lịch thay mình được, còn hỏi thăm khách thì không ai làm thay được, chứ nó không biết quen khách thay mình."
-    },
-    {
-      "code": "HV2",
-      "text": "Con bot trả tin nhanh, nhưng không biết xin lỗi."
-    },
-    {
-      "code": "HV2",
-      "text": "ChatGPT viết hay, nhưng không hiểu khách."
-    },
-    {
-      "code": "HV2",
-      "text": "Không máy nào quen khách giùm mình được."
-    },
-    {
-      "code": "HV2",
-      "text": "Công cụ chạy được cả đêm, chứ đâu có trái tim."
-    },
-    {
-      "code": "HV2",
-      "text": "Đăng bài thì AI làm giùm. Quen khách thì AI chịu."
-    },
-    {
-      "code": "HV2",
-      "text": "Nó soạn bài hay, nhưng AI không giữ chân khách thay bạn được."
-    },
-    {
-      "code": "HV3",
-      "text": "Máy soạn nháp. Nói chuyện với người thì mình làm."
-    },
-    {
-      "code": "HV3",
-      "text": "AI soạn nháp. Trò chuyện với khách là việc của mình."
-    },
-    {
-      "code": "HV3",
-      "text": "AI lo phần chữ, mình lo phần người."
-    },
-    {
-      "code": "HV3",
-      "text": "Để bot trả tin, còn hiểu khách thì để mình."
-    },
-    {
-      "code": "HV3",
-      "text": "Công cụ lo việc lặp lại. Con người lo việc cần trái tim."
-    },
-    {
-      "code": "HV3",
-      "text": "Việc của máy là gõ chữ. Việc của người là hiểu nhau."
-    },
-    {
-      "code": "HV3",
-      "text": "Phần của AI là tốc độ, phần của mình là sự tử tế."
-    },
-    {
-      "code": "HV3",
-      "text": "ChatGPT viết caption. Còn giữ khách thì tui lo."
-    },
-    {
-      "code": "HV3",
-      "text": "AI giúp viết nhanh hơn, để mình dành thời gian cho khách."
-    },
-    {
-      "code": "HV3",
-      "text": "Máy làm việc của máy. Người làm việc của người."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan.\nTuần rồi tui gửi nhầm 12 đơn đi Cần Thơ, khách gọi từ 6 giờ sáng."
-    },
-    {
-      "code": "HV4",
-      "text": "Tuần rồi tui gửi nhầm 12 đơn đi Cần Thơ. Khoan. Chuyện chưa hết."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan đã.\n\nBữa đó có 3 khách trả hàng cùng lúc."
-    },
-    {
-      "code": "HV4",
-      "text": "Ủa khoan. Giá này là giá năm ngoái mà."
-    },
-    {
-      "code": "HV4",
-      "text": "Dừng lại một chút. Hôm qua tiệm bán được 41 ly."
-    },
-    {
-      "code": "HV4",
-      "text": "Khoan lướt!\nTiệm còn 5 suất cho thứ Bảy."
-    },
-    {
-      "code": "HV4",
-      "text": "Mà khoan… Bữa đó tui quên thu tiền 2 bàn."
-    },
-    {
-      "code": "HV4",
-      "text": "Đợi đã. Đơn 300 ngàn đó là của chị Hạnh."
-    },
-    {
-      "code": "HV4",
-      "text": "Lời khách nhắn lúc 11 giờ đêm.\nDừng lại.\nĐọc lại lần nữa."
-    },
-    {
-      "code": "HV5",
-      "text": "Hôm qua máy viết cho tui 5 bài, tui bỏ 4."
-    },
-    {
-      "code": "HV5",
-      "text": "Tui để máy soạn nháp rồi sửa lại giá."
-    },
-    {
-      "code": "HV5",
-      "text": "Máy trả lời khách lúc 2 giờ sáng, 7 giờ tui mới đọc lại."
-    },
-    {
-      "code": "HV5",
-      "text": "Đừng để máy nghĩ thay mình."
-    },
-    {
-      "code": "HV5",
-      "text": "Bài máy viết thì trơn tru, đọc xong không nhớ gì."
-    },
-    {
-      "code": "HV5",
-      "text": "Nhờ máy tóm tắt 200 bình luận, mất 3 phút."
-    },
-    {
-      "code": "HV5",
-      "text": "Máy nó gợi ý 10 tiêu đề, chọn được 1."
-    },
-    {
-      "code": "HV5",
-      "text": "Tui xài AI hơn một năm. Máy không biết hôm nay tiệm hết sữa tươi."
-    },
-    {
-      "code": "HV5",
-      "text": "Cho máy lo phần chữ, tui đi giao hàng tới 8 giờ tối."
-    },
-    {
-      "code": "HV5",
-      "text": "Máy tự đăng bài lúc 6 giờ sáng, tui còn ngủ."
-    }
+   {
+    "name": "3/3 bài cùng kết bằng câu hỏi",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
+    "recent": [
+     "Thứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?",
+     "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size. Shop bạn xử lý đổi size sao?"
+    ]
+   },
+   {
+    "name": "4/5 bài kết bằng câu hỏi, có hashtag và emoji phía sau",
+    "draft": "Chị Hạnh nhắn lúc 11 giờ đêm hỏi còn bánh không. Bạn có trả lời khách giờ đó không? 🙂 #banhang",
+    "recent": [
+     "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
+     "Tui đổi mối trứng, rẻ hơn 200 đồng một quả. Bạn lấy trứng ở đâu?",
+     "Nhập 20 ký bột, tới thứ sáu là hết.",
+     "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
+    ]
+   },
+   {
+    "name": "một tệp 3 bài cách nhau bằng ---",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ. Tiệm bạn hay hết món gì?\n\n---\n\nThứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?\n\n---\n\nKhách trả lại 2 áo vì chật ngực. Shop bạn xử lý đổi size sao?",
+    "recent": []
+   }
   ],
   "must_pass": [
-    {
-      "near": "HV1",
-      "text": "Hôm qua đi chợ tui rút ra tờ 500 ngàn mà cô bán cá không có tiền thối."
-    },
-    {
-      "near": "HV1",
-      "text": "Mình học được cách nêm nước lèo từ bà nội, hồi 12 tuổi."
-    },
-    {
-      "near": "HV1",
-      "text": "Em nhận ra chị Hạnh liền, chị hay mua 2 ly bạc xỉu mỗi sáng thứ hai."
-    },
-    {
-      "near": "HV1",
-      "text": "Bữa đó tui mới biết khách bỏ đi vì tiệm không có chỗ đậu xe hơi."
-    },
-    {
-      "near": "HV1",
-      "text": "Con tui học được bài hát mới ở lớp, về hát cả tối."
-    },
-    {
-      "near": "HV1",
-      "text": "Nói ra hơi quê chứ hồi đó tui còn chưa biết gửi mail."
-    },
-    {
-      "near": "HV1",
-      "text": "Tui nhận ra điều đó hồi tháng 3, lúc coi lại sổ thấy 14 khách quen không ghé nữa."
-    },
-    {
-      "near": "HV1",
-      "text": "Từ bữa mất 2 thùng hàng, mình rút kinh nghiệm chụp hình trước khi giao."
-    },
-    {
-      "near": "HV2",
-      "text": "Máy giặt nhà em giặt giùm được áo khoác chứ không giặt giùm được giày."
-    },
-    {
-      "near": "HV2",
-      "text": "App ngân hàng chuyển được tiền rồi nhưng không in được biên lai."
-    },
-    {
-      "near": "HV2",
-      "text": "AI dịch được hợp đồng nhưng sai chỗ điều khoản phạt 8%."
-    },
-    {
-      "near": "HV2",
-      "text": "Con bot trả lời được giá mà không biết hôm nay hết size M."
-    },
-    {
-      "near": "HV2",
-      "text": "Phần mềm này xuất hóa đơn được chứ không in tem được, phải mua thêm máy in."
-    },
-    {
-      "near": "HV2",
-      "text": "Anh giao hàng đem lên lầu giùm được, chứ không lắp giùm."
-    },
-    {
-      "near": "HV2",
-      "text": "ChatGPT trả lời nhanh nhưng không hiểu khách hỏi giá sỉ hay giá lẻ."
-    },
-    {
-      "near": "HV2",
-      "text": "Chị Tư giữ tiệm giùm tui được buổi sáng, chứ chiều chị phải đón con."
-    },
-    {
-      "near": "HV3",
-      "text": "Bot trả lời tin nhắn, mình lo đóng hàng."
-    },
-    {
-      "near": "HV3",
-      "text": "AI viết nháp, tui sửa lại giá với giờ mở cửa rồi mới đăng."
-    },
-    {
-      "near": "HV3",
-      "text": "Con bot trực từ 10 giờ đêm tới 6 giờ sáng, ban ngày thì Hạnh trả lời."
-    },
-    {
-      "near": "HV3",
-      "text": "Phần mềm tính lương xong, em in ra cho mọi người ký."
-    },
-    {
-      "near": "HV3",
-      "text": "Claude soạn hợp đồng, mình gửi luật sư coi lại mất 2 ngày."
-    },
-    {
-      "near": "HV3",
-      "text": "Máy pha cà phê chạy trước, em ra mở cửa."
-    },
-    {
-      "near": "HV3",
-      "text": "Tui nói chuyện với khách xong mới nhờ AI ghi lại biên bản."
-    },
-    {
-      "near": "HV3",
-      "text": "Bot báo hết hàng là tui gọi cho mối liền."
-    },
-    {
-      "near": "HV4",
-      "text": "Khoan, để tui coi lại đơn này đã."
-    },
-    {
-      "near": "HV4",
-      "text": "Khoan... để em hỏi lại kho."
-    },
-    {
-      "near": "HV4",
-      "text": "Chị kêu: \"Khoan. Đừng giao vội.\" Tui đứng lại liền."
-    },
-    {
-      "near": "HV4",
-      "text": "- Khoan.\n- Gì nữa anh?\n- Thiếu 1 thùng."
-    },
-    {
-      "near": "HV4",
-      "text": "Thợ khoan. Lỗ thứ ba thì trúng ống nước."
-    },
-    {
-      "near": "HV4",
-      "text": "Xe dừng lại trước tiệm lúc 5 giờ, chở theo 40 ký bột."
-    },
-    {
-      "near": "HV4",
-      "text": "Khoan hãy đặt nha, tuần sau có mẫu mới rẻ hơn 30 ngàn."
-    },
-    {
-      "near": "HV4",
-      "text": "Đợi em chút nha chị, em đang đóng gói 3 đơn."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy hư, tui gửi tin cho chị bằng điện thoại của nhỏ em."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy viết chậm quá nên tui mua thêm RAM cho laptop."
-    },
-    {
-      "near": "HV5",
-      "text": "Xe máy tui đăng bán tuần rồi, 9 triệu."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy in kẹt giấy từ sáng, 20 đơn chưa có tem."
-    },
-    {
-      "near": "HV5",
-      "text": "Ông bấm máy nói chuyện với đầu dây bên kia như với một người bạn."
-    },
-    {
-      "near": "HV5",
-      "text": "Tắt máy đi ngủ, sáng dậy thấy 14 tin nhắn."
-    },
-    {
-      "near": "HV5",
-      "text": "Cái máy này đăng video hay bị treo, chắc đầy bộ nhớ."
-    },
-    {
-      "near": "HV5",
-      "text": "Xưởng có 4 máy may, máy nào cũng chạy tới 7 giờ tối."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy em không đăng nhập được, chị coi giùm em với."
-    },
-    {
-      "near": "HV5",
-      "text": "Máy tính tiền bữa nay in thiếu số 0, khách cười quá trời."
-    }
-  ],
-  "series": {
-    "must_fail": [
-      {
-        "name": "3/3 bài cùng kết bằng câu hỏi",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
-        "recent": [
-          "Thứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?",
-          "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size. Shop bạn xử lý đổi size sao?"
-        ]
-      },
-      {
-        "name": "4/5 bài kết bằng câu hỏi, có hashtag và emoji phía sau",
-        "draft": "Chị Hạnh nhắn lúc 11 giờ đêm hỏi còn bánh không. Bạn có trả lời khách giờ đó không? 🙂 #banhang",
-        "recent": [
-          "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
-          "Tui đổi mối trứng, rẻ hơn 200 đồng một quả. Bạn lấy trứng ở đâu?",
-          "Nhập 20 ký bột, tới thứ sáu là hết.",
-          "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
-        ]
-      },
-      {
-        "name": "một tệp 3 bài cách nhau bằng ---",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ. Tiệm bạn hay hết món gì?\n\n---\n\nThứ hai tui giao nhầm 3 đơn qua quận 7. Bạn từng giao nhầm chưa?\n\n---\n\nKhách trả lại 2 áo vì chật ngực. Shop bạn xử lý đổi size sao?",
-        "recent": []
-      }
-    ],
-    "must_pass": [
-      {
-        "name": "một bài lẻ kết bằng câu hỏi",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
-        "recent": []
-      },
-      {
-        "name": "bài này kết câu hỏi, các bài trước thì không",
-        "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
-        "recent": [
-          "Thứ hai tui giao nhầm 3 đơn qua quận 7, chạy lại mất cả buổi chiều.",
-          "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size.",
-          "Nhập 20 ký bột, tới thứ sáu là hết."
-        ]
-      },
-      {
-        "name": "các bài trước hay hỏi nhưng bài này không hỏi",
-        "draft": "Nhập 20 ký bột, tới thứ sáu là hết.",
-        "recent": [
-          "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
-          "Tui đổi mối trứng. Bạn lấy trứng ở đâu?",
-          "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
-        ]
-      }
+   {
+    "name": "một bài lẻ kết bằng câu hỏi",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
+    "recent": []
+   },
+   {
+    "name": "bài này kết câu hỏi, các bài trước thì không",
+    "draft": "Hôm qua tiệm bán 41 ly bạc xỉu, hết sữa từ 9 giờ sáng. Tiệm bạn hay hết món gì trước?",
+    "recent": [
+     "Thứ hai tui giao nhầm 3 đơn qua quận 7, chạy lại mất cả buổi chiều.",
+     "Khách trả lại 2 áo vì chật ngực, tui đo lại bảng size.",
+     "Nhập 20 ký bột, tới thứ sáu là hết."
     ]
-  }
+   },
+   {
+    "name": "các bài trước hay hỏi nhưng bài này không hỏi",
+    "draft": "Nhập 20 ký bột, tới thứ sáu là hết.",
+    "recent": [
+     "Sáng nay mưa, bán được 12 ly. Chỗ bạn mưa không?",
+     "Tui đổi mối trứng. Bạn lấy trứng ở đâu?",
+     "Thợ mới làm 3 ngày xin nghỉ. Bạn giữ thợ kiểu gì?"
+    ]
+   }
+  ]
+ }
 }

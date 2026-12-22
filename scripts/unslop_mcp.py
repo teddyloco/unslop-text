@@ -106,7 +106,7 @@ BRIEF_SCHEMA: dict[str, Any] = {
     "required": ["topic"],
 }
 HUMAN_VOICE_PROPS: dict[str, Any] = {
-    "recent_texts": {"type": "array", "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
+    "recent_texts": {"type": "array", "maxItems": 50, "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
     "brief": {**BRIEF_SCHEMA, "required": []},
 }
 
@@ -833,6 +833,8 @@ def _check_mcp_text_len(text: str, field: str = "text") -> None:
 
 def _human_voice_args(arguments: dict[str, Any]) -> dict[str, Any]:
     recent = [str(t) for t in (arguments.get("recent_texts") or []) if str(t).strip()]
+    if len(recent) > 50:
+        raise ValueError("Tham số 'recent_texts' tối đa 50 bài gần nhất.")
     for i, t in enumerate(recent):
         _check_mcp_text_len(t, f"recent_texts[{i}]")
     return {"recent_texts": recent or None, "brief": arguments.get("brief")}

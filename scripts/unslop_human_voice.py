@@ -35,7 +35,10 @@ _VOCAB_RE = re.compile(r"<<([A-Z_]+)>>")
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 _TAIL_NOISE_RE = re.compile(r"(?:\s|#[^\s#]+|https?://\S+|[^\w\s?!.…])+$", re.UNICODE)
 _POST_SEP_RE = re.compile(r"\n[ \t]*(?:-{3,}|={3,}|\*{3,})[ \t]*(?=\n)")
+_SENT_BREAK_RE = re.compile(r"(?<=[.!?…])\s+|\n+")
+_SINGLE_QUOTED_RE = re.compile(r"(?<!\w)'[^'\n]{4,200}'(?!\w)")
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
+MAX_HITS_PER_RULE = 20
 _NUM_WORDS = {
     "một": "1", "hai": "2", "ba": "3", "bốn": "4", "tư": "4", "năm": "5",
     "sáu": "6", "bảy": "7", "tám": "8", "chín": "9", "mười": "10",
@@ -88,6 +91,12 @@ def blocking_findings(findings: Iterable[dict[str, Any]]) -> list[dict[str, Any]
 
 def _rule(rule_id: str) -> dict[str, Any]:
     return next(r for r in load_rules()["rules"] if r["id"] == rule_id)
+
+
+def _disabled_ids(disabled: Iterable[str] | None) -> set[str]:
+    """Tắt luật bằng id hoặc bằng mã (HV2) đều được."""
+    off = set(disabled or ())
+    return off | {r["id"] for r in load_rules()["rules"] if r["code"] in off}
 
 
 def _finding(rule: dict[str, Any], text: str, start: int, snippet: str, **label_args: Any) -> dict[str, Any]:
@@ -149,6 +158,9 @@ def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[
         tail = text[s["start"] + len(s["text"]):].lstrip(" \t")
         if s["text"].endswith(("…", "...")) and tail[:1].islower():
             continue
+        # "Dừng lại." rồi "Tài xế nói vậy": kể lại lời người khác
+        if _compile(rule["reported_after"]).search(tail.lstrip("\n").split("\n", 1)[0]):
+            continue
         hits.append((s["start"], s["text"]))
     return hits
 
@@ -158,13 +170,17 @@ def _match_may_for_ai(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
     if not has_ai and _compile(rule["device_context"]).search(text):
         return []
     pats = rule["patterns"] + (rule["ai_context_patterns"] if has_ai else [])
-    skip_prev = set(rule["not_after"])
+    skip_prev, local_device = set(rule["not_after"]), _compile(rule["local_device"])
     hits = []
     for pat in pats:
         for m in _compile(pat).finditer(text):
             prev = _tokens(text[max(0, m.start() - 20):m.start()].rsplit("\n", 1)[-1])
             gap = text[max(0, m.start() - 1):m.start()]
             if prev and gap.isspace() and (prev[-1] in skip_prev or prev[-1].isdigit()):
+                continue
+            # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó
+            near = _SENT_BREAK_RE.split(text[:m.start()])[-2:] + _SENT_BREAK_RE.split(text[m.start():])[:1]
+            if local_device.search(" ".join(near)):
                 continue
             hits.append((m.start(), m.group(0)))
     return hits
@@ -208,11 +224,11 @@ def scan_text(
     data = load_rules()
     if genre not in data["genres"]:
         return []
-    masked = core._mask_quoted_text(core._mask_code_spans(text))
+    masked = _SINGLE_QUOTED_RE.sub(lambda m: " " * len(m.group(0)), core._mask_quoted_text(core._mask_code_spans(text)))
     sents = [s for s in sentences if masked[s["start"]:s["start"] + len(s["text"])].strip()]
     findings: list[dict[str, Any]] = []
     for rule in data["rules"]:
-        if rule["id"] in (disabled or ()) or rule.get("matcher") in {"series", "brief"}:
+        if disabled and {rule["id"], rule["code"]} & disabled or rule.get("matcher") in {"series", "brief"}:
             continue
         if lang != "vi" and not rule.get("any_lang"):
             continue
@@ -233,7 +249,7 @@ def scan_text(
                 continue
             hits = [min(hits)]
         last_end = -1
-        for start, snippet in sorted(set(hits)):
+        for start, snippet in sorted(set(hits))[:MAX_HITS_PER_RULE]:
             if start < last_end:
                 continue
             last_end = start + len(snippet)
@@ -279,10 +295,10 @@ def scan_series(text: str, recent_texts: Iterable[str] | None = None, *, disable
     posts = split_posts(text)
     if recent_texts:
         current = _nfc(text).strip()
-        others = [p for p in (_nfc(t).strip() for t in recent_texts) if p and p != current]
+        others = [p for p in (_nfc(t).strip() for t in recent_texts) if len(_tokens(p)) >= 6 and p != current]
         posts = [current, *dict.fromkeys(others)]
     findings: list[dict[str, Any]] = []
-    disabled = disabled or set()
+    disabled = _disabled_ids(disabled)
 
     rule = _rule("HV_SERIES_QUESTION_END")
     window = posts[:rule["window"]] if recent_texts else posts
@@ -464,7 +480,7 @@ def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] |
     """Đối chiếu bản nháp với phiếu: phiếu đủ chưa, bài có dùng chi tiết thật không, có tự thêm số không."""
     import unslop_core as core
 
-    disabled = disabled or set()
+    disabled = _disabled_ids(disabled)
     norm = _nfc(text)
     findings: list[dict[str, Any]] = []
     problems = prewrite_problems(brief)
@@ -488,8 +504,9 @@ def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] |
     if "HV_BRIEF_NEW_NUMBER" not in disabled:
         known = _numbers(" ".join(json.dumps(v, ensure_ascii=False) for v in brief.values()))
         # 6 bánh trừ 2 bánh quên là 4: số tính ra từ phiếu không phải số bịa
-        ints = [int(n) for n in known if n.isdigit() and len(n) <= 9]
-        known |= {str(v) for a in ints for b in ints for v in (a + b, a - b) if v > 0}
+        for fact in facts:
+            ints = [int(n) for n in _numbers(fact) if n.isdigit() and len(n) <= 9]
+            known |= {str(v) for a in ints for b in ints if a > b for v in (a + b, a - b)}
         extra: list[str] = []
         for tok in [t for t, _ctx in core._extract_fact_occurrences(norm)] + [m.group(0) for m in core.VI_COUNTED_RE.finditer(norm.lower())]:
             missing = {re.sub(r"[.,]", "", n).lstrip("0") for n in _NUM_RE.findall(tok)} - known - {"", "1", "2", "3"}

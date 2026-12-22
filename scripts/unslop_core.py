@@ -265,11 +265,13 @@ HOOK_BAD_RE = re.compile(
 )
 
 
-# Mốc cụ thể trong bài tiếng Anh: con số, ngày giờ, tên riêng đứng giữa câu
+# Mốc cụ thể trong bài tiếng Anh: con số, ngày giờ, tên riêng đứng giữa câu. Tên nền tảng, tên công cụ AI thì bài nào
+# cũng nhắc được, và số viết bằng chữ ("ten minutes a day") hay là số ước chừng: hai loại này không tính.
 EN_CONCRETE_RE = re.compile(
     r"\d|\b(?i:yesterday|tonight|this morning|last (?:night|week|month|year|summer|winter)|(?:days?|weeks?|months?|years?|hours?) ago"
-    r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day|two|three|four|five|six|seven|eight|nine|ten|dozen|hundred|thousand|million|billion)\b"
-    r"|(?<=[a-z,] )(?!I\b)[A-Z][A-Za-z]+"
+    r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b"
+    r"|(?<=[a-z,] )(?!(?:I|AI|API|CEO|SEO|ROI|CTA|SaaS|B2B|DM|PM|ChatGPT|GPT|OpenAI|Claude|Gemini|Copilot|Grok|LLMs?"
+    r"|LinkedIn|Facebook|Instagram|TikTok|YouTube|Twitter|Google|Threads|Meta|Internet|English)\b)[A-Z][A-Za-z]+"
 )
 
 

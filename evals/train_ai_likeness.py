@@ -6,7 +6,7 @@ train_ai_likeness.py — Học lại trọng số cho scripts/unslop_ai_likeness
 
 Mỗi dòng là {"text": "...", "author": "..."}. Mỗi tác giả (hoặc mỗi nguồn AI) nặng như nhau, để người viết nhiều
 không lấn người viết ít. Ngưỡng lấy từ điểm chấm chéo 5 phần, chia theo tác giả: bài của một người không bao giờ
-được chấm bằng mô hình đã học chính người đó. Trọng số chỉ được đẩy theo đúng chiều mà số đếm cho thấy, nên lời
+được chấm bằng mô hình đã học chính người đó, bài AI cũng vậy theo nguồn. Trọng số chỉ được đẩy theo đúng chiều mà số đếm cho thấy, nên lời
 giải thích in ra cho người viết luôn khớp với điểm. Tệp ghi ra chỉ có số tổng hợp, không có câu chữ hay tên ai.
 """
 
@@ -29,7 +29,7 @@ import unslop_ai_likeness as likeness  # noqa: E402
 
 FOLDS, STEPS, L2, RATE = 5, 250, 0.03, 0.05
 AI_FALSE_ALARM = {"post": 0.05, "reply": 0.01}  # phần bài người thật chấp nhận bị gắn "giống AI"
-HUMAN_MISS = {"post": 0.03, "reply": 0.10}  # phần bài AI chấp nhận lọt vào nhóm "rõ giọng người"
+HUMAN_MISS = {"post": 0.06, "reply": 0.20}  # phần bài AI chấp nhận lọt vào nhóm "rõ giọng người", đo trên nguồn AI chưa từng thấy
 Row = tuple[list[float], int, float]
 
 
@@ -46,9 +46,15 @@ def weigh(rows: list[tuple[str, list[float]]], label: int) -> list[Row]:
     return [(x, label, 0.5 / len(per) / per[a]) for a, x in rows]
 
 
+def average(rows: list[Row], j: int) -> float:
+    known = [(x[j], w) for x, _, w in rows if not math.isnan(x[j])]
+    return sum(v * w for v, w in known) / (sum(w for _, w in known) or 1.0)
+
+
 def fit(rows: list[Row]) -> dict[str, Any]:
     dim = range(len(rows[0][0]))
-    mean = [sum(w * x[j] for x, _, w in rows) for j in dim]
+    mean = [average(rows, j) for j in dim]
+    rows = [([mean[j] if math.isnan(x[j]) else x[j] for j in dim], y, w) for x, y, w in rows]  # không biết thì không nghiêng bên nào
     scale = [math.sqrt(sum(w * (x[j] - mean[j]) ** 2 for x, _, w in rows)) or 1.0 for j in dim]
     data = [([(x[j] - mean[j]) / scale[j] for j in dim], y, w) for x, y, w in rows]
     lean = [sum(w * z[j] * (1 if y else -1) for z, y, w in data) for j in dim]
@@ -75,7 +81,7 @@ def fit(rows: list[Row]) -> dict[str, Any]:
 
 def predict(model: dict[str, Any], x: list[float]) -> float:
     return model["bias"] + sum(
-        w * (xj - mj) / sj for w, xj, mj, sj in zip(model["weight"], x, model["mean"], model["scale"])
+        w * (xj - mj) / sj for w, xj, mj, sj in zip(model["weight"], x, model["mean"], model["scale"]) if not math.isnan(xj)
     )
 
 
@@ -83,18 +89,21 @@ def quantile(values: list[float], q: float) -> float:
     return sorted(values)[min(len(values) - 1, int(q * len(values)))]
 
 
-def _fold(job: tuple[list[tuple[str, list[float]]], list[tuple[str, list[float]]], int]) -> tuple[list[float], list[float]]:
-    human, ai, k = job
-    authors = sorted({a for a, _ in human})
-    random.Random(3).shuffle(authors)
-    held = {a for i, a in enumerate(authors) if i % FOLDS == k}
+def _fold(job: tuple[Any, ...]) -> tuple[Any, list[float]]:
+    """Một lần học. `hide_ai=False` để lấy ngưỡng (mô hình đã thấy đủ nguồn AI, như bản dùng thật);
+    `hide_ai=True` để đo tỉ lệ bắt trên nguồn AI chưa từng thấy."""
+    human, ai, k, hide_ai = job
     if k == FOLDS:  # không giữ lại phần nào: mô hình cuối
-        return fit(weigh(human, 0) + weigh(ai, 1)), []  # type: ignore[return-value]
-    model = fit(weigh([r for r in human if r[0] not in held], 0) + weigh([r for i, r in enumerate(ai) if i % FOLDS != k], 1))
-    return (
-        [predict(model, x) for a, x in human if a in held],
-        [predict(model, x) for i, (_, x) in enumerate(ai) if i % FOLDS == k],
-    )
+        return fit(weigh(human, 0) + weigh(ai, 1)), []
+
+    def held_out(rows: list[tuple[str, list[float]]]) -> set[str]:
+        names = sorted({a for a, _ in rows})
+        random.Random(3).shuffle(names)
+        return {a for i, a in enumerate(names) if i % FOLDS == k}
+
+    held, held_ai = held_out(human), held_out(ai) if hide_ai else set()
+    model = fit(weigh([r for r in human if r[0] not in held], 0) + weigh([r for r in ai if r[0] not in held_ai], 1))
+    return [predict(model, x) for a, x in human if a in held], [predict(model, x) for a, x in ai if a in held_ai]
 
 
 def main() -> int:
@@ -112,7 +121,7 @@ def main() -> int:
 
     def typical(rows: list[tuple[str, list[float]]]) -> list[float]:
         weighed = weigh(rows, 0)
-        return [round(2 * sum(w * x[j] for x, _, w in weighed), 3) for j in range(len(names))]
+        return [round(average(weighed, j), 3) for j in range(len(names))]
 
     out["features"] = names
     out["typical"] = {
@@ -120,20 +129,22 @@ def main() -> int:
         for n, h, p, r in zip(names, typical(human), typical(groups["post"]), typical(groups["reply"]))
     }
     out["models"] = {}
-    jobs = [(kind, k) for kind in groups for k in range(FOLDS + 1)]
+    jobs = [(kind, k, hide) for kind in groups for hide in (False, True) for k in range(FOLDS + (not hide))]
     with ProcessPoolExecutor() as pool:
-        results = dict(zip(jobs, pool.map(_fold, [(human, groups[kind], k) for kind, k in jobs])))
+        results = dict(zip(jobs, pool.map(_fold, [(human, groups[kind], k, hide) for kind, k, hide in jobs])))
     for kind, ai in groups.items():
-        h = [s for k in range(FOLDS) for s in results[kind, k][0]]
-        a = [s for k in range(FOLDS) for s in results[kind, k][1]]
-        model: Any = results[kind, FOLDS][0]
+        h = [s for k in range(FOLDS) for s in results[kind, k, False][0]]
+        blind_h = [s for k in range(FOLDS) for s in results[kind, k, True][0]]
+        a = [s for k in range(FOLDS) for s in results[kind, k, True][1]]
+        model: Any = results[kind, FOLDS, False][0]
         ai_at, human_at = quantile(h, 1 - AI_FALSE_ALARM[kind]), quantile(a, HUMAN_MISS[kind])
         out["models"][kind] = {
             **{key: [round(x, 5) for x in model[key]] for key in ("mean", "scale", "weight")},
             "bias": round(model["bias"], 5), "ai_at": round(ai_at, 5), "human_at": round(min(ai_at, human_at), 5),
         }
         out["trained_on"][kind] = {
-            "ai_texts": len(ai), "ai_caught": round(sum(s > ai_at for s in a) / len(a), 3),
+            "ai_texts": len(ai), "ai_sources": len({src for src, _ in ai}),
+            "ai_caught": round(sum(s > quantile(blind_h, 1 - AI_FALSE_ALARM[kind]) for s in a) / len(a), 3),
             "human_flagged": round(sum(s > ai_at for s in h) / len(h), 3),
             "human_cleared": round(sum(s <= min(ai_at, human_at) for s in h) / len(h), 3),
         }

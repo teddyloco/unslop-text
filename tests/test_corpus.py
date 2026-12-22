@@ -88,6 +88,8 @@ OTHER_AUTHOR_FRAGMENTS = [
     "Mình nghĩ ai cũng có thể làm được nếu chịu khó tìm hiểu từ những việc nhỏ.",
 ]
 
+# Bản trước mở bằng "sáng nay tui ngồi… mới thấy tháng rồi…": bốn thói quen của AI dồn vào một câu nên HV21 chặn.
+# Bài này để thử Cổng 6, nên câu mở được viết lại cho khỏi vướng.
 IN_STYLE_DRAFT = (
     "ngồi tính lại sổ sách, lời được chút xíu\n\n"
     "bán online gần 2 năm mà giờ mới chịu ghi chép đàng hoàng... nói ra cũng hơi quê á\n"

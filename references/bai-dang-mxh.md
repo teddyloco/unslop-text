@@ -60,9 +60,11 @@
 > Bạn nghĩ sao? Hãy bình luận bên dưới nhé! 👇 #AI #CongNghe #ChuyenDoiSo
 
 **Sau:**
-> Tuần này mình nhờ AI soạn thử phần khởi động cho 5 tiết Ngữ văn. Ba tiết dùng gần như nguyên, hai tiết phải viết lại vì câu hỏi quá "người lớn" với học sinh lớp 6.
-> Tiết kiệm được chừng một buổi tối. Nhưng phần chốt kiến thức thì mình vẫn tự viết, vì AI hay chốt chung chung.
-> Các thầy cô đang dùng AI cho khâu nào trong soạn bài?
+> AI soạn câu khởi động hỏi học sinh lớp 6 về ý nghĩa biểu tượng của sự cô đơn 😅
+>
+> Mình nhờ nó 5 tiết Ngữ văn, 3 tiết xài gần như nguyên, còn 2 tiết viết lại hết vì hỏi kiểu đó thì tụi nhỏ ngồi ngó nhau chứ trả lời gì nổi, tính ra vẫn đỡ được cỡ một buổi tối.
+>
+> Phần chốt kiến thức thì tự viết, nó chốt câu nào cũng đúng mà không trúng bài nào
 
 (Số tiết, lớp, thời gian ở đây là ví dụ minh họa; khi sửa bài thật, chỉ dùng số liệu người dùng đưa.)
 

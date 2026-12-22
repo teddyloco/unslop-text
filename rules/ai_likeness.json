@@ -1,0 +1,468 @@
+{
+ "schema": "unslop.ai_likeness.v1",
+ "lang": "vi",
+ "min_words": 60,
+ "genres": [
+  "general",
+  "social",
+  "micro_social",
+  "sales"
+ ],
+ "trained_on": {
+  "post": {
+   "ai_texts": 172,
+   "ai_sources": 4,
+   "ai_caught": 0.616,
+   "human_flagged": 0.025,
+   "human_cleared": 0.855
+  },
+  "reply": {
+   "ai_texts": 455,
+   "ai_sources": 2,
+   "ai_caught": 0.374,
+   "human_flagged": 0.01,
+   "human_cleared": 0.83
+  },
+  "human_texts": 4138,
+  "human_authors": 27
+ },
+ "say": {
+  "open_len": "câu mở dài {v:.0f} chữ, người thật thường khoảng {human:.0f}",
+  "open_line": "dòng đầu dài {v:.0f} chữ, người thật thường khoảng {human:.0f}",
+  "open_time": "câu mở đặt sẵn mốc giờ/ngày, chỉ {pct:.0f}% bài người thật mở như vậy",
+  "close_len": "dòng cuối dài {v:.0f} chữ, người thật thường khoảng {human:.0f}",
+  "close_question": "kết bằng câu hỏi, chỉ {pct:.0f}% bài người thật kết như vậy",
+  "para_2_4": "{v:.0%} số đoạn dài đúng 2-4 câu, người thật khoảng {pct:.0f}%",
+  "para_mean": "đoạn nào cũng đầy đặn, trung bình {v:.0f} chữ (người thật khoảng {human:.0f})",
+  "para_cv": "các đoạn dài gần bằng nhau",
+  "para_short": "không có đoạn ngắn hẳn nào",
+  "sent_tiny": "không có câu cụt 1-3 chữ nào",
+  "sent_long": "không có câu dài hơi trên 30 chữ nào",
+  "period": "chấm câu dày: {v:.1f} dấu chấm mỗi 100 chữ, người thật khoảng {human:.1f}",
+  "quote": "nhiều ngoặc kép: {v:.1f} dấu mỗi 100 chữ, người thật khoảng {human:.1f}",
+  "num_words": "số viết bằng chữ dày ({v:.1f} mỗi 100 chữ), người thật hay gõ số",
+  "time_marks": "rải mốc giờ/ngày dày: {v:.1f} mỗi 100 chữ, người thật khoảng {human:.1f}",
+  "me": "tự xưng dày: {v:.1f} lần mỗi 100 chữ, người thật khoảng {human:.1f}",
+  "confiding": "nhiều câu tâm tình có sẵn (mình nhận ra, rút ra, nếu bạn đang…): {v:.1f} mỗi 100 chữ, người thật khoảng {human:.1f}",
+  "bold": "có chữ **đậm** kiểu markdown",
+  "bullets": "{v:.0%} số dòng là gạch đầu dòng hoặc đánh số, người thật khoảng {pct:.0f}%",
+  "colon": "nhiều dấu hai chấm: {v:.1f} mỗi 100 chữ, người thật khoảng {human:.1f}",
+  "digits": "dày con số: {v:.1f} mỗi 100 chữ, người thật khoảng {human:.1f}"
+ },
+ "features": [
+  "open_len",
+  "open_line",
+  "open_time",
+  "close_len",
+  "close_short",
+  "close_question",
+  "sent_mean",
+  "sent_cv",
+  "sent_tiny",
+  "sent_long",
+  "para_cv",
+  "para_short",
+  "para_2_4",
+  "para_mean",
+  "comma",
+  "period",
+  "colon",
+  "ellipsis",
+  "quote",
+  "exclaim",
+  "question",
+  "slash",
+  "caps",
+  "digits",
+  "num_words",
+  "time_marks",
+  "me",
+  "plain_words",
+  "confiding",
+  "bold",
+  "bullets"
+ ],
+ "typical": {
+  "open_len": {
+   "human": 14.646,
+   "post": 17.279,
+   "reply": 19.05
+  },
+  "open_line": {
+   "human": 18.258,
+   "post": 33.875,
+   "reply": 27.486
+  },
+  "open_time": {
+   "human": 0.054,
+   "post": 0.404,
+   "reply": 0.018
+  },
+  "close_len": {
+   "human": 17.795,
+   "post": 24.819,
+   "reply": 29.369
+  },
+  "close_short": {
+   "human": 0.411,
+   "post": 0.179,
+   "reply": 0.049
+  },
+  "close_question": {
+   "human": 0.025,
+   "post": 0.149,
+   "reply": 0.128
+  },
+  "sent_mean": {
+   "human": 17.246,
+   "post": 14.898,
+   "reply": 17.037
+  },
+  "sent_cv": {
+   "human": 0.586,
+   "post": 0.514,
+   "reply": 0.581
+  },
+  "sent_tiny": {
+   "human": 0.088,
+   "post": 0.036,
+   "reply": 0.112
+  },
+  "sent_long": {
+   "human": 0.15,
+   "post": 0.057,
+   "reply": 0.146
+  },
+  "para_cv": {
+   "human": 0.641,
+   "post": 0.418,
+   "reply": 0.51
+  },
+  "para_short": {
+   "human": 0.26,
+   "post": 0.102,
+   "reply": 0.105
+  },
+  "para_2_4": {
+   "human": 0.385,
+   "post": 0.692,
+   "reply": 0.529
+  },
+  "para_mean": {
+   "human": 34.465,
+   "post": 40.449,
+   "reply": 43.338
+  },
+  "comma": {
+   "human": 4.561,
+   "post": 4.533,
+   "reply": 4.953
+  },
+  "period": {
+   "human": 4.592,
+   "post": 6.01,
+   "reply": 4.08
+  },
+  "colon": {
+   "human": 1.005,
+   "post": 0.743,
+   "reply": 2.242
+  },
+  "ellipsis": {
+   "human": 0.249,
+   "post": 0.131,
+   "reply": 0.104
+  },
+  "quote": {
+   "human": 0.911,
+   "post": 1.37,
+   "reply": 0.534
+  },
+  "exclaim": {
+   "human": 0.179,
+   "post": 0.176,
+   "reply": 0.423
+  },
+  "question": {
+   "human": 0.369,
+   "post": 0.363,
+   "reply": 0.293
+  },
+  "slash": {
+   "human": 0.173,
+   "post": 0.024,
+   "reply": 0.835
+  },
+  "caps": {
+   "human": 1.314,
+   "post": 0.135,
+   "reply": 1.419
+  },
+  "digits": {
+   "human": 2.299,
+   "post": 1.902,
+   "reply": 4.04
+  },
+  "num_words": {
+   "human": 0.345,
+   "post": 0.905,
+   "reply": 0.573
+  },
+  "time_marks": {
+   "human": 0.173,
+   "post": 0.678,
+   "reply": 0.236
+  },
+  "me": {
+   "human": 1.872,
+   "post": 3.417,
+   "reply": 1.159
+  },
+  "plain_words": {
+   "human": 0.572,
+   "post": 0.158,
+   "reply": 0.211
+  },
+  "confiding": {
+   "human": 0.53,
+   "post": 1.316,
+   "reply": 0.269
+  },
+  "bold": {
+   "human": 0.005,
+   "post": 0.156,
+   "reply": 0.015
+  },
+  "bullets": {
+   "human": 0.124,
+   "post": 0.028,
+   "reply": 0.409
+  }
+ },
+ "models": {
+  "post": {
+   "mean": [
+    17.37359,
+    24.30969,
+    0.23428,
+    19.77993,
+    0.33077,
+    0.08673,
+    17.66313,
+    0.5466,
+    0.06002,
+    0.14509,
+    0.53185,
+    0.18398,
+    0.47989,
+    37.23528,
+    4.89788,
+    4.73866,
+    0.87408,
+    0.29522,
+    1.14035,
+    0.34569,
+    0.36567,
+    0.09844,
+    0.72424,
+    2.10071,
+    0.62512,
+    0.42506,
+    2.64448,
+    0.36508,
+    0.92326,
+    0.08018,
+    0.0737
+   ],
+   "scale": [
+    11.62883,
+    18.41269,
+    0.42355,
+    15.8123,
+    0.46284,
+    0.28144,
+    7.49913,
+    0.17112,
+    0.09371,
+    0.20318,
+    0.2632,
+    0.18917,
+    0.29139,
+    19.63949,
+    2.47286,
+    2.24239,
+    1.11194,
+    0.54443,
+    1.37434,
+    0.72578,
+    0.52315,
+    0.31184,
+    1.38565,
+    2.44007,
+    0.72465,
+    0.54026,
+    1.9741,
+    0.40142,
+    0.97478,
+    0.27158,
+    0.16478
+   ],
+   "weight": [
+    0.10601,
+    0.1025,
+    0.33034,
+    0.10715,
+    -0.03557,
+    0.34524,
+    0.06161,
+    -0.04497,
+    -0.21549,
+    -0.07077,
+    -0.39612,
+    -0.23271,
+    0.24974,
+    0.11695,
+    0.10645,
+    0.12086,
+    0.0,
+    0.08345,
+    0.20954,
+    0.48381,
+    -0.02263,
+    -0.34468,
+    -0.63168,
+    0.0,
+    0.3041,
+    0.44506,
+    0.3461,
+    -0.70024,
+    0.64104,
+    0.72555,
+    -0.3385
+   ],
+   "bias": -0.15475,
+   "ai_at": 0.95412,
+   "human_at": -0.73078
+  },
+  "reply": {
+   "mean": [
+    17.49218,
+    22.05062,
+    0.03747,
+    22.69916,
+    0.23788,
+    0.07626,
+    17.82936,
+    0.58134,
+    0.09277,
+    0.16792,
+    0.5751,
+    0.1816,
+    0.44148,
+    38.93192,
+    4.91683,
+    4.02581,
+    1.62352,
+    0.2475,
+    0.72229,
+    0.4173,
+    0.33103,
+    0.50395,
+    1.3651,
+    3.16977,
+    0.45906,
+    0.20444,
+    1.5155,
+    0.3913,
+    0.39952,
+    0.0098,
+    0.23757
+   ],
+   "scale": [
+    11.81937,
+    15.99648,
+    0.1899,
+    16.56488,
+    0.42434,
+    0.26542,
+    6.83834,
+    0.18815,
+    0.11472,
+    0.19027,
+    0.24896,
+    0.19692,
+    0.26909,
+    20.18399,
+    2.5512,
+    2.36746,
+    1.49843,
+    0.47965,
+    1.12687,
+    0.75823,
+    0.57603,
+    0.82981,
+    1.6606,
+    2.75837,
+    0.63256,
+    0.40754,
+    1.69447,
+    0.40585,
+    0.58419,
+    0.09849,
+    0.29496
+   ],
+   "weight": [
+    0.3034,
+    0.1696,
+    -0.26878,
+    0.15604,
+    -0.34579,
+    0.30935,
+    0.00722,
+    -0.11541,
+    0.1848,
+    0.04983,
+    -0.30766,
+    -0.37739,
+    0.26673,
+    0.02832,
+    0.21668,
+    -0.27506,
+    0.60609,
+    -0.14393,
+    -0.13952,
+    0.52435,
+    0.0,
+    0.50475,
+    0.0,
+    0.0,
+    0.18724,
+    0.02857,
+    -0.20292,
+    -0.6317,
+    -0.20869,
+    0.06096,
+    0.64939
+   ],
+   "bias": 0.0033,
+   "ai_at": 1.87831,
+   "human_at": -0.50282
+  }
+ },
+ "finding": {
+  "rule_id": "HV_AI_LIKENESS",
+  "code": "HV21",
+  "weight": 0,
+  "label": "Cả bài đọc ra giống AI hơn người ({percent:.0f}/100, từ 50 là trượt)",
+  "suggestion": "Sửa mấy thói quen này, đừng chỉ thay từ: {reasons}."
+ },
+ "relax": {
+  "dimensions": [
+   "cadence",
+   "redundancy",
+   "formatting"
+  ],
+  "min_words": 80,
+  "max_other_warnings": 2
+ }
+}

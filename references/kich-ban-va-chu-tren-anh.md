@@ -12,24 +12,26 @@ Văn viết và văn nói có hai cấu trúc hoàn toàn khác nhau. Khi AI vi�
 1. **Mở đầu dọn họng (`SCR1`):** *"Xin chào các bạn đã quay trở lại..."*, *"Trong video hôm nay mình sẽ chia sẻ..."*, *"Bạn có bao giờ tự hỏi..."* → mất 3 giây đầu là người xem vuốt qua.
    - **Sửa:** Vào thẳng cảnh thật, con số lệch kỳ vọng hoặc câu nói cắt ngang định kiến trong ≤ 10 từ.
 2. **Liên từ văn viết lọt vào lời thoại (`SCR2`):** *"Tuy nhiên"*, *"Do đó"*, *"Hơn nữa"*, *"Bên cạnh đó"*, *"Mặt khác"*, *"Ngoài ra"*, *"Tóm lại"*.
-   - **Sửa:** Đổi sang nhịp chuyển ý tự nhiên ngoài đời: *"nhưng mà"*, *"chưa hết đâu"*, *"thành ra"*, *"nên là"*, *"mà khoan"*.
+   - **Sửa:** Đổi sang nhịp chuyển ý tự nhiên ngoài đời: *"nhưng mà"*, *"chưa hết đâu"*, *"thành ra"*, *"nên là"*, *"à mà"*.
 3. **Câu thoại quá dài hụt hơi (`CAD_SPOKEN_UNBREATHABLE`):** Câu > 28 từ không ngắt nghỉ khiến người đọc bị hụt hơi, giọng đều như phát thanh viên đọc báo.
-   - **Sửa:** Tách thành từng nhịp nói 8–18 từ; trộn 1 câu kể dài vừa với 1 câu chốt 4–6 từ.
+   - **Sửa:** Tách thành từng nhịp nói 8–18 từ; trộn câu kể dài với câu ngắn, đừng câu nào cũng chốt.
 4. **Kết bài xin tương tác khuôn (`SCR3`):** *"Đừng quên nhấn like, share và subscribe kênh của mình nhé"*.
-   - **Sửa:** Dừng ở cú chốt đắt nhất hoặc mời hành động gắn thẳng vào thứ người xem vừa nhận.
+   - **Sửa:** Hết chuyện thì dừng, hoặc mời hành động gắn thẳng vào thứ người xem vừa nhận.
 5. **Tốc độ & thời lượng mù mờ:** `unslop lint --genre script` tự ước lượng thời lượng đọc theo nhịp nói tự nhiên (~155 từ/phút tiếng Việt, ~145 từ/phút tiếng Anh) để cân chuẩn 30s / 45s / 60s / 90s trước khi bấm máy.
 
 ### Ngân hàng 10 công thức Hook 3 giây đầu (≤ 12 từ — chọn 3 biến thể A/B)
 1. **Nỗi đau trực diện:** *"Đừng làm [thao tác quen] kiểu này nữa nếu không muốn mất [chi phí thật]."*
 2. **Phản trực giác:** *"Ai cũng khuyên [niềm tin phổ biến], nhưng đo thật lại ra ngược lại."*
 3. **Số liệu giật mình:** *"[Con số thật] phần trăm lỗi mình gặp đều rơi vào đúng 1 bước này."*
-4. **Cảnh thật (POV):** *"2 giờ sáng vẫn ngồi ghép từng dòng báo cáo, xong mới biết có cách mất 3 phút."*
+4. **Cảnh thật (POV):** *"Báo cáo này ghép tay từng dòng nè, [số] dòng."* (đưa đồ thật lên hình, khỏi dựng giờ giấc)
 5. **Trước / Sau:** *"Từ [trạng thái cũ] xuống [kết quả thật], mình chỉ đổi đúng 1 thứ."*
-6. **Cảnh báo gọn:** *"Dừng bước này lại ngay nếu tuần nào bạn cũng trễ hạn vì nó."*
+6. **Cảnh báo gọn:** *"Bước này làm trễ hạn hoài nè."* (không "Khoan.", không "Dừng lại.": `HV4` chặn)
 7. **Khoảng trống tò mò:** *"Thứ nhỏ xíu ở dòng thứ ba này mới là chỗ làm tụt nửa lượt xem."*
 8. **So sánh nhanh:** *"Cùng 1 giờ làm việc, cách A ra 2 bài còn cách B ra 10 bài sạch."*
 9. **Thú nhận thật:** *"Tháng trước mình làm hỏng nguyên một chiến dịch chỉ vì tin một câu mở bài."*
 10. **Mệnh lệnh thực hành:** *"Mở ngay bản nháp gần nhất của bạn lên, gạch bỏ dòng đầu tiên xem."*
+
+> Mười khuôn này là điểm xuất phát. Đọc to lên, nghe như đang kể cho người quen thì mới dùng. Kho học chưa có bản ghi lời nói tiếng Việt nên cách viết kịch bản còn là giả thuyết (`references/nguoi-that-va-ai.md`).
 
 ### Beat sheet chuẩn từng giây (Short 15–60s & Long 3–8 phút)
 - **Video ngắn (TikTok / Reels / Shorts · 30–60 giây):**

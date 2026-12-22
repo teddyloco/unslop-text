@@ -13,7 +13,7 @@ python3 scripts/unslop_cli.py platform <file>
 
 ## 1. Cách tính SlopScore (0–100, càng thấp càng tự nhiên)
 
-1. Quét văn bản bằng **115 luật định lượng** trên **7 chiều gốc + chiều `discourse` (Tropes 2026)** và **10 hồ sơ thể loại** (gồm `micro_social` 5–28 từ) theo `rules/rules.json`, `dau-hieu-ai.md`, `dau-hieu-nen-tang.md`.
+1. Quét văn bản bằng **118 luật định lượng** trên **7 chiều gốc + chiều `discourse` (Tropes 2026)** và **10 hồ sơ thể loại** (gồm `micro_social` 5–28 từ) theo `rules/rules.json`, `dau-hieu-ai.md`, `dau-hieu-nen-tang.md`.
 2. Miễn phạt tự động theo **Hồ sơ thể loại (`--genre`)**:
    - Bỏ qua trích dẫn, tên riêng, thuật ngữ chuyên ngành và khối code kỹ thuật.
    - Với `administrative`: miễn phạt công thức chuẩn của văn bản hành chính và tổ chức (ví dụ *chủ trì, phối hợp*, *theo dõi, đôn đốc, tổng hợp*, *bảo đảm thiết thực, tiết kiệm, hiệu quả*, `./.`). Văn bản hành chính thật thường đạt dưới 20 điểm.

@@ -18,6 +18,10 @@ python3 scripts/unslop_cli.py gate <file|-> --genre <genre> --format json
 | `violations` | `array<object>` | Danh sách vi phạm (`rule_id`, `code`, `dimension`, `severity`, `weight`, `label`, `snippet`, `line`, `col`, `suggestion`), bằng `findings` (`lint`) hoặc `report.findings` (`gate`). |
 | `red_zones` | `array<object>` | Tập con `violations` thuộc Vùng Đỏ, kèm `zone` (`RED-1` cho `RED1_UNVERIFIED_MONEY_CLAIM`, `RED-3` cho `RED3_SECRET_LEAK`). Không gồm luật lặp `redundancy` (như `RED2`). |
 
+Trường cộng thêm, đọc hay không tùy ý:
+- `violations[].blocks_publish` = `true`: chỗ này "nghe là biết AI". `gate` và `judge` trượt dù `slop_score` thấp; `severity` vẫn `"warn"`, `weight` cộng vào `slop_score` như luật thường nên `lint` chỉ trượt khi quá ngưỡng. `violations[].relaxed` = `true`: cả bài rõ giọng người nên lỗi trình bày hạ xuống `"info"`.
+- `ai_likeness` (`lint`; `report` của `gate`): `verdict` (`"ai"`/`"human"`/`"unclear"`/`"skipped"`), `percent` (từ 50 là trượt, `null` khi `skipped`), `reasons`, `note`. `needs_human_read` (`gate`): điều máy không kết luận được, phải có người đọc.
+
 Các trường cũ (`passed`, `findings`, `gates`, `report`, `metrics`, ...) giữ nguyên để tương thích ngược. Khi `lint` nhận nhiều tệp, 4 trường trên nằm trên từng mục trong `reports[]`. `RED-2` trong `rules/rules.json` là quy tắc vận hành, chưa có luật regex văn bản.
 
 ## Mã thoát (exit code)

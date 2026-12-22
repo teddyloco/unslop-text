@@ -115,7 +115,7 @@
       ],
       "beats": [
         "1. Mở bằng 1 câu tự soi chiếu ngắn (4–9 từ) đứng riêng một dòng.",
-        "2. 3–4 cụm nhịp đôi cách nhau bằng dòng trống: mỗi cụm tả 1 tình huống đời thật cụ thể (có mốc giờ, hành động nhỏ).",
+        "2. 3–4 cụm nhịp đôi cách nhau bằng dòng trống: mỗi cụm tả 1 tình huống đời thật cụ thể (có hành động nhỏ, đồ vật thật).",
         "3. Đối xứng bất ngờ giữa lúc trước (vội vã/xao động) và lúc này (tĩnh tại/gọn gàng).",
         "4. 1 câu chốt tĩnh 6–12 từ đọng lại, tuyệt đối 0 emoji, 0 CTA kêu gọi comment."
       ],
@@ -141,7 +141,7 @@
         1400
       ],
       "beats": [
-        "1. HOOK: Mở thẳng bằng 1 mốc giờ/hành động có chi tiết giác quan (mùi, ánh sáng, âm thanh, con số).",
+        "1. HOOK: Mở thẳng bằng 1 hành động có chi tiết giác quan (mùi, ánh sáng, âm thanh, con số), không dựng giờ giấc trước.",
         "2. PREMISE: 2–3 đoạn bối cảnh thật ai làm cùng, đang vướng gì.",
         "3. CONFLICT: Đẩy lên điểm vấp ngã/sai lầm thật của chính mình (cấm đổ lỗi, cấm khoe mẽ).",
         "4. RESOLUTION: Quyết định nhận trách nhiệm và hành động xoay chuyển cụ thể.",
@@ -754,7 +754,7 @@
         "CẤM kết bài bằng câu hỏi xin tương tác ('Bạn thấy sao? Bình luận nhé!')"
       ],
       "visual_pairing": "Thuần chữ hoặc đúng 1 tấm ảnh minh họa màu nước/gouache biên tập 4:5 trên giấy mỹ thuật gân nhám thể hiện duy nhất 1 ẩn dụ của bài (≥65% khoảng trắng, 0 bóng nhựa AI, 0 nút bán hàng).",
-      "agentsea_sample": "Chiều thứ Ba tuần rồi, một anh chủ xưởng in ở Bình Tân gọi hỏi mình vì sao lắp tới 4 phần mềm quản lý tự động mà cuối ngày vẫn phải ngồi trực tin nhắn tới 11 giờ đêm.\n\nMở luồng xử lý đơn của xưởng ra xem 15 phút là thấy rõ bệnh.\n\nMỗi khi khách gửi file in qua Zalo, nhân viên vẫn phải mở tay từng ảnh, hỏi lại kích thước rồi chép sang bảng tính, sau đó mới đẩy qua 4 công cụ tự động chạy tiếp phía sau. Khi bước đầu vào còn đang rối nùi, công cụ mới chỉ đẩy cái đơn ghi sai thông số chạy xuống xưởng sản xuất nhanh hơn gấp 3 lần (và tới tối anh chủ lại phải tự đi xin lỗi khách rồi in đền).\n\nChỗ đáng sửa nằm ngay ở tờ giấy nháp trước khi mở máy. Nếu một đầu việc mà viết ra 3 bước nhân viên mới đọc còn chưa hiểu khâu nào kiểm trước, khâu nào chốt sau, thì mua thêm phần mềm chỉ tốn tiền thuê thêm rắc rối. Làm gọn luồng nhận đơn thật tay trước, đo rõ khâu nào lặp lại đúng một khuôn mỗi ngày rồi hãy gắn tự động hóa vào đúng khe đó.\n\nTối qua anh nhắn lại bảo vừa hủy 2 gói phần mềm thừa, gom gọn luồng báo giá còn đúng 3 bước có mẫu tin sẵn. Lần đầu tiên sau 2 tháng, anh tắt máy lúc 7 giờ tối về ăn cơm với nhà."
+      "agentsea_sample": "Xưởng in ở Bình Tân lắp 4 phần mềm tự động, chủ xưởng vẫn trực tin nhắn tới 11 giờ đêm.\n\nAnh gọi mình qua coi phần mềm nào hư. Không cái nào hư hết. Khách gửi file in qua Zalo, nhân viên mở tay từng ảnh, hỏi lại kích thước, chép sang bảng tính, rồi 4 cái phần mềm mới bắt đầu chạy. Chép sai một con số khổ giấy thì máy vẫn chạy ngon lành, đơn sai xuống xưởng còn nhanh hơn hồi làm tay (tháng rồi in đền 6 đơn, có đơn anh phải tự chở qua xin lỗi khách).\n\nMình nghĩ nhiều chủ xưởng đang mua ngược. Thấy rối thì mua thêm công cụ, trong khi cái chỗ rối nằm trước công cụ, ở khúc người với người nhắn qua nhắn lại mà không ai ghi ra giấy. Mình cũng từng vậy, đăng ký 2 gói phần mềm quản lý việc rồi cuối cùng vẫn ghi sổ tay.\n\nBên anh giờ có một mẫu tin báo giá, khách điền khổ giấy, số lượng, ngày lấy, thiếu ô nào thì chưa nhận đơn. Hủy 2 gói phần mềm. Hai gói còn lại chưa biết có cần không, để chạy thêm một tháng coi sao.\n\nNhân viên mới vô đọc mẫu đó hiểu liền, còn anh thì bữa giờ 7 giờ tối đã tắt máy, vợ anh nhắn hỏi mình làm gì ổng vậy"
     },
     {
       "id": "TPL-26",
@@ -769,13 +769,13 @@
       ],
       "beats": [
         "1. Tiêu đề không mùi quảng cáo (thư nội bộ bỏ ngỏ, biên bản số lẻ hoặc phá điểm mù; 0 IN HOA giật tít).",
-        "2. Ba dòng mở màn hình khóa (mỗi câu < 16 từ, 0 chào xã giao): Cảnh thật + giờ thật -> Nỗi ngán ngẩm quen thuộc -> Cú bẻ lái giữ chân.",
+        "2. Ba dòng mở màn hình khóa (mỗi câu < 16 từ, 0 chào xã giao): Cảnh thật của khách -> Nỗi ngán ngẩm quen thuộc -> Chỗ vướng thật tìm ra.",
         "3. Chạm vết xước âm ỉ & Tái định khung: Chỉ ra nút thắt chép tay giữa các công cụ thay vì đổ lỗi nhân sự hay dọa nạt rẻ tiền.",
         "4. Bằng chứng số lẻ + 1 vết sẹo nhỏ thật: Nêu kết quả đo sau số ngày chạy thật kèm 1 trục trặc ban đầu đã chỉnh gọn trong 20 phút.",
         "5. Lời mời nhẹ mở đường lui: Hành động xem/thử 3 phút không ràng buộc, giữ trọn thể diện cho người nhận (Zalo OA rút gọn dưới 130 từ)."
       ],
       "required_facts": [
-        "1 mốc giờ/cảnh vận hành cụ thể của khách hoặc đội ngũ",
+        "1 cảnh vận hành cụ thể của khách hoặc đội ngũ",
         "1 cặp số đo lẻ trước/sau trong số ngày chạy thật",
         "1 trục trặc nhỏ có thật đã xử lý để khóa độ tin cậy"
       ],

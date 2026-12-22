@@ -13,9 +13,9 @@ Khách B2B và chủ doanh nghiệp Việt dị ứng mạnh với tiêu đề I
   2. *Biên bản số lẻ:* `Từ 3 người trực đơn tối xuống 1 luồng tự động: 14 ngày ghi chép thật`
   3. *Phá điểm mù:* `Thuê thêm người không cứu được team đang ngập trong nhóm chat`
 - **Quy tắc 3 dòng mở đầu (hiển thị trọn trên thông báo điện thoại, mỗi câu < 16 từ, 0 chào xã giao):**
-  - *Dòng 1 (Cảnh thật, giờ thật):* `"10h45 tối thứ Ba, điện thoại anh Minh vẫn nổ tin báo sót báo giá khách sỉ."`
+  - *Dòng 1 (Cảnh thật):* `"Khách sỉ nhắn lần thứ 3 hỏi báo giá, bên anh Minh vẫn chưa ai gửi."`
   - *Dòng 2 (Nỗi ngán ngẩm quen thuộc):* `"Nhân sự không lười, cả đội làm quần quật từ 8h sáng mà việc cứ dồn toa."`
-  - *Dòng 3 (Cú bẻ lái giữ chân):* `"Ngồi gỡ cùng anh 40 phút mới thấy: lỗi nằm ở 4 thao tác chép tay lặp lại mỗi ngày."`
+  - *Dòng 3 (Chỗ vướng tìm ra):* `"Bên anh chép tay 4 lần cho một báo giá, em gỡ thử hết 40 phút."`
 
 ### 1.2. Mạch tâm lý 4 nhịp không ép mua
 1. **Chạm vết xước âm ỉ (không hù dọa rẻ tiền):** Không dọa `"AI sẽ cướp việc"`. Chạm đúng cảnh doanh thu nhích lên nhưng chủ doanh nghiệp rã rời vì cả ngày làm tổng đài viên trực Zalo và bảng tính.

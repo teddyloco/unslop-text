@@ -88,10 +88,13 @@ OTHER_AUTHOR_FRAGMENTS = [
     "Mình nghĩ ai cũng có thể làm được nếu chịu khó tìm hiểu từ những việc nhỏ.",
 ]
 
+# Bản trước mở bằng "sáng nay tui ngồi tính… mới thấy tháng rồi…" nên HV21 chấm 90% giống AI và chặn (bài mẫu này do AI
+# viết). Bài này để thử Cổng 6, nên câu mở được viết lại, thêm một câu cho đủ 60 chữ để HV21 vẫn chấm.
 IN_STYLE_DRAFT = (
-    "sáng nay tui ngồi tính lại sổ sách, mới thấy tháng rồi lời được chút xíu\n\n"
+    "ngồi tính lại sổ sách, lời được chút xíu\n\n"
     "bán online gần 2 năm mà giờ mới chịu ghi chép đàng hoàng... nói ra cũng hơi quê á\n"
     "mấy chị khách quen cứ hỏi sao dạo này nhắn lại chậm, tui cười trừ thôi\n\n"
+    "tiền ship với tiền hộp trước giờ tui có ghi đâu (bởi vậy cứ tưởng lời nhiều), cộng vô mới té ngửa\n\n"
     "ai đang bán nhỏ như tui thì ghi từ sớm nha, đỡ rối lắm"
 )
 AI_DRAFT = (
@@ -446,20 +449,22 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(
             set(default),
             {"label", "genre", "dialect", "persona_slug", "passed", "verdict", "slop_score",
-             "humanity_score", "estimated_spoken_seconds", "gates", "report"},
+             "humanity_score", "estimated_spoken_seconds", "gates", "report", "needs_human_read"},
         )
         self.assertEqual([g["gate"] for g in default["gates"]], [1, 2, 3, 4, 5])
         self.assertEqual(default["verdict"], "XUẤT BẢN (PASS 5/5)")
 
     def test_gate2_warning_count_only_fails_outside_corpus_mode(self) -> None:
-        plain = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social")
+        # Bài mẫu này do AI viết nên HV21 cũng bắt. Ca này chỉ thử nhánh đếm cảnh báo của Cổng 2, nên tắt HV21 ra.
+        only_warnings = {"disable_rules": ["HV21"]}
+        plain = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social", user_config=only_warnings)
         warns = sum(f["severity"] == "warn" for f in plain["report"]["findings"])
         self.assertGreaterEqual(warns, 5)
         self.assertLessEqual(plain["slop_score"], 25)
         self.assertFalse(plain["gates"][1]["passed"])
         self.assertIn("cảnh báo cần gọt", plain["gates"][1]["detail"])
 
-        in_corpus = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social", corpus_label="mau")
+        in_corpus = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social", corpus_label="mau", user_config=only_warnings)
         self.assertTrue(in_corpus["gates"][1]["passed"])
         self.assertIn(f"Chế độ corpus: {warns} cảnh báo", in_corpus["gates"][1]["detail"])
         self.assertEqual(plain["report"]["findings"], in_corpus["report"]["findings"])

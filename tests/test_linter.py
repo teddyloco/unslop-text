@@ -145,9 +145,9 @@ class TestUnslopCore(unittest.TestCase):
         self.assertFalse(g_bad["gates"][2]["passed"])
 
         good = (
-            "Tuần trước mình rút ngắn thời gian đối chiếu sổ quỹ của xưởng từ 4 tiếng xuống còn 18 phút.\n\n"
-            "Mình bỏ 3 cột trùng lặp trong bảng Excel cũ và tách riêng mục hoàn tiền theo từng mã đơn hàng.\n\n"
-            "Nếu xưởng bạn đang có 5 đến 20 người, cứ thử bỏ đúng 3 cột này trước khi mua thêm phần mềm mới."
+            "Sổ quỹ của xưởng giờ đối chiếu 18 phút là xong, hồi trước 4 tiếng.\n\n"
+            "Bảng Excel cũ có 3 cột trùng nhau, bỏ hết, tiền hoàn thì tách riêng theo mã đơn, chứ trước đó gộp chung một cột nên lệch là khỏi biết lệch từ đâu.\n\n"
+            "Xưởng 5 đến 20 người thì cứ thử bỏ 3 cột đó trước, phần mềm mới tính sau"
         )
         g_good = core.run_publish_gate(good, genre="social")
         self.assertTrue(g_good["passed"], msg=json.dumps(g_good["gates"], ensure_ascii=False))

@@ -184,7 +184,7 @@ unslop gate draft.md --corpus my-voice --humanness       # thêm Cổng 6 "Văn 
 <summary><b>CLI — 28 lệnh cốt lõi (`unslop`)</b></summary>
 
 ```bash
-# Chấm SlopScore 7 chiều (115 luật · 10 thể loại · 3 miền · Living Persona)
+# Chấm SlopScore 7 chiều (118 luật + 21 dấu "nghe là biết AI" · 10 thể loại · 3 miền · Living Persona)
 unslop lint post.md --genre social --dialect south --persona my-brand
 unslop lint bg-status.txt --genre micro_social
 unslop lint reels-script.md --genre script --dialect north
@@ -194,7 +194,8 @@ unslop lint carousel.md --genre visual_text
 unslop voice-pack learn my-voice ./my-posts.jsonl --ai-samples ai.jsonl
 unslop voice-pack learn-edit my-voice --before ai.md --after my-edited.md
 unslop voice-pack fidelity post.md --voice my-voice
-unslop write-prompt --brief brief.json --voice my-voice --format short --k 3
+unslop write-prompt --brief brief.json --voice my-voice --format short --k 3   # thiếu 1 trong 6 ô của phiếu là dừng, hỏi lại
+unslop gate post.md --genre social --brief brief.json --recent ./bai-gan-day/
 unslop judge post.md --genre social --dialect south --voice my-voice --rewrite-prompt
 unslop pairwise draft-ai.md draft-clean.md --genre social --before-after --blind-prompt
 unslop eval-gen --write-md benchmarks/GEN-EVAL-REPORT.md
@@ -235,7 +236,7 @@ unslop star --yes
 
 | Công cụ MCP | Chức năng |
 |---|---|
-| `unslop_lint` / `unslop_gate` | Chấm SlopScore 7 chiều (115 luật) & 5/6 Cổng Xuất Bản trên 10 thể loại, 4 phương ngữ 3 miền & Living Persona |
+| `unslop_lint` / `unslop_gate` | Chấm SlopScore 7 chiều (118 luật + `HV1`–`HV21`) & 5/6 Cổng Xuất Bản trên 10 thể loại, 4 phương ngữ 3 miền & Living Persona |
 | `unslop_judge` / `unslop_pairwise_judge` / `unslop_rewrite_loop` | **Kiến trúc v7.1:** Chấm 6 trục Craft + Gen-5 + Voice Fidelity + phẫu thuật dòng, so sánh cặp mù 2 chiều A↔B chống Position Bias & theo dõi vòng lặp sửa tối đa 3 vòng |
 | `voice_pack_build` / `voice_pack_learn_edit` / `unslop_voice_fidelity` / `write_prompt` | **Voice Pack v2 User-DNA:** Dựng gói giọng MMR + log-odds + Spacing/Typography/Pronoun Pair EN/VN, tự học Edit-Diff, chấm 5 trục Voice Fidelity & sinh prompt bám bài mẫu thật (BM25) |
 | `unslop_humanize_audit` | Phẫu thuật từng dòng từng chữ thừa, văn giáo trình, truyện ngôi 3 bịa & Gen-5 De-Polisher |

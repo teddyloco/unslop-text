@@ -40,6 +40,7 @@ if str(_THIS_DIR) not in sys.path:
 
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus  # noqa: E402
+import unslop_human_voice as human_voice  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 
 VOICE_PACK_SCHEMA = "unslop.voice_pack.v2"
@@ -2827,6 +2828,30 @@ def _resolve_format_context(pack: dict[str, Any], fmt_norm: str) -> tuple[dict[s
     )
 
 
+# Số từ ước lượng khi phiếu không ghi độ dài
+_FORMAT_TYPICAL_WORDS = {"micro": 30, "short": 100, "long": 300, "sales": 150}
+
+
+def _voice_ceiling_lines(moves: dict[str, Any], words: int) -> list[str]:
+    """Đổi mật độ đo trên bài thật thành số đếm tối đa cho đúng bài này.
+
+    So mù cho thấy model đọc bài mẫu rồi nhái dày gấp đôi giọng thật (tiếng đệm, emoji), người đọc nhận ra ngay.
+    """
+    particles = moves.get("particles_per_100_sentences")
+    if not isinstance(particles, dict):
+        return []
+    sentences = words / max(5.0, _safe_float(moves.get("median_sentence_words"), 11.0))
+    caps = {
+        "tiếng đệm cuối câu (nhen, đó, nha, hén…)": sum(_safe_float(v, 0.0) for v in particles.values()) * sentences / 100,
+        "emoji": _safe_float(moves.get("emoji_per_100_words"), 0.0) * words / 100,
+        "chữ tiếng Anh ngoài tên riêng": _safe_float(moves.get("english_code_mix_rate"), 0.0) * words,
+    }
+    lines = ["", f"## TRẦN CHO BÀI NÀY (~{words} từ, tính từ bài thật của giọng này)"]
+    lines.extend(f"- {name}: tối đa {int(value + 0.5)}" for name, value in caps.items())
+    lines.append("- Giọng nằm ở chuyện người đó chọn kể và chỗ họ bỏ qua, không nằm ở mấy chữ đuôi câu. Thà thiếu còn hơn nhái lố.")
+    return lines
+
+
 def extract_voice_profile_for_linter(pack: dict[str, Any], fmt: str | None = None) -> dict[str, Any]:
     """Chuyển Voice Pack v1/v2 thành `voice_profile` an toàn cho `core.analyze_text()` để không phạt oan cá tính thật."""
     fmt_norm = fmt if fmt in FORMAT_BUCKETS else "short"
@@ -2916,13 +2941,18 @@ def sanitize_pack_for_public_prompt(pack: dict[str, Any], *, allow_exemplars: bo
 
 def build_write_prompt(
     brief: dict[str, Any],
-    label: str,
-    fmt: str,
+    label: str | None = None,
+    fmt: str | None = None,
     *,
     k: int = 3,
     k_contrastive: int = 2,
 ) -> str:
-    """Dựng prompt viết bài tiếng Việt bám bài mẫu thật, spacing/typography DNA, chữ ký từ vựng & lịch sử sửa tay."""
+    """Dựng prompt viết bài tiếng Việt từ phiếu trước khi viết, bám bài mẫu thật nếu có Voice Pack.
+
+    Phiếu thiếu chi tiết thật, người đọc, góc nhìn hoặc insight thì từ chối và trả về câu hỏi cần hỏi lại:
+    không có nguyên liệu mà vẫn viết là chỗ chữ nghe AI sinh ra. `label=None` khi chưa có kho giọng;
+    `fmt=None` thì lấy theo kênh (`brief["channel"]`).
+    """
     if not isinstance(brief, dict):
         raise ValueError("brief phải là một đối tượng JSON (dict).")
     raw_topic = brief.get("topic")
@@ -2934,7 +2964,7 @@ def build_write_prompt(
         if not isinstance(raw_facts, (list, tuple)) or not all(isinstance(f, str) for f in raw_facts):
             raise ValueError("brief['facts'] phải là danh sách chuỗi.")
     facts = [f.strip() for f in (raw_facts or []) if f.strip()]
-    for opt_field in ("audience", "goal", "cta"):
+    for opt_field in ("audience", "goal", "cta", "reader_mind", "own_view", "insight", "doubt", "knowledge", "vision"):
         opt_val = brief.get(opt_field)
         if opt_val is not None and not isinstance(opt_val, str):
             raise ValueError(f"brief['{opt_field}'] phải là chuỗi.")
@@ -2955,17 +2985,22 @@ def build_write_prompt(
         if target_words <= 0:
             raise ValueError("brief['length_words'] phải là số nguyên dương.")
 
-    label = corpus.validate_label(label)
-    fmt_norm = str(fmt or "").strip().lower()
+    channel = human_voice.channels()[human_voice.resolve_channel(brief)]
+    if label is not None:
+        label = corpus.validate_label(label)
+    fmt_norm = str(fmt or channel["format"]).strip().lower()
     if fmt_norm not in FORMAT_BUCKETS:
         raise ValueError(f"Định dạng không hợp lệ: {fmt!r}. Chọn một trong: {', '.join(FORMAT_BUCKETS)}.")
     k = int(k)
     if k < 1:
         raise ValueError("k phải >= 1.")
+    problems = human_voice.prewrite_problems(brief)
+    if problems:
+        raise ValueError(human_voice.format_prewrite_problems(problems))
 
-    pack = load_voice_pack(label)
+    pack = load_voice_pack(label) if label is not None else {"learned_bans": _fallback_lexical_bans()}
     query = " ".join([topic, *facts[:3], audience, goal]).strip()
-    chosen_exemplars = _pick_pack_exemplars(pack, label, fmt_norm, query, k, target_words)
+    chosen_exemplars = _pick_pack_exemplars(pack, label, fmt_norm, query, k, target_words) if label is not None else []
     moves, spacing_dna, typo_dna = _resolve_format_context(pack, fmt_norm)
 
     bullets = [str(b).strip() for b in (moves.get("bullets") or []) if str(b).strip()][:10]
@@ -2984,10 +3019,13 @@ def build_write_prompt(
             ban_phrases.append(ph)
 
     lines: list[str] = [
-        f"Hãy viết 1 bài tiếng Việt theo đúng giọng của voice pack `{label}`.",
+        f"Hãy viết 1 bài tiếng Việt theo đúng giọng của voice pack `{label}`."
+        if label is not None
+        else "Hãy viết 1 bài tiếng Việt. Chưa có kho giọng của người đứng tên: giữ cách nói trong phiếu, đừng tự chế giọng.",
         "",
         "## BRIEF",
         f"- Chủ đề: {topic}",
+        f"- Kênh: {channel['label']}",
         f"- Định dạng: {FORMAT_LABELS[fmt_norm]}",
     ]
     if audience:
@@ -3001,20 +3039,14 @@ def build_write_prompt(
 
     lines.extend([
         "",
-        "## DỮ KIỆN BẮT BUỘC — không bịa thêm số liệu/tên/giá",
-        "Giữ đúng và đủ các dữ kiện dưới đây; tuyệt đối không bịa thêm số liệu/tên/giá.",
+        "## DỮ KIỆN THẬT — chỉ dùng những gì có ở đây",
+        "Dữ kiện nào dùng thì giữ đúng; tuyệt đối không bịa thêm số liệu/tên/giá. Chi tiết phụ không hợp mạch thì để ngoài, đừng nhét cho đủ.",
     ])
-    if facts:
-        for fact in facts:
-            lines.append(f"- {fact}")
-    else:
-        lines.append("- (Không có dữ kiện riêng trong brief; không bịa thêm số liệu/tên/giá.)")
+    lines.extend(f"- {fact}" for fact in facts)
+    lines.extend(human_voice.prewrite_prompt_lines(brief))
 
-    lines.extend([
-        "",
-        "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu",
-    ])
     if chosen_exemplars:
+        lines.extend(["", "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu"])
         for idx, (b_name, item) in enumerate(chosen_exemplars, 1):
             wc = item.get("word_count") or _word_count(str(item["text"]))
             note = b_name if b_name == fmt_norm else f"{b_name}, mượn từ nhóm khác"
@@ -3023,15 +3055,10 @@ def build_write_prompt(
             lines.append("")
         if lines[-1] == "":
             lines.pop()
-    else:
-        lines.append("(Voice pack chưa có bài mẫu.)")
 
-    lines.extend([
-        "",
-        "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)",
-    ])
-    for bullet in bullets:
-        lines.append(f"- {bullet}")
+    if bullets:
+        lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
+        lines.extend(f"- {bullet}" for bullet in bullets)
 
     if isinstance(spacing_dna, dict) and spacing_dna.get("spacing_bullets"):
         lines.extend(["", "## BỐ CỤC THỊ GIÁC & NHỊP SPACING (KHÓA THEO MẪU THẬT)"])
@@ -3116,19 +3143,28 @@ def build_write_prompt(
                     lines.append(f"  - Điểm sửa chính: {'; '.join(cp['key_changes'][:3])}")
 
     is_single_micro = (fmt_norm == "micro") or (isinstance(spacing_dna, dict) and spacing_dna.get("newline_style") == "single_block")
-    rule4 = (
-        "4. Giữ trọn bài trong 1 nhịp nén gọn đúng bài mẫu, không bẻ vụn nhiều đoạn."
-        if is_single_micro
-        else "4. Thay đổi độ dài đoạn linh hoạt giống các bài mẫu (xen đoạn ngắn và đoạn dài tự nhiên)."
-    )
+    if chosen_exemplars:
+        rules_3_to_5 = [
+            "3. Viết đúng cách tác giả các bài mẫu nói chuyện ngoài đời, không dựng bố cục bài văn/essay gọn gàng kiểu sách giáo khoa.",
+            "4. Giữ trọn bài trong 1 nhịp nén gọn đúng bài mẫu, không bẻ vụn nhiều đoạn."
+            if is_single_micro
+            else "4. Thay đổi độ dài đoạn linh hoạt giống các bài mẫu (xen đoạn ngắn và đoạn dài tự nhiên).",
+            "5. Kết bài theo đúng kiểu các bài mẫu kết (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        ]
+    else:
+        rules_3_to_5 = [
+            "3. Viết như đang kể cho một người quen, không dựng bố cục bài văn gọn gàng kiểu sách giáo khoa.",
+            "4. Giữ trọn bài trong 1 nhịp, không bẻ vụn nhiều đoạn." if is_single_micro else "4. Đoạn ngắn đoạn dài lệch nhau, đừng chia đều.",
+            "5. Hết chuyện là dừng (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        ]
     lines.extend([
         "",
         "## 5 LUẬT CỨNG",
-        "1. Mở bài bằng một khoảnh khắc, con số hoặc con người cụ thể — không mở bằng câu nhận định chung chung.",
+        "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
         '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
-        "3. Viết đúng cách tác giả các bài mẫu nói chuyện ngoài đời, không dựng bố cục bài văn/essay gọn gàng kiểu sách giáo khoa.",
-        rule4,
-        "5. Kết bài theo đúng kiểu các bài mẫu kết (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        *rules_3_to_5,
+        *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
+        *human_voice.final_check_lines(),
         "",
         "## ĐẦU RA",
         "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",

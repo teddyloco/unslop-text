@@ -17,12 +17,12 @@ Mọi mẫu dưới đây đều được kiểm định thực tế bằng chí
 | 3 | `social` | `AR-06` | Chủ DN chẩn đoán 3 lỗ rò tiền mặt dưới nền kho | 227 | Nghịch lý 410 đơn nhưng hụt 68 triệu, `8.8 mốc/100 từ` |
 | 4 | `social` | `AR-11` / `TPL-13` | Thực chiến TMĐT — bóc bảng P&L biên lãi 6,5% trên sàn | 269 | Tiêu đề 8 từ chữ thường, 0 emoji, Soft-CTA hài khô 1 dòng |
 | 5 | `social` | `AR-13` / `TPL-24` | Tâm tình gần gũi — van nồi áp suất & giữ đội cuối năm | 195 | 0 hashtag, 0 `!`, 0 `—`, dùng `...` & `(...)`, giải áp cuối bài |
-| 6 | `social` | `AR-14` / `TPL-25` | Tư duy chuyên sâu gần gũi — "thuế gác cổng" trong quy trình | 347 | Đoạn lập luận đầy 38–45 từ xen câu neo 7 từ, `bSD = 14.2` |
-| 7 | `sales` | `TPL-26` (`AR-05`) | Email 1-1 / Zalo 4 nhịp không ép mua cho kho điện nước | 196 | Nhắc chi tiết thật, tặng cách tự làm ngay, 1 vết sẹo triển khai |
+| 6 | `social` | `AR-14` / `TPL-25` | Tư duy chuyên sâu gần gũi — phiếu xuất kho 19 ô không ai đọc | 227 | Vào thẳng cái phiếu, đoạn dài ngắn lệch nhau, có chỗ nói chưa biết |
+| 7 | `sales` | `TPL-26` (`AR-05`) | Email 1-1 / Zalo 4 nhịp không ép mua cho kho điện nước | 166 | Nhắc đúng việc của người nhận, tặng cách tự làm ngay, kể cả chỗ bị lệch |
 | 8 | `sales` | `TPL-27` (`AR-06`) | Khối mở đầu Landing 5s + gỡ 3 phản đối thật (Khung 4 KHÔNG) | 280 | Anti-Hype, giảm lỗi bằng số đo 19 tiệm, 0 cam kết láo `RED1` |
 | 9 | `script` | `AR-09` | Kịch bản Reels / Shorts 45 giây thuần văn nói (`44.1s`) | 114 | Mở thẳng cảnh 3 giây, mọi câu thoại ≤ 16 từ, 0 văn viết |
 | 10 | `visual_text` | `AR-10` | Bộ Carousel 5 thẻ — 4 chỗ rò lãi ở kho dưới 150 đơn | 126 | Đủ 4 lỗi rò lãi thật, mọi thẻ ≤ 32 từ, tiêu đề 9 từ |
-| 11 | `social` + `visual_text` | `TPL-20` (`AR-10` + `AR-06`) | Copy 2 lớp: Chữ trên ảnh Visualize (21 từ) + Caption (130 từ) | 151 | 0 trùng 2-gram giữa ảnh và caption, câu chuyện xưởng Tân Phú |
+| 11 | `social` + `visual_text` | `TPL-20` (`AR-10` + `AR-06`) | Copy 2 lớp: Chữ trên ảnh Visualize (21 từ) + Caption (113 từ) | 134 | 0 trùng 2-gram giữa ảnh và caption, câu chuyện xưởng Tân Phú |
 | 12 | `english` | Sharp Founder Essay | Deleting 3,400 lines of retry middleware (410ms → 29ms) | 203 | 0 Claudisms, 0 em-dash, 0 rule-of-three, `CV = 0.48` |
 
 ---
@@ -124,9 +124,9 @@ Cái nồi áp suất dưới bếp hầm xương suốt 45 phút chẳng sao, n
 
 Chuyện giữ một nhóm 7, 8 anh em làm nghề cùng nhau cũng y vậy.
 
-Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn hai triệu.
+Người ta viết đơn nghỉ ít khi vì lương chỗ mới hơn 2 triệu.
 
-Phần nhiều là suốt ba tháng chạy dự án tháng 11 không có nổi mười lăm phút ngồi uống ly trà đá ngoài hiên...
+Phần nhiều là suốt 3 tháng chạy dự án không có nổi 15 phút ngồi uống ly trà đá ngoài hiên...
 chỉ để nói thật câu "khâu này em đuối quá" mà khỏi lo bị ghi vào sổ họp.
 
 Người mới lên quản lý hay thích đậy vung thật kín cho bếp phẳng phiu (nhất là hôm có sếp ghé ngang).
@@ -135,7 +135,7 @@ Hơi nóng đâu tự mất đi.
 
 Nó nén dưới nắp nồi, chờ đúng tuần dồn đơn căng nhất mới bung một lượt.
 
-Chiều thứ sáu bớt hai mươi phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
+Chiều thứ sáu bớt 20 phút mở nhẹ van ra, nghe vài câu than thở hơi ồn tai... vậy mà cả đội đi êm qua mùa cuối năm.
 
 Cơm chín mềm, nồi còn nguyên. Mình cũng đỡ tốn tiền thuốc dạ dày (khoản này nhẩm ra lời nhất).
 ```
@@ -147,52 +147,40 @@ Cơm chín mềm, nồi còn nguyên. Mình cũng đỡ tốn tiền thuốc d�
 ## Mẫu 6 — Tư duy chuyên sâu gần gũi AgentSea Hybrid (`social` · `AR-14`)
 
 ```text
-Đầu tháng 10 mình ngồi cùng một đội vận hành 9 người chuyên bán sỉ thiết bị điện dân dụng. Hễ đại lý phàn nàn giao sai quy cách là hôm sau cả phòng lại họp khẩn ba mươi phút rồi đẻ thêm một ô tích.
+Tờ phiếu xuất kho có 19 ô phải tích.
 
-Sau tám tháng cộng dồn, tờ phiếu xuất kho phình lên 19 mục. Thời gian lên đơn đội từ 4 phút lên 27 phút, nhưng mỗi tuần kho vẫn lọt ba vụ gửi nhầm mã cáp đi tỉnh.
+Kho bán sỉ thiết bị điện, 9 người. Cứ đại lý kêu giao sai một lần là họp, họp xong thêm một ô, riết 8 tháng thành 19 ô. Lên một đơn từ 4 phút thành 27 phút, mà mỗi tuần vẫn gửi nhầm cáp cho khách tỉnh đều đều 3 vụ.
 
-Thêm chốt gác chưa bớt được nhầm.
+Mấy ô đó không ai đọc. Tầm 4 giờ rưỡi chiều đơn dồn, bạn kho bấm 19 cái liền tay, mắt nhìn qua chỗ khác (mình đứng kế bên, bạn cũng chẳng giấu).
 
-Nhìn tờ phiếu đó làm mình nhớ chuyện kê thêm ba tấm thảm chùi chân trước cánh cửa xệ bản lề, người bước qua ngưỡng cửa vẫn vấp mà ai đi ngang cũng cúi nhìn mũi giày nên quên mất con ốc lỏng hai phân.
+Chỗ sai nằm ở khúc gõ mã cáp. 140 mã, nhiều mã chỉ khác nhau con số cuối, gõ tay thì trước sau gì cũng trật, mà trật từ đó thì 19 ô phía sau có tích đủ cũng gửi đi đúng cái cuộn sai.
 
-Mình hay gọi thói quen ấy là "thuế gác cổng". Khi một nhóm ngại sửa thẳng chỗ lệch ở khâu gốc, họ sẽ thu khoản thuế thời gian lên toàn bộ người làm đúng ở mọi ca sau.
+Mình bỏ 11 ô, mã cáp cho chọn từ danh sách chứ không gõ nữa. Lên đơn còn 3 phút rưỡi. 2 tuần đầu chưa có kiện nào bị trả về, lâu hơn thì mình chưa biết, kho mới chạy được chừng đó.
 
-Khoản thuế này chẳng nằm trên sổ kế toán. Tới tầm 16h30 khi đơn dồn gấp, 19 ô kiểm tra kia biến thành 19 cú bấm chuột cho qua chuyện vì tay gõ lúc nào cũng nhanh hơn mắt đọc (ai làm kho đều rõ).
+Bỏ khó hơn thêm nhiều. Thêm một ô thì ai cũng gật, bỏ một ô là có người hỏi lỡ sai thì ai chịu, họp nguyên buổi chiều mới bỏ được 11 cái.
 
-Chiều thứ ba giữa tháng 10 mình gỡ thẳng 11 ô xác nhận tay không ai đối chiếu suốt nửa năm, rồi khóa cứng danh mục 140 mã cáp ngay từ ô tìm kiếm để nhân viên khỏi gõ.
-
-Kết quả đo lại sau hai tuần rất gọn. Thời gian tạo phiếu rớt thẳng về 3 phút rưỡi, suốt hai tuần kế tiếp chưa phát sinh thêm bất kỳ kiện hàng đổi trả nào từ khách đại lý tỉnh gửi ngược về kho.
-
-Gỡ cửa gác khó hơn dựng rào.
-
-Thứ sáu nào rảnh tay, thử mở quy trình dài nhất trong đội ra gạch bớt hai bước chỉ nằm đó làm đẹp hồ sơ... biết đâu thứ hai cả phòng dư một tiếng uống cà phê sáng.
+8 ô còn lại, mình vẫn thấy dư 1 ô mà thôi
 ```
 
-- **Kỹ thuật spacing & nhịp:** Các đoạn lập luận chính đầy đặn 38–45 từ (không chặt vụn kiểu broetry) xen 2 câu neo chuyển trục 7 từ (`bSD = 14.15`, `CV = 0.57`); ghép 1 ẩn dụ vật lý đời thường với 1 khái niệm đặt tên nhớ ngay (*"thuế gác cổng"*) và kết buông nhẹ không lên lớp.
+- **Kỹ thuật spacing & nhịp:** Mở thẳng bằng cái phiếu 19 ô, không dựng ngày giờ. Kết quả nằm giữa bài rồi kể tiếp chuyện khác, có chỗ nói chưa biết, đoạn dài đoạn ngắn lệch nhau, dừng ở một ý còn bỏ dở.
 
 ---
 
 ## Mẫu 7 — Email 1-1 / Zalo 4 nhịp không ép mua (`sales` · `TPL-26` · `AR-05`)
 
 ```text
-Rà lại sổ ngày 12/11, em nhớ kho 280 mã điện nước bên anh. Tới 21h15 hai bạn trực chat vẫn lật bảng tính dò tồn từng thùng.
+Anh ơi, hai bạn trực chat bên anh dò tồn tới hơn 9 giờ tối, em nghĩ chưa cần mua phần mềm gì đâu.
 
-Nút thắt nằm ở khâu gõ lại mã hàng giữa khung chat và sổ kho.
+Kho anh 280 mã điện nước, mà khách sỉ hỏi tới hỏi lui chắc chừng 25 mã. Anh lọc 25 mã đó ra một bảng ghim đầu màn hình, mỗi mã đặt phím tắt 3 ký tự trong phần trả lời nhanh, ghi kèm quy cách thùng.
 
-Chưa cần mua phần mềm mới đâu anh.
+Khách hỏi thì bạn trực gõ phím tắt là ra tồn đầu ca, khỏi lật bảng tính.
 
-Sáng mai anh lọc 25 mã khách sỉ hỏi nhiều nhất tuần ra bảng ghim đầu màn hình, gán phím tắt 3 ký tự trong mục trả lời nhanh kèm quy cách thùng.
+Kho kim khí 310 mã em làm trước đây cũng đi từ cái bảng này, sau đó mới nối phiếu xuất vô khung chat. Báo tồn từ 14 phút còn dưới 2 phút, tính tới giờ là 11 ngày. Hai hôm đầu có lệch, 6 mã co đồng bị tính hộp thành thùng, khóa cột đơn vị lại mới êm.
 
-Bạn trực chỉ gõ mã tắt là thấy ngay tồn đầu ca.
-
-Tuần rồi bên em nối luồng đồng bộ phiếu xuất sang khung chat cho một kho kim khí 310 mã. Sau 11 ngày, giờ báo tồn đơn sỉ giảm từ 14 phút xuống dưới 2 phút.
-
-Hai hôm đầu còn lệch quy đổi hộp sang thùng ở 6 mã co đồng. Khóa lại cột đơn vị 20 phút là êm.
-
-Em gửi kèm mẫu bảng phím tắt 25 mã để đội mình dùng luôn tuần này. Chưa gấp anh cứ lưu để dành, lúc nào vào vụ cao điểm cần xem luồng chạy thật 3 phút thì nhắn em.
+Em gửi kèm bảng mẫu 25 mã, anh cho đội dùng luôn cũng được, để đó cũng được
 ```
 
-- **Kỹ thuật spacing & nhịp:** 8 khối thoáng trên điện thoại (`avg 24.4` từ/khối), đi đúng 4 nhịp `TPL-26`: nhắc chi tiết thật ngày `12/11` → tái định khung → tặng cách tự làm ngay bằng phím tắt `25 mã` → chứng cứ số lẻ kèm vết sẹo thật (`6 mã co đồng`) → mở đường lui không ép mua.
+- **Kỹ thuật spacing & nhịp:** Đi đúng 4 nhịp `TPL-26` mà không lộ khung: gọi người nhận và nhắc đúng việc của họ → nói chưa cần mua → tặng cách làm ngay với `25 mã` → chuyện kho khác kèm chỗ bị lệch (`6 mã co đồng`) → dừng, không hẹn gọi lại.
 
 ---
 
@@ -272,21 +260,19 @@ Sổ đơn tăng đẹp, két tiền vẫn cạn.
 140 kiện xuất kho mỗi sáng nhưng công nợ treo suốt 45 ngày.
 ```
 
-### Lớp 2 — Caption bổ trợ (`social` · `AR-06` · 130 từ)
+### Lớp 2 — Caption bổ trợ (`social` · `AR-06` · 113 từ)
 
 ```text
-Thứ Năm tuần rồi mình ngồi rà sổ thu chi quý 4 cùng anh chủ xưởng hộp giấy ở Tân Phú.
+Xưởng hộp giấy ở Tân Phú, máy bế chạy 2 ca tới 9h tối, vậy mà tới kỳ lương anh chủ phải đi xoay nóng 65 triệu.
 
-Máy bế chạy kín hai ca tới 9h tối, tiếng kéo băng keo ngoài cửa nghe rất rộn. Tới kỳ lương ngày 5, anh vẫn phải xoay nóng 65 triệu tiền mặt để trả thợ.
+Giấy cuộn mua vô là trả đứt trong 7 ngày. Còn mối sỉ mới thì anh cho gối đầu 2 chuyến vì sợ tuột, nên nhận thêm đơn lớn là phải ứng thêm tiền giấy, đơn càng lớn càng kẹt.
 
-Lỗ hổng nằm ở điều khoản nhận đơn.
+Hai anh em ngồi dò sổ quý 4 hết nửa buổi, không cắt ai, cũng không mua thêm máy gì. Sửa đúng tờ báo giá: chốt bản in thì cọc 40% vật tư.
 
-Sợ tuột mối sỉ mới nên xưởng cho gối đầu hai chuyến hàng, giữa lúc tiền giấy cuộn đầu vào phải trả đứt sau 7 ngày. Nhận thêm đơn lớn kiểu đó chỉ làm chủ xưởng cạn sạch tiền tươi.
-
-Sáng thứ Sáu anh sửa lại báo giá, thu cọc 40% vật tư ngay lúc chốt bản in. Máy chạy vừa sức mà tối ngủ yên.
+Có 1 mối nghe vậy là đi chỗ khác. Anh nói thôi kệ
 ```
 
-- **Kỹ thuật spacing & nhịp:** Độ trùng 2-gram giữa lớp ảnh và caption bằng `0` (ảnh chốt nghịch lý, caption kể câu chuyện thực địa Tân Phú với câu neo 8 từ ở giữa bài tạo `CV = 0.38`), không dính `G3_IMAGE_NOTE_LEAK`.
+- **Kỹ thuật spacing & nhịp:** Caption không lặp cụm 2 chữ nào của lớp ảnh (ảnh chốt nghịch lý, caption kể chuyện xưởng ở Tân Phú), dừng bằng một chi tiết chưa giải quyết xong, không dính `G3_IMAGE_NOTE_LEAK`.
 
 ---
 

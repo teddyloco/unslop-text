@@ -170,9 +170,9 @@ class TestV6Features(unittest.TestCase):
         self.assertEqual(len(brief["hook_variants"]), 4)
 
         sample_post = (
-            "Tháng trước đội mình cắt 4 tiếng làm báo cáo mỗi ngày xuống còn 15 phút.\n\n"
-            "Không phải nhờ mua thêm phần mềm đắt tiền, mà vì bỏ hẳn 3 bước chép tay trùng lặp.\n\n"
-            "Sáng nay 8h30 cả nhóm đã chốt xong số để tập trung xử lý đơn."
+            "Đội mình làm báo cáo mỗi ngày còn 15 phút, trước đây mất 4 tiếng.\n\n"
+            "Có mua thêm phần mềm gì đâu, chỉ là bỏ hẳn 3 bước chép tay, mà 3 bước đó chép đi chép lại cùng một con số từ sổ kho qua sổ đơn rồi qua file gửi sếp.\n\n"
+            "8h30 là chốt xong số, còn nguyên buổi sáng để xử lý đơn"
         )
         bundle = core.export_content_bundle(sample_post, genre="social", dialect="south", topic="Cắt 4 tiếng làm báo cáo")
         self.assertEqual(bundle["schema"], "unslop.content_bundle.v1")

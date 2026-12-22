@@ -52,7 +52,7 @@ Trước khi viết bất kỳ bài ghostwrite nào, tách dữ liệu đầu v�
 
 ## 3. Sáu chế độ tác chiến Ghostwriting 1-Cửa
 
-1. **`interview` (Đào nguyên liệu):** dùng `unslop persona interview --mode quick|deep` hỏi từng bước lấy 1 câu chuyện thật, 1 con số thật, 1 sai lầm thật và 1 bài học rút ra từ 5–10 phút trao đổi/ghi âm.
+1. **`interview` (Đào nguyên liệu):** dùng `unslop persona interview --mode quick|deep` hỏi từng bước lấy 1 câu chuyện thật, 1 con số thật, 1 chỗ làm hớ (nếu có) và góc nhìn riêng từ 5–10 phút trao đổi/ghi âm, rồi điền đủ 6 ô của phiếu trước khi viết (`references/nguoi-that-va-ai.md`, mục 5). Ô nào tác giả chưa trả lời thì hỏi lại, không tự điền.
 2. **`outline` (Khóa dàn ý & góc viết):** dùng `unslop research "<chủ đề>"` và `unslop template compose --topic "..." --facts "..."` tách 1 chất liệu thô thành 3–5 góc triển khai khác nhau.
 3. **`ghostwrite` (Chấp bút 2 lượt bám bài mẫu thật):** chạy `unslop write-prompt --brief brief.json --voice brand-voice --format short` → Lượt 1 viết bám Fact Ledger + Voice Pack v2; Lượt 2 soi từng dòng qua `unslop judge --voice brand-voice` (MCP `unslop_humanize_audit` + `unslop_judge`).
 4. **`review` (Soát bài trước xuất bản):** chạy `unslop voice-pack fidelity draft.md --voice brand-voice` + `unslop gate --corpus brand-voice --humanness` (PASS 5/5 hoặc 6/6) + `unslop pairwise before.md after.md --before-after --voice brand-voice` (`FACT_DRIFT = 0`).

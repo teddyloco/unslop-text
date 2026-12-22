@@ -411,9 +411,12 @@ def analyze_craft_axes(
             ))
         )
     ]
-    ws_penalty = _penalty_from_findings(ws_findings, cap=85.0)
+    ws_errors = [f for f in ws_findings if f.get("severity") == "error"]
+    ws_soft = [f for f in ws_findings if f.get("severity") != "error"]
+    soft_scale = min(2.5, total_words / 800.0) if total_words > 1000 else 1.0
+    ws_penalty = min(85.0, _penalty_from_findings(ws_errors, cap=85.0) + (_penalty_from_findings(ws_soft, cap=85.0) / soft_scale))
     bloat_hits = int(audit.get("bloat_hits", 0))
-    ws_penalty += min(15.0, bloat_hits * 3.0)
+    ws_penalty += min(15.0, (bloat_hits * 3.0) / soft_scale)
     if "G5D_FAKE_COLLOQUIAL_GRAFTING" in g5_codes:
         ws_penalty += 14.0
     ws_score = round(_clamp(100.0 - ws_penalty), 1)
@@ -451,7 +454,7 @@ def analyze_craft_axes(
     if not hook_findings and genre in _CONCRETE_CHANNEL_GENRES and total_words >= 70 and not hook_anchors:
         # Bài marketing dài nhưng cửa sổ mở bài chưa có mốc cụ thể nào — trừ nhẹ khuyến nghị
         hook_penalty += 6.0
-        hook_notes.append("Cửa sổ mở bài (~140 ký tự đầu) chưa có con số, mốc giờ hoặc tên sự việc cụ thể.")
+        hook_notes.append("Cửa sổ mở bài (~140 ký tự đầu) chưa có con số, tên người, tên món hoặc sự việc cụ thể.")
     if genre == "script" and first_sent_words > 24:
         hook_penalty += 8.0
         hook_notes.append(f"Câu mở đầu video dài {first_sent_words} từ (> 24 từ), dễ làm rớt nhịp 3 giây đầu.")
@@ -618,9 +621,11 @@ def _build_surgical_rewrite_plan(
             item["line"] = line
         plan.append(item)
 
-    # 1. Hard errors & Red Zones first
+    # 1. Hard errors & Red Zones (RED1..3 / RED-1..3) first — never confuse redundancy RED_TRIGRAM_REPEAT with Red Zones
     for f in report.get("findings", []):
-        if f.get("severity") == "error" or str(f.get("rule_id", "")).startswith("RED"):
+        rid = str(f.get("rule_id", ""))
+        is_red_zone = bool(re.match(r"^RED(?:-|[123](?:_|$))", rid))
+        if f.get("severity") == "error" or is_red_zone:
             _add(
                 "P0",
                 f.get("rule_id", "ERROR"),
@@ -723,6 +728,9 @@ def judge_text(
     label: str = "<input>",
     include_rewrite_prompt: bool = False,
     include_custom_tells: bool = True,
+    recent_texts: list[str] | None = None,
+    brief: dict[str, Any] | None = None,
+    user_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Chấm hợp nhất một bài viết theo kiến trúc v7.1 (Linter G4 + 6 trục Craft + Gen-5 + Corpus/Humanness + Voice Fidelity)."""
     norm_text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
@@ -752,10 +760,14 @@ def judge_text(
         genre=genre,
         dialect=dialect,
         rules_data=rules,
+        user_config=user_config,
         voice_profile=vp_for_linter,
         target_archetype=target_archetype,
         include_custom_tells=include_custom_tells,
+        recent_texts=recent_texts,
+        brief=brief,
     )
+    ai_sounding = core.human_voice_mod.blocking_findings(rep["findings"])
     audit = core.humanize_line_audit(
         norm_text,
         genre=genre,
@@ -867,6 +879,8 @@ def judge_text(
             raw_judge = min(raw_judge, max(10.0, 58.0 - hard_errors * 12.0))
         if g5_flags:
             raw_judge -= min(15.0, len(g5_flags) * 6.0)
+        if ai_sounding:
+            raw_judge = min(raw_judge, 69.0)  # một câu nghe AI là người đọc dừng: không cho quá Hạng C
 
     judge_score = 0.0 if total_words == 0 else round(_clamp(raw_judge), 1)
 
@@ -884,6 +898,7 @@ def judge_text(
         and judge_score >= 82.0
         and craft["weakest_axis_score"] >= 75.0
         and len(g5_flags) == 0
+        and not ai_sounding
         and corpus_ok
         and voice_ok
     )
@@ -931,6 +946,9 @@ def judge_text(
         "gen5_flags": g5_flags,
         "findings_count": len(rep.get("findings", [])),
         "violations": rep.get("findings", []),
+        "ai_sounding": ai_sounding,
+        "ai_likeness": rep.get("ai_likeness"),
+        "needs_human_read": core.human_voice_mod.needs_human_read(norm_text, recent_texts),
         "surgical_rewrite_plan": plan,
         "corpus_style": corpus_info,
         "voice_fidelity": voice_fidelity,
@@ -1380,6 +1398,15 @@ def format_judge_text(res: dict[str, Any]) -> str:
             lines.append(f"--- Độ Khớp Giọng ({vf.get('label')} · {vf.get('format')}) : {vf.get('fidelity_score')}/100 ({'ĐẠT' if vf.get('passed') else 'LỆCH'}) ---")
             for ax_k, ax_v in (vf.get("axes") or {}).items():
                 lines.append(f"  - {ax_k:26s}: {float(ax_v.get('score', 0)):5.1f}/100")
+    likeness = res.get("ai_likeness") or {}
+    if likeness.get("percent") is not None:
+        lines.append(f"Cả bài giống AI: {likeness['percent']:.0f}/100 (từ 50 là trượt)")
+    if res.get("ai_sounding"):
+        lines.append("--- Đọc Là Biết AI (phải viết lại mới qua) ---")
+        lines.extend(f"  - dòng {f['line']}: {f['snippet']!r} [{f['code']}] -> {f['suggestion']}" for f in res["ai_sounding"])
+    if res.get("needs_human_read"):
+        lines.append("--- Còn Phải Người Đọc ---")
+        lines.extend(f"  - {item}" for item in res["needs_human_read"])
     if res.get("surgical_rewrite_plan"):
         lines.append("--- Phẫu Thuật Sửa Đích Danh ---")
         for i, item in enumerate(res["surgical_rewrite_plan"], 1):

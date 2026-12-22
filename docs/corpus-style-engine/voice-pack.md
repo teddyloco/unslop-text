@@ -45,14 +45,20 @@ Ví dụ `brief.json`:
 
 ```json
 {
-  "topic": "Kiểm kho sáng thứ hai tránh sót đơn",
-  "facts": ["18 thùng hàng nhập lúc 8h", "giảm thời gian đếm từ 35 phút xuống 12 phút"],
+  "channel": "post",
+  "topic": "Kiểm kho để khỏi sót đơn",
+  "facts": ["18 thùng hàng nhập một lượt", "giảm thời gian đếm từ 35 phút xuống 12 phút"],
   "audience": "chủ tiệm nhỏ tự quản lý kho",
-  "goal": "chia sẻ mẹo gọn dễ làm ngay",
-  "cta": "hỏi người đọc hay kiểm kho vào khung giờ nào",
+  "reader_mind": "cuối ngày mệt, thấy bảng kho là muốn để mai",
+  "own_view": "đếm mỗi ngày một ít thì khỏe hơn dồn cuối tuần",
+  "insight": "chỗ lệch hay nằm ở món bán chạy nhất",
   "length_words": 110
 }
 ```
+
+`topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight` là bắt buộc: thiếu hoặc trả lời chung chung thì `write-prompt` dừng và in câu cần hỏi lại. `doubt`, `goal`, `cta`, `length_words` tùy chọn. Bỏ `--voice` nếu chưa có kho bài của người đứng tên.
+
+Khi có `--voice`, prompt kèm **mức trần** cho tiếng đệm, emoji, chữ tiếng Anh, tính từ mật độ thật của người đó. So mù cho thấy AI bắt chước mấy thứ này quá tay nên lộ hơn cả khi không học giọng (`references/nguoi-that-va-ai.md`, mục 8).
 
 - **Chấm `voice_fidelity` (5 trục con liên tục, 0 điểm gãy):** `spacing_fit` (0.22), `typography_fit` (0.16), `cadence_fit` (0.20), `voice_signature_fit` (0.20), `ban_and_edit_compliance` (0.22) + bộ gác chép nguyên văn 8-gram (`copy_guard`) ngay trong bộ nhớ. Điểm thấp hoặc dính `edit_ban` / `copy_risk` đẩy thẳng kế hoạch sửa P0/P1 vào `surgical_rewrite_plan` và tạo lợi thế đối xứng trong `blind_pairwise_judge`.
 - **MCP (`scripts/unslop_mcp.py`):** 38 công cụ (`33` trong `--public-safe`), bổ sung `voice_pack_learn_edit` (bị ẩn trong `--public-safe`) và `unslop_voice_fidelity` (khóa bởi `UNSLOP_PUBLIC_CORPORA` + tự động `redact_private=True` khi chưa cấp `UNSLOP_PUBLIC_EXEMPLARS`). Các công cụ `unslop_judge`, `unslop_pairwise_judge`, `unslop_rewrite_loop` đều nhận thêm `voice_label` và tự ẩn bài mẫu/CTA khi chạy `--public-safe`.

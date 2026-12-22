@@ -142,6 +142,14 @@ def _run_mcp_session(
     return [json.loads(line) for line in proc.stdout.decode("utf-8").splitlines() if line.strip()]
 
 
+# Ba ô bắt buộc của phiếu trước khi viết (ngoài chủ đề, chi tiết thật, người đọc)
+THOUGHT = {
+    "reader_mind": "cuối ngày mệt, thấy bảng kho là muốn để mai",
+    "own_view": "đếm mỗi ngày một ít thì khỏe hơn dồn cuối tuần",
+    "insight": "chỗ lệch hay nằm ở món bán chạy nhất",
+}
+
+
 class TestV71UserDNAAndShowcase(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -419,7 +427,7 @@ class TestV71UserDNAAndShowcase(unittest.TestCase):
 
         # build_write_prompt injects spacing directives + contrastive pairs
         prompt = voice_mod.build_write_prompt(
-            {"topic": "Rà mã kho 30 đơn", "facts": ["30 đơn", "15 phút"], "audience": "chủ kho", "goal": "chia sẻ", "length_words": 90},
+            {"topic": "Rà mã kho 30 đơn", "facts": ["30 đơn rà hết 15 phút", "có 2 mã dán nhầm kệ"], "audience": "chủ kho", "goal": "chia sẻ", "length_words": 90, **THOUGHT},
             "editor-v",
             "short",
         )
@@ -481,7 +489,7 @@ class TestV71UserDNAAndShowcase(unittest.TestCase):
         self.assertIn("legacy-v1", summary)
 
         draft = "Sáng thứ Hai 8h15 mình rà 25 đơn ở kho quận 3.\n\nBỏ 1 bước nhập tay là rút từ 35 phút xuống còn 12 phút nha."
-        wp = voice_mod.build_write_prompt({"topic": "Kiểm kho", "facts": ["25 đơn", "12 phút"]}, "legacy-v1", "short")
+        wp = voice_mod.build_write_prompt({"topic": "Kiểm kho", "facts": ["25 đơn kiểm hết 12 phút", "bỏ 1 bước nhập tay"], "audience": "chủ kho", **THOUGHT}, "legacy-v1", "short")
         self.assertIn("legacy-v1", wp)
         rep_d = core.analyze_text(draft, genre="social")
         rp = core.build_rewrite_prompt(draft, rep_d, voice_pack=loaded)
@@ -738,7 +746,7 @@ class TestV71UserDNAAndShowcase(unittest.TestCase):
 
         # 3. write-prompt
         brief = self.tmp_dir / "brief.json"
-        brief.write_text(json.dumps({"topic": "Chốt sổ kho 17h30", "facts": ["18 đơn", "12 phút"]}, ensure_ascii=False), encoding="utf-8")
+        brief.write_text(json.dumps({"topic": "Chốt sổ kho 17h30", "facts": ["18 đơn chốt sổ hết 12 phút", "ổ khóa kho mới thay"], "audience": "chủ kho", **THOUGHT}, ensure_ascii=False), encoding="utf-8")
         r_wp = self._run_cli(["write-prompt", "--brief", str(brief), "--voice", "cli-author", "--format", "short"])
         self.assertEqual(r_wp.returncode, 0, msg=r_wp.stderr)
         self.assertIn("spacing", r_wp.stdout.lower())

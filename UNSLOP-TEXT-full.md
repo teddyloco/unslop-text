@@ -18763,19 +18763,37 @@ _TEXT_FIELDS = ("topic", "audience", "reader_mind", "own_view", "insight", "doub
 _BRIEF_FIELDS = ("channel", "facts", "length_words", *_TEXT_FIELDS)
 _LIST_MARKER_RE = re.compile(r"(?m)^[ \t]*(\d{1,2})([.)])(?=\s)")
 _SCALES = {
-    "chục": 10, "mươi": 10, "trăm": 100, "nghìn": 10**3, "ngàn": 10**3, "k": 10**3, "vạn": 10**4,
-    "triệu": 10**6, "tr": 10**6, "củ": 10**6, "tỷ": 10**9, "tỉ": 10**9,
+    "chục": 10, "mươi": 10, "tá": 12, "trăm": 100, "nghìn": 10**3, "ngàn": 10**3, "k": 10**3, "vạn": 10**4,
+    "triệu": 10**6, "tr": 10**6, "trđ": 10**6, "củ": 10**6, "tỷ": 10**9, "tỉ": 10**9,
 }  # "b" (tỷ) và "M" (triệu) chỉ tính khi viết liền số, xử lý trong _read
+_CURRENCY = ("$", "usd", "đô", "tỏi")
+_HALF = ("rưỡi", "rưởi")
+_TAILS = ("tư", "mốt", "lăm")  # chỉ đứng sau một số khác: "triệu tư", "hai mươi mốt"
 _TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+|\n|\S")
+# phần nằm giữa hai số của một khoảng "2-3 triệu"
+_RANGE_RE = re.compile(r"\s*(?:[-–—~]|(?:cho\s+)?(?:đến|tới)|hoặc|hay|lên|xuống)\s*")
+# nối lỏng ("2, 3 triệu", "2 và gần 3 triệu"): mọi ký hiệu không ngắt câu, hoặc các từ này
+_LOOSE_RE = re.compile(
+    r"(?:[^\w.;:!?()\n]|\.{2,}|(?:cho|đến|tới|hoặc|hay|lên|xuống|và|với|còn|rồi|thành|gần|hơn|khoảng|chừng|tầm"
+    r"|hoặc là|hay là|có khi|thậm chí|tối đa|tối thiểu)\b)*"
+)
 
 
 class _Qty(NamedTuple):
-    kind: str  # "" là số, "%" là phần trăm, "word" là số viết bằng chữ không kèm đơn vị (chỉ đọc ở phiếu)
-    value: Decimal | None  # None là không hiểu được
-    plain: bool  # không kèm đơn vị, phần trăm, viết tắt
+    kind: str  # "" là số, "%" là phần trăm, "$" là ngoại tệ, "word" là số viết bằng chữ không kèm đơn vị (chỉ ở phiếu)
+    value: Decimal | None  # đã nhân đơn vị; None là không hiểu được
     raw: str
+    start: int
+    end: int
+    factor: int = 1
     word: str = ""  # từ đứng ngay sau
-    alt: tuple[str, Decimal] | None = None  # "5" trong "5-7 triệu" đọc theo đơn vị của vế phải
+    strict: bool = False  # không được miễn dù là 1, 2, 3
+    bare: Decimal | None = None  # vế trái của khoảng: con số lúc chưa mượn đơn vị của vế phải
+    loose: bool = False  # vế trái của khoảng nối lỏng
+
+    @property
+    def plain(self) -> bool:
+        return self.kind == "" and self.factor == 1
 
 
 def _need(value: Any, kind: type, key: str) -> Any:
@@ -18835,9 +18853,11 @@ def _numerals(num: str) -> list[Decimal]:
 def _read(text: str, *, words: bool = False) -> list[_Qty]:
     """Đọc các số lượng trong chữ; bản nháp và phiếu dùng chung. words=True (phiếu) đọc thêm số viết bằng chữ."""
     visible = "".join(c for c in unicodedata.normalize("NFC", text) if unicodedata.category(c) != "Cf")
+    visible = re.sub(r"[*_`]", " ", visible)  # "**3** triệu"
     # "3M" viết liền, M hoa là triệu; "3m" là mét
     folded = _fold(re.sub(r"(?<=\d)M(?![^\W\d_])", "triệu", visible))
     tokens = list(_TOKEN_RE.finditer(folded))
+    names = human_voice._NUM_WORDS
 
     def at(i: int) -> str:
         return tokens[i][0] if 0 <= i < len(tokens) else ""
@@ -18846,45 +18866,85 @@ def _read(text: str, *, words: bool = False) -> list[_Qty]:
         return 0 < i < len(tokens) and tokens[i].start() == tokens[i - 1].end()
 
     out: list[_Qty] = []
-    end = 0  # vị trí token ngay sau số lượng viết bằng chữ số (hoặc kèm đơn vị) gần nhất
+    end = 0  # vị trí token ngay sau số lượng gần nhất
+    open_unit = 0  # đơn vị của số lượng gần nhất nếu còn nối tiếp được: "1 triệu" rồi "500 nghìn"
     for i, match in enumerate(tokens):
         token = match[0]
-        spelled = words and token in human_voice._NUM_WORDS
+        spelled = words and token in names
         if i < end or not (spelled or token[0].isdecimal()):
             continue
-        others: list[Decimal] = []
-        if spelled:
-            base = Decimal(human_voice._NUM_WORDS[token])
-        else:
-            *others, base = _numerals(token)
+        *others, base = [Decimal(names[token])] if spelled else _numerals(token)
         j, factor, unit = i + 1, 1, 0
         while j <= i + 4 and (at(j) in _SCALES or (at(j) == "b" and j == i + 1 and attached(j) and not spelled)):
             unit = _SCALES.get(at(j), 10**9)
             factor, j = factor * unit, j + 1
-        # "mười hai triệu" không được thành "2 triệu": chữ số ghép thì không ghép đơn vị
-        if spelled and (not unit or at(i - 1) in human_voice._NUM_WORDS or at(i - 1) in _SCALES):
-            out.append(_Qty("word", base, False, token, at(i + 1) if at(i + 1).isalpha() else ""))
-            continue
         value: Decimal | None = base * factor
-        if unit and at(j) in ("rưỡi", "rưởi"):
-            value, j = value + Decimal(unit) / 2, j + 1
-        elif unit and at(j).isdecimal() and len(at(j)) <= 3 and (
+        whole = unit and base == int(base)
+        tail = names.get(at(j), at(j))
+        if unit and at(j) in _HALF:
+            value, j, whole = value + Decimal(unit) / 2, j + 1, False
+        elif unit and tail.isdecimal() and len(tail) <= 3 and at(j + 1) not in _SCALES and (
             # viết tắt "1tr2"; viết rời "1 triệu 2" chỉ tính khi sau đó không còn gì để đếm
             attached(j) or at(j + 1) in ("", "\n") or not (at(j + 1)[0].isalnum() or at(j + 1) in "%％")
         ):
-            tail = Decimal(at(j)) * unit / 10 ** len(at(j))
-            value, j = value + tail if base == int(base) else None, j + 1
-        kind = ""
-        if at(j) in ("%", "％"):
+            value = value + Decimal(tail) * unit / 10 ** len(tail) if whole else None
+            j, whole = j + 1, False
+        after, before = at(j), at(i - 1)
+        if spelled:
+            # số ghép bằng chữ ("hai mươi lăm", "ba trăm năm mươi nghìn") không được cho phép riêng một phần
+            if after in names or after in _TAILS or after in ("linh", "lẻ") or before in names or (
+                before in _SCALES and (unit or _SCALES[before] < 1000)
+            ):
+                continue
+            if not unit:
+                if token != "tư" and before not in ("thứ", "tháng"):
+                    out.append(_Qty("word", base, token, match.start(), match.end(), word=after))
+                continue
+        elif unit and (after in _TAILS or after in names and (at(j + 1) in _SCALES or at(j + 1) in _TAILS)):
+            value, whole = None, False  # "5 triệu hai trăm nghìn"
+        kind, start = "", match.start()
+        if after in ("%", "％"):
             kind, j = "%", j + 1
-        elif (at(j), at(j + 1)) == ("phần", "trăm"):
+        elif (after, at(j + 1)) == ("phần", "trăm"):
             kind, j = "%", j + 2
-        if (unit or kind) and out and out[-1].plain and i == end + 1 and at(end) in ("-", "–", "đến"):
-            out[-1] = out[-1]._replace(alt=(kind, out[-1].value * factor))
-        out.extend(_Qty("", v, True, str(v)) for v in others)
-        raw = folded[match.start():tokens[j - 1].end()]
-        out.append(_Qty(kind, value, not (unit or kind), raw, at(j) if at(j).isalpha() else ""))
-        end = j
+        elif after in _CURRENCY:
+            kind, j = "$", j + 1
+        elif before == "$" and i > end and attached(i):
+            kind, start = "$", tokens[i - 1].start()
+        stop = tokens[j - 1].end()
+        after = at(j) if at(j).isalpha() else ""
+        if open_unit and i == end and unit >= 1000 and kind != "%" and value is not None and value < open_unit:
+            first = out[-1]
+            out[-1] = first._replace(
+                kind=kind, value=first.value + value, raw=folded[first.start:stop], end=stop, word=after)
+        else:
+            out.extend(_Qty("", v, str(v), start, stop) for v in others)
+            out.append(_Qty(kind, value, folded[start:stop], start, stop, factor, after, not unit and after in _HALF))
+        end, open_unit = j, unit if whole and not kind else 0
+    return _link(out, folded)
+
+
+def _link(out: list[_Qty], text: str) -> list[_Qty]:
+    """Xét từng cặp số đứng cạnh nhau, từ phải sang trái: "2-3 triệu" là 2 triệu và 3 triệu, không phải số 2 trần."""
+    for n in range(len(out) - 2, -1, -1):
+        left, right = out[n], out[n + 1]
+        if "word" in (left.kind, right.kind):
+            continue
+        gap = text[left.end:right.start]
+        near = _RANGE_RE.fullmatch(gap)
+        if left.plain and right.plain:
+            if gap.strip() in ("/", ":"):  # "2/3 số khách", "tỷ lệ 1:3"
+                out[n], out[n + 1] = left._replace(strict=True), right._replace(strict=True)
+        elif left.plain:
+            # "Năm 2024, 3 triệu": nối lỏng mà vế trái lớn hơn thì không phải khoảng
+            if near or _LOOSE_RE.fullmatch(gap) and (
+                right.value is None or left.value <= max(right.value / right.factor, 3)
+            ):
+                out[n] = left._replace(
+                    kind=right.kind, value=left.value * right.factor, factor=right.factor,
+                    bare=left.value, loose=not near)
+        elif right.plain and (near and not right.word or gap.isspace() and "\n" not in gap):
+            out[n + 1] = right._replace(strict=True)  # "từ 1 triệu lên 3.", "1 triệu 2 mỗi tháng"
     return out
 
 
@@ -18906,14 +18966,15 @@ def _new_numbers(caption: str, brief: dict[str, Any]) -> list[str]:
     """Số viết bằng chữ số trong bài mà phiếu không có."""
     texts = [t for k, v in brief.items() if k not in ("channel", "length_words") for t in (v if k == "facts" else [v])]
     allowed: set[tuple[str, Decimal | None]] = set()
+    loose: set[tuple[str, Decimal | None]] = set()  # "Thứ 2, 5 triệu" cho chép lại y vậy, không cho "2 triệu"
     spelled: set[tuple[Decimal | None, str]] = set()  # "sáu bánh" chỉ cho phép "6 bánh"
     for q in (q for text in texts for q in _read(text, words=True)):
         if q.kind == "word":
             spelled.add((q.value, q.word))
-        else:
-            allowed.add((q.kind, q.value))
-            if q.alt:
-                allowed.add(q.alt)
+            continue
+        (loose if q.loose else allowed).add((q.kind, q.value))
+        if q.bare is not None:
+            allowed.add(("", q.bare))
     # tổng/hiệu của hai số trần viết bằng chữ số trong cùng một chi tiết (6 bánh, quên 2, còn 4)
     for fact in brief["facts"]:
         numbers = _read(fact)
@@ -18925,9 +18986,10 @@ def _new_numbers(caption: str, brief: dict[str, Any]) -> list[str]:
     def known(q: _Qty) -> bool:
         if q.value is None:
             return False
-        if (q.kind, q.value) in allowed or q.alt in allowed:
+        if (q.kind, q.value) in allowed or q.bare is not None and (q.kind, q.value) in loose:
             return True
-        return q.plain and (q.value in (1, 2, 3) or bool(q.word) and (q.value, q.word) in spelled)
+        # vế trái của khoảng trong bài đã mang đơn vị nên không còn là số trần: không được miễn, không so theo số trần
+        return q.plain and (q.value in (1, 2, 3) and not q.strict or bool(q.word) and (q.value, q.word) in spelled)
 
     return list(dict.fromkeys(q.raw for q in _read(_drop_list_markers(caption)) if not known(q)))
 

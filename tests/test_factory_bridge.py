@@ -332,6 +332,19 @@ class FactoryBridgeTests(unittest.TestCase):
             ("tiệm lãi 1 triệu", "Tiệm lãi 1 triệu rưỡi."),
             ("tiệm lãi mười hai triệu", "Tiệm lãi 2 triệu."),
             ("giá từ 5-7 triệu", "Giá 6 triệu."),
+            (shop, "Tiệm lãi **3** triệu."),
+            (shop, "Đơn giảm 3%."),
+            (shop, "Khách đặt 3 tá bánh."),
+            (shop, "Có 2/3 số khách quay lại."),
+            (shop, "Tỷ lệ là 1:3."),
+            (shop, "Tiệm lãi 3 rưỡi."),
+            ("tiệm lãi 1,5 triệu", "Tiệm lãi 1,5 triệu 2."),
+            ("tiệm lãi 1,7 triệu", "Tiệm lãi 1,5 triệu 2."),
+            ("tiệm lãi 1,5 triệu", "Tiệm lãi 1tr50k."),
+            ("tiệm lãi 1 triệu", "Tiệm lãi 1 triệu tư."),
+            ("tiệm lãi 1 triệu", "Tiệm lãi 1 triệu 2 mỗi tháng."),
+            ("tiệm lãi 1 triệu", "Tiền lãi từ 1 triệu lên 3."),
+            ("tiệm lãi 5 triệu", "Tiệm lãi 5 triệu hai trăm nghìn."),
         ]
         for fact, line in cases:
             with self.subTest(line=line, fact=fact):
@@ -354,10 +367,86 @@ class FactoryBridgeTests(unittest.TestCase):
             ("giá từ 5-7 triệu", "Giá 5 triệu."),
             ("giá từ 5 đến 7 triệu", "Giá 5 - 7 triệu."),
             ("giá 5 triệu tới 7 triệu", "Giá 5-7 triệu."),
+            ("tiệm lãi 1,4 triệu", "Tiệm lãi 1 triệu tư."),
+            ("chị bán lúc ba rưỡi chiều", "Chị bán lúc 3 rưỡi chiều."),
+            ("tiệm lãi 5 triệu", "Tiệm lãi 5 triệu\n2 khách khen."),
         ]
         for fact, line in cases:
             with self.subTest(line=line, fact=fact):
                 self.assertEqual(self.new_numbers(fact, line), [])
+
+    def check(self, blocked: list[tuple[str, str]], allowed: list[tuple[str, str]]) -> None:
+        for want, cases in ((True, blocked), (False, allowed)):
+            for fact, line in cases:
+                with self.subTest(blocked=want, fact=fact, line=line):
+                    self.assertEqual(bool(self.new_numbers(fact, line)), want)
+
+    def test_range_left_side_takes_the_unit(self) -> None:
+        three, five = "Mỗi tháng tiệm lãi 3 triệu", "Mỗi tháng tiệm lãi 5 triệu"
+        self.check([
+            (three, "Mỗi tháng tiệm lãi 2-3 triệu."),
+            ("đơn tăng 5%", "Đơn tăng 2-5%."),
+            ("bánh su 30k", "Bánh su 2-30k."),
+            ("tiệm lãi 2-3 triệu", "Tiệm lãi 1, 2, 3 triệu."),
+            ("tiệm lãi 2 triệu", "Tiệm lãi 3, 2 triệu."),
+            ("4 đơn, 5 triệu", "Tiệm lãi 4-5 triệu."),
+            ("Thứ 2, 5 triệu tiền bột", "Tiệm lãi 2 triệu."),
+            *((five, f"Tiệm lãi {left} triệu.") for left in (
+                "3 đến 5", "4-5", "3 tới 5", "3 — 5", "3 – 5", "3~5", "3 hoặc 5", "3 hay 5", "3 cho đến 5", "3 lên 5",
+                "3 và 5", "3, 5", "3 5", "3/5", "3...5", "3 đến gần 5", "3, có khi 5", "3 hoặc là 5",
+            )),
+        ], [
+            ("giá 5-7 triệu", "Giá 5-7 triệu."),
+            ("giá 5 triệu tới 7 triệu", "Giá 5-7 triệu."),
+            ("giá từ 5 tới 7 triệu", "Giá 5 triệu."),
+            (five, "Có 2-3 khách, tiệm lãi 5 triệu."),
+            (five, "Có 3 khách hoặc 5 triệu."),
+            (five, "Có 3 khách đến 5 triệu."),
+            (five, "Lãi 5 triệu và 3 khách mới."),
+            (five, "Lãi 5 triệu hoặc 3 khách mới."),
+            ("tiệm lãi 2, 3 triệu", "Tiệm lãi 2, 3 triệu."),
+            ("Thứ 2, 5 triệu tiền bột", "Thứ 2, 5 triệu tiền bột."),
+            ("Năm 2024 lãi 3 triệu", "Năm 2024, hơn 3 triệu."),
+        ])
+
+    def test_spelled_compounds_and_ordinals_in_the_brief(self) -> None:
+        self.check([
+            ("có hai mươi lăm khách", "Có 20 khách."),
+            ("có hai mươi hai khách", "Có 20 khách."),
+            ("có mười lăm khách", "Có 10 khách."),
+            ("có mười sáu khách", "Có 6 khách."),
+            ("có một trăm linh năm khách", "Có 100 khách."),
+            ("có hai trăm sáu khách", "Có 6 khách."),
+            ("giá ba trăm năm mươi nghìn", "Giá 300."),
+            ("giá ba trăm năm mươi nghìn", "Giá 50 nghìn."),
+            ("giá hai triệu năm trăm nghìn", "Giá 500 nghìn."),
+            ("tối thứ sáu khách đông", "Có 6 khách."),
+            ("tháng mười khách đông", "Có 10 khách."),
+            ("chị đầu tư bánh mới", "Có 4 bánh."),
+        ], [
+            ("có hai mươi khách", "Có 20 khách."),
+            ("giá ba trăm nghìn", "Giá 300 nghìn."),
+            ("mỗi tháng năm triệu", "Mỗi tháng 5 triệu."),
+        ])
+
+    def test_joined_units_are_one_quantity(self) -> None:
+        self.check([
+            ("tiệm thu 1 triệu 500 nghìn", "Tiệm thu 500 nghìn."),
+            ("tiệm thu 1 triệu 500 nghìn", "Tiệm thu 1 triệu."),
+            ("tiệm thu 1 triệu, trả 500 nghìn", "Tiệm thu 1 triệu 500 nghìn."),
+        ], [
+            ("tiệm thu 1 triệu 500 nghìn", "Tiệm thu 1,5 triệu."),
+            ("tiệm thu 1.500.000 đồng", "Tiệm thu 1 triệu 500 nghìn."),
+            ("tiệm thu 1 tỷ 200 triệu 500 nghìn", "Tiệm thu 1.200.500.000 đồng."),
+            ("tiệm thu 1 triệu\n500 nghìn tiền bột", "Tiền bột 500 nghìn."),
+        ])
+
+    def test_currency_and_short_units(self) -> None:
+        shop = "tiệm có 3 khách, lãi 5 triệu"
+        self.check(
+            [(shop, f"Giá {n}.") for n in ("3 đô", "3 usd", "3$", "$3", "3 tỏi", "5 triệu đô", "3trđ", "2-3 đô")],
+            [("giá 3 đô", "Giá $3."), ("giá $3", "Giá 3 USD."), ("giá 3 triệu", "Giá 3trđ.")],
+        )
 
     def test_long_number_lists(self) -> None:
         many = " ".join(str(n) for n in range(100, 121))
@@ -367,9 +456,12 @@ class FactoryBridgeTests(unittest.TestCase):
         self.assertLess(sum(len(q.raw) for q in factory._read(text)), 3 * len(text))
 
     def test_new_scaled_numbers_blocked_through_cli(self) -> None:
-        for line in ("Chị nợ 2 trăm triệu.", "Chị mất 6 khách quen vì chuyện đó."):
+        profit = request(facts=[*REQUEST["brief"]["facts"], "Mỗi tháng tiệm lãi 3 triệu"])
+        self.assertEqual(self.rules(BASE + "Mỗi tháng tiệm lãi 3 triệu.", profit)[0], "ready")
+        for line, req in (("Chị nợ 2 trăm triệu.", None), ("Chị mất 6 khách quen vì chuyện đó.", None),
+                          ("Mỗi tháng tiệm lãi 2-3 triệu.", profit), ("Mỗi tháng tiệm lãi 2 đến 3 triệu.", profit)):
             with self.subTest(line=line):
-                self.assertEqual(self.rules(BASE + line), ("needs_revision", ["HV_BRIEF_NEW_NUMBER"]))
+                self.assertEqual(self.rules(BASE + line, req), ("needs_revision", ["HV_BRIEF_NEW_NUMBER"]))
 
     def test_gate_verdict_alone_blocks(self) -> None:
         slop = "Trong thời đại công nghệ số hiện nay, việc quản lý đơn hàng đóng vai trò vô cùng quan trọng."

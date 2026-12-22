@@ -11284,7 +11284,7 @@ def cmd_factory(args: argparse.Namespace) -> int:
             plain, _, _ = _read_target(args.target)
             res = factory_mod.build_pack(plain, request)
         print(_dump_json(res))
-    except (ValueError, OSError, RecursionError, zipfile.BadZipFile, zlib.error) as exc:
+    except (ValueError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as exc:
         return _factory_error(str(exc))
     return 0 if res["status"] == "ready" else 1
 
@@ -18749,7 +18749,7 @@ import itertools
 import re
 import unicodedata
 from decimal import Decimal
-from typing import Any
+from typing import Any, NamedTuple
 
 import unslop_core as core
 import unslop_human_voice as human_voice
@@ -18762,15 +18762,20 @@ DIALECTS = ("south", "north", "central", "neutral")
 _TEXT_FIELDS = ("topic", "audience", "reader_mind", "own_view", "insight", "doubt", "knowledge", "vision", "goal", "cta")
 _BRIEF_FIELDS = ("channel", "facts", "length_words", *_TEXT_FIELDS)
 _LIST_MARKER_RE = re.compile(r"(?m)^[ \t]*(\d{1,2})([.)])(?=\s)")
-_MULTIPLIERS = {"nghìn": 10**3, "ngàn": 10**3, "k": 10**3, "triệu": 10**6, "tr": 10**6, "tỷ": 10**9, "tỉ": 10**9}
-_MULT = rf"(?:{'|'.join(sorted(_MULTIPLIERS, key=len, reverse=True))})(?![^\W\d_])"
-_PERCENT = r"(?:%|％|phần[^\S\n]+trăm(?![^\W\d_]))"
-_GAP = r"[^\S\n]*"
-# số, hệ số nhân, phần lẻ viết tắt ("1tr2"), phần trăm
-_QUANTITY_RE = re.compile(
-    rf"(\d+(?:[.,]\d+)*)(?:{_GAP}({_MULT})(?:{_GAP}(\d{{1,3}})(?![.,]?\d)(?!{_GAP}(?:{_PERCENT}|{_MULT})))?)?"
-    rf"(?:{_GAP}({_PERCENT}))?"
-)
+_SCALES = {
+    "chục": 10, "mươi": 10, "trăm": 100, "nghìn": 10**3, "ngàn": 10**3, "k": 10**3, "vạn": 10**4,
+    "triệu": 10**6, "tr": 10**6, "củ": 10**6, "tỷ": 10**9, "tỉ": 10**9,
+}  # "b" (tỷ) và "M" (triệu) chỉ tính khi viết liền số, xử lý trong _read
+_TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+|\n|\S")
+
+
+class _Qty(NamedTuple):
+    kind: str  # "" là số, "%" là phần trăm, "word" là số viết bằng chữ không kèm đơn vị (chỉ đọc ở phiếu)
+    value: Decimal | None  # None là không hiểu được
+    plain: bool  # không kèm đơn vị, phần trăm, viết tắt
+    raw: str
+    word: str = ""  # từ đứng ngay sau
+    alt: tuple[str, Decimal] | None = None  # "5" trong "5-7 triệu" đọc theo đơn vị của vế phải
 
 
 def _need(value: Any, kind: type, key: str) -> Any:
@@ -18827,20 +18832,59 @@ def _numerals(num: str) -> list[Decimal]:
     return [Decimal(g) for g in groups]
 
 
-def _quantities(text: str) -> list[tuple[str, Decimal | None, bool, str]]:
-    """Mỗi số trong chữ: (loại '' hoặc '%', giá trị, có phải số trần, đoạn gốc). Giá trị None là không hiểu được."""
-    out: list[tuple[str, Decimal | None, bool, str]] = []
-    for m in _QUANTITY_RE.finditer(_fold(text)):
-        num, mult, tail, percent = m.groups()
-        *others, value = _numerals(num)
-        out.extend(("", v, True, m.group(0)) for v in others)
-        final: Decimal | None = value
-        if mult:
-            factor = Decimal(_MULTIPLIERS[mult])
-            final = value * factor
-            if tail:
-                final = final + Decimal(tail) * factor / 10 ** len(tail) if value == int(value) else None
-        out.append(("%" if percent else "", final, not (mult or percent), m.group(0)))
+def _read(text: str, *, words: bool = False) -> list[_Qty]:
+    """Đọc các số lượng trong chữ; bản nháp và phiếu dùng chung. words=True (phiếu) đọc thêm số viết bằng chữ."""
+    visible = "".join(c for c in unicodedata.normalize("NFC", text) if unicodedata.category(c) != "Cf")
+    # "3M" viết liền, M hoa là triệu; "3m" là mét
+    folded = _fold(re.sub(r"(?<=\d)M(?![^\W\d_])", "triệu", visible))
+    tokens = list(_TOKEN_RE.finditer(folded))
+
+    def at(i: int) -> str:
+        return tokens[i][0] if 0 <= i < len(tokens) else ""
+
+    def attached(i: int) -> bool:
+        return 0 < i < len(tokens) and tokens[i].start() == tokens[i - 1].end()
+
+    out: list[_Qty] = []
+    end = 0  # vị trí token ngay sau số lượng viết bằng chữ số (hoặc kèm đơn vị) gần nhất
+    for i, match in enumerate(tokens):
+        token = match[0]
+        spelled = words and token in human_voice._NUM_WORDS
+        if i < end or not (spelled or token[0].isdecimal()):
+            continue
+        others: list[Decimal] = []
+        if spelled:
+            base = Decimal(human_voice._NUM_WORDS[token])
+        else:
+            *others, base = _numerals(token)
+        j, factor, unit = i + 1, 1, 0
+        while j <= i + 4 and (at(j) in _SCALES or (at(j) == "b" and j == i + 1 and attached(j) and not spelled)):
+            unit = _SCALES.get(at(j), 10**9)
+            factor, j = factor * unit, j + 1
+        # "mười hai triệu" không được thành "2 triệu": chữ số ghép thì không ghép đơn vị
+        if spelled and (not unit or at(i - 1) in human_voice._NUM_WORDS or at(i - 1) in _SCALES):
+            out.append(_Qty("word", base, False, token, at(i + 1) if at(i + 1).isalpha() else ""))
+            continue
+        value: Decimal | None = base * factor
+        if unit and at(j) in ("rưỡi", "rưởi"):
+            value, j = value + Decimal(unit) / 2, j + 1
+        elif unit and at(j).isdecimal() and len(at(j)) <= 3 and (
+            # viết tắt "1tr2"; viết rời "1 triệu 2" chỉ tính khi sau đó không còn gì để đếm
+            attached(j) or at(j + 1) in ("", "\n") or not (at(j + 1)[0].isalnum() or at(j + 1) in "%％")
+        ):
+            tail = Decimal(at(j)) * unit / 10 ** len(at(j))
+            value, j = value + tail if base == int(base) else None, j + 1
+        kind = ""
+        if at(j) in ("%", "％"):
+            kind, j = "%", j + 1
+        elif (at(j), at(j + 1)) == ("phần", "trăm"):
+            kind, j = "%", j + 2
+        if (unit or kind) and out and out[-1].plain and i == end + 1 and at(end) in ("-", "–", "đến"):
+            out[-1] = out[-1]._replace(alt=(kind, out[-1].value * factor))
+        out.extend(_Qty("", v, True, str(v)) for v in others)
+        raw = folded[match.start():tokens[j - 1].end()]
+        out.append(_Qty(kind, value, not (unit or kind), raw, at(j) if at(j).isalpha() else ""))
+        end = j
     return out
 
 
@@ -18861,32 +18905,45 @@ def _drop_list_markers(text: str) -> str:
 def _new_numbers(caption: str, brief: dict[str, Any]) -> list[str]:
     """Số viết bằng chữ số trong bài mà phiếu không có."""
     texts = [t for k, v in brief.items() if k not in ("channel", "length_words") for t in (v if k == "facts" else [v])]
-    allowed: set[tuple[str, Decimal | None]] = {("", Decimal(n)) for n in (1, 2, 3)}
-    for text in texts:
-        allowed.update((kind, value) for kind, value, _, _ in _quantities(text))
-        allowed.update(
-            ("", Decimal(human_voice._NUM_WORDS[t])) for t in _words(text).split() if t in human_voice._NUM_WORDS
-        )
+    allowed: set[tuple[str, Decimal | None]] = set()
+    spelled: set[tuple[Decimal | None, str]] = set()  # "sáu bánh" chỉ cho phép "6 bánh"
+    for q in (q for text in texts for q in _read(text, words=True)):
+        if q.kind == "word":
+            spelled.add((q.value, q.word))
+        else:
+            allowed.add((q.kind, q.value))
+            if q.alt:
+                allowed.add(q.alt)
     # tổng/hiệu của hai số trần viết bằng chữ số trong cùng một chi tiết (6 bánh, quên 2, còn 4)
     for fact in brief["facts"]:
-        plain = [value for _, value, is_plain, _ in _quantities(fact) if is_plain]
-        for a, b in itertools.combinations(plain, 2):
+        numbers = _read(fact)
+        if len(numbers) > 20:
+            continue
+        for a, b in itertools.combinations([q.value for q in numbers if q.plain], 2):
             allowed.update({("", a + b), ("", abs(a - b))})
-    found = _quantities(_drop_list_markers(caption))
-    return list(dict.fromkeys(raw for kind, value, _, raw in found if value is None or (kind, value) not in allowed))
+
+    def known(q: _Qty) -> bool:
+        if q.value is None:
+            return False
+        if (q.kind, q.value) in allowed or q.alt in allowed:
+            return True
+        return q.plain and (q.value in (1, 2, 3) or bool(q.word) and (q.value, q.word) in spelled)
+
+    return list(dict.fromkeys(q.raw for q in _read(_drop_list_markers(caption)) if not known(q)))
 
 
 def _check_request_texts(
     used: list[tuple[str, str]], ids: list[tuple[str, str]], private: list[tuple[str, str]]
 ) -> None:
     """Chữ sẽ đi vào prompt/handoff không được chứa dữ kiện riêng hay khóa bí mật. Lỗi chỉ nêu tên khóa."""
-    for key, text in used:
+    for key, text in used + ids:
         for private_key, value in private:
             if _contains(text, [value]):
                 raise ValueError(f"dữ kiện {private_key} không được công khai nhưng đang nằm trong {key}")
     red3 = next(r["pattern"] for r in core.load_rules()["rules"] if r["id"] == "RED3_SECRET_LEAK")
     for key, text in used + ids:
-        if research.SECRET_REDACT_RE.search(text) or re.search(red3, text):
+        visible = "".join(c for c in text if unicodedata.category(c) != "Cf")
+        if any(research.SECRET_REDACT_RE.search(t) or re.search(red3, t) for t in (text, visible)):
             raise ValueError(f"'{key}' có vẻ chứa khóa bí mật/API token, hãy gỡ ra.")
 
 

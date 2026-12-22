@@ -12,9 +12,13 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLI = ROOT / "scripts" / "unslop_cli.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import unslop_factory as factory  # noqa: E402
 
 PRIVATE = "Khoản vay kín của tiệm là 58 triệu"
 REQUEST = {
@@ -304,6 +308,116 @@ class FactoryBridgeTests(unittest.TestCase):
             rc, out = self.run_cli("pack", self.write_bytes("hong.docx", content),
                                    "--request", self.write("req.json", REQUEST))
             self.assertEqual((rc, out["status"]), (2, "invalid_request"))
+
+    def new_numbers(self, fact: str, line: str) -> list[str]:
+        return factory._new_numbers(line, {"facts": [fact]})
+
+    def test_number_reader_blocks(self) -> None:
+        shop = "tiệm bán bánh"
+        cases = [
+            (shop, "Chị nợ 2 trăm triệu."),
+            (shop, "Tháng đó tiệm lỗ 3 trăm triệu."),
+            (shop, "Khoá học chị mua giá 3 trăm nghìn."),
+            (shop, "Khách đặt 3 chục bánh."),
+            (shop, "Tiệm lỗ 2 chục triệu."),
+            (shop, "Tiệm lãi 2 mươi triệu."),
+            (shop, "Chị nợ 3 vạn."),
+            (shop, "Tiệm lãi 3 củ."),
+            (shop, "Tiệm lãi 3M."),
+            (shop, "Tiệm lãi 3b."),
+            ("chị mượn 5 triệu 3 tháng chưa trả", "Chị mượn 5,3 triệu chưa trả."),
+            ("chị mượn 5,3 triệu", "Chị mượn 5 triệu 3 tháng."  ),
+            (REQUEST["mix"]["allowed_facts"][0]["value"], "Chị mất 6 khách quen vì chuyện đó."),
+            ("năm ngoái tiệm dời qua đường khác", "Tháng đó tiệm mất 5 khách quen."),
+            ("tiệm lãi 1 triệu", "Tiệm lãi 1 triệu rưỡi."),
+            ("tiệm lãi mười hai triệu", "Tiệm lãi 2 triệu."),
+            ("giá từ 5-7 triệu", "Giá 6 triệu."),
+        ]
+        for fact, line in cases:
+            with self.subTest(line=line, fact=fact):
+                self.assertTrue(self.new_numbers(fact, line))
+
+    def test_number_reader_allows(self) -> None:
+        cases = [
+            ("bánh su 50k một cái", "Bánh su 50k 1 cái."),
+            ("chị trả tiền nhà 5 triệu một tháng", "Chị trả tiền nhà 5 triệu 1 tháng."),
+            ("phụ việc lãnh 200 nghìn 1 ngày", "Phụ việc lãnh 200 nghìn mỗi ngày."),
+            ("bánh su 100k 2 cái", "Bánh su giá 100k."),
+            ("chị làm sáu bánh", "Chị làm 6 bánh."),
+            ("tiệm thu 1tr2", "Tiệm thu 1,2 triệu."),
+            ("tiệm thu 1,2 triệu", "Tiệm thu 1tr2."),
+            ("tiệm thu 2 trăm nghìn", "Tiệm thu 200k."),
+            ("tiệm thu 200k", "Tiệm thu 2 trăm nghìn."),
+            ("tiệm thu 1 triệu rưỡi", "Tiệm thu 1,5 triệu."),
+            ("tiệm thu 1,5 triệu", "Tiệm thu 1 triệu rưởi."),
+            ("tiệm thu hai triệu", "Tiệm thu 2 triệu."),
+            ("giá từ 5-7 triệu", "Giá 5 triệu."),
+            ("giá từ 5 đến 7 triệu", "Giá 5 - 7 triệu."),
+            ("giá 5 triệu tới 7 triệu", "Giá 5-7 triệu."),
+        ]
+        for fact, line in cases:
+            with self.subTest(line=line, fact=fact):
+                self.assertEqual(self.new_numbers(fact, line), [])
+
+    def test_long_number_lists(self) -> None:
+        many = " ".join(str(n) for n in range(100, 121))
+        self.assertEqual(self.new_numbers(many, "Có 201."), ["201"])
+        self.assertEqual(self.new_numbers("100 101", "Có 201."), [])
+        text = "9." * 2000 + "9,9"  # mỗi nhóm không được giữ lại cả đoạn khớp
+        self.assertLess(sum(len(q.raw) for q in factory._read(text)), 3 * len(text))
+
+    def test_new_scaled_numbers_blocked_through_cli(self) -> None:
+        for line in ("Chị nợ 2 trăm triệu.", "Chị mất 6 khách quen vì chuyện đó."):
+            with self.subTest(line=line):
+                self.assertEqual(self.rules(BASE + line), ("needs_revision", ["HV_BRIEF_NEW_NUMBER"]))
+
+    def test_gate_verdict_alone_blocks(self) -> None:
+        slop = "Trong thời đại công nghệ số hiện nay, việc quản lý đơn hàng đóng vai trò vô cùng quan trọng."
+        # ép gói xuất "đạt" để chỉ còn lời phán của cổng chặn bài
+        with mock.patch.object(factory.core, "export_content_bundle", return_value={"export_ready": True}):
+            out = factory.build_pack(BASE + slop, REQUEST)
+        self.assertEqual((out["status"], out["handoff"]), ("needs_revision", None))
+        self.assertNotIn("HV_BRIEF_NEW_NUMBER", [v["rule_id"] for v in out["violations"]])
+
+    def test_gate_receives_the_brief(self) -> None:
+        _, rules = self.rules("Sổ vẫn là cuốn sổ cũ, bìa dính bột nên lật hơi khó.\n")
+        self.assertIn("HV_BRIEF_DETAIL_UNUSED", rules)
+
+    def test_export_not_ready_gives_no_handoff(self) -> None:
+        self.assertEqual(factory.build_pack(BASE, REQUEST)["status"], "ready")
+        with mock.patch.object(factory.core, "export_content_bundle", return_value={"export_ready": False}):
+            out = factory.build_pack(BASE, REQUEST)
+        self.assertEqual((out["status"], out["handoff"]), ("needs_revision", None))
+
+    def test_private_text_in_id_field(self) -> None:
+        for key in ("post_key", "fact_ids"):
+            with self.subTest(key=key):
+                req = request()
+                req["mix"]["allowed_facts"][1]["value"] = SECRET
+                req["mix"][key] = [SECRET] if key == "fact_ids" else SECRET.replace(" ", "-")
+                rc, out = self.run_cli("brief", "-", stdin=json.dumps(req))
+                self.assertEqual((rc, out["status"]), (2, "invalid_request"))
+                self.assertIn(f"mix.{key}", out["error"])
+                self.assertNotIn("đòi", out["error"])
+
+    def test_secret_split_by_invisible_character(self) -> None:
+        rc, out = self.run_cli("brief", "-", stdin=json.dumps(request(cta="nhắn ghp_\u200b" + "a1B2" * 6)))
+        self.assertEqual((rc, out["status"]), (2, "invalid_request"))
+        self.assertIn("brief.cta", out["error"])
+
+    def test_unsupported_and_encrypted_docx(self) -> None:
+        good = self.tmp / "tot.docx"
+        with zipfile.ZipFile(good, "w") as z:
+            z.writestr("word/document.xml", "<w:document>chữ</w:document>")
+        for name, offset, value in (("nen_la", 10, 99), ("ma_hoa", 8, 1)):
+            with self.subTest(name=name):
+                data = bytearray(good.read_bytes())
+                central = data.index(b"PK\x01\x02")
+                data[central + offset] = value  # phương thức nén / cờ mã hoá trong mục lục zip
+                data[offset - 2] = value
+                rc, out = self.run_cli("pack", self.write_bytes(f"{name}.docx", bytes(data)),
+                                       "--request", self.write("req.json", REQUEST))
+                self.assertEqual((rc, out["status"]), (2, "invalid_request"))
 
     def test_empty_draft(self) -> None:
         rc, out = self.pack("  \n")

@@ -29,8 +29,8 @@ Người hoặc model viết bài đứng giữa hai lệnh.
 - Chỉ nhận kênh `post`, `caption`, `script`. `message` là tin gửi khách, ngoài phạm vi. `visual_text` do content-factory tự dựng từ caption.
 - Dữ kiện không công khai luôn thắng. Cùng một dữ kiện vừa riêng vừa nằm trong phiếu hay `scope_note` được dùng là lỗi request; không có ngoại lệ "người viết tự ghi".
 - Tiêu đề trong gói bàn giao là `topic`. `mix.title` chỉ dùng khi `brief.topic` trống.
-- Số trong bài phải truy được về phiếu, kể cả số nhân (`nghìn`, `triệu`, `tỷ`) và phần trăm; miễn 1, 2, 3 và số thứ tự danh sách. Đường này tự soi số nên tắt `HV20` của cổng, các lệnh khác giữ nguyên.
-- Còn hở: số viết bằng chữ trong bài không bị soi; dữ kiện riêng được viết lại bằng lời khác không bị phát hiện.
+- Số trong bài phải truy được về phiếu, kể cả đơn vị ghép (`2 trăm triệu`, `3 chục`, `triệu rưỡi`) và phần trăm; phiếu và bài đọc bằng cùng một bộ đọc; số viết bằng chữ trong phiếu phải khớp cả từ đi sau; miễn 1, 2, 3 không kèm đơn vị và số thứ tự danh sách. Đường này tự soi số nên tắt `HV20` của cổng, các lệnh khác giữ nguyên.
+- Còn hở: số viết bằng chữ trong bài không bị soi; số ghép bằng chữ trong phiếu phải ghi bằng chữ số; dữ kiện riêng được viết lại bằng lời khác không bị phát hiện; 1, 2, 3 không kèm đơn vị tiền hay phần trăm luôn lọt, kể cả `3 rưỡi` và `3m`. Soi số là lưới đỡ, không thay người duyệt.
 
 ## Đã khớp với bên kia tới đâu
 

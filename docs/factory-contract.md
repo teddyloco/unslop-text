@@ -77,12 +77,12 @@ Gọi `brief` để lấy prompt, người hoặc model viết bài, rồi gọi
 
 `topic` thiếu thì lấy `mix.title`; tiêu đề trong `handoff` luôn là `topic`. `facts` là `brief.facts` cộng `allowed_facts[].value` có `public_allowed: true`. `scope_note` chỉ vào cuối prompt, không vào phiếu.
 
-Dữ kiện không công khai luôn thắng: so theo chuỗi từ (bỏ dấu câu, hoa thường, ký tự vô hình). Nằm trong `topic`, ô chữ, dữ kiện hay `scope_note` được dùng thì là `invalid_request` (chỉ nêu tên khóa); nằm trong bản nháp thì `FAC1`. Chữ trong request giống khóa bí mật cũng là `invalid_request`.
+Dữ kiện không công khai luôn thắng: so theo chuỗi từ (bỏ dấu câu, hoa thường, ký tự vô hình). Nằm trong `topic`, ô chữ, dữ kiện hay `scope_note` được dùng thì là `invalid_request` (chỉ nêu tên khóa); kể cả các mã trong `mix`; nằm trong bản nháp thì `FAC1`. Chữ trong request giống khóa bí mật cũng là `invalid_request`.
 
-Số trong bài (`HV20`): phải có trong phiếu (`50 nghìn` = `50.000` = `50k`; `%` là loại riêng), hoặc là tổng/hiệu hai số trần viết bằng chữ số trong cùng một dữ kiện. Được miễn: 1, 2, 3 và số thứ tự của danh sách 1., 2., 3.
+Số trong bài (`HV20`): đọc cả đơn vị (`2 trăm triệu`, `3 chục`, `vạn`, `củ`, `3M` hoa viết liền; `3m` là mét) và phải có trong phiếu (`50 nghìn` = `50.000` = `50k`; `1 triệu rưỡi` = `1,5 triệu`; `%` là loại riêng), hoặc là tổng/hiệu hai số trần viết bằng chữ số trong cùng một dữ kiện (dữ kiện quá 20 số thì không cộng trừ). `1 triệu 2` chỉ là 1,2 triệu khi sau đó là dấu câu hoặc hết dòng. Số viết bằng chữ trong phiếu chỉ cho phép đúng cặp số và từ đi sau (`sáu bánh` cho `6 bánh`) hoặc kèm đơn vị (`hai triệu`). Được miễn: 1, 2, 3 không kèm đơn vị và số thứ tự của danh sách 1., 2., 3.
 
 Đầu ra `brief` (`unslop.factory_brief.v1`): `ok`, `status`, `missing` (`field`, `label`, `why`, `question`), `brief`, `prompt`, `excluded_fact_ids`.
-Đầu ra `pack` (`unslop.factory_output.v1`): `ok`, `status`, `missing`, `gates`, `violations`, `red_zones`, `needs_human_read`, `content_sha256`, `handoff`. Bài được chấm theo thể loại của kênh và thêm `social`. `handoff` chỉ có khi `ready`, luôn là `mode: draft` và `requires_human_approval: true`. Máy chỉ bắt số viết bằng chữ số và chỉ so nguyên văn dữ kiện riêng; số viết bằng chữ, dữ kiện riêng được viết lại theo lời khác vẫn cần người đọc.
+Đầu ra `pack` (`unslop.factory_output.v1`): `ok`, `status`, `missing`, `gates`, `violations`, `red_zones`, `needs_human_read`, `content_sha256`, `handoff`. Bài được chấm theo thể loại của kênh và thêm `social`. `handoff` chỉ có khi `ready`, luôn là `mode: draft` và `requires_human_approval: true`. Vẫn cần người đọc: số viết bằng chữ trong bài không bị soi; số ghép bằng chữ trong phiếu (`mười lăm`) phải ghi bằng chữ số; chỉ so nguyên văn dữ kiện riêng, viết lại theo lời khác thì lọt.
 
 | Mã thoát | `status` |
 |---|---|

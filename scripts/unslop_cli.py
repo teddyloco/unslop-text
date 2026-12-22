@@ -1642,7 +1642,7 @@ def cmd_factory(args: argparse.Namespace) -> int:
             plain, _, _ = _read_target(args.target)
             res = factory_mod.build_pack(plain, request)
         print(_dump_json(res))
-    except (ValueError, OSError, RecursionError, zipfile.BadZipFile, zlib.error) as exc:
+    except (ValueError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as exc:
         return _factory_error(str(exc))
     return 0 if res["status"] == "ready" else 1
 

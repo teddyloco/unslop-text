@@ -70,6 +70,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
+import unslop_human_voice as human_voice_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
@@ -82,6 +83,32 @@ GENRE_ENUM = [
     "sales", "script", "visual_text", "academic", "english",
 ]
 DIALECT_ENUM = ["north", "central", "south", "neutral"]
+
+_ASK_USER = "Hỏi người dùng, không tự điền. "
+BRIEF_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "description": "Phiếu trước khi viết. topic, facts, audience, reader_mind, own_view, insight đều phải có câu trả lời thật; thiếu thì hỏi người dùng.",
+    "properties": {
+        "channel": {"type": "string", "enum": list(human_voice_mod.channels()), "default": "post"},
+        "topic": {"type": "string"},
+        "facts": {"type": "array", "items": {"type": "string"}, "description": _ASK_USER + "Chi tiết nhìn thấy, nghe thấy, đếm được: ngày giờ, con số, tên, lời nói nguyên văn."},
+        "audience": {"type": "string", "description": _ASK_USER + "Một người đọc cụ thể."},
+        "reader_mind": {"type": "string", "description": _ASK_USER + "Người đó đang nghĩ gì, ngại gì ngay trước khi đọc."},
+        "own_view": {"type": "string", "description": _ASK_USER + "Điều người viết tin mà có người sẽ cãi."},
+        "insight": {"type": "string", "description": _ASK_USER + "Chỗ người đọc đang hiểu sai hoặc chưa để ý, và vì sao."},
+        "doubt": {"type": "string", "description": "Tùy chọn. Chỗ người viết làm hớ, chưa chắc hoặc từng đổi ý; không có thì bỏ trống, đừng tự chế."},
+        "knowledge": {"type": "string"},
+        "vision": {"type": "string"},
+        "goal": {"type": "string"},
+        "cta": {"type": "string"},
+        "length_words": {"type": "integer", "minimum": 1},
+    },
+    "required": ["topic"],
+}
+HUMAN_VOICE_PROPS: dict[str, Any] = {
+    "recent_texts": {"type": "array", "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
+    "brief": {**BRIEF_SCHEMA, "required": []},
+}
 
 SERVER_INSTRUCTIONS = (
     f"unslop-text v{core.VERSION} by {core.BRAND_NAME} (Apache-2.0 License · {core.REPO_URL}). "
@@ -156,6 +183,7 @@ TOOLS: list[dict[str, Any]] = [
                 "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-14 (tùy chọn)."},
                 "corpus_label": {"type": "string", "description": "Nhãn corpus văn phong để chạy thêm Cổng 6 (tùy chọn)."},
                 "check_humanness": {"type": "boolean", "default": False, "description": "Bật mô hình kiểm văn người thật (Cổng 6)."},
+                **HUMAN_VOICE_PROPS,
             },
             "required": ["text"],
         },
@@ -587,28 +615,16 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "write_prompt",
-        "description": "Sinh prompt viết bài tiếng Việt bám bài mẫu thật, spacing/typography DNA, chữ ký từ vựng & lịch sử sửa tay từ Voice Pack v2. Trong --public-safe cần nhãn có trong cả UNSLOP_PUBLIC_CORPORA lẫn UNSLOP_PUBLIC_EXEMPLARS.",
+        "description": "Sinh prompt viết bài tiếng Việt từ phiếu trước khi viết (chi tiết thật, người đọc, tâm lý, góc nhìn, insight: thiếu thì từ chối và trả về câu hỏi để hỏi lại người dùng, KHÔNG tự điền), kèm bài mẫu thật, spacing/typography DNA, chữ ký từ vựng & lịch sử sửa tay từ Voice Pack v2 nếu có label. Trong --public-safe cần nhãn có trong cả UNSLOP_PUBLIC_CORPORA lẫn UNSLOP_PUBLIC_EXEMPLARS.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "brief": {
-                    "type": "object",
-                    "description": "Brief viết bài {topic, facts?, audience?, goal?, cta?, length_words?}.",
-                    "properties": {
-                        "topic": {"type": "string"},
-                        "facts": {"type": "array", "items": {"type": "string"}},
-                        "audience": {"type": "string"},
-                        "goal": {"type": "string"},
-                        "cta": {"type": "string"},
-                        "length_words": {"type": "integer", "minimum": 1},
-                    },
-                    "required": ["topic"],
-                },
-                "label": {"type": "string", "description": "Nhãn Voice Pack đã dựng."},
-                "format": {"type": "string", "enum": list(voice_mod.FORMAT_BUCKETS), "description": "Nhóm định dạng: micro / short / long / sales."},
+                "brief": BRIEF_SCHEMA,
+                "label": {"type": "string", "description": "Nhãn Voice Pack đã dựng (bỏ trống khi chưa có kho giọng)."},
+                "format": {"type": "string", "enum": list(voice_mod.FORMAT_BUCKETS), "description": "Nhóm định dạng: micro / short / long / sales. Bỏ trống thì theo kênh trong brief."},
                 "k": {"type": "integer", "default": 3, "minimum": 1, "maximum": 10, "description": "Số bài mẫu thật đính kèm."},
             },
-            "required": ["brief", "label", "format"],
+            "required": ["brief"],
         },
     },
     {
@@ -625,6 +641,7 @@ TOOLS: list[dict[str, Any]] = [
                 "raw_notes": {"type": "string", "description": "Ghi chú thô gốc của tác giả để kiểm chống bịa mở bài/bài học (tùy chọn)."},
                 "target_archetype": {"type": "string", "description": "Mã khuôn viết mục tiêu AR-01..AR-14 (tùy chọn)."},
                 "include_rewrite_prompt": {"type": "boolean", "default": False},
+                **HUMAN_VOICE_PROPS,
             },
             "required": ["text"],
         },
@@ -814,6 +831,13 @@ def _check_mcp_text_len(text: str, field: str = "text") -> None:
         )
 
 
+def _human_voice_args(arguments: dict[str, Any]) -> dict[str, Any]:
+    recent = [str(t) for t in (arguments.get("recent_texts") or []) if str(t).strip()]
+    for i, t in enumerate(recent):
+        _check_mcp_text_len(t, f"recent_texts[{i}]")
+    return {"recent_texts": recent or None, "brief": arguments.get("brief")}
+
+
 def _star_card() -> dict[str, Any]:
     return {
         "project": "unslop-text",
@@ -918,6 +942,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
                 target_archetype=arguments.get("target_archetype"),
                 corpus_label=resolved_corpus,
                 humanness_model=(True if check_hum else None),
+                **_human_voice_args(arguments),
             )
         except FileNotFoundError:
             if public_safe and check_hum:
@@ -1264,12 +1289,15 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             redact_private=(not allow_ex),
         )
     if name == "write_prompt":
-        label = _corpus_label_arg({"label": arguments["label"]}, public_safe=public_safe)
-        if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
-            raise ValueError(f"Bài mẫu nguyên văn của voice pack '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
-        fmt = str(arguments["format"])
+        label = None
+        if arguments.get("label") not in (None, ""):
+            label = _corpus_label_arg({"label": arguments["label"]}, public_safe=public_safe)
+            if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+                raise ValueError(f"Bài mẫu nguyên văn của voice pack '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
+        brief = arguments["brief"]
+        fmt = str(arguments.get("format") or human_voice_mod.channels()[human_voice_mod.resolve_channel(brief)]["format"])
         k = min(10, max(1, int(arguments.get("k", 3))))
-        prompt = voice_mod.build_write_prompt(arguments["brief"], label, fmt, k=k)
+        prompt = voice_mod.build_write_prompt(brief, label, fmt, k=k)
         return {"label": label, "format": fmt, "prompt": prompt}
     if name == "unslop_judge":
         txt = str(arguments["text"])
@@ -1304,6 +1332,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             label="mcp-input",
             include_rewrite_prompt=bool(arguments.get("include_rewrite_prompt", False)),
             include_custom_tells=(not public_safe),
+            **_human_voice_args(arguments),
         )
     if name == "unslop_pairwise_judge":
         ta = str(arguments["text_a"])

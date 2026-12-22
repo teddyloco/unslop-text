@@ -9,7 +9,7 @@
       "topic": "Rút thời gian đối chiếu sổ quỹ cuối ngày từ 4 tiếng còn 18 phút",
       "required_facts": ["4 tiếng", "18 phút", "38 giao dịch", "21h10"],
       "baseline_ai": "Trong kỷ nguyên số ngày nay, việc quản lý tài chính đóng vai trò then chốt đối với mọi cửa hàng. Hầu hết mọi người đều nghĩ rằng đối chiếu sổ quỹ là công việc nhàm chán, nhưng sự thật là nó quyết định sự sống còn của dòng tiền.\n\nTrước đây mình mất 4 tiếng để kiểm 38 giao dịch và thường xong rất muộn. Không dừng lại ở đó, giải pháp tự động hóa toàn diện đã giúp trải nghiệm liền mạch hơn và rút xuống còn 18 phút, chốt gọn lúc 21h10. Hãy chia sẻ trải nghiệm của bạn bên dưới nhé!",
-      "refined_human": "Trước đây cuối ngày mình mất 4 tiếng dò tay 38 giao dịch chuyển khoản, có hôm gần nửa đêm vẫn lệch vài trăm nghìn.\n\nTuần rồi mình tách riêng cột mã đơn với sao kê theo từng ca. Hôm nay 21h10 chốt sổ xong hết trong đúng 18 phút, khớp tới từng đồng lẻ nên cả quầy dọn về sớm luôn nha."
+      "refined_human": "38 giao dịch chuyển khoản, dò tay hết 4 tiếng, có hôm gần nửa đêm vẫn lệch vài trăm nghìn.\n\nMình tách mã đơn ra một cột riêng, sao kê thì chia theo ca, chứ có mua thêm phần mềm gì đâu. Giờ 18 phút là xong, khớp tới đồng lẻ, 21h10 cả quầy dọn về rồi"
     },
     {
       "id": "gen-02-social-hoan-don-14tr6",
@@ -27,7 +27,7 @@
       "topic": "Xả 4 mã ly giữ nhiệt tồn kho 18 triệu thu hồi 7,3 triệu tiền mặt",
       "required_facts": ["22%", "18 triệu", "4 mã", "7,3 triệu"],
       "baseline_ai": "Sáng thứ hai mình ngồi kiểm lại bảng thu chi của cửa hàng.\n\nTháng rồi tổng đơn hàng vẫn tăng hơn 22% so với quý trước.\n\nNhưng tiền mặt còn trong két lại mỏng hơn hẳn hồi đầu năm.\n\nHóa ra gần 18 triệu đang nằm kẹt trong 4 mã ly bán chậm.\n\nMình xả nhanh lô đó để thu về 7,3 triệu tiền mặt.\n\nVà đó mới chính là điều thực sự quan trọng để giữ dòng tiền khỏe mạnh!",
-      "refined_human": "Sáng thứ hai mình mở sổ nhập kho vì thấy két mỏng hơn đầu năm dù đơn vẫn tăng 22%.\n\nCộng tay lại các phiếu nhập mới giật mình: gần 18 triệu đang kẹt cứng trong 4 mã ly bán chậm.\n\nChiều đó mình gom cả lô đặt kệ xả trước cửa, thu gọn 7,3 triệu tiền tươi quay lại nhập hàng bán chạy."
+      "refined_human": "Gần 18 triệu đang nằm trong 4 mã ly giữ nhiệt bán chậm, hèn gì đơn tăng 22% so với quý trước mà két mỏng hơn đầu năm.\n\nMình đem cả lô ra kệ trước cửa xả, lỗ cũng xả, gom về được 7,3 triệu. Để đó thì sang năm nó vẫn là mấy cái ly"
     },
     {
       "id": "gen-04-social-may-in-tem-ket-giay",
@@ -36,7 +36,7 @@
       "topic": "Sự cố kẹt máy in tem 16h20 với 64 đơn và mua máy dự phòng 1.350.000đ",
       "required_facts": ["16h20", "64 đơn", "17h45", "1.350.000đ"],
       "baseline_ai": "Chắc hẳn ai cũng từng gặp cảnh máy móc trục trặc đúng giờ cao điểm. Đằng sau mỗi sự cố nhỏ là một bài học đắt giá về quản trị rủi ro.\n\nHôm thứ năm lúc 16h20 máy in tem kẹt giấy khi còn 64 đơn, tụi mình phải chạy đi in nhờ và kịp giao lúc 17h45. Sau đó đội mua thêm máy dự phòng giá 1.350.000đ. Chấm nhẹ 1 cái cho đỡ trôi bài nếu bạn thấy hữu ích!",
-      "refined_human": "Hôm thứ năm lúc 16h20 máy in tem ở kho Thủ Đức bị kẹt giấy ngay khi còn 64 đơn chưa ra mã.\n\nMình chạy ra tiệm photo gần kho in tạm ra giấy A4 rồi cắt dán băng keo trong, 17h45 bưu tá tới gom đủ không sót kiện nào.\n\nSáng hôm sau mua thêm 1 máy in dự phòng giá 1.350.000đ để sẵn góc bàn."
+      "refined_human": "Máy in tem kẹt giấy lúc 16h20, còn 64 đơn chưa ra mã.\n\nMình chạy ra tiệm photo gần kho in tạm lên giấy A4, về cắt tay rồi dán băng keo trong, nhìn xấu mà máy quét vẫn nhận. 17h45 bưu tá tới gom đủ, không sót kiện nào.\n\nKho giờ có thêm 1 máy in 1.350.000đ, tới nay vẫn nằm không ở góc bàn"
     },
     {
       "id": "gen-05-social-ca-phe-sang-39k",
@@ -54,7 +54,7 @@
       "topic": "Đổi giờ chốt đơn từ 17h xuống 15h30 giảm 9 đơn giao trễ",
       "required_facts": ["17h", "15h30", "9 đơn", "18h"],
       "baseline_ai": "Có một điều quan trọng hơn cả tốc độ bán hàng: đó là kỷ luật đóng gói mỗi ngày. Nghe có vẻ đơn giản nhưng thực tế lại giúp đội ngũ vận hành hiệu quả vượt trội.\n\nKhi chuyển giờ chốt đơn từ 17h xuống 15h30, tiệm giảm được 9 đơn giao trễ và nhân sự tan làm đúng 18h. Bạn nghĩ sao về điều này? Hãy để lại bình luận phía dưới nhé!",
-      "refined_human": "Tiệm mình vừa kéo giờ chốt đơn trong ngày từ 17h xuống 15h30. Tuần đầu giảm hẳn 9 đơn trễ chuyến sang hôm sau, mà đội đóng hàng tan ca đúng 18h không phải ở lại ráng.\n\nỞ tiệm anh chị hay khóa sổ đơn lúc mấy giờ để kịp xe bưu cục, góp ý thêm để tụi mình tham khảo nha."
+      "refined_human": "Tiệm mình chốt đơn lúc 15h30 thay vì 17h, tuần đầu bớt được 9 đơn trễ chuyến, đội đóng hàng 18h là về, khỏi ở lại ráng.\n\nKhách nhắn trễ vẫn cằn nhằn, mình chưa biết trả lời sao cho êm. Chắc in tờ giấy dán trước cửa"
     },
     {
       "id": "gen-07-micro-social-120-don",

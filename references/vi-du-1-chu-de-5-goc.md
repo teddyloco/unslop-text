@@ -10,46 +10,39 @@ Dưới đây là **5 bản viết thực chiến trên cùng 1 chủ đề** ch
 
 "Muốn kiểm dòng tiền nhanh thì phải mua phần mềm ERP cả trăm triệu."
 
-Tối chủ nhật tuần trước mình ngồi rà sổ quỹ cho một xưởng 12 người ở quận 7. Chủ xưởng mất đều đặn 4 tiếng mỗi tuần chỉ để dò sao kê 3 ngân hàng khớp với bảng Excel đơn hàng.
+Xưởng 12 người ở quận 7 được tư vấn đúng câu đó. Chủ xưởng gọi mình qua coi trước khi ký, mở tệp Excel ra thì 3 cột cùng ghi tên khách, gõ tay hết, mỗi cột một kiểu viết. Đơn hoàn tiền lại nằm chung cột doanh thu nên cộng hoài không khớp với sao kê 3 ngân hàng, tuần nào cũng mất 4 tiếng dò.
 
-Mở tệp lên xem 10 phút là thấy lỗi không nằm ở phần mềm. Bảng tính cũ có tới 3 cột nhập trùng tên khách bằng tay, lại gộp chung đơn hoàn tiền vào cột doanh thu nên cuối tuần cộng mãi không khớp.
+Xóa 3 cột, tách đơn hoàn qua cột riêng. Hết 0 đồng.
 
-Mình xóa đúng 3 cột trùng, tách mã đơn hoàn tiền sang 1 cột lọc riêng và khóa giờ chốt sổ lúc 17h30 mỗi ngày. Thời gian đối chiếu tụt từ 4 tiếng xuống còn 18 phút, chi phí bằng 0 đồng.
-
-Trước khi ký hợp đồng mua phần mềm mới, cứ mở lại bảng Excel đang chạy xem có cột nào hai người đang nhập cùng một thông tin không đã.
+Giờ 18 phút là xong sổ, khóa lúc 17h30. ERP thì mình không chê, xưởng mà lên 50 người chắc cũng phải mua (hợp đồng kia chủ xưởng vẫn còn giữ trong ngăn bàn)
 
 ---
 
 ## Bản 2 — Bài Tư Duy Nhịp Đôi Tối Giản 0 Emoji (`TPL-03` · `--genre social` · `AR-03`)
 
-một bảng tính rối không làm bạn mất 4 tiếng tối chủ nhật.
-nó kéo nặng cả sáng thứ hai.
+lệch 420 nghìn mà mình dò hết 4 tiếng.
 
-9 giờ tối hôm ấy, 3 tệp sao kê ngân hàng mở chật màn hình.
-số lệch đúng 420 nghìn. nhìn mãi chỉ muốn gập máy đi ngủ.
+3 tệp sao kê mở chật màn hình, tên khách chỗ có dấu chỗ không, chỗ ghi luôn biệt danh, lọc kiểu gì cũng sót một hai đơn rồi lại kéo từ đầu xuống.
 
-sáng hôm sau mình xóa thẳng 3 cột gõ trùng tên khách, tách mã đơn hoàn tiền sang một cột lọc riêng.
+3 cột gõ trùng tên đó là mình tự bày ra hồi mới mở tiệm, tưởng ghi kỹ vậy cho chắc.
 
-17h30 chiều, 18 phút khóa sạch sổ quỹ cả ngày. màn hình tắt sớm gần 4 tiếng.
+xóa hết. đơn hoàn tiền để riêng một cột.
 
-nhiều lúc việc nặng nằm ở mấy cột thừa mình tự bày ra, chẳng cần mua thêm phần mềm mới.
+nay 18 phút là khóa xong sổ quỹ, 17h30 tắt màn hình
 
 ---
 
 ## Bản 3 — Tiếng Lòng Chủ Doanh Nghiệp SME (`TPL-06` · `--genre social` · `AR-06`)
 
-Nhiều chủ xưởng 10 đến 20 người cứ tưởng mình thiếu nhân sự kế toán, thực ra là đang trả lương để nhân viên nhập lại cùng một con số hai lần.
+Trả lương cho 3 người để gõ cùng một cái tên khách 3 lần, mà cứ than thiếu kế toán.
 
-Tuần rồi mình ngồi cùng một anh bạn mở xưởng in 12 nhân sự. Doanh thu đều, đơn không thiếu, nhưng tối chủ nhật nào anh cũng ôm sao kê 3 ngân hàng dò tay gần 4 tiếng đồng hồ.
+Mình nói câu này với anh bạn mở xưởng in 12 người, ảnh im re.
 
-Nhìn kỹ quy trình mới thấy 3 điểm nghẽn rất quen ở các xưởng nhỏ:
-- Ba người ở ba khâu gõ lại tên khách theo ba kiểu khác nhau nên lọc không bao giờ ra.
-- Đơn hoàn tiền và đơn giao lại gộp chung một cột, tới cuối tuần lệch số không biết lệch từ đâu.
-- Không chốt sổ trong ngày mà dồn cả tuần sang tối chủ nhật mới đối chiếu.
+Doanh thu xưởng đều, đơn không thiếu, vậy mà chủ nhật nào ảnh cũng ôm sao kê 3 ngân hàng dò tay 4 tiếng. Sale gõ tên khách một kiểu, kho gõ một kiểu, kế toán gõ lại kiểu thứ ba, lọc sao ra cho nổi. Đơn hoàn tiền nằm chung cột với đơn giao lại nữa, lệch mà không biết lệch từ đâu.
 
-Bỏ 3 cột trùng, tách riêng cột hoàn tiền và chốt lúc 17h30 mỗi chiều, cả xưởng rút thời gian kiểm sổ về đúng 18 phút.
+Bỏ 3 cột trùng, tách cột hoàn tiền, chốt luôn trong ngày lúc 17h30. Còn 18 phút.
 
-Sáu tháng trước đơn ít còn chịu cực dò tay qua ngày được; quý này lượng đơn tăng gấp đôi mà vẫn giữ bảng cũ thì chủ xưởng kiệt sức trước khi xưởng kịp lớn.
+Lúc đơn ít thì dò tay qua ngày cũng được, chẳng ai thấy phiền. Quý này đơn gấp đôi, may là sửa trước, chứ để tới Tết thì mình không dám nghĩ
 
 ---
 

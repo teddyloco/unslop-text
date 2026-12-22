@@ -55,6 +55,7 @@ import unslop_content_bench as content_bench_mod  # noqa: E402
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_gen_eval as gen_eval_mod  # noqa: E402
+import unslop_human_voice as human_voice_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
@@ -100,6 +101,7 @@ def _normalize_report_json(rep: dict[str, Any]) -> dict[str, Any]:
             "final_score": out.get("slop_score", 0),
         },
     )
+    out.setdefault("ai_likeness", {"verdict": "skipped", "percent": None, "reasons": [], "note": "không có chữ để chấm"})
     sev_order = {"error": 0, "warn": 1, "info": 2}
     findings = list(out.get("findings") or [])
     findings.sort(
@@ -458,6 +460,44 @@ def cmd_lint(args: argparse.Namespace) -> int:
     return 1 if any(not r["passed"] for r in reports) else 0
 
 
+def _load_brief_arg(path: str | None) -> dict[str, Any] | None:
+    if not path:
+        return None
+    if path == "-":
+        raw, src = _read_stdin_raw(MAX_TEXT_BYTES), "stdin"
+    else:
+        p = pathlib.Path(path)
+        if not p.is_file():
+            raise FileNotFoundError(f"Không tìm thấy tệp brief: {p}")
+        raw, src = _read_file_raw(p, MAX_TEXT_BYTES), str(p)
+    try:
+        brief = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Tệp brief '{src}' không phải JSON hợp lệ ({exc.msg}).") from exc
+    if not isinstance(brief, dict):
+        raise ValueError(f"Tệp brief '{src}' phải là đối tượng JSON.")
+    return brief
+
+
+def _load_recent_arg(path: str | None) -> list[str] | None:
+    """Các bài đã đăng gần đây, mới nhất trước: thư mục (theo ngày sửa tệp) hoặc một tệp .jsonl/.csv/.md nhiều bài."""
+    if not path:
+        return None
+    p = pathlib.Path(path)
+    if p.is_dir():
+        files = [f for f in p.iterdir() if f.is_file() and not f.is_symlink() and f.suffix.lower() in {".md", ".markdown", ".txt", ".json", ".jsonl", ".csv"}]
+        files.sort(key=lambda f: (f.stat().st_mtime, f.name), reverse=True)
+        records = [r for f in files for r in core.load_corpus_records(f)]
+    else:
+        records = core.load_corpus_records(p)
+    if any(r.get("created_at") for r in records):
+        records.sort(key=lambda r: str(r.get("created_at") or ""), reverse=True)
+    texts = [r["text"] for r in records if r["text"].strip()]
+    if not texts:
+        raise ValueError(f"--recent không có bài nào đọc được: {p}")
+    return texts
+
+
 def cmd_gate(args: argparse.Namespace) -> int:
     rules = core.load_rules()
     cfg = _load_config_arg(args.config)
@@ -470,6 +510,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
         persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
+        recent_texts=_load_recent_arg(args.recent), brief=_load_brief_arg(args.brief),
     )
     if args.format == "json":
         gate_out = _gate_contract_payload(res)
@@ -500,6 +541,12 @@ def cmd_gate(args: argparse.Namespace) -> int:
         if "fit" in res.get("corpus_style", {}):
             for tip in res["corpus_style"]["fit"]["suggestions"]:
                 print(f"  - {tip}")
+        for f in human_voice_mod.blocking_findings(res["report"]["findings"]):
+            print(f"VIẾT LẠI dòng {f['line']}: {f['snippet']!r}\n  - {f['label']}\n  - {f['suggestion']}")
+        if res.get("needs_human_read"):
+            print("Còn phải người đọc:")
+            for item in res["needs_human_read"]:
+                print(f"  - {item}")
     return 0 if res["passed"] else 1
 
 
@@ -676,21 +723,12 @@ def cmd_voice_pack(args: argparse.Namespace) -> int:
 
 
 def cmd_write_prompt(args: argparse.Namespace) -> int:
-    if args.brief == "-":
-        raw = _read_stdin_raw(MAX_TEXT_BYTES)
-        src = "stdin"
-    else:
-        p = pathlib.Path(args.brief)
-        if not p.is_file():
-            raise FileNotFoundError(f"Không tìm thấy tệp brief: {p}")
-        raw = _read_file_raw(p, MAX_TEXT_BYTES)
-        src = str(p)
-    try:
-        brief = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"Tệp brief '{src}' không phải JSON hợp lệ ({exc.msg}).") from exc
-    if not isinstance(brief, dict):
-        raise ValueError(f"Tệp brief '{src}' phải là đối tượng JSON.")
+    if args.blank_brief:
+        print(json.dumps(human_voice_mod.blank_brief(args.blank_brief), ensure_ascii=False, indent=2))
+        return 0
+    brief = _load_brief_arg(args.brief)
+    if brief is None:
+        raise ValueError("Thiếu --brief. Lấy phiếu trống bằng: unslop write-prompt --blank-brief post")
     print(voice_mod.build_write_prompt(brief, args.voice, args.format, k=args.k))
     return 0
 
@@ -901,14 +939,23 @@ def cmd_prompt(args: argparse.Namespace) -> int:
 def cmd_rules(args: argparse.Namespace) -> int:
     data = core.load_rules()
     rules = data["rules"]
+    voice_rules = human_voice_mod.load_rules()["rules"]
     if args.dimension:
         rules = [r for r in rules if r["dimension"] == args.dimension]
+        voice_rules = [r for r in voice_rules if r["dimension"] == args.dimension]
     if args.json:
         print(json.dumps(rules, ensure_ascii=False, indent=2))
         return 0
     print(f"Tổng số luật regex trong rules/rules.json: {len(rules)} (+ các bộ đo nhịp, nói, chữ ảnh, lặp, định dạng và giọng người)")
     for r in rules:
         print(f"  {r['id']:30s} | {r['code']:6s} | {r['dimension']:10s} | {r['severity']:5s} | w={r['weight']:2d} | {r['label']}")
+    whole = core.ai_likeness_mod.load_model()["finding"]
+    if args.dimension in (None, "cadence"):
+        voice_rules = [*voice_rules, {"id": whole["rule_id"], "code": whole["code"], "dimension": "cadence", "blocks_publish": True,
+                                      "weight": whole["weight"], "label": "Cả bài đọc ra giống AI hơn người (rules/ai_likeness.json)"}]
+    print(f"Lớp hơi người trong rules/human_voice.json và rules/ai_likeness.json: {len(voice_rules)} luật (CHẶN = gate và judge đều trượt)")
+    for r in voice_rules:
+        print(f"  {r['id']:30s} | {r['code']:6s} | {r['dimension']:10s} | {'CHẶN' if r['blocks_publish'] else 'warn':5s} | w={r['weight']:2d} | {r['label']}")
     return 0
 
 
@@ -1070,6 +1117,8 @@ def cmd_judge(args: argparse.Namespace) -> int:
         target_archetype=getattr(args, "archetype", None),
         label=label,
         include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
+        recent_texts=_load_recent_arg(args.recent),
+        brief=_load_brief_arg(args.brief),
     )
     if _is_json_mode(args):
         print(_dump_json(res))
@@ -1657,16 +1706,16 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     # 1. Core files exist
     required = [
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml",
-        "rules/rules.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
+        "rules/rules.json", "rules/human_voice.json", "rules/ai_likeness.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py", "scripts/unslop_human_voice.py", "scripts/unslop_ai_likeness.py",
         "scripts/unslop_judge.py", "scripts/unslop_content_bench.py", "scripts/unslop_gen_eval.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
-        "evals/evals.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",
+        "evals/evals.json", "evals/human_voice_cases.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
         "references/kich-ban-va-chu-tren-anh.md", "references/templates-da-mang.md",
         "references/vi-du-1-chu-de-5-goc.md", "references/bai-viet-chuan-xin.md",
-        "references/quy-trinh-deep-research-viral.md",
+        "references/quy-trinh-deep-research-viral.md", "references/nguoi-that-va-ai.md",
         "references/phuong-ngu-3-mien-va-ban-sac.md", "references/market-viral-research-va-concept-matrix.md",
     ]
     missing = [r for r in required if not (core.ROOT / r).exists()]
@@ -1760,6 +1809,13 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if ok_count == len(checks) else 1
 
 
+def _add_human_voice_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--recent", default=None, metavar="PATH",
+                        help="Các bài đã đăng gần đây (thư mục, .jsonl, .csv, .md cách nhau bằng ---): kiểm bài nào cũng kết bằng câu hỏi")
+    parser.add_argument("--brief", default=None, metavar="JSON",
+                        help="Phiếu trước khi viết: kiểm bài có dùng chi tiết thật và có tự thêm con số không")
+
+
 def build_parser() -> argparse.ArgumentParser:
     genres = list(core.load_rules()["genres"].keys())
     dialects = list(core.load_dialects()["dialects"].keys())
@@ -1804,6 +1860,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Thêm Cổng 6: chấm p_human bằng mô hình mặc định $UNSLOP_HOME/models/humanness.json")
     p_gate.add_argument("--humanness-model", default=None, metavar="MODEL_PATH",
                         help="Thêm Cổng 6: chấm p_human bằng tệp mô hình chỉ định")
+    _add_human_voice_args(p_gate)
     p_gate.set_defaults(func=cmd_gate)
 
     # clean
@@ -1900,6 +1957,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg.add_argument("--rewrite-prompt", action="store_true", help="Kèm prompt biên tập lại cho vòng lặp kế tiếp")
     p_jdg.add_argument("--format", default="text", choices=["text", "json"])
     p_jdg.add_argument("--json", action="store_true", help="Bí danh của --format json")
+    _add_human_voice_args(p_jdg)
     p_jdg.set_defaults(func=cmd_judge)
 
     # pairwise (v7 Blind Pairwise Judge)
@@ -2167,10 +2225,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_vp.set_defaults(func=cmd_voice_pack)
 
     # write-prompt
-    p_wp = sub.add_parser("write-prompt", parents=[common], help="Sinh prompt viết bài tiếng Việt bám bài mẫu thật từ Voice Pack")
-    p_wp.add_argument("--brief", required=True, metavar="JSON", help="Tệp brief.json (hoặc '-' để đọc stdin)")
-    p_wp.add_argument("--voice", required=True, metavar="LABEL", help="Nhãn Voice Pack đã dựng")
-    p_wp.add_argument("--format", required=True, choices=list(voice_mod.FORMAT_BUCKETS), help="Nhóm định dạng bài viết")
+    p_wp = sub.add_parser("write-prompt", parents=[common], help="Sinh prompt viết bài tiếng Việt từ phiếu trước khi viết (+ bài mẫu thật từ Voice Pack)")
+    p_wp.add_argument("--brief", default=None, metavar="JSON", help="Phiếu trước khi viết, tệp .json (hoặc '-' để đọc stdin)")
+    p_wp.add_argument("--blank-brief", default=None, choices=list(human_voice_mod.channels()), help="In phiếu trống cho kênh này rồi thoát")
+    p_wp.add_argument("--voice", default=None, metavar="LABEL", help="Nhãn Voice Pack đã dựng (bỏ trống khi chưa có kho giọng)")
+    p_wp.add_argument("--format", default=None, choices=list(voice_mod.FORMAT_BUCKETS), help="Nhóm định dạng bài viết (mặc định theo kênh trong phiếu)")
     p_wp.add_argument("--k", type=int, default=3, help="Số bài mẫu thật đính kèm (mặc định: 3)")
     p_wp.set_defaults(func=cmd_write_prompt)
 

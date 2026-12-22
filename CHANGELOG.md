@@ -1,3 +1,12 @@
+## Chưa phát hành
+### Chữ nghe như người thật: phiếu trước khi viết, 21 dấu "nghe là biết AI", chấm cả bài
+- **Đổi cách dùng:** `unslop write-prompt` (và MCP `write_prompt`) dừng lại khi phiếu thiếu một trong 6 ô `topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight`, hoặc trả lời chung chung. Trước đây chỉ cần `topic`.
+- **Đường viết:** 19 cách viết rút từ bài người thật, mỗi cách có số bài ủng hộ, trường hợp ngược lại, và ghi rõ cái nào còn là giả thuyết; chia theo 5 kênh `post`, `caption`, `visual_text`, `script`, `message`. `--voice` không còn bắt buộc. Có mức trần cho tiếng đệm, emoji, chữ tiếng Anh khi học theo giọng.
+- **Đường chấm:** `HV1`–`HV20` bắt câu nghe là biết AI (báo trước bài học, câu đối AI với người, "Khoan." đứng một mình, gọi AI là "máy", bài nào cũng kết bằng câu hỏi…), `HV21` chấm cả bài. Dòng nào mang `blocks_publish` thì trượt cả `gate` lẫn `judge`. Thêm `--brief`, `--recent` cho hai lệnh này.
+- **Bớt bắt oan:** cổng 1 hiểu "24 ổ", "3 thùng"; tiếng Anh nhận chi tiết cụ thể đúng hơn; một đoạn dài lẻ loi không còn bị phạt; bài rõ giọng người thì lỗi trình bày lặt vặt hạ xuống mức nhắc.
+- **Bài mẫu viết lại:** 3 mẫu trong `bai-viet-chuan-xin.md`, 3 bản trong `vi-du-1-chu-de-5-goc.md`, mẫu `TPL-25`, 4 cặp gen-eval và vài ví dụ đọc ra giống AI. Lời khuyên "mở bằng mốc giờ" đã gỡ.
+- Số đo, cách đo và phần chưa biết: `references/nguoi-that-va-ai.md`.
+
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập
 - **Voice Pack v2 (`unslop.voice_pack.v2` — tương thích ngược 100% `v1`, `scripts/unslop_voice.py`):**

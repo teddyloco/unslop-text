@@ -230,7 +230,7 @@ class TestFactoryContract(unittest.TestCase):
                 )
 
         # RED_LOW_ENTROPY_COMPRESS có code="RED2" nhưng thuộc dimension="redundancy", KHÔNG phải Vùng Đỏ
-        rep_text = "Hôm nay nhóm làm 5 việc nhỏ trong kho và ghi sổ lúc 8h. " * 20
+        rep_text = "Kho còn 5 thùng chưa dán mã, ai rảnh dán giùm\n" * 20
         proc_rep = self._run_cli(
             ["lint", "-", "--genre", "social", "--format", "json"],
             stdin_text=rep_text,
@@ -350,7 +350,7 @@ class TestFactoryContract(unittest.TestCase):
                     stripped = {k: v for k, v in rz.items() if k != "zone"}
                     self.assertIn(stripped, data["violations"])
 
-        rep_text = "Hôm nay nhóm làm 5 việc nhỏ trong kho và ghi sổ lúc 8h. " * 20
+        rep_text = "Kho còn 5 thùng chưa dán mã, ai rảnh dán giùm\n" * 20
         proc_rep = self._run_cli(
             ["gate", "-", "--genre", "social", "--format", "json"],
             stdin_text=rep_text,

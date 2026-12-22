@@ -135,7 +135,7 @@ CONCEPT_CATALOG: list[dict[str, Any]] = [
         "archetype": "AR-03",
         "template_id": "TPL-03",
         "needs_image": False,
-        "when_to_use": "Khi muốn xây niềm tin sâu và giữ độc giả trung thành qua 1 câu chuyện đời thật có mốc giờ, chi tiết giác quan và 1 bài học rút ra từ trả giá thật.",
+        "when_to_use": "Khi muốn xây niềm tin sâu và giữ độc giả trung thành qua 1 câu chuyện đời thật có chi tiết người trong nghề mới biết và cái giá đã trả thật.",
         "viral_mechanic": "Skin in the game — kể chuyện thật không khoe mẽ, 0 emoji hoặc tối đa 1, để lại dư âm khiến người đọc tự chia sẻ.",
         "visual_spec": "Thuần chữ hoặc 1 ảnh đời thật mộc không filter, không đè chữ.",
     },
@@ -264,7 +264,7 @@ def generate_hook_angles(
     if not t:
         raise ValueError("Cần nhập chủ đề (topic) để sinh góc mở bài.")
     fact_list = _as_clean_str_list(facts)
-    anchor_fact = fact_list[0] if fact_list else "[chèn 1 con số / mốc giờ / bằng chứng thật]"
+    anchor_fact = fact_list[0] if fact_list else "[chèn 1 con số / câu khách nói / bằng chứng thật]"
     eff_dialect = _normalize_dialect(dialect)
 
     dialect_cue = {
@@ -298,11 +298,11 @@ def generate_hook_angles(
             },
             {
                 "angle_id": "HOOK_DAILY_SCENE",
-                "name": "Cảnh Đời Thường Quay Phim Được (Giác quan + Mốc giờ)",
+                "name": "Cảnh Đời Thường Quay Phim Được (Đồ vật + Lời nói thật)",
                 "format": "story_scar_medium / reels_tiktok_video",
-                "pattern": "Mở bằng 1 khoảnh khắc cụ thể (mấy giờ, đang cầm gì, thấy câu nói nào) thay vì định nghĩa khái niệm.",
-                "skeleton": f"Lúc [mốc giờ thật], mình mở [màn hình/sổ/tin nhắn thật] liên quan tới {t} và thấy đúng 1 chi tiết đáng suy ngẫm: {anchor_fact}.",
-                "guard": "Không mở bằng 'Hãy tưởng tượng...' hay 'Trong cuộc sống hiện đại...'.",
+                "pattern": "Vào thẳng việc đang xảy ra (cầm món gì, ai nói câu gì) thay vì định nghĩa khái niệm hay dựng giờ giấc trước.",
+                "skeleton": f"[Món đồ / câu nói thật] về {t}, {anchor_fact}, kể luôn như đang nói dở với người quen.",
+                "guard": "Không mở bằng 'Hãy tưởng tượng...', 'Trong cuộc sống hiện đại...' hay 'Chiều thứ ba, 3 giờ...'.",
             },
             {
                 "angle_id": "HOOK_CONTRARIAN_NEWSJACK",

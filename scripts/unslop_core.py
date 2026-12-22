@@ -32,6 +32,8 @@ _THIS_DIR = pathlib.Path(__file__).resolve().parent
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
+import unslop_ai_likeness as ai_likeness_mod  # noqa: E402
+import unslop_human_voice as human_voice_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
@@ -259,6 +261,22 @@ TIME_DATE_RE = re.compile(r"\b(?:\d{1,2}h(?:\d{2})?|\d{1,2}/\d{1,2}(?:/\d{2,4})?
 QUOTE_RE = re.compile(r'["“][^"”\n]{6,120}["”]')
 HOOK_BAD_RE = re.compile(
     r"^\s*(?:chào (?:các bạn|cả nhà|mọi người)|xin chào|hôm nay (?:tôi|mình|em) (?:sẽ |muốn )?(?:chia sẻ|giới thiệu|nói về|trải lòng)|bài viết này (?:sẽ |nhằm )|trong (?:kỷ nguyên|thời đại|bối cảnh|thế giới))",
+    re.IGNORECASE,
+)
+
+
+# Mốc cụ thể trong bài tiếng Anh: con số, ngày giờ, tên riêng đứng giữa câu
+EN_CONCRETE_RE = re.compile(
+    r"\d|\b(?i:yesterday|tonight|this morning|last (?:night|week|month|year|summer|winter)|(?:days?|weeks?|months?|years?|hours?) ago"
+    r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day|two|three|four|five|six|seven|eight|nine|ten|dozen|hundred|thousand|million|billion)\b"
+    r"|(?<=[a-z,] )(?!I\b)[A-Z][A-Za-z]+"
+)
+
+
+# Con số đếm một vật thật ("24 ổ", "2 con mèo"); không tính số thứ tự và tiêu đề kiểu "5 cách", "3 sai lầm"
+VI_COUNTED_RE = re.compile(
+    r"(?<![\d.,/])\d{1,6}[ \t]+(?!(?:cách|bước|điều|lý do|lí do|bí quyết|bí kíp|mẹo|sai lầm|nguyên nhân|nguyên tắc|dấu hiệu|yếu tố"
+    r"|xu hướng|giải pháp|chiến lược|công thức|bài học|thói quen|kỹ năng|lợi ích|giá trị|trong|là|và|của|hoặc|hay|x)\b)[a-zà-ỹđ]+",
     re.IGNORECASE,
 )
 
@@ -1082,6 +1100,7 @@ def _analyze_cadence(
     sentences: list[dict[str, Any]],
     genre_cfg: dict[str, Any],
     voice_profile: dict[str, Any],
+    lang: str = "vi",
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     lengths = [s["word_count"] for s in sentences]
@@ -1111,12 +1130,15 @@ def _analyze_cadence(
                 "suggestion": "Trộn câu dài 20–30 từ gợi bối cảnh với câu ngắn 4–7 từ chốt ý (hoặc gộp câu ngắn đều bằng quan hệ nhân quả).",
             })
 
+    # 8 tiếng Việt cỡ 5 từ tiếng Anh; dùng chung mốc 8 thì hơn nửa bài người thật tiếng Anh bị báo oan
+    short_max = 5 if lang == "en" else 8
+
     # 2. Bro-poetry / Micro-staccato (3+ câu <= 8 từ đứng liền nhau; miễn khung trích dẫn Telegram Bento ở general/technical)
     is_bento_report = (not genre_cfg.get("check_mobile_paragraphs")) and bool(BENTO_QUOTE_LINE_RE.search(text))
     if not genre_cfg.get("exempt_short_steps") and not is_bento_report:
         run: list[dict[str, Any]] = []
         for s in sentences:
-            if 1 <= s["word_count"] <= 8:
+            if 1 <= s["word_count"] <= short_max:
                 run.append(s)
             else:
                 if len(run) >= 3:
@@ -1126,7 +1148,7 @@ def _analyze_cadence(
                         "dimension": "cadence",
                         "severity": "warn",
                         "weight": 7,
-                        "label": f"Chuỗi {len(run)} câu cụt (≤ 8 từ) nối tiếp kiểu bro-poetry",
+                        "label": f"Chuỗi {len(run)} câu cụt (≤ {short_max} từ) nối tiếp kiểu bro-poetry",
                         "snippet": " ".join(x["text"] for x in run[:4])[:100],
                         "line": run[0]["line"],
                         "col": 1,
@@ -1140,7 +1162,7 @@ def _analyze_cadence(
                 "dimension": "cadence",
                 "severity": "warn",
                 "weight": 7,
-                "label": f"Chuỗi {len(run)} câu cụt (≤ 8 từ) nối tiếp kiểu bro-poetry",
+                "label": f"Chuỗi {len(run)} câu cụt (≤ {short_max} từ) nối tiếp kiểu bro-poetry",
                 "snippet": " ".join(x["text"] for x in run[:4])[:100],
                 "line": run[0]["line"],
                 "col": 1,
@@ -1207,13 +1229,19 @@ def _analyze_cadence(
         max_w = max(max_w, int(genre_cfg.get("max_words_per_paragraph_long", 95)))
     long_paras = [p for p in paragraphs if not p["is_heading"] and p["word_count"] > max_w]
     if genre_cfg.get("check_mobile_paragraphs") and long_paras:
+        # Một đoạn dài đứng giữa các đoạn ngắn là nhịp kể tự nhiên: nhắc để biết, không trừ điểm.
+        lone_long = (
+            len(long_paras) == 1
+            and long_paras[0]["word_count"] <= 2 * max_w
+            and any(not p["is_heading"] and p["word_count"] <= max_w / 2 for p in paragraphs)
+        )
         for lp in long_paras[:5]:
             findings.append({
                 "rule_id": "CAD_MOBILE_LONG_PARA",
                 "code": "MOB1",
                 "dimension": "cadence",
-                "severity": "warn",
-                "weight": 5,
+                "severity": "info" if lone_long else "warn",
+                "weight": 0 if lone_long else 5,
                 "label": f"Đoạn {lp['index']} dài {lp['word_count']} từ (> {max_w} từ, khó đọc lướt trên điện thoại)",
                 "snippet": lp["text"][:90],
                 "line": lp["line"],
@@ -2068,6 +2096,8 @@ def analyze_text(
     include_custom_tells: bool = True,
     raw_html: str | None = None,
     fail_above: int = 40,
+    recent_texts: list[str] | None = None,
+    brief: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     rules = rules_data or load_rules()
     cfg = user_config or {}
@@ -2169,7 +2199,7 @@ def analyze_text(
         dia_findings, dialect_stats = _analyze_dialect(normalized, eff_dialect, allowlist)
         findings.extend(dia_findings)
 
-    cad_findings, cad_stats = _analyze_cadence(normalized, paragraphs, sentences, genre_cfg, vp)
+    cad_findings, cad_stats = _analyze_cadence(normalized, paragraphs, sentences, genre_cfg, vp, lang)
     findings.extend(cad_findings)
 
     red_findings, red_stats = _analyze_redundancy(normalized, words, genre_cfg)
@@ -2191,6 +2221,10 @@ def analyze_text(
         existing_findings=findings,
     )
     findings.extend(g4_findings)
+    findings.extend(human_voice_mod.scan(
+        analysis_text, sentences, genre=genre, lang=lang, allowlist=allowlist, disabled=disabled,
+        recent_texts=recent_texts, brief=brief,
+    ))
 
     # Kiểm tra mở bài 3 giây cho social/sales/micro_social
     if genre_cfg.get("check_hook_3s") and paragraphs:
@@ -2228,6 +2262,9 @@ def analyze_text(
                 "col": 1,
                 "suggestion": "Dùng bảng màu có chủ đích, nền sáng sạch hoặc tối rõ tương phản, bỏ gradient tím mặc định.",
             })
+
+    # Chấm cả bài: giống bài AI thì chặn; rõ giọng người thì lỗi hình thức chỉ còn để tham khảo
+    likeness = ai_likeness_mod.apply(analysis_text, findings, genre=genre, lang=lang, disabled=disabled)
 
     # Tổng hợp điểm theo các chiều đo (gồm chiều discourse cho Tropes 2026)
     dim_raw: dict[str, int] = {
@@ -2320,6 +2357,7 @@ def analyze_text(
         "skipped_rules": skipped_rules,
         "human_signals": human_signals,
         "metrics": metrics,
+        "ai_likeness": likeness,
         "platform_hint": _infer_platform(findings, rules),
     }
 
@@ -2413,6 +2451,8 @@ def run_publish_gate(
     target_archetype: str | None = None,
     corpus_label: str | None = None,
     humanness_model: str | bool | None = None,
+    recent_texts: list[str] | None = None,
+    brief: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ + tùy chọn Living Persona, Phương ngữ 3 miền & Archetype.
 
@@ -2435,6 +2475,8 @@ def run_publish_gate(
         include_custom_tells=include_custom_tells,
         raw_html=raw_html,
         fail_above=fail_threshold,
+        recent_texts=recent_texts,
+        brief=brief,
     )
     findings = report["findings"]
     paragraphs = split_paragraphs(normalized)
@@ -2462,6 +2504,7 @@ def run_publish_gate(
                 {"gate": 5, "name": "Phán quyết xuất bản", "passed": False, "detail": empty_verdict},
             ],
             "report": report,
+            "needs_human_read": [],
         }
         if corpus_label or humanness_model:
             empty_out["gates"].append(
@@ -2472,7 +2515,9 @@ def run_publish_gate(
     # Cổng 1: Nguyên liệu thật (hỗ trợ cả chữ số lẫn số từ & mốc đời thật tiếng Việt)
     h1_hits = [f for f in findings if f["rule_id"] == "H1_PLACEHOLDER"]
     total_w = report["metrics"].get("total_words", 0)
-    has_concrete = _has_concrete_anchor(normalized)
+    has_concrete = _has_concrete_anchor(normalized) or bool(
+        (EN_CONCRETE_RE if report["language"] == "en" else VI_COUNTED_RE).search(normalized)
+    )
     short_visual_ok = (genre == "visual_text" and 4 <= total_w <= 60)
     micro_social_ok = (
         (genre == "micro_social" and 4 <= total_w <= 45)
@@ -2492,7 +2537,8 @@ def run_publish_gate(
     # Chế độ corpus (docs/decisions/2026-12-15-gate2-corpus-mode.md): "≥ 5 cảnh báo" làm trượt 45,1% bài người thật
     # (AI 18,6%) nên không còn là tiêu chí trượt; vẫn giữ lỗi cứng & trần SlopScore, Cổng 6 đo văn phong.
     too_many_warns = many_warns and not corpus_label
-    gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold) and (not too_many_warns)
+    ai_sounding = human_voice_mod.blocking_findings(findings)
+    gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold) and (not too_many_warns) and (not ai_sounding)
     gate2_reason = (
         f"SlopScore {report['slop_score']}/100 (≤ {fail_threshold}), 0 lỗi cứng."
         + (
@@ -2508,6 +2554,11 @@ def run_publish_gate(
         )
     )
 
+    if ai_sounding:
+        gate2_reason = f"Có {len(ai_sounding)} chỗ đọc là biết AI, phải viết lại: " + "; ".join(
+            f"dòng {f['line']} {f['snippet'][:60]!r} ({f['code']})" for f in ai_sounding[:4]
+        )
+
     # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh (chỉ xét vùng mở đầu: dòng 1-2 hoặc đoạn 1)
     first_para_end_line = (
         paragraphs[0]["line"] + paragraphs[0]["text"].count("\n")
@@ -2522,6 +2573,7 @@ def run_publish_gate(
             "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER", "G3_VAGUE_PLURAL_OPENER", "G3_SAFE_DIARY_OPENER",
             "G4_SECTOR_OPENER", "G4_ABSTRACT_OPENER", "G4_SCENE_CLICHE",
         }
+        and not f.get("relaxed")
         and f.get("line", 99) <= opening_max_line
     ]
     vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
@@ -2613,6 +2665,7 @@ def run_publish_gate(
             {"gate": 4, "name": "Kỹ thuật, định dạng kênh & 3 Vùng Đỏ", "passed": gate4_ok, "detail": gate4_reason},
             {"gate": 5, "name": "Phán quyết xuất bản", "passed": gate5_ok, "detail": verdict},
         ],
+        "needs_human_read": human_voice_mod.needs_human_read(normalized, recent_texts),
         "report": report,
     }
     if target_archetype:
@@ -3049,6 +3102,9 @@ def format_gate_markdown(res: dict[str, Any]) -> str:
         lines.append(f"- **Khuôn đối chiếu (`{sel['id']}` — {sel['name']}):** độ khớp `{sel['fit_score']}/100`")
         for gap in sel["gaps"]:
             lines.append(f"  - {gap}")
+    if res.get("needs_human_read"):
+        lines.extend(["", "**Còn phải người đọc:**"])
+        lines.extend(f"- {item}" for item in res["needs_human_read"])
     lines.append("")
     lines.append(f"_Kiểm định bởi [unslop-text v{VERSION}]({REPO_URL}) ({BRAND_NAME}) · ⭐ Thả sao nếu hữu ích._")
     return "\n".join(lines)

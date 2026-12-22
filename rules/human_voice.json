@@ -1,0 +1,716 @@
+{
+  "schema_version": "1.0",
+  "description": "Lớp 'hơi người' cho unslop-text: các khuôn câu nghe là biết AI mà luật từ vựng không thấy, và phiếu bắt buộc trước khi viết. Trong mẫu, <<TÊN>> thay bằng mục cùng tên ở 'vocab'; một dấu cách khớp mọi khoảng trắng. 'blocks_publish': true thì gate và judge đều trượt dù điểm tổng còn thấp.",
+  "genres": [
+    "general",
+    "social",
+    "micro_social",
+    "sales",
+    "script",
+    "visual_text"
+  ],
+  "vocab": {
+    "ME": "mình|tui|tôi|em|tụi mình|tụi tui|bọn mình|chúng ta|bạn|anh|chị|chủ(?: tiệm| shop| quán)?|người(?: thật| làm| bán)?|con người",
+    "I": "mình|tui|tôi|em|tụi mình|tụi tui|bọn mình",
+    "NOT": "không|chẳng|hổng|hông|chả|chưa|đâu|khỏi",
+    "HELP": "giùm|dùm|hộ|giúp|thay",
+    "MACHINE_TAIL": "giặt|lạnh|in|tính|may|bơm|pha|ép|xay|ảnh|bay|móc|nén|khoan|cắt|sấy|rửa|chủ|quét|đo|đếm|điều hòa|quay|photo|photocopy|bộ|trạm|pos|chấm công|học|dịch|nhắn tin|trả lời tự động|đọc (?:sách|mã|thẻ|chỉ số)|đánh chữ|phân tích|hát|tạo (?:oxy|ẩm|khói|nhịp|bọt)|soạn thảo|cày|cấy|gặt|xúc|ủi|hút|lọc|nước|phát|thở|siêu âm|chiếu|cưa|mài|hàn|tiện|phay|dập|đóng|dán|ghi|nghe|tập|cạo|uốn|nướng|rút tiền|bán (?:hàng|nước)|này|đó|kia|ấy|nhà|em|tui|tôi|mình|anh|chị|cũ|mới|xịn",
+    "TOOL": "máy(?! (?:<<MACHINE_TAIL>>)\\b)|(?-i:AI)|trí tuệ nhân tạo|chatgpt|gpt|gemini|claude|grok|copilot|(?:con )?(?:chat)?bot|robot|công cụ|phần mềm|tool|app|ứng dụng|thuật toán|hệ thống tự động|tự động hóa|trợ lý (?:ảo|(?-i:AI))|agent",
+    "START": "(?:^|(?<=[.!?…:;,\\n–—]))\\s*(?:[-•*>]\\s*)?(?:(?:chứ|còn|mà|thì|vì|dù|tuy|để|cứ|nhờ|có|mấy|cái|con) ){0,2}",
+    "LEARN": "rút ra|nhận ra|học được|ngộ ra|hiểu ra|nghiệm ra|ngẫm ra|vỡ ra|phát hiện ra|đúc kết(?: ra)?|chợt hiểu|học lại|lượm được|thấm ra",
+    "ONE": "(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:một|1|vài|mấy|đôi|hai|ba|2|3)",
+    "THING": "điều|chuyện|bài học|sự thật|chân lý|triết lý|nghịch lý|kết luận",
+    "SOFTEN": "(?:(?:nghe|nghĩ|nói ra|kể ra|thấy|có vẻ|tưởng|coi bộ|mà|thì|lại|cũng|là|này|nọ) )*(?:(?:hơi|khá|rất|cực|quá|có chút|hết sức|vừa) )*",
+    "SELF_A": "<<SOFTEN>>(?:quê(?: quê| mùa| kiểng)?|ngược(?: đời| ngạo)?|nghịch(?: lý| đời| nhĩ)|buồn cười|mắc cười|tức cười|xấu hổ|mắc cỡ|ngượng|khó nói|ngại(?: nói| kể)?|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi|kỳ (?:cục|lạ|khôi))(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|một chút|chút))*",
+    "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
+    "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
+    "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
+    "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
+    "REL_SOLO": "hỏi thăm|đồng cảm|tâm sự|bắt tay(?: khách| ai)?|uống cà phê|đi cà phê|nhậu|xin lỗi|chịu trách nhiệm|có (?:trái tim|cảm xúc|tình cảm|linh hồn|tâm)|biết (?:thương|buồn|đau|lo|quan tâm|xin lỗi|nhớ|quen)|làm người",
+    "REL_TASK": "(?:nói chuyện|trò chuyện|tâm sự|ngồi|gặp|bắt tay)(?: (?:với|nghe|cùng))? (?:<<REL_OBJ>>)|nói chuyện|trò chuyện|lắng nghe|(?:hiểu|thương|chăm|giữ|quen|nhớ|an ủi|quan tâm|chăm sóc|thấu hiểu|kết nối(?: với)?)(?: tới| chân)? (?:<<REL_OBJ>>)|(?:lo )?phần (?:con )?người|phần hồn|cái hồn|linh hồn|(?:cái|phần) tình|tình cảm|cảm xúc|trái tim|niềm tin|lòng tin|sự tử tế|(?:lo )?con người|chuyện (?:con )?người|(?:việc |phần )?cần (?:trái tim|cảm xúc|con người|sự thấu hiểu)|dành (?:thời gian|sức) cho (?:khách|người|con người|gia đình|điều quan trọng|việc quan trọng)",
+    "COG": "viết(?! tay)|soạn(?! thảo)|đăng(?! (?:ký|kiểm|nhập))|trả lời(?! tự động)|rep|nghĩ|suy nghĩ|tóm tắt|gợi ý|đề xuất|tư vấn|sáng tác|sáng tạo|lên (?:bài|ý|kế hoạch|kịch bản|nội dung|content|caption|lịch đăng)|làm (?:bài|content|nội dung|thơ|văn|nháp|thay|giùm|dùm|hộ)|nhắn(?! tin\\b(?! cho))|bịa|biên(?: tập)?|sửa (?:bài|câu|chữ|văn)|chấm (?:bài|văn)|chốt (?:đơn|khách|sale)|tạo (?:ảnh|bài|nội dung|video|caption)|vẽ (?:hình|ảnh|tranh)|thay (?:mình|người|bạn|con người|tui|tôi|anh|chị|nhân viên)|nói (?:thay|giùm|hộ|chuyện)|(?:hiểu|quen|thương|chăm|tiếp) (?:khách|người|lòng)|đoán (?:ý|khách)",
+    "MODAL": "nó|thì|sẽ|đã|đang|cũng|chỉ|có thể|mới|tự|tự động|hay|lại|vẫn|còn|toàn|phải|không|chẳng|hổng|chưa|biết|cứ|chắc|đâu|làm sao|sao|giỏi|rành|được|bị|lo|giúp|giùm"
+  },
+  "rules": [
+    {
+      "id": "HV_LESSON_TEASER",
+      "code": "HV1",
+      "dimension": "discourse",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Báo trước bài học rồi tự chê cho dễ thương ('Tui rút ra một điều hơi quê'), chưa nói điều đó là gì",
+      "suggestion": "Bỏ câu báo trước. Nói thẳng điều mình thấy, kèm lúc nó xảy ra: ngày nào, ai nói câu gì, mất bao nhiêu.",
+      "patterns": [
+        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)? (?:<<SELF_A>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
+        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
+        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b"
+      ]
+    },
+    {
+      "id": "HV_TOOL_CANT_HUMAN",
+      "code": "HV2",
+      "dimension": "discourse",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Câu đối 'máy làm giùm được, chứ không … khách giùm được': nghe khéo mà không có chuyện gì thật bên trong",
+      "suggestion": "Bỏ câu đối. Kể đúng một lần: khách nào, hỏi gì, AI trả lời sai chỗ nào, mình gọi lại ra sao.",
+      "patterns": [
+        "<<START>>(?:<<TOOL>>)\\b(?=[^.!?\\n]{0,70}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,40}(?:[.;]\\s*)?\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b[^.!?\\n]{0,30}\\b(?:<<NOT>>)\\b(?=[^.!?\\n]{0,40}\\b(?:<<REL_V>>|<<REL_OBJ>>|<<REL_SOLO>>)\\b)[^.!?\\n]{0,60}\\b(?:<<HELP>>)\\b)[^.!?\\n]+",
+        "<<START>>(?:<<TOOL>>) [^.!?\\n]{2,70}?[,;.:–—…]?\\s*\\b(?:chứ|chớ|nhưng|mà|còn|song)\\b (?:nó |máy |(?-i:AI) |thì )*(?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề|ai|đời nào|làm sao))* (?:(?:<<REL_V>>) (?:<<REL_OBJ>>)|<<REL_SOLO>>)(?: (?:được|nổi|đâu|cho|giùm|dùm|hộ|thay|mình|bạn|tui|em|anh|chị|cả))*<<END>>",
+        "\\b(?:chứ|chớ|nhưng|mà|còn|song) (?:<<TOOL>>) (?:<<NOT>>)(?: (?:có|thể|biết|bao giờ|hề))* (?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\b(?:<<HELP>>)\\b[^.!?\\n]{0,15}<<END>>",
+        "\\b(?:<<NOT>>)(?: có)? (?:<<TOOL>>) nào(?=[^.!?\\n]*\\b(?:<<HELP>>)\\b)(?=[^.!?\\n]*\\b(?:<<REL_V>>|<<REL_SOLO>>) ?(?:<<REL_OBJ>>)?)[^.!?\\n]+",
+        "(?:<<REL_V>>) (?:<<REL_OBJ>>)[^.!?\\n]{0,12}\\bthì (?:<<TOOL>>) (?:đành |cũng )?(?:chịu|thua|bó tay|không làm|không quen|không giúp)[^.!?\\n]{0,20}<<END>>"
+      ]
+    },
+    {
+      "id": "HV_MAN_MACHINE_SPLIT",
+      "code": "HV3",
+      "dimension": "discourse",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Câu chia vai 'Máy soạn nháp. Nói chuyện với người thì mình làm.': khẩu hiệu, không phải lời kể",
+      "suggestion": "Kể đúng cách mình chia việc hôm đó: AI viết phần nào, mình sửa chữ nào, vì sao phải tự gọi cho khách.",
+      "anchor_exempt_group": "s2",
+      "patterns": [
+        "<<START>>(?:<<TOOL>>) [^.!?;,:\\n]{2,60}[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|chuyện|việc|phần|khúc|đoạn) )*(?P<s2>(?:<<REL_TASK>>)(?: \\w+){0,3}?(?: (?:thì|là|để|vẫn là|phải là|mới là|cứ để))?(?: (?:để|tới|việc của|phần của|phần|chuyện của))* (?:<<ME>>)(?: (?:tự|phải|vẫn|sẽ))*(?: (?:làm|lo|giữ|lãnh|gánh|nói|ngồi|đi|chịu|nghe|đảm nhận|phụ trách|nhận))?(?: (?:hết|thôi|nha|nhé|nghen|nè|chứ))*)<<END>>",
+        "<<START>>(?:<<TOOL>>) [^.!?;,:\\n]{2,60}[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|phần|để) )*(?P<s2>(?:<<ME>>)(?: (?:thì|sẽ|vẫn|chỉ|tự|cứ|lo|giữ|làm|để|được|phải|việc|phần|chuyện|có|mới))* (?:<<REL_TASK>>))(?: (?:thôi|nha|nhé|nghen|hơn|nhiều hơn))*<<END>>",
+        "\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:<<TOOL>>)\\b[^\\n]{0,70}?(?P<s2>\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:con người|người|mình|tui|tôi|bạn)\\b)",
+        "\\b(?:việc|phần|chuyện)(?: của)? (?:con người|người|mình|tui|tôi|bạn)\\b[^\\n]{0,70}?(?P<s2>\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:<<TOOL>>)\\b)"
+      ]
+    },
+    {
+      "id": "HV_STAGED_STOP",
+      "code": "HV4",
+      "dimension": "cadence",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Một chữ hô dừng đứng riêng ('Khoan.', 'Dừng lại.') để câu mắt: người ta nói 'khoan' là nói luôn chuyện phía sau",
+      "suggestion": "Bỏ chữ đứng riêng. Muốn ngắt thì nối luôn với việc đang làm: 'Khoan, để tui coi lại đơn này đã.'",
+      "matcher": "whole_sentence",
+      "any_lang": true,
+      "patterns": [
+        "(?:(?:ủa|mà|á|ê|thôi|nè|rồi|và) )?(?:khoan(?: khoan)*(?: đã)?(?: nào| nè)?|khoan (?:vội|lướt|đã nào)|(?:hãy |tạm )?dừng(?: lại)?(?: (?:đã|một chút|chút|một nhịp|một giây|một khoảnh khắc))?|(?:chờ|đợi) đã(?: nào)?|đừng (?:lướt|cuộn)(?: vội| tiếp)?|khoan (?:đã )?dừng(?: lại)?(?: đã)?|khựng lại(?: một nhịp)?)"
+      ]
+    },
+    {
+      "id": "HV_MAY_FOR_AI",
+      "code": "HV5",
+      "dimension": "lexical",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Gọi AI là 'máy' cho ra vẻ dân dã: người ta nói thẳng 'AI', 'ChatGPT' hay tên con bot đang xài",
+      "suggestion": "Gọi đúng tên: AI, ChatGPT, Claude, con bot trả tin… Nói tới máy thật thì ghi rõ máy gì (máy in, laptop, điện thoại).",
+      "matcher": "may_for_ai",
+      "ai_context_patterns": [
+        "(?<!\\w)máy(?: (?:nó|thì|cũng))? (?:không|chẳng|đâu|chưa|hổng) (?:biết|có|bao giờ|hề|thể)\\b",
+        "\\b(?:để|nhờ|giao|cho) (?:cho )?máy (?:làm|lo)\\b"
+      ],
+      "not_after": [
+        "nhà",
+        "xe",
+        "thang",
+        "cái",
+        "con",
+        "chiếc",
+        "bộ",
+        "dàn",
+        "cỗ",
+        "giàn",
+        "phòng",
+        "số",
+        "đời",
+        "dòng",
+        "loại",
+        "mấy",
+        "các",
+        "những",
+        "từng",
+        "mỗi",
+        "một",
+        "hai",
+        "ba",
+        "tắt",
+        "mở",
+        "bật",
+        "gác",
+        "nghe",
+        "cúp",
+        "nhấc",
+        "bốc",
+        "đầu",
+        "thân",
+        "chủ",
+        "thợ",
+        "ngồi",
+        "đứng",
+        "guồng",
+        "ca",
+        "chạy",
+        "sửa",
+        "mua",
+        "bán",
+        "cầm",
+        "thuê",
+        "bấm",
+        "gọi",
+        "cắm",
+        "trên",
+        "trong"
+      ],
+      "ai_context": "\\b(?:AI|trí tuệ nhân tạo|chatgpt|gpt|gemini|claude|grok|copilot|chatbot|bot|prompt|agent|tự động h[óo]a|automation|mô hình ngôn ngữ)\\b",
+      "device_context": "\\b(?:điện thoại|laptop|pc|iphone|ipad|samsung|oppo|xiaomi|android|macbook|tablet|máy (?:tính|ảnh|in|may|bàn|giặt|pos|chủ|này|đó|em|tui|mình|anh|chị|cũ|mới|hư|đơ|lag|nóng|treo)|pin|sạc|màn hình|bàn phím|ram|ổ cứng|wifi|cài (?:win|lại)|hư máy|giật lag|khởi động|tổng đài|xưởng|nhà máy|công nhân|thợ máy|động cơ|bảo trì|vận hành máy|hết dung lượng)\\b",
+      "patterns": [
+        "(?<!\\w)máy(?: (?:<<MODAL>>)){0,4} (?:<<COG>>)\\b",
+        "\\b(?:để|nhờ|giao|kêu|bảo|bắt|thuê|dùng|xài|cho)(?: cho)? máy(?: (?:nó|tự|cứ))? (?:lo|làm) (?:phần|việc|chuyện|khâu|mấy|hết|thay|giùm|hộ)\\b"
+      ]
+    },
+    {
+      "id": "HV_SERIES_QUESTION_END",
+      "code": "HV6",
+      "dimension": "discourse",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Bài nào cũng kết bằng câu hỏi: {q}/{n} bài gần nhất kết giống nhau",
+      "suggestion": "Bài này đừng hỏi nữa. Dừng ở chi tiết cuối cùng của câu chuyện, hoặc nói việc mình làm tiếp vào sáng mai.",
+      "matcher": "series",
+      "min_posts": 3,
+      "min_share": 0.6,
+      "window": 10,
+      "patterns": []
+    },
+    {
+      "id": "HV_SERIES_SAME_FRAME",
+      "code": "HV7",
+      "dimension": "discourse",
+      "weight": 3,
+      "blocks_publish": false,
+      "label": "Nhiều bài liền {where} cùng một khuôn chữ: '{frame}' ({q}/{n} bài)",
+      "suggestion": "Đổi hẳn cách vào hoặc cách ra: bài trước mở bằng khách thì bài này mở bằng món đồ, con số, hay chuyện mình làm hỏng.",
+      "matcher": "series",
+      "min_posts": 3,
+      "min_share": 0.5,
+      "window": 10,
+      "patterns": []
+    },
+    {
+      "id": "HV_VOICE_LABEL",
+      "code": "HV8",
+      "dimension": "lexical",
+      "weight": 3,
+      "blocks_publish": false,
+      "label": "Dán nhãn 'nói thật', 'nói gọn', 'nói cho công bằng' trước câu: người thật nói luôn, khỏi báo",
+      "suggestion": "Xóa cái nhãn, giữ câu phía sau. Nếu câu phía sau yếu đi thì vấn đề nằm ở câu đó.",
+      "patterns": [
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:nói (?:thật|thiệt|thẳng|gọn(?: lại)?|đơn giản|ngắn gọn|cho công bằng|cho vuông|một cách công bằng)|thú thật|thành thật mà nói)(?: (?:thì|là|nha|nhé|luôn))?\\s*:",
+        "(?:^|(?<=[.!?…\\n]))\\s*nói (?:cho công bằng|cho vuông|gọn lại) thì\\b",
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:đây là (?:phần|điều|chỗ) (?:không ai|ít ai|chẳng ai) (?:nói|kể|dạy))"
+      ]
+    },
+    {
+      "id": "HV_SPLIT_CONTRAST",
+      "code": "HV9",
+      "dimension": "syntax",
+      "weight": 4,
+      "blocks_publish": false,
+      "label": "Tách đôi câu đối lập: '… không … X. … Y.' Đây là dấu AI bị nhận ra nhiều nhất, chẻ thành hai câu vẫn lộ",
+      "suggestion": "Bỏ vế phủ định, nói thẳng vế có thật kèm chi tiết. Chỉ giữ phủ định khi có người đang tin đúng điều đó.",
+      "matcher": "split_contrast",
+      "abstract_weight": 8,
+      "abstract": "\\b(?:sự|niềm|nỗi|giấc|giải pháp|giá trị|cảm xúc|yên tâm|an tâm|cách|tư duy|thói quen|hy vọng|trải nghiệm|đúng|kỷ luật|thời gian|tự do|kết nối|câu chuyện|con người)\\b",
+      "patterns": [
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:(?:đó|đây|chuyện này|vấn đề|cái này) )?không phải (?:là |vì |do |tại )?[^.!?\\n]{2,60}[.!?]\\s+(?:mà )?(?:là|vì|do|tại|đó là|chỉ là) "
+      ]
+    },
+    {
+      "id": "HV_CONTRAST_TIC",
+      "code": "HV10",
+      "dimension": "syntax",
+      "weight": 6,
+      "blocks_publish": false,
+      "label": "Lặp kiểu 'X chứ không Y' / 'không phải X mà Y' từ 3 lần trong một bài ngắn",
+      "suggestion": "Giữ tối đa một câu đối lập ở chỗ thật sự có người hiểu lầm. Các câu còn lại nói thẳng.",
+      "min_hits": 3,
+      "per_words": 400,
+      "patterns": [
+        "\\b(?:chứ|chớ) (?:không|chẳng|hổng|đâu)\\b",
+        "\\bkhông phải\\b[^.!?\\n]{2,60}\\bmà\\b",
+        "\\bkhông (?:chỉ|đơn thuần)\\b[^.!?\\n]{2,60}\\bmà\\b"
+      ]
+    },
+    {
+      "id": "HV_FAKE_QA",
+      "code": "HV11",
+      "dimension": "discourse",
+      "weight": 6,
+      "blocks_publish": false,
+      "label": "Tự hỏi một mẩu rồi tự trả lời cho kịch tính ('Kết quả? …', 'Phần hay nhất? …')",
+      "suggestion": "Nói luôn câu trả lời. Chỉ giữ câu hỏi khi có người thật đã hỏi, và ghi rõ ai hỏi.",
+      "patterns": [
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:và |còn |nhưng )?(?:kết quả|lý do|vấn đề|cái giá|bí quyết|bí mật|sự thật|tin vui|tin buồn|bài học|điểm mấu chốt|mấu chốt|(?:phần|điều|đoạn|cái|chỗ) (?:hay|buồn cười|đáng (?:nói|sợ|tiếc)|thú vị|tệ|đau|khó|lạ)(?: nhất)?)(?: là gì| ở đâu)?\\s*\\?(?=\\s*\\S)"
+      ]
+    },
+    {
+      "id": "HV_COMFORT",
+      "code": "HV12",
+      "dimension": "lexical",
+      "weight": 6,
+      "blocks_publish": false,
+      "label": "Giọng vỗ về kiểu trị liệu ('bạn không đơn độc', 'hãy cho phép mình…'): người bán hàng không ai nói vậy",
+      "suggestion": "Thay bằng một câu cho thấy mình từng ở đúng chỗ đó: lúc nào, mất gì, làm gì sau đó.",
+      "patterns": [
+        "\\b(?:bạn|anh chị|chị em|mẹ) (?:thật sự |thực sự )?(?:không|chẳng)(?: hề| bao giờ)? (?:đơn độc|cô đơn|một mình)\\b",
+        "\\b(?:hãy |hãy cứ )?cho phép (?:mình|bản thân) được\\b",
+        "\\bcảm xúc (?:của bạn|đó) (?:là )?(?:hợp lệ|chính đáng|hoàn toàn bình thường)\\b",
+        "\\b(?:bạn|mẹ|chị) (?:đã )?(?:làm )?(?:rất )?tốt (?:lắm )?rồi\\b[.!]",
+        "\\bhãy (?:nhẹ nhàng|dịu dàng|tử tế|bao dung) với (?:chính )?(?:mình|bản thân)\\b"
+      ]
+    },
+    {
+      "id": "HV_STOCK_TURN",
+      "code": "HV13",
+      "dimension": "discourse",
+      "weight": 6,
+      "blocks_publish": false,
+      "label": "Cú bẻ lái đóng hộp ('làm mình khựng lại', 'đó là lúc mọi thứ thay đổi')",
+      "suggestion": "Tả đúng việc xảy ra trong 5 giây đó: tay đang làm gì, mình trả lời câu gì. Người đọc tự thấy nó quan trọng.",
+      "patterns": [
+        "\\bđó (?:chính )?là lúc (?:mọi thứ|mọi chuyện|<<I>>) (?:\\w+ ){0,2}(?:thay đổi|hiểu|nhận ra|khác)\\b",
+        "\\b(?:làm|khiến) (?:<<I>>) (?:phải )?(?:khựng lại|lặng người|suy nghĩ mãi|nghĩ mãi)\\b",
+        "\\b(?:<<I>>) (?:bỗng |chợt )?khựng lại(?: (?:một nhịp|vài giây|mấy giây|một chút))?<<END>>",
+        "\\b(?:và |rồi )?(?:mọi thứ|mọi chuyện) (?:bắt đầu |đã )?(?:khác|thay đổi|đổi khác) (?:từ đó|kể từ đó|từ lúc đó|hẳn)\\b",
+        "\\b(?:có gì đó|một điều gì đó) (?:trong (?:<<I>>) )?(?:vỡ ra|thay đổi|lệch đi|lặng xuống)\\b"
+      ]
+    },
+    {
+      "id": "HV_QUIET_DRAMA",
+      "code": "HV14",
+      "dimension": "lexical",
+      "weight": 4,
+      "blocks_publish": false,
+      "label": "Gắn 'âm thầm', 'lặng lẽ' cho đồ vật và xu hướng để tạo kịch tính (dịch từ 'quietly')",
+      "suggestion": "Bỏ chữ âm thầm/lặng lẽ, thay bằng con số hoặc việc nhìn thấy được.",
+      "patterns": [
+        "\\b(?:âm thầm|lặng lẽ|thầm lặng) (?:thay đổi|định hình|ăn mòn|bào mòn|giết(?: chết)?|rút cạn|lấy đi|kiến tạo|viết lại|tái định nghĩa|trở thành|vận hành)\\b"
+      ]
+    },
+    {
+      "id": "HV_MAXIM",
+      "code": "HV15",
+      "dimension": "discourse",
+      "weight": 4,
+      "blocks_publish": false,
+      "label": "Câu châm ngôn khép bài ('Công cụ chỉ là công cụ', 'Chậm mà chắc. Ít mà chất.', 'suy cho cùng là chuyện người với người')",
+      "suggestion": "Cắt câu châm ngôn. Bài thật dừng ở việc cuối cùng đã xảy ra.",
+      "patterns": [
+        "\\b(?:công cụ|(?-i:AI)|công nghệ|máy móc|phần mềm) (?:cũng |rốt cuộc )?(?:chỉ|vẫn chỉ|mãi) là (?:công cụ|phương tiện|máy|cái máy)\\b",
+        "\\b(?:AI|công nghệ|máy|máy móc|công cụ) (?:không|chẳng|chưa|sẽ không)(?: bao giờ)?(?: thể)? thay(?: thế)?(?: được)? (?:được )?(?:con người|trái tim|cảm xúc|cái bắt tay|sự (?:chân thành|tử tế|thấu hiểu))\\b",
+        "\\b(?:suy cho cùng|nói cho cùng|rốt cuộc)\\b[^.!?\\n]{0,40}\\b(?:chuyện (?:của )?(?:con )?người với (?:con )?người|con người)\\b",
+        "\\b(\\w+) mà (\\w+)[.,;]\\s*(\\w+) mà (\\w+)<<END>>",
+        "\\bcàng (\\w+)(?: \\w+)?,? càng (?:phải|cần|nên) (?:chậm|sống chậm|bình tĩnh|giản dị|đơn giản)\\b"
+      ]
+    },
+    {
+      "id": "HV_STOCK_QUESTION",
+      "code": "HV16",
+      "dimension": "discourse",
+      "weight": 3,
+      "blocks_publish": false,
+      "label": "Câu hỏi xin tương tác lắp vào bài nào cũng được ('Bạn thì sao?', 'Nghe quen không?')",
+      "suggestion": "Hỏi đúng thứ mình đang cần biết, người đọc trả lời được bằng một con số hay một cái tên; không thì đừng hỏi.",
+      "patterns": [
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:còn )?(?:bạn|anh em|cả nhà|mọi người|các bạn|anh chị)(?: thì)?(?: (?:sao|nghĩ sao|thấy sao|nghĩ thế nào))?\\s*\\?",
+        "(?:^|(?<=[.!?…\\n]))\\s*(?:nghe|thấy) (?:có )?quen (?:không|hông|chưa)\\s*\\?",
+        "(?:^|(?<=[.!?…\\n]))\\s*nếu là bạn,? bạn sẽ (?:làm gì|chọn gì|xử lý (?:sao|thế nào))\\s*\\?"
+      ]
+    },
+    {
+      "id": "HV_ONE_WORD_LINES",
+      "code": "HV17",
+      "dimension": "cadence",
+      "weight": 4,
+      "blocks_publish": false,
+      "label": "Nhiều câu một hai chữ đứng riêng cho kịch tính",
+      "suggestion": "Nối lại thành câu nói bình thường, dùng dấu phẩy, 'rồi', 'mà', 'thì'. Giữ nhiều nhất một câu cụt ở chỗ đáng nhất.",
+      "matcher": "one_word_lines",
+      "min_hits": 4,
+      "patterns": []
+    },
+    {
+      "id": "HV_BRIEF_MISSING",
+      "code": "HV18",
+      "dimension": "discourse",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Phiếu trước khi viết còn thiếu: {fields}",
+      "suggestion": "Hỏi lại người đứng tên bài rồi điền vào phiếu; AI không được tự nghĩ ra câu trả lời.",
+      "matcher": "brief",
+      "patterns": []
+    },
+    {
+      "id": "HV_BRIEF_DETAIL_UNUSED",
+      "code": "HV19",
+      "dimension": "discourse",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Bài không dùng chi tiết thật nào trong phiếu",
+      "suggestion": "Đưa ít nhất một chi tiết trong phiếu vào bài, càng sớm càng tốt: ngày giờ, con số, câu khách nói nguyên văn.",
+      "matcher": "brief",
+      "patterns": []
+    },
+    {
+      "id": "HV_BRIEF_NEW_NUMBER",
+      "code": "HV20",
+      "dimension": "discourse",
+      "weight": 8,
+      "blocks_publish": true,
+      "label": "Bài có số không nằm trong phiếu: {nums}",
+      "suggestion": "Bỏ số đó, hoặc hỏi lại người đứng tên bài. Đúng thì ghi vào phiếu trước rồi mới viết.",
+      "matcher": "brief",
+      "patterns": []
+    }
+  ],
+  "prewrite": {
+    "min_words": {
+      "topic": 2,
+      "audience": 2,
+      "reader_mind": 4,
+      "own_view": 5,
+      "insight": 5
+    },
+    "questions": {
+      "topic": "Bài này nói về chuyện gì, gói trong một câu?",
+      "facts": "Chuyện thật nào làm mình muốn viết? Cho chi tiết nhìn thấy, nghe thấy hoặc đếm được: tên món, con số, câu khách nói nguyên văn, chỗ mình làm hớ.",
+      "audience": "Viết cho đúng ai? Tả một người, ví dụ: chị chủ tiệm tóc 2 thợ, tối nào cũng tự trả tin nhắn.",
+      "reader_mind": "Ngay trước khi đọc, người đó đang nghĩ gì, ngại gì, bực gì? Viết như câu họ tự nói trong đầu.",
+      "own_view": "Mình tin điều gì về chuyện này mà sẽ có người cãi lại?",
+      "insight": "Người đọc đang hiểu sai hoặc chưa để ý chỗ nào, và vì sao lại ra như vậy?",
+      "doubt": "Trong chuyện này mình có làm hớ, chưa chắc hoặc từng đổi ý chỗ nào không? Không có thì để trống."
+    },
+    "field_names": {
+      "topic": "chủ đề",
+      "facts": "chi tiết thật",
+      "audience": "viết cho ai",
+      "reader_mind": "tâm lý người đọc",
+      "own_view": "góc nhìn riêng",
+      "insight": "insight",
+      "doubt": "chỗ hớ, chỗ chưa chắc"
+    },
+    "hollow": {
+      "audience": [
+        "(?:tất cả |mọi |các )?(?:mọi người|người đọc|độc giả|khách hàng|khách hàng tiềm năng|doanh nghiệp|chủ doanh nghiệp|người dùng|ai cũng được|tất cả|đại chúng|cộng đồng)(?: quan tâm)?"
+      ],
+      "any": [
+        "\\b(?:khách hàng là (?:trung tâm|thượng đế)|nội dung là vua|content is king|lắng nghe khách hàng|mang lại giá trị|giá trị hữu ích|chất lượng (?:là|quan trọng)|uy tín (?:là|quan trọng)|(?:kiên trì|nỗ lực|cố gắng) (?:sẽ|thì|là)|(?:AI|công nghệ) (?:là|sẽ là) (?:tương lai|xu hướng)|công cụ chỉ là|con người (?:vẫn )?là (?:quan trọng|cốt lõi|trung tâm|gốc)|muốn tìm giải pháp|tìm kiếm giải pháp|nâng cao hiệu quả|tối ưu hiệu quả)\\b",
+        "^(?:chưa biết|không biết|không có|chưa có|tùy|tuỳ|sao cũng được|n/?a|todo|tbd|\\.+|-+)$",
+        "\\[[^\\]]*(?:cần|bổ sung|điền|todo|\\.\\.\\.|…)[^\\]]*\\]"
+      ]
+    },
+    "channels": {
+      "post": {
+        "label": "Bài đăng",
+        "genre": "social",
+        "format": "short",
+        "min_facts": 2,
+        "notes": [
+          "Đoạn nào ai cũng viết được thì bỏ. Mỗi đoạn phải có thứ của riêng chuyện này.",
+          "Chỉ hỏi khi mình cần câu trả lời thật; bài trước đã hỏi thì bài này đừng hỏi."
+        ]
+      },
+      "caption": {
+        "label": "Caption",
+        "genre": "social",
+        "format": "micro",
+        "min_facts": 1,
+        "notes": [
+          "Nói điều ảnh không cho thấy: giá thật, ai chụp, vì sao suýt bỏ. Không tả lại ảnh."
+        ]
+      },
+      "visual_text": {
+        "label": "Chữ trên ảnh",
+        "genre": "visual_text",
+        "format": "micro",
+        "min_facts": 1,
+        "notes": [
+          "Đọc xong trong 2 giây. Không chơi chữ đối nhau, không câu hỏi tu từ, không dấu chấm cuối dòng tiêu đề."
+        ]
+      },
+      "script": {
+        "label": "Kịch bản video",
+        "genre": "script",
+        "format": "short",
+        "min_facts": 2,
+        "notes": [
+          "Câu đầu là lời đang nói dở với một người, có việc cụ thể. Không 'Khoan.', không 'Dừng lại.', không chào.",
+          "Mỗi cảnh ghi rõ người đứng đâu, tay làm gì.",
+          "Đọc to lên trước khi giao. Chỗ nào hụt hơi hoặc ngượng miệng thì đổi chữ."
+        ]
+      },
+      "message": {
+        "label": "Tin nhắn",
+        "genre": "micro_social",
+        "format": "micro",
+        "min_facts": 1,
+        "notes": [
+          "Gọi đúng tên, nhắc đúng việc của người nhận. Một tin một việc.",
+          "Không mở bằng lời chúc, không kết bằng 'nếu cần gì cứ nhắn em nhé'."
+        ]
+      }
+    },
+    "basis": {
+      "read": "Đọc 162 bài của 38 người viết (139 bài tiếng Việt, 23 bài tiếng Anh), bốc ngẫu nhiên trong phần học của kho kín: mỗi người vài bài ngắn, vừa, dài, thêm 11 bài dài và 30 mẩu dưới 60 chữ. Bỏ 41 bài tiếng Việt nghi AI viết, bỏ tiếp 21 bài bán hàng hoặc báo tin, còn 77 bài của 20 người để rút cách viết.",
+      "count": "Đếm trên phần học: 2.007 bài người viết từ 46 chữ trở lên (27 người, mỗi người tối đa 80 bài), 941 mẩu 8 đến 45 chữ (25 người), so với 177 bài AI (4 nguồn) và 51 bản nháp Claude viết trong lúc chỉnh prompt.",
+      "limits": "Kho người viết còn lẫn bài AI viết hộ nên số của người thật là số gần đúng. Kho không có kịch bản nói tiếng Việt, chữ trên ảnh hay tin nhắn riêng: cách viết cho ba kênh đó là giả thuyết."
+    },
+    "methods": [
+      {
+        "id": "vao_chuyen",
+        "name": "Vào chuyện",
+        "do": "Câu đầu vào thẳng việc, thẳng cảnh hoặc thẳng lời ai đó nói, như đang kể dở. Không dựng giờ giấc trước ('Chiều thứ ba, 3 giờ…'), không giới thiệu mình là ai. Giờ giấc chỉ ghi khi thiếu nó thì hỏng chuyện.",
+        "evidence": "51/77 bài đọc vào thẳng. Mở bằng mốc giờ: người 6%, AI 41%. Câu mở có xưng tôi/mình: người 25%, AI 71%.",
+        "counter": "15/77 bài mở bằng một câu nhận định, vẫn ổn khi đó là ý riêng của người viết.",
+        "channels": [
+          "post",
+          "caption",
+          "visual_text",
+          "script",
+          "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "dong_dau_ngan",
+        "name": "Dòng đầu ngắn",
+        "do": "Dòng đầu gọn, thường dưới 15 chữ, rồi xuống dòng kể tiếp. Đừng nhồi cả bối cảnh vào đoạn mở.",
+        "evidence": "Dòng đầu từ 15 chữ trở xuống: người 57%, AI 19%. Từ 30 chữ trở lên: người 17%, AI 54%.",
+        "counter": "Bài kể chuyện liền mạch vẫn có dòng đầu dài (17%).",
+        "channels": [
+          "post",
+          "caption"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "dan_y",
+        "name": "Dẫn ý",
+        "do": "Đi theo đầu người đang nghĩ: kể, sực nhớ, quay lại, bỏ qua. Biết gì nói luôn từ đầu, đừng giấu lại để dựng khúc ngoặt ('ai ngờ', 'tới lúc đó mới thấy'). Không xếp thành cảnh, rồi vỡ lẽ, rồi bài học. Không có bài học thì thôi.",
+        "evidence": "33/77 bài đọc không rút ra bài học nào, 17/77 để ý chính ở giữa bài. Khúc ngoặt kiểu 'mới thấy', 'ai ngờ', 'hoá ra': người 9%, AI 19%, bản nháp Claude viết theo prompt mới 22%.",
+        "counter": "23/77 bài để ý chính ở câu cuối, đa số là mẩu ngắn hoặc câu đùa.",
+        "channels": [
+          "post",
+          "caption",
+          "script"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "chi_tiet",
+        "name": "Đặt chi tiết",
+        "do": "Dùng thứ chỉ người trong nghề biết: tên món, tên công cụ, phí lặt vặt, câu khách nói. Buông ra như chuyện thường, không dừng lại giải thích. Một hai chi tiết đắt là đủ, đừng nhét hết phiếu vào bài.",
+        "evidence": "60/77 bài đọc có ít nhất một chi tiết loại này.",
+        "counter": "17/77 bài không có, hầu hết là câu đùa hoặc than ngắn.",
+        "channels": [
+          "post",
+          "caption",
+          "visual_text",
+          "script",
+          "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "con_so",
+        "name": "Con số",
+        "do": "Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật.",
+        "evidence": "Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%.",
+        "counter": "82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số.",
+        "channels": [
+          "post",
+          "caption",
+          "visual_text",
+          "script",
+          "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "cho_lech",
+        "name": "Chỗ lệch",
+        "do": "Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người.",
+        "evidence": "50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12.",
+        "counter": "27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc.",
+        "channels": [
+          "post",
+          "caption",
+          "script",
+          "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "khong_dien",
+        "name": "Không diễn cảm xúc",
+        "do": "Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó.",
+        "evidence": "Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%.",
+        "counter": "Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần.",
+        "channels": [
+          "post",
+          "caption",
+          "script"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "ke_ho",
+        "name": "Kể hở",
+        "do": "Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao.",
+        "evidence": "So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng.",
+        "counter": "Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ.",
+        "channels": [
+          "post",
+          "caption"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "ngat_cau",
+        "name": "Ngắt câu",
+        "do": "Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau.",
+        "evidence": "Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%.",
+        "counter": "Gần nửa số bài người thật không có câu dài nào.",
+        "channels": [
+          "post",
+          "script"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "doan",
+        "name": "Chia đoạn",
+        "do": "Đoạn lệch nhau: có đoạn 1 câu, có ít nhất một đoạn 3 câu trở lên viết liền một mạch. Xuống dòng khi hết hơi, không phải cứ mỗi câu một dòng hay cứ 3 câu một đoạn.",
+        "evidence": "Bài mà đoạn nào cũng 2 đến 4 câu: người 1%, AI 17%. Bài mà gần như câu nào cũng đứng một dòng: người 23%, nháp Claude học theo giọng 50%.",
+        "counter": "Bài ngắn dưới 3 đoạn thì không xét.",
+        "channels": [
+          "post"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "dau_cham",
+        "name": "Dấu chấm",
+        "do": "Chấm ít hơn thói quen của AI. Việc nối nhau thì để dấu phẩy, đừng chấm từng hành động.",
+        "evidence": "Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%.",
+        "counter": "Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài.",
+        "channels": [
+          "post",
+          "caption",
+          "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "dau_phay",
+        "name": "Dấu phẩy",
+        "do": "Phẩy theo chỗ lấy hơi. Không có số phẩy nào là đúng, đừng thêm bớt cho giống người.",
+        "evidence": "Số dấu phẩy trên 100 chữ gần như nhau: người 4,5, AI 4,6.",
+        "counter": "Chỉ là quan sát khi đọc: người thật dùng phẩy để nối việc, AI dùng phẩy để liệt kê cho đủ.",
+        "channels": [
+          "post",
+          "message"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "ngoac_ba_cham",
+        "name": "Ngoặc đơn và ba chấm",
+        "do": "Chỉ mở ngoặc đơn khi chen một thông tin thật, chỉ ba chấm khi bỏ dở thật. Không dùng ngoặc đơn để pha trò cuối câu.",
+        "evidence": "Có ngoặc đơn: người 41%, AI 10%. Có ba chấm: người 41%, AI 19%.",
+        "counter": "Hơn nửa số bài người thật không dùng cái nào. So mù vòng 2: người chấm coi câu đùa trong ngoặc đơn là công thức của AI.",
+        "channels": [
+          "post",
+          "caption"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "dung_bai",
+        "name": "Dừng bài",
+        "do": "Hết chuyện là dừng, dừng hơi cụt cũng được. Không gom ý, không lời khuyên, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng quay ra dặn đám đông ('Bạn nào đang… thì nhớ…'). Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật.",
+        "evidence": "49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; chỉ 4/77 dừng bằng lời khuyên hay bài học. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%.",
+        "counter": "5/77 bài kết bằng câu hỏi thật, người viết cần câu trả lời.",
+        "channels": [
+          "post",
+          "caption",
+          "visual_text",
+          "script",
+          "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "tam_trang",
+        "name": "Tâm trạng",
+        "do": "Viết ra từ một tâm trạng cụ thể (đang bực, đang buồn cười, đang ngại), đừng viết từ chỗ bình thản hiểu hết mọi chuyện.",
+        "evidence": "Suy luận khi đọc: 39/77 bài có giọng đùa, mỉa hoặc tự giễu.",
+        "counter": "Tâm trạng là do người đọc đoán từ chữ, không đo được.",
+        "channels": [
+          "post",
+          "caption",
+          "script"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "caption_mot_y",
+        "name": "Caption",
+        "do": "Một ý, 1 đến 3 câu rồi thôi. Không cần dấu chấm cuối, không cần bài học.",
+        "evidence": "941 mẩu 8 đến 45 chữ: 85% từ 3 câu trở xuống, 67% không có dấu kết ở cuối, 4% kết bằng câu hỏi.",
+        "counter": "27% có emoji: theo thói quen của từng người, không phải luật.",
+        "channels": [
+          "caption"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "loi_noi",
+        "name": "Lời nói",
+        "do": "Viết đúng thứ miệng nói: 'rồi', 'mà', 'thì', 'nên là', nói dở rồi sửa lại. Câu dài thì phải có chỗ lấy hơi.",
+        "evidence": "Chưa có bản ghi lời nói tiếng Việt để đếm.",
+        "counter": "Người nói theo dàn ý sẽ gọn hơn.",
+        "channels": [
+          "script"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "chu_anh",
+        "name": "Chữ trên ảnh",
+        "do": "Một thứ thật đứng một mình: con số thật, món thật, câu khách nói. Bỏ hết chữ dẫn.",
+        "evidence": "Chưa có mẫu chữ trên ảnh để đếm.",
+        "counter": "Ảnh thông báo cần đủ ngày giờ, địa chỉ.",
+        "channels": [
+          "visual_text"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "tin_nhan",
+        "name": "Tin nhắn",
+        "do": "Vào thẳng việc của người nhận, nói xong là hết tin. Dài thì tách 2 tin.",
+        "evidence": "Chưa có tin nhắn riêng của người thật để đếm.",
+        "counter": "Nhắn lần đầu cho người lạ vẫn cần nói mình là ai.",
+        "channels": [
+          "message"
+        ],
+        "status": "giả thuyết"
+      }
+    ],
+    "final_check": [
+      "Câu cuối: bỏ đi mà chuyện vẫn đủ thì xoá.",
+      "Câu nào chỉ để giải thích vì sao, để dặn dò hoặc để làm duyên thì xoá.",
+      "Mấy câu đang đứng mỗi câu một dòng thì gộp bớt lại thành một mạch kể.",
+      "Tiếng đệm cuối câu, emoji, tiếng Anh, ngoặc đơn: cái nào bỏ ra mà câu vẫn y nghĩa thì bỏ."
+    ]
+  }
+}

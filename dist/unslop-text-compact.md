@@ -11,7 +11,7 @@
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddyloco/unslop-text`
 
 Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offline bằng thư viện chuẩn Python 3.10+, 0 phụ thuộc bên ngoài):
-1. **Nhận diện & sửa văn AI đa kênh** (115 luật định lượng 7 chiều + chiều `discourse` Tropes 2026 + Living Slop Tells `unslop tell`, lá chắn Soft-AI Thế hệ 2/3/4/5, `anchor_density`, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
+1. **Nhận diện & sửa văn AI đa kênh** (118 luật định lượng 7 chiều + 21 dấu "nghe là biết AI" `HV1`–`HV21`, dính là trượt cả `gate` lẫn `judge`, + chiều `discourse` Tropes 2026 + Living Slop Tells `unslop tell`, lá chắn Soft-AI Thế hệ 2/3/4/5, `anchor_density`, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
 2. **Engine chấm SlopScore 7 chiều minh bạch (`rules/rules.json` + `scripts/unslop_core.py`)** kèm **10 hồ sơ thể loại** chống phạt nhầm (`general`, `administrative`, `technical`, `social`, **`micro_social`** cho status nền màu FB & Threads, `sales`, `script`, `visual_text`, `academic`, `english`).
 3. **Living Persona & Adaptive Interview Engine (`scripts/unslop_persona.py`)**: phỏng vấn ngược 2 chế độ (`quick` 6 câu / `deep` 15 câu, nhịp 3–4 câu/lượt), **Story & Proof Bank**, **Protect-List Seam** (chống linter san phẳng khẩu khí riêng), **Edit-Diff Calibration** (tự học sau mỗi lần người dùng sửa bài) và **Blind Voice Check**.
 4. **Bộ Phương Ngữ & Bản Sắc 3 Miền Việt Nam (`rules/dialects_vn.json`)**: 4 hồ sơ `north` · `central` · `south` · `neutral` kèm 2 luật độc quyền **`DIALECT_MIX_CLASH`** (chặn trộn *"nhé + nha + hỉ"*) và **`DIALECT_CARICATURE_OVERLOAD`** (chặn giả giọng lố).
@@ -46,7 +46,9 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 
 | Tệp | Đọc / dùng khi |
 |---|---|
-| `rules/rules.json` | Bảng luật Rules-as-Data cho SlopScore (115 luật gồm chiều `discourse` & Soft-AI Gen-3/4/5 + 2026), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
+| `rules/rules.json` | Bảng luật Rules-as-Data cho SlopScore (118 luật gồm chiều `discourse` & Soft-AI Gen-3/4/5 + 2026), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
+| `references/nguoi-that-va-ai.md` | **Luôn đọc trước khi VIẾT.** Người thật khác AI chỗ nào (có số), 19 cách viết rút từ bài người thật, 6 câu phải trả lời trước khi viết, phần nào máy không bắt được. |
+| `rules/human_voice.json` + `rules/ai_likeness.json` | 21 dấu "nghe là biết AI", cách viết theo từng kênh, phiếu trước khi viết; trọng số chấm cả bài giống AI tới đâu. |
 | `rules/dialects_vn.json` | **Bộ phương ngữ 3 miền VN (`north` · `central` · `south` · `neutral`)** chống trộn vùng miền & chống giả giọng lố. |
 | `rules/archetypes.json` | Thông số định lượng của **14 khuôn viết & spacing (`AR-01`–`AR-14`, gồm TMĐT `AR-11`, nền màu FB `AR-12`, tâm tình gần gũi `AR-13`, tư duy chuyên sâu gần gũi `AR-14`)**. |
 | `rules/templates.json` | Kho **27 Template thực chiến × 10 mảng (`TPL-01`–`TPL-27`)** từ 5 chữ nền màu đến ảnh Visualize, Email 1-1/Zalo OA, Website 5s, video & bài chuyên sâu gần gũi. |
@@ -73,12 +75,13 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/van-su-pham.md` | Quy tắc cho giáo án, bài văn mẫu, nhận xét học sinh, sáng kiến kinh nghiệm. |
 | `references/bai-dang-mxh.md` | Quy tắc cho Facebook, X, Threads, Zalo. |
 | `references/tieng-anh.md` | Văn bản tiếng Anh (cập nhật 2026). |
-| `references/cham-diem.md` | Thang SlopScore 0–100 (115 luật + chiều `discourse`), Judge 6 trục Craft + Voice Fidelity, Blind Pairwise A↔B, Rewrite Loop 3 vòng & truy nguồn. |
+| `references/cham-diem.md` | Thang SlopScore 0–100 (118 luật + chiều `discourse`), Judge 6 trục Craft + Voice Fidelity, Blind Pairwise A↔B, Rewrite Loop 3 vòng & truy nguồn. |
 | `references/vi-du-mau.md` | 13 ví dụ trọn vẹn trước/sau. |
 | `scripts/unslop_cli.py` / `bin/unslop` | CLI 28 lệnh: `lint`, `gate`, `judge`, `pairwise`, `eval-gen`, `corpus`, `voice-pack`, `write-prompt`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
 | `scripts/unslop_judge.py` | **v7 Lát cắt 3:** Chấm 6 trục Craft (`word_sentence`, `hook`, `bait_cta`, `layout_cadence`, `anchor_specificity`, `format_fit`) + Gen-5 De-Polish + Blind Pairwise 2 chiều A↔B + bộ điều khiển vòng lặp sửa tối đa 3 vòng. |
 | `scripts/unslop_content_bench.py` | **Micro-Content Craft Benchmark:** 120 ca (60 Golden / 60 Adversarial) × 6 tầng × 10 thể loại, đo F1/FPR/Contract/Craft Separation & xuất `benchmarks/BENCHMARK-REPORT.md`. |
 | `scripts/unslop_gen_eval.py` | **v7 Lát cắt 4 (Fixed Gen-Eval):** 18 cặp Trước → Sau cố định trên 6 kênh (`benchmarks/gen_eval_prompts.json`), đo win rate mù 2 chiều & bảo toàn số liệu, xuất `benchmarks/GEN-EVAL-REPORT.md`. |
+| `scripts/unslop_human_voice.py` / `scripts/unslop_ai_likeness.py` | Bắt câu nghe là biết AI, đối chiếu bài với phiếu, soi thói quen lặp qua nhiều bài (`--recent`), chấm cả bài giống AI. |
 | `scripts/unslop_persona.py` | Living Persona Engine (phỏng vấn ngược `quick`/`deep`, Protect-List Seam, Edit-Diff Calibration & Living Tells). |
 | `scripts/unslop_research.py` | Market Viral Research Blueprint, 11 Concept Matrix, 4 Hook Angles & Hợp đồng `ContentBundle v1.1` (`unslop.content_bundle.v1`). |
 | `scripts/unslop_corpus.py` | Corpus Style Engine (`unslop corpus`): học văn phong từ kho bài thật riêng, điểm khớp 0–100, bài mẫu BM25, rủi ro chép nguyên văn 8-gram, mô hình humanness & Cổng 6 `gate --corpus/--humanness`. |
@@ -124,9 +127,11 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 2. Chọn **mã giọng (`giong-viet.md`, 82 mã)** và **khuôn viết (`AR-01`–`AR-14`)**.
 3. **Có bài mẫu thật của tác giả?** Chạy ngay `unslop voice-pack learn <label> <file_hoac_thu_muc>` để học trọn User-DNA (text, spacing, dấu câu, chữ ký từ vựng) → `unslop write-prompt --brief brief.json --voice <label> --format short`; mỗi lần người dùng tự tay sửa bài, chạy `unslop voice-pack learn-edit <label> --before ai.md --after user.md`. **Bài mẫu & bản sửa tay của người viết thắng mọi quy tắc chung trong gói.**
 
+4. **Viết mới thì trả lời phiếu trước, chưa đủ thì chưa viết.** Hỏi người đứng tên bài 6 ô: `topic`, `facts` (chuyện thật, số thật, câu khách nói), `audience` (một người cụ thể), `reader_mind` (họ đang nghĩ gì trong đầu), `own_view` (mình tin gì mà có người cãi), `insight` (họ hiểu sai chỗ nào); thêm `doubt` nếu có chỗ hớ hoặc chưa chắc. Ghi vào `brief.json` kèm `channel` (`post`, `caption`, `visual_text`, `script`, `message`). **Không tự điền thay họ.** Rồi chạy `unslop write-prompt --brief brief.json [--voice <label>]` và viết theo đúng prompt đó. Cách nghĩ và ví dụ: `references/nguoi-that-va-ai.md`.
+
 ### Bước 2. Đo và đánh dấu bằng chứng
 Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voice <label>]` (hoặc `lint`, `archetype match`, MCP `unslop_judge` / `unslop_humanize_audit`) để lấy SlopScore, 6 trục Craft, độ khớp giọng & kế hoạch phẫu thuật từng dòng.
-- **Mạnh (`H1–H7`, `A1–A9`, `E1`, `SCR1`, `RED-1..3`):** thấy một lần là sửa.
+- **Mạnh (`H1–H7`, `A1–A9`, `E1`, `SCR1`, `RED-1..3`, và mọi dòng ghi "đọc là biết AI" `HV…`):** thấy một lần là sửa. Riêng `HV21` là cả bài giống AI: viết lại từ phiếu, đừng vá từng chữ.
 - **Vừa (`B`, `C`, `D`, `E2–E4`, `F`, `G`, `SCR2–SCR4`, `VIS2–VIS4`):** sửa khi lặp lại hoặc đi kèm dấu hiệu khác.
 - Bài đã tự nhiên (`SlopScore ≤ 20`, 0 lỗi cứng): nói rõ điều đó, không phá giọng tự nhiên của người viết.
 
@@ -135,7 +140,7 @@ Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voi
 - **Lượt 2 (Trả giọng người & khôi phục nhịp):** Trộn câu dài 20–30 từ với câu ngắn 4–7 từ (hoặc 1–2 câu 5–28 từ cho `micro_social`, câu thoại ≤ 28 từ cho `script`, thẻ ≤ 38 từ cho `visual_text`), căn khoảng trắng đúng khuôn (`AR-01`–`AR-14`) hoặc đúng `spacing_dna` của tác giả, giữ nguyên chính kiến và chi tiết vi mô đời thực.
 
 **Tuyệt đối không được:**
-- Cố tình viết sai chính tả/ngữ pháp để "giống người".
+- Cố tình viết sai chính tả/ngữ pháp để "giống người", hoặc rắc tiếng đệm, emoji, câu tự chê, mốc giờ cho ra vẻ đời thường.
 - Thay từ quen bằng từ đồng nghĩa hiếm lạ tai để "né máy dò".
 - Sửa thành phần thể thức hành chính/Đảng hay xóa mục bắt buộc.
 - Đổi nội dung pháp lý, y khoa, thông số kỹ thuật; làm yếu hoặc đảo thứ tự phiếu thao tác an toàn.
@@ -145,7 +150,9 @@ Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voi
 ### Bước 4. Chấm Judge v7.1, đối chiếu dữ kiện & chạy 5/6 Cổng Xuất Bản
 1. Chạy đối chiếu Trước → Sau bảo toàn dữ kiện thật: `python3 scripts/unslop_cli.py pairwise before.md after.md --genre <thể_loại> --before-after [--voice <label>]` (hoặc `unslop compare`) — kiểm chắc `FACT_DRIFT` = 0 và bản sau thắng đối xứng 2 chiều A↔B.
 2. Đọc nhẩm thành tiếng: người thật ngoài đời có nói thế này không?
-3. Chạy máy kiểm: `python3 scripts/unslop_cli.py gate <file> --genre <thể_loại> [--archetype AR-XX] [--corpus <label> --humanness]` (và `unslop judge --voice <label>`) — yêu cầu đạt **5/5** hoặc **6/6 cổng**, `0 lỗi cứng`, 0 cảnh báo Vùng Đỏ.
+3. Chạy máy kiểm: `python3 scripts/unslop_cli.py gate <file> --genre <thể_loại> [--brief brief.json] [--recent <thư mục bài gần đây>] [--archetype AR-XX] [--corpus <label> --humanness]` (và `unslop judge --voice <label>`) — yêu cầu đạt **5/5** hoặc **6/6 cổng**, `0 lỗi cứng`, 0 cảnh báo Vùng Đỏ.
+
+4. Máy không biết chuyện có thật không, insight có mới không, đọc lên có ngượng miệng không. Nói rõ ba chỗ đó để người đứng tên đọc lại trước khi đăng.
 
 ### Bước 5. Trả bản cuối & Ghi nhận dự án
 Trả theo đúng chế độ ở `che-do.md`. Với **Sửa**: bản cuối trọn vẹn trước, sau đó 3–5 dòng thay đổi chính, giọng/khuôn đã dùng, SlopScore trước → sau, và danh sách `[cần bổ sung]` / `[cần kiểm tra]` (nếu có).
@@ -174,6 +181,205 @@ Gói này cải thiện độ tự nhiên, rõ ràng và nhịp điệu cho ngư
 ## Căn cứ chuẩn văn bản
 
 Phần văn bản hành chính và tổ chức đối chiếu theo Nghị định 30/2020/NĐ-CP, Quy định 399-QĐ/TW ngày 09/01/2026, Hướng dẫn 05-HD/VPTW ngày 27/5/2026 và mô hình chính quyền địa phương hai cấp từ 01/7/2025.
+
+
+---
+
+## references/nguoi-that-va-ai.md
+
+# Người thật và AI khác nhau chỗ nào
+
+Đọc tệp này trước khi viết bất cứ thứ gì có người thật đứng tên: bài đăng, caption, chữ trên ảnh, kịch bản nói, tin nhắn.
+
+Con số trong tệp lấy từ một kho bài riêng, đã lọc trùng, chia đôi: một phần để học, một phần cất đi để kiểm. Ở đây chỉ có số tổng hợp và cách viết. Không có câu nào chép từ kho; mọi ví dụ đều tự viết.
+
+## 1. Điều đáng nhớ nhất
+
+AI bây giờ không còn lộ ở "trong kỷ nguyên số" hay "chìa khóa vàng" nữa. Bảo nó viết cho đời thường thì nó viết **quá khéo cái vẻ đời thường**: chiều thứ ba, 3 giờ 15, mình ngồi nhìn cái gì đó, ai ngờ, rồi mình rút ra. Người thật kể lộn xộn hơn, ít dựng cảnh hơn, và hay dừng ngang.
+
+Mấy lời khuyên cũ như "mở bằng mốc giờ", "thêm con số lẻ cho thật", "tự chê một câu cho gần gũi" giờ đẩy bài về phía AI. Trong repo này chúng đã được gỡ hoặc viết lại.
+
+## 2. So từng thứ một
+
+Số là phần trăm bài có thói quen đó. Bên người: 2.007 bài từ 46 chữ, 27 người viết. Bên AI: 177 bài, 4 nguồn.
+
+| Chỗ nhìn | Người | AI | AI hay viết | Người ta hay viết |
+|---|---:|---:|---|---|
+| Câu mở có mốc giờ, ngày | 6 | 41 | "Chiều thứ năm, đồng hồ chỉ 4 giờ 20, mình đứng ở quầy." | "Máy pha cà phê lại rò nước." |
+| Câu mở có xưng tôi, mình | 25 | 71 | "Hôm nay mình chợt nhận ra một chuyện." | "Khách trả áo vì đứt một cái nút." |
+| Dòng đầu từ 15 chữ trở xuống | 57 | 19 | một câu dài gom đủ ai, ở đâu, lúc nào | "Bột mì lên giá nữa rồi" |
+| Dòng cuối từ 25 chữ | 28 | 54 | "Có lẽ điều giữ khách ở lại không phải là giá, mà là cảm giác được nhớ tên." | "thôi đi giao hàng đã" |
+| Kết bằng câu hỏi | 3 | 14 | "Còn bạn, bạn xử lý chuyện này ra sao?" | hỏi khi cần câu trả lời: "ai có số thợ sửa tủ mát quận 8 không" |
+| Dòng cuối không có dấu kết | 50 | 24 | luôn đủ chấm | thường bỏ (bài trước 12/2022: 33%) |
+| Đoạn cuối mở bằng "Giờ", "Từ đó" | 1 | 7 | "Giờ thì mình đã hiểu…" | hết chuyện là thôi |
+| "Mới thấy", "ai ngờ", "hoá ra" | 9 | 19 | "Hoá ra vấn đề không nằm ở giá." | nói luôn: "Giá không sao, tại ship lâu." |
+| Có câu từ 40 chữ | 42 | 23 | câu nào cũng 12 đến 20 chữ | có câu nối bằng phẩy kéo dài cả đoạn |
+| Có câu từ 3 chữ trở xuống | 53 | 29 | | "Mệt." "Bán hết rồi." |
+| Đoạn nào cũng 2 đến 4 câu | 1 | 17 | bài chia đều như bánh cắt sẵn | đoạn 1 câu nằm cạnh đoạn 7 câu |
+| Có ngoặc đơn | 41 | 10 | | "(giá này chưa tính ship)" |
+| Có ba chấm | 41 | 19 | | "để coi sao..." |
+| Có viết tắt | 25 | 1 | "không", "được", "khách hàng" | "ko", "dc", "kh" (tùy người) |
+| Số viết bằng chữ | 59 | 76 | "hai mươi ba đơn", "ba lần" | "23 đơn", "3 lần" |
+| Có giờ hoặc thứ trong tuần | 37 | 81 | rải khắp bài | chỉ ghi khi cần |
+
+Dấu phẩy gần như bằng nhau (4,5 và 4,6 dấu trên 100 chữ), dấu chấm thì AI nhiều hơn (5,8 so với 4,2). Khác nhau nằm ở việc: người dùng phẩy để kể nối, AI dùng phẩy để liệt kê cho đủ.
+
+**Cụm từ AI hay dùng mà người thật ít dùng** (% bài, người/AI): "mình rút ra" 0/6 · "hôm nay mình" 1/11 · "nay mình" 2/16 · "mình tưởng" 0/7 · "mình ngồi" 1/7 · "chiều thứ" 0/6 · "mỗi tuần" 2/13 · "một buổi" 4/14 · "nếu bạn đang" 3/18 · "mình nhận ra" 3/10 · "tự hỏi" 5/18 · "đó mới là" 1/6 · "câu trả lời" 8/17.
+
+**Cụm từ người thật vẫn dùng bình thường**, đừng thấy là gạch: "đối với" 7/0 · "triển khai" 5/0 · "khả năng" 17/2 · "tuy nhiên" 7/1 · "giải pháp" 7/1 · "phát triển" 17/3. Đây là mặt trái của danh sách từ cấm kiểu cũ: AI được dặn nên né hết, còn người thật thì cứ dùng.
+
+Chủ đề của hai bên không khớp hẳn nhau (bài AI hay nói chuyện kho, xưởng, deadline), nên danh sách trên đã bỏ các từ thuộc về chủ đề.
+
+**Mẩu ngắn 8 đến 45 chữ** (941 mẩu người viết): 85% gói trong 3 câu, 67% không có dấu kết ở cuối, 4% hỏi, 27% có emoji.
+
+## 3. Đọc thật thì thấy gì
+
+Đọc 162 bài của 38 người viết (139 bài tiếng Việt, 23 bài tiếng Anh), bốc ngẫu nhiên trong phần học của kho kín: mỗi người vài bài ngắn, vừa, dài, thêm 11 bài dài và 30 mẩu dưới 60 chữ. Bỏ 41 bài tiếng Việt nghi AI viết, bỏ tiếp 21 bài bán hàng hoặc báo tin, còn 77 bài của 20 người để rút cách viết.
+
+Trong 77 bài đó: 51 bài vào thẳng chuyện, 60 bài có chi tiết chỉ người trong cuộc mới biết, 50 bài có chỗ lệch (28 tự chê hoặc tự nhận, 20 nói ngang, 13 bỏ lửng hoặc đổi ý), 33 bài không rút ra bài học nào, 49 bài dừng cụt hoặc dừng bằng câu đùa, 4 bài dừng bằng lời khuyên. Đọc đối chứng 12 bài AI: 2 bài có chỗ lệch, 6 bài kết bằng bài học hoặc câu hỏi.
+
+Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa hoặc tự giễu. Người ta viết vì đang có tâm trạng; AI viết từ chỗ bình thản đã hiểu hết mọi chuyện.
+
+## 4. Cách viết rút ra được
+
+`unslop write-prompt` tự đưa đúng các dòng này vào prompt theo kênh. Bản gốc nằm ở `rules/human_voice.json`. "Giả thuyết" nghĩa là ít bằng chứng, dùng thì để ý.
+
+| Cách viết | Làm sao | Bằng chứng | Trường hợp ngược lại | Mức chắc |
+|---|---|---|---|---|
+| **Vào chuyện** | Câu đầu vào thẳng việc, thẳng cảnh hoặc thẳng lời ai đó nói, như đang kể dở. Không dựng giờ giấc trước ('Chiều thứ ba, 3 giờ…'), không giới thiệu mình là ai. Giờ giấc chỉ ghi khi thiếu nó thì hỏng chuyện. | 51/77 bài đọc vào thẳng. Mở bằng mốc giờ: người 6%, AI 41%. Câu mở có xưng tôi/mình: người 25%, AI 71%. | 15/77 bài mở bằng một câu nhận định, vẫn ổn khi đó là ý riêng của người viết. | có số |
+| **Dòng đầu ngắn** | Dòng đầu gọn, thường dưới 15 chữ, rồi xuống dòng kể tiếp. Đừng nhồi cả bối cảnh vào đoạn mở. | Dòng đầu từ 15 chữ trở xuống: người 57%, AI 19%. Từ 30 chữ trở lên: người 17%, AI 54%. | Bài kể chuyện liền mạch vẫn có dòng đầu dài (17%). | có số |
+| **Dẫn ý** | Đi theo đầu người đang nghĩ: kể, sực nhớ, quay lại, bỏ qua. Biết gì nói luôn từ đầu, đừng giấu lại để dựng khúc ngoặt ('ai ngờ', 'tới lúc đó mới thấy'). Không xếp thành cảnh, rồi vỡ lẽ, rồi bài học. Không có bài học thì thôi. | 33/77 bài đọc không rút ra bài học nào, 17/77 để ý chính ở giữa bài. Khúc ngoặt kiểu 'mới thấy', 'ai ngờ', 'hoá ra': người 9%, AI 19%, bản nháp Claude viết theo prompt mới 22%. | 23/77 bài để ý chính ở câu cuối, đa số là mẩu ngắn hoặc câu đùa. | có số |
+| **Đặt chi tiết** | Dùng thứ chỉ người trong nghề biết: tên món, tên công cụ, phí lặt vặt, câu khách nói. Buông ra như chuyện thường, không dừng lại giải thích. Một hai chi tiết đắt là đủ, đừng nhét hết phiếu vào bài. | 60/77 bài đọc có ít nhất một chi tiết loại này. | 17/77 bài không có, hầu hết là câu đùa hoặc than ngắn. | có số |
+| **Con số** | Số thật thì ghi bằng chữ số, làm tròn như lúc nói miệng (gần 40 đơn). Không ghép mốc giờ chính xác với con số lẻ để cho ra vẻ thật. | Bài có viết số bằng chữ (hai, ba, mười): người 59%, AI 76%. Có mốc giờ hoặc thứ trong tuần: người 37%, AI 81%. | 82% bài người thật vẫn có chữ số: vấn đề nằm ở cách đặt, không phải ở con số. | có số |
+| **Chỗ lệch** | Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người. | 50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12. | 27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc. | có số |
+| **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | có số |
+| **Kể hở** | Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao. | So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng. | Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ. | giả thuyết |
+| **Ngắt câu** | Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau. | Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. | Gần nửa số bài người thật không có câu dài nào. | có số |
+| **Chia đoạn** | Đoạn lệch nhau: có đoạn 1 câu, có ít nhất một đoạn 3 câu trở lên viết liền một mạch. Xuống dòng khi hết hơi, không phải cứ mỗi câu một dòng hay cứ 3 câu một đoạn. | Bài mà đoạn nào cũng 2 đến 4 câu: người 1%, AI 17%. Bài mà gần như câu nào cũng đứng một dòng: người 23%, nháp Claude học theo giọng 50%. | Bài ngắn dưới 3 đoạn thì không xét. | có số |
+| **Dấu chấm** | Chấm ít hơn thói quen của AI. Việc nối nhau thì để dấu phẩy, đừng chấm từng hành động. | Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%. | Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài. | có số |
+| **Dấu phẩy** | Phẩy theo chỗ lấy hơi. Không có số phẩy nào là đúng, đừng thêm bớt cho giống người. | Số dấu phẩy trên 100 chữ gần như nhau: người 4,5, AI 4,6. | Chỉ là quan sát khi đọc: người thật dùng phẩy để nối việc, AI dùng phẩy để liệt kê cho đủ. | giả thuyết |
+| **Ngoặc đơn và ba chấm** | Chỉ mở ngoặc đơn khi chen một thông tin thật, chỉ ba chấm khi bỏ dở thật. Không dùng ngoặc đơn để pha trò cuối câu. | Có ngoặc đơn: người 41%, AI 10%. Có ba chấm: người 41%, AI 19%. | Hơn nửa số bài người thật không dùng cái nào. So mù vòng 2: người chấm coi câu đùa trong ngoặc đơn là công thức của AI. | có số |
+| **Dừng bài** | Hết chuyện là dừng, dừng hơi cụt cũng được. Không gom ý, không lời khuyên, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng quay ra dặn đám đông ('Bạn nào đang… thì nhớ…'). Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật. | 49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; chỉ 4/77 dừng bằng lời khuyên hay bài học. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%. | 5/77 bài kết bằng câu hỏi thật, người viết cần câu trả lời. | có số |
+| **Tâm trạng** | Viết ra từ một tâm trạng cụ thể (đang bực, đang buồn cười, đang ngại), đừng viết từ chỗ bình thản hiểu hết mọi chuyện. | Suy luận khi đọc: 39/77 bài có giọng đùa, mỉa hoặc tự giễu. | Tâm trạng là do người đọc đoán từ chữ, không đo được. | giả thuyết |
+| **Caption** | Một ý, 1 đến 3 câu rồi thôi. Không cần dấu chấm cuối, không cần bài học. | 941 mẩu 8 đến 45 chữ: 85% từ 3 câu trở xuống, 67% không có dấu kết ở cuối, 4% kết bằng câu hỏi. | 27% có emoji: theo thói quen của từng người, không phải luật. | có số |
+| **Lời nói** | Viết đúng thứ miệng nói: 'rồi', 'mà', 'thì', 'nên là', nói dở rồi sửa lại. Câu dài thì phải có chỗ lấy hơi. | Chưa có bản ghi lời nói tiếng Việt để đếm. | Người nói theo dàn ý sẽ gọn hơn. | giả thuyết |
+| **Chữ trên ảnh** | Một thứ thật đứng một mình: con số thật, món thật, câu khách nói. Bỏ hết chữ dẫn. | Chưa có mẫu chữ trên ảnh để đếm. | Ảnh thông báo cần đủ ngày giờ, địa chỉ. | giả thuyết |
+| **Tin nhắn** | Vào thẳng việc của người nhận, nói xong là hết tin. Dài thì tách 2 tin. | Chưa có tin nhắn riêng của người thật để đếm. | Nhắn lần đầu cho người lạ vẫn cần nói mình là ai. | giả thuyết |
+
+## 5. Trước khi viết: trả lời 6 câu
+
+`write-prompt` không chạy nếu thiếu một trong 6 ô, vì thiếu thì AI sẽ tự điền và bài nghe ra ngay.
+
+```json
+{
+  "channel": "post",
+  "topic": "đổi giờ nhận hàng ở tiệm bánh",
+  "facts": ["khách đặt 6 bánh mà quên lấy 2 cái", "thợ phụ xin về lúc 5 giờ"],
+  "audience": "chủ tiệm bánh nhỏ, tự nhận đơn",
+  "reader_mind": "ngại nói giờ giấc với khách quen, sợ mất lòng",
+  "own_view": "khách quen càng phải nói giờ cho rõ",
+  "insight": "khách trễ vì mình trả lời 'lúc nào cũng được'",
+  "doubt": "chưa biết khách cũ có khó chịu không"
+}
+```
+
+`channel`: `post` (bài), `caption`, `visual_text` (chữ trên ảnh), `script` (kịch bản nói), `message` (tin nhắn). `doubt` có thì viết, không có thì để trống. Câu trả lời kiểu "nâng cao hiệu quả", "tất cả mọi người" bị trả lại.
+
+Rồi:
+
+```bash
+unslop write-prompt --brief brief.json                       # chưa có giọng riêng
+unslop write-prompt --brief brief.json --voice ten-giong     # có kho bài của người đứng tên
+unslop gate  bai.md --genre social --brief brief.json --recent ./bai-gan-day/
+unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
+```
+
+`--recent` là thư mục mấy bài gần nhất. Không có nó thì không ai biết "bài nào cũng kết bằng câu hỏi".
+
+## 6. Những thứ bị bắt
+
+| Mã | Bắt cái gì | Mức |
+|---|---|---|
+| `HV1` | Báo trước bài học rồi tự chê cho dễ thương ('Tui rút ra một điều hơi quê'), chưa nói điều đó là gì | chặn |
+| `HV2` | Câu đối 'máy làm giùm được, chứ không … khách giùm được': nghe khéo mà không có chuyện gì thật bên trong | chặn |
+| `HV3` | Câu chia vai 'Máy soạn nháp. Nói chuyện với người thì mình làm.': khẩu hiệu, không phải lời kể | chặn |
+| `HV4` | Một chữ hô dừng đứng riêng ('Khoan.', 'Dừng lại.') để câu mắt: người ta nói 'khoan' là nói luôn chuyện phía sau | chặn |
+| `HV5` | Gọi AI là 'máy' cho ra vẻ dân dã: người ta nói thẳng 'AI', 'ChatGPT' hay tên con bot đang xài | chặn |
+| `HV6` | Bài nào cũng kết bằng câu hỏi | chặn |
+| `HV7` | Nhiều bài liền mở hoặc kết bằng cùng một khuôn chữ: '{frame}' ({q}/{n} bài) | cảnh báo |
+| `HV8` | Dán nhãn 'nói thật', 'nói gọn', 'nói cho công bằng' trước câu: người thật nói luôn, khỏi báo | cảnh báo |
+| `HV9` | Tách đôi câu đối lập: '… không … X. … Y.' Đây là dấu AI bị nhận ra nhiều nhất, chẻ thành hai câu vẫn lộ | cảnh báo |
+| `HV10` | Lặp kiểu 'X chứ không Y' / 'không phải X mà Y' từ 3 lần trong một bài ngắn | cảnh báo |
+| `HV11` | Tự hỏi một mẩu rồi tự trả lời cho kịch tính ('Kết quả? …', 'Phần hay nhất? …') | cảnh báo |
+| `HV12` | Giọng vỗ về kiểu trị liệu ('bạn không đơn độc', 'hãy cho phép mình…'): người bán hàng không ai nói vậy | cảnh báo |
+| `HV13` | Cú bẻ lái đóng hộp ('làm mình khựng lại', 'đó là lúc mọi thứ thay đổi') | cảnh báo |
+| `HV14` | Gắn 'âm thầm', 'lặng lẽ' cho đồ vật và xu hướng để tạo kịch tính (dịch từ 'quietly') | cảnh báo |
+| `HV15` | Câu châm ngôn khép bài ('Công cụ chỉ là công cụ', 'Chậm mà chắc. Ít mà chất.', 'suy cho cùng là chuyện người với người') | cảnh báo |
+| `HV16` | Câu hỏi xin tương tác lắp vào bài nào cũng được ('Bạn thì sao?', 'Nghe quen không?') | cảnh báo |
+| `HV17` | Nhiều câu một hai chữ đứng riêng cho kịch tính | cảnh báo |
+| `HV18` | Phiếu trước khi viết còn thiếu | chặn |
+| `HV19` | Bài không dùng chi tiết thật nào trong phiếu | chặn |
+| `HV20` | Bài có số không nằm trong phiếu | chặn |
+| `HV21` | Cả bài có quá nhiều thói quen của AI cộng lại (tiếng Việt, từ 60 chữ; không áp cho kịch bản, chữ trên ảnh, văn bản hành chính, kỹ thuật) | chặn |
+
+"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào.
+
+`HV21` chấm 37 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
+
+## 7. Đo được tới đâu
+
+Phần để riêng, chưa dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác.
+
+| Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
+|---|---:|---:|---:|---:|---:|
+| AI: bài đăng | 108 | 52,8% | 91,7% | 91,7% | 93,5% |
+| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 78,8% | 54,5% | 78,8% |
+| AI: trả lời chat | 292 | 38,0% | 66,1% | 74,0% | 79,1% |
+| Người thật | 1.545 | 42,3% | 29,9% | 65,8% | 40,8% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 22,4% | 69,0% | 38,0% |
+
+Riêng kết luận "nghe ra AI" (mức chặn): bắt 82,4% bài đăng AI, 56,2% câu trả lời chat của AI, và nhầm 4,1% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
+
+- **Bài người thật vẫn trượt `gate` 29,9%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Chấm chéo theo tác giả** (người chưa từng gặp lúc học): bắt 94,2% bài AI, nhầm 5,0% bài người; câu trả lời chat bắt 55,6%, nhầm 1,0%.
+- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 53/60, trước đó 15/60.
+- **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 33,4% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
+- Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.
+
+## 8. So mù
+
+Cùng đề, bản viết trước và sau nâng cấp, trộn với bài người thật trong phần để riêng. Người chấm là model khác (Opus 5.5), hai lượt độc lập, không biết bài nào của ai. Số là phần trăm lượt chấm nghĩ "người viết".
+
+| Vòng | Trước nâng cấp | Sau, không có giọng riêng | Sau, học theo giọng | Người thật |
+|---|---:|---:|---:|---:|
+| 1 (12 đề) | 17% | 27% | | 98% |
+| 2 (12 đề mới) | 0% (học theo giọng) | 21% | 4% | 94% |
+| 3 (12 đề mới, bản cuối) | 0% (học theo giọng) | 96% | 50% | 78% |
+
+Đọc bảng này cho đúng:
+
+- Chỉ một model chấm, và lời chê của nó ở vòng 1, 2 được dùng để sửa prompt cho vòng 3. Con số 96% vì vậy đẹp hơn thực tế.
+- Điểm trung bình của bài người thật vẫn cao nhất: 74,4, so với 63,7 (không giọng) và 54,2 (học theo giọng).
+- Học theo giọng riêng làm bài đáng đọc hơn (thắng 17, thua 4) nhưng lộ hơn, vì AI bắt chước quá tay tiếng đệm và cách xuống dòng. Prompt giờ có mức trần cho tiếng đệm, emoji, chữ tiếng Anh.
+- Chữ trên ảnh, kịch bản nói và tin nhắn không có bài người thật để so.
+
+## 9. Máy không bắt được, phải có người đọc
+
+- Chuyện có thật không, số và lời trích có đúng không.
+- Insight có mới không, hay đúng mà ai cũng biết rồi.
+- Đọc to lên có ngượng miệng không, có đúng giọng người đứng tên không.
+- Đùa có duyên không, có đụng chạm ai không.
+- Bài dưới 60 chữ: chỉ có luật từng câu canh, không có kết luận cả bài.
+- Chữ trên ảnh, kịch bản, tin nhắn: cách viết còn là giả thuyết, vì chưa có mẫu người thật để đếm.
+- "Máy" chỉ AI hay chỉ máy móc: luật bắt khi câu có việc của AI đi kèm (soạn, viết, trả lời tin). Câu mơ hồ thì để người đọc quyết.
+
+`gate` và `judge` luôn in ba câu đầu ở cuối kết quả.
+
+## 10. Phần trước đây còn thiếu
+
+So bộ 118 luật cũ với các nguồn dưới đây, thiếu nhất là: báo trước bài học, câu đối AI với người, chữ hô dừng, dán nhãn "nói thật", tách đôi câu đối lập, tự hỏi tự trả lời, giọng vỗ về, cú bẻ lái đóng hộp, châm ngôn khép bài, thói quen lặp qua nhiều bài, và không có luật nào nhìn cả bài. Tất cả giờ là `HV1` đến `HV21`.
+
+Nguồn đã đọc: "Signs of AI writing" của Wikipedia (đọc qua bản sao trên GitHub và một skill humanizer mã mở; trang gốc không mở được từ máy chạy) · `anhnx000/viet-nhu-nguoi` · danh sách của jefvandegraaf.com, tracysheen.com, Forbes 2/2026 · arXiv 2410.16107 (AI dùng mệnh đề phân từ gấp 2 đến 5 lần) · arXiv 2604.14111 (AI ít dùng tiếng đệm đầu câu) · nghiên cứu tình thái từ trên Facebook của ĐH Sư phạm Hà Nội ("nhé", "à", "ạ" nhiều nhất) · 1thegioi.vn về chuyện vu oan người thật là AI.
 
 
 ---
@@ -489,24 +695,26 @@ Văn viết và văn nói có hai cấu trúc hoàn toàn khác nhau. Khi AI vi�
 1. **Mở đầu dọn họng (`SCR1`):** *"Xin chào các bạn đã quay trở lại..."*, *"Trong video hôm nay mình sẽ chia sẻ..."*, *"Bạn có bao giờ tự hỏi..."* → mất 3 giây đầu là người xem vuốt qua.
    - **Sửa:** Vào thẳng cảnh thật, con số lệch kỳ vọng hoặc câu nói cắt ngang định kiến trong ≤ 10 từ.
 2. **Liên từ văn viết lọt vào lời thoại (`SCR2`):** *"Tuy nhiên"*, *"Do đó"*, *"Hơn nữa"*, *"Bên cạnh đó"*, *"Mặt khác"*, *"Ngoài ra"*, *"Tóm lại"*.
-   - **Sửa:** Đổi sang nhịp chuyển ý tự nhiên ngoài đời: *"nhưng mà"*, *"chưa hết đâu"*, *"thành ra"*, *"nên là"*, *"mà khoan"*.
+   - **Sửa:** Đổi sang nhịp chuyển ý tự nhiên ngoài đời: *"nhưng mà"*, *"chưa hết đâu"*, *"thành ra"*, *"nên là"*, *"à mà"*.
 3. **Câu thoại quá dài hụt hơi (`CAD_SPOKEN_UNBREATHABLE`):** Câu > 28 từ không ngắt nghỉ khiến người đọc bị hụt hơi, giọng đều như phát thanh viên đọc báo.
-   - **Sửa:** Tách thành từng nhịp nói 8–18 từ; trộn 1 câu kể dài vừa với 1 câu chốt 4–6 từ.
+   - **Sửa:** Tách thành từng nhịp nói 8–18 từ; trộn câu kể dài với câu ngắn, đừng câu nào cũng chốt.
 4. **Kết bài xin tương tác khuôn (`SCR3`):** *"Đừng quên nhấn like, share và subscribe kênh của mình nhé"*.
-   - **Sửa:** Dừng ở cú chốt đắt nhất hoặc mời hành động gắn thẳng vào thứ người xem vừa nhận.
+   - **Sửa:** Hết chuyện thì dừng, hoặc mời hành động gắn thẳng vào thứ người xem vừa nhận.
 5. **Tốc độ & thời lượng mù mờ:** `unslop lint --genre script` tự ước lượng thời lượng đọc theo nhịp nói tự nhiên (~155 từ/phút tiếng Việt, ~145 từ/phút tiếng Anh) để cân chuẩn 30s / 45s / 60s / 90s trước khi bấm máy.
 
 ### Ngân hàng 10 công thức Hook 3 giây đầu (≤ 12 từ — chọn 3 biến thể A/B)
 1. **Nỗi đau trực diện:** *"Đừng làm [thao tác quen] kiểu này nữa nếu không muốn mất [chi phí thật]."*
 2. **Phản trực giác:** *"Ai cũng khuyên [niềm tin phổ biến], nhưng đo thật lại ra ngược lại."*
 3. **Số liệu giật mình:** *"[Con số thật] phần trăm lỗi mình gặp đều rơi vào đúng 1 bước này."*
-4. **Cảnh thật (POV):** *"2 giờ sáng vẫn ngồi ghép từng dòng báo cáo, xong mới biết có cách mất 3 phút."*
+4. **Cảnh thật (POV):** *"Báo cáo này ghép tay từng dòng nè, [số] dòng."* (đưa đồ thật lên hình, khỏi dựng giờ giấc)
 5. **Trước / Sau:** *"Từ [trạng thái cũ] xuống [kết quả thật], mình chỉ đổi đúng 1 thứ."*
-6. **Cảnh báo gọn:** *"Dừng bước này lại ngay nếu tuần nào bạn cũng trễ hạn vì nó."*
+6. **Cảnh báo gọn:** *"Bước này làm trễ hạn hoài nè."* (không "Khoan.", không "Dừng lại.": `HV4` chặn)
 7. **Khoảng trống tò mò:** *"Thứ nhỏ xíu ở dòng thứ ba này mới là chỗ làm tụt nửa lượt xem."*
 8. **So sánh nhanh:** *"Cùng 1 giờ làm việc, cách A ra 2 bài còn cách B ra 10 bài sạch."*
 9. **Thú nhận thật:** *"Tháng trước mình làm hỏng nguyên một chiến dịch chỉ vì tin một câu mở bài."*
 10. **Mệnh lệnh thực hành:** *"Mở ngay bản nháp gần nhất của bạn lên, gạch bỏ dòng đầu tiên xem."*
+
+> Mười khuôn này là điểm xuất phát. Đọc to lên, nghe như đang kể cho người quen thì mới dùng. Kho học chưa có bản ghi lời nói tiếng Việt nên cách viết kịch bản còn là giả thuyết (`references/nguoi-that-va-ai.md`).
 
 ### Beat sheet chuẩn từng giây (Short 15–60s & Long 3–8 phút)
 - **Video ngắn (TikTok / Reels / Shorts · 30–60 giây):**
@@ -720,7 +928,7 @@ Tránh hai bẫy phá hỏng bài kể chuyện:
 
 ### 6.2. Bốn phong cách viết & tin nhắn chuyển đổi thực chiến
 1. **Phản hồi trực tiếp phá rào cản niềm tin (Direct Response Belief-Shifting):** không chê khách sai — chỉ ra lỗi nằm ở công cụ/quy trình cũ; tập trung thẳng vào kết quả đo được và tháo từng rào cản (giá, thời gian, sợ làm không nổi).
-2. **Kể chuyện điện ảnh 4 bước (Cinematic Story):** mở bằng 1 khung hình cụ thể có giờ giấc, âm thanh, ánh sáng → đẩy xung đột nội tâm thật → khoảnh khắc nhận ra từ va vấp → dư âm ngắn đọng lại.
+2. **Kể chuyện điện ảnh 4 bước (Cinematic Story):** mở bằng 1 việc đang xảy ra, có đồ vật, tiếng nói thật (không dựng "chiều thứ ba, 3 giờ…") → chỗ vướng thật → chuyện sau đó ra sao → hết chuyện là dừng. Khúc "vỡ lẽ ra" chỉ kể khi nó có thật: bài AI dùng khúc này gấp đôi người thật.
 3. **Tin nhắn tâm tình tri kỷ (Warm Peer Letter):** hạ cái tôi, không dùng thuật ngữ cao siêu, viết như người làm nghề đi trước ngồi kể lại một chuyện có thật cho người quen nghe; hợp Zalo/Email/DM chăm sóc.
 4. **Thẩm quyền tĩnh lặng (Quiet Authority):** quan sát vi mô rất nhỏ → tự soi chiếu không né khuyết điểm → lật góc nhìn → lối mở gọn sâu, không hô hào khẩu hiệu.
 
@@ -798,7 +1006,7 @@ Trước khi viết bất kỳ bài ghostwrite nào, tách dữ liệu đầu v�
 
 ## 3. Sáu chế độ tác chiến Ghostwriting 1-Cửa
 
-1. **`interview` (Đào nguyên liệu):** dùng `unslop persona interview --mode quick|deep` hỏi từng bước lấy 1 câu chuyện thật, 1 con số thật, 1 sai lầm thật và 1 bài học rút ra từ 5–10 phút trao đổi/ghi âm.
+1. **`interview` (Đào nguyên liệu):** dùng `unslop persona interview --mode quick|deep` hỏi từng bước lấy 1 câu chuyện thật, 1 con số thật, 1 chỗ làm hớ (nếu có) và góc nhìn riêng từ 5–10 phút trao đổi/ghi âm, rồi điền đủ 6 ô của phiếu trước khi viết (`references/nguoi-that-va-ai.md`, mục 5). Ô nào tác giả chưa trả lời thì hỏi lại, không tự điền.
 2. **`outline` (Khóa dàn ý & góc viết):** dùng `unslop research "<chủ đề>"` và `unslop template compose --topic "..." --facts "..."` tách 1 chất liệu thô thành 3–5 góc triển khai khác nhau.
 3. **`ghostwrite` (Chấp bút 2 lượt bám bài mẫu thật):** chạy `unslop write-prompt --brief brief.json --voice brand-voice --format short` → Lượt 1 viết bám Fact Ledger + Voice Pack v2; Lượt 2 soi từng dòng qua `unslop judge --voice brand-voice` (MCP `unslop_humanize_audit` + `unslop_judge`).
 4. **`review` (Soát bài trước xuất bản):** chạy `unslop voice-pack fidelity draft.md --voice brand-voice` + `unslop gate --corpus brand-voice --humanness` (PASS 5/5 hoặc 6/6) + `unslop pairwise before.md after.md --before-after --voice brand-voice` (`FACT_DRIFT = 0`).
@@ -913,9 +1121,9 @@ Khách B2B và chủ doanh nghiệp Việt dị ứng mạnh với tiêu đề I
   2. *Biên bản số lẻ:* `Từ 3 người trực đơn tối xuống 1 luồng tự động: 14 ngày ghi chép thật`
   3. *Phá điểm mù:* `Thuê thêm người không cứu được team đang ngập trong nhóm chat`
 - **Quy tắc 3 dòng mở đầu (hiển thị trọn trên thông báo điện thoại, mỗi câu < 16 từ, 0 chào xã giao):**
-  - *Dòng 1 (Cảnh thật, giờ thật):* `"10h45 tối thứ Ba, điện thoại anh Minh vẫn nổ tin báo sót báo giá khách sỉ."`
+  - *Dòng 1 (Cảnh thật):* `"Khách sỉ nhắn lần thứ 3 hỏi báo giá, bên anh Minh vẫn chưa ai gửi."`
   - *Dòng 2 (Nỗi ngán ngẩm quen thuộc):* `"Nhân sự không lười, cả đội làm quần quật từ 8h sáng mà việc cứ dồn toa."`
-  - *Dòng 3 (Cú bẻ lái giữ chân):* `"Ngồi gỡ cùng anh 40 phút mới thấy: lỗi nằm ở 4 thao tác chép tay lặp lại mỗi ngày."`
+  - *Dòng 3 (Chỗ vướng tìm ra):* `"Bên anh chép tay 4 lần cho một báo giá, em gỡ thử hết 40 phút."`
 
 ### 1.2. Mạch tâm lý 4 nhịp không ép mua
 1. **Chạm vết xước âm ỉ (không hù dọa rẻ tiền):** Không dọa `"AI sẽ cướp việc"`. Chạm đúng cảnh doanh thu nhích lên nhưng chủ doanh nghiệp rã rời vì cả ngày làm tổng đài viên trực Zalo và bảng tính.
@@ -1041,12 +1249,12 @@ Mọi mẫu dưới đây đều được kiểm định thực tế bằng chí
 | 3 | `social` | `AR-06` | Chủ DN chẩn đoán 3 lỗ rò tiền mặt dưới nền kho | 227 | Nghịch lý 410 đơn nhưng hụt 68 triệu, `8.8 mốc/100 từ` |
 | 4 | `social` | `AR-11` / `TPL-13` | Thực chiến TMĐT — bóc bảng P&L biên lãi 6,5% trên sàn | 269 | Tiêu đề 8 từ chữ thường, 0 emoji, Soft-CTA hài khô 1 dòng |
 | 5 | `social` | `AR-13` / `TPL-24` | Tâm tình gần gũi — van nồi áp suất & giữ đội cuối năm | 195 | 0 hashtag, 0 `!`, 0 `—`, dùng `...` & `(...)`, giải áp cuối bài |
-| 6 | `social` | `AR-14` / `TPL-25` | Tư duy chuyên sâu gần gũi — "thuế gác cổng" trong quy trình | 347 | Đoạn lập luận đầy 38–45 từ xen câu neo 7 từ, `bSD = 14.2` |
-| 7 | `sales` | `TPL-26` (`AR-05`) | Email 1-1 / Zalo 4 nhịp không ép mua cho kho điện nước | 196 | Nhắc chi tiết thật, tặng cách tự làm ngay, 1 vết sẹo triển khai |
+| 6 | `social` | `AR-14` / `TPL-25` | Tư duy chuyên sâu gần gũi — phiếu xuất kho 19 ô không ai đọc | 227 | Vào thẳng cái phiếu, đoạn dài ngắn lệch nhau, có chỗ nói chưa biết |
+| 7 | `sales` | `TPL-26` (`AR-05`) | Email 1-1 / Zalo 4 nhịp không ép mua cho kho điện nước | 166 | Nhắc đúng việc của người nhận, tặng cách tự làm ngay, kể cả chỗ bị lệch |
 | 8 | `sales` | `TPL-27` (`AR-06`) | Khối mở đầu Landing 5s + gỡ 3 phản đối thật (Khung 4 KHÔNG) | 280 | Anti-Hype, giảm lỗi bằng số đo 19 tiệm, 0 cam kết láo `RED1` |
 | 9 | `script` | `AR-09` | Kịch bản Reels / Shorts 45 giây thuần văn nói (`44.1s`) | 114 | Mở thẳng cảnh 3 giây, mọi câu thoại ≤ 16 từ, 0 văn viết |
 | 10 | `visual_text` | `AR-10` | Bộ Carousel 5 thẻ — 4 chỗ rò lãi ở kho dưới 150 đơn | 126 | Đủ 4 lỗi rò lãi thật, mọi thẻ ≤ 32 từ, tiêu đề 9 từ |
-| 11 | `social` + `visual_text` | `TPL-20` (`AR-10` + `AR-06`) | Copy 2 lớp: Chữ trên ảnh Visualize (21 từ) + Caption (130 từ) | 151 | 0 trùng 2-gram giữa ảnh và caption, câu chuyện xưởng Tân Phú |
+| 11 | `social` + `visual_text` | `TPL-20` (`AR-10` + `AR-06`) | Copy 2 lớp: Chữ trên ảnh Visualize (21 từ) + Caption (113 từ) | 134 | 0 trùng 2-gram giữa ảnh và caption, câu chuyện xưởng Tân Phú |
 | 12 | `english` | Sharp Founder Essay | Deleting 3,400 lines of retry middleware (410ms → 29ms) | 203 | 0 Claudisms, 0 em-dash, 0 rule-of-three, `CV = 0.48` |
 
 ---
@@ -1171,52 +1379,40 @@ Cơm chín mềm, nồi còn nguyên. Mình cũng đỡ tốn tiền thuốc d�
 ## Mẫu 6 — Tư duy chuyên sâu gần gũi AgentSea Hybrid (`social` · `AR-14`)
 
 ```text
-Đầu tháng 10 mình ngồi cùng một đội vận hành 9 người chuyên bán sỉ thiết bị điện dân dụng. Hễ đại lý phàn nàn giao sai quy cách là hôm sau cả phòng lại họp khẩn ba mươi phút rồi đẻ thêm một ô tích.
+Tờ phiếu xuất kho có 19 ô phải tích.
 
-Sau tám tháng cộng dồn, tờ phiếu xuất kho phình lên 19 mục. Thời gian lên đơn đội từ 4 phút lên 27 phút, nhưng mỗi tuần kho vẫn lọt ba vụ gửi nhầm mã cáp đi tỉnh.
+Kho bán sỉ thiết bị điện, 9 người. Cứ đại lý kêu giao sai một lần là họp, họp xong thêm một ô, riết 8 tháng thành 19 ô. Lên một đơn từ 4 phút thành 27 phút, mà mỗi tuần vẫn gửi nhầm cáp cho khách tỉnh đều đều 3 vụ.
 
-Thêm chốt gác chưa bớt được nhầm.
+Mấy ô đó không ai đọc. Tầm 4 giờ rưỡi chiều đơn dồn, bạn kho bấm 19 cái liền tay, mắt nhìn qua chỗ khác (mình đứng kế bên, bạn cũng chẳng giấu).
 
-Nhìn tờ phiếu đó làm mình nhớ chuyện kê thêm ba tấm thảm chùi chân trước cánh cửa xệ bản lề, người bước qua ngưỡng cửa vẫn vấp mà ai đi ngang cũng cúi nhìn mũi giày nên quên mất con ốc lỏng hai phân.
+Chỗ sai nằm ở khúc gõ mã cáp. 140 mã, nhiều mã chỉ khác nhau con số cuối, gõ tay thì trước sau gì cũng trật, mà trật từ đó thì 19 ô phía sau có tích đủ cũng gửi đi đúng cái cuộn sai.
 
-Mình hay gọi thói quen ấy là "thuế gác cổng". Khi một nhóm ngại sửa thẳng chỗ lệch ở khâu gốc, họ sẽ thu khoản thuế thời gian lên toàn bộ người làm đúng ở mọi ca sau.
+Mình bỏ 11 ô, mã cáp cho chọn từ danh sách chứ không gõ nữa. Lên đơn còn 3 phút rưỡi. 2 tuần đầu chưa có kiện nào bị trả về, lâu hơn thì mình chưa biết, kho mới chạy được chừng đó.
 
-Khoản thuế này chẳng nằm trên sổ kế toán. Tới tầm 16h30 khi đơn dồn gấp, 19 ô kiểm tra kia biến thành 19 cú bấm chuột cho qua chuyện vì tay gõ lúc nào cũng nhanh hơn mắt đọc (ai làm kho đều rõ).
+Bỏ khó hơn thêm nhiều. Thêm một ô thì ai cũng gật, bỏ một ô là có người hỏi lỡ sai thì ai chịu, họp nguyên buổi chiều mới bỏ được 11 cái.
 
-Chiều thứ ba giữa tháng 10 mình gỡ thẳng 11 ô xác nhận tay không ai đối chiếu suốt nửa năm, rồi khóa cứng danh mục 140 mã cáp ngay từ ô tìm kiếm để nhân viên khỏi gõ.
-
-Kết quả đo lại sau hai tuần rất gọn. Thời gian tạo phiếu rớt thẳng về 3 phút rưỡi, suốt hai tuần kế tiếp chưa phát sinh thêm bất kỳ kiện hàng đổi trả nào từ khách đại lý tỉnh gửi ngược về kho.
-
-Gỡ cửa gác khó hơn dựng rào.
-
-Thứ sáu nào rảnh tay, thử mở quy trình dài nhất trong đội ra gạch bớt hai bước chỉ nằm đó làm đẹp hồ sơ... biết đâu thứ hai cả phòng dư một tiếng uống cà phê sáng.
+8 ô còn lại, mình vẫn thấy dư 1 ô mà thôi
 ```
 
-- **Kỹ thuật spacing & nhịp:** Các đoạn lập luận chính đầy đặn 38–45 từ (không chặt vụn kiểu broetry) xen 2 câu neo chuyển trục 7 từ (`bSD = 14.15`, `CV = 0.57`); ghép 1 ẩn dụ vật lý đời thường với 1 khái niệm đặt tên nhớ ngay (*"thuế gác cổng"*) và kết buông nhẹ không lên lớp.
+- **Kỹ thuật spacing & nhịp:** Mở thẳng bằng cái phiếu 19 ô, không dựng ngày giờ. Kết quả nằm giữa bài rồi kể tiếp chuyện khác, có chỗ nói chưa biết, đoạn dài đoạn ngắn lệch nhau, dừng ở một ý còn bỏ dở.
 
 ---
 
 ## Mẫu 7 — Email 1-1 / Zalo 4 nhịp không ép mua (`sales` · `TPL-26` · `AR-05`)
 
 ```text
-Rà lại sổ ngày 12/11, em nhớ kho 280 mã điện nước bên anh. Tới 21h15 hai bạn trực chat vẫn lật bảng tính dò tồn từng thùng.
+Anh ơi, hai bạn trực chat bên anh dò tồn tới hơn 9 giờ tối, em nghĩ chưa cần mua phần mềm gì đâu.
 
-Nút thắt nằm ở khâu gõ lại mã hàng giữa khung chat và sổ kho.
+Kho anh 280 mã điện nước, mà khách sỉ hỏi tới hỏi lui chắc chừng 25 mã. Anh lọc 25 mã đó ra một bảng ghim đầu màn hình, mỗi mã đặt phím tắt 3 ký tự trong phần trả lời nhanh, ghi kèm quy cách thùng.
 
-Chưa cần mua phần mềm mới đâu anh.
+Khách hỏi thì bạn trực gõ phím tắt là ra tồn đầu ca, khỏi lật bảng tính.
 
-Sáng mai anh lọc 25 mã khách sỉ hỏi nhiều nhất tuần ra bảng ghim đầu màn hình, gán phím tắt 3 ký tự trong mục trả lời nhanh kèm quy cách thùng.
+Kho kim khí 310 mã em làm trước đây cũng đi từ cái bảng này, sau đó mới nối phiếu xuất vô khung chat. Báo tồn từ 14 phút còn dưới 2 phút, tính tới giờ là 11 ngày. Hai hôm đầu có lệch, 6 mã co đồng bị tính hộp thành thùng, khóa cột đơn vị lại mới êm.
 
-Bạn trực chỉ gõ mã tắt là thấy ngay tồn đầu ca.
-
-Tuần rồi bên em nối luồng đồng bộ phiếu xuất sang khung chat cho một kho kim khí 310 mã. Sau 11 ngày, giờ báo tồn đơn sỉ giảm từ 14 phút xuống dưới 2 phút.
-
-Hai hôm đầu còn lệch quy đổi hộp sang thùng ở 6 mã co đồng. Khóa lại cột đơn vị 20 phút là êm.
-
-Em gửi kèm mẫu bảng phím tắt 25 mã để đội mình dùng luôn tuần này. Chưa gấp anh cứ lưu để dành, lúc nào vào vụ cao điểm cần xem luồng chạy thật 3 phút thì nhắn em.
+Em gửi kèm bảng mẫu 25 mã, anh cho đội dùng luôn cũng được, để đó cũng được
 ```
 
-- **Kỹ thuật spacing & nhịp:** 8 khối thoáng trên điện thoại (`avg 24.4` từ/khối), đi đúng 4 nhịp `TPL-26`: nhắc chi tiết thật ngày `12/11` → tái định khung → tặng cách tự làm ngay bằng phím tắt `25 mã` → chứng cứ số lẻ kèm vết sẹo thật (`6 mã co đồng`) → mở đường lui không ép mua.
+- **Kỹ thuật spacing & nhịp:** Đi đúng 4 nhịp `TPL-26` mà không lộ khung: gọi người nhận và nhắc đúng việc của họ → nói chưa cần mua → tặng cách làm ngay với `25 mã` → chuyện kho khác kèm chỗ bị lệch (`6 mã co đồng`) → dừng, không hẹn gọi lại.
 
 ---
 
@@ -1296,21 +1492,19 @@ Sổ đơn tăng đẹp, két tiền vẫn cạn.
 140 kiện xuất kho mỗi sáng nhưng công nợ treo suốt 45 ngày.
 ```
 
-### Lớp 2 — Caption bổ trợ (`social` · `AR-06` · 130 từ)
+### Lớp 2 — Caption bổ trợ (`social` · `AR-06` · 113 từ)
 
 ```text
-Thứ Năm tuần rồi mình ngồi rà sổ thu chi quý 4 cùng anh chủ xưởng hộp giấy ở Tân Phú.
+Xưởng hộp giấy ở Tân Phú, máy bế chạy 2 ca tới 9h tối, vậy mà tới kỳ lương anh chủ phải đi xoay nóng 65 triệu.
 
-Máy bế chạy kín hai ca tới 9h tối, tiếng kéo băng keo ngoài cửa nghe rất rộn. Tới kỳ lương ngày 5, anh vẫn phải xoay nóng 65 triệu tiền mặt để trả thợ.
+Giấy cuộn mua vô là trả đứt trong 7 ngày. Còn mối sỉ mới thì anh cho gối đầu 2 chuyến vì sợ tuột, nên nhận thêm đơn lớn là phải ứng thêm tiền giấy, đơn càng lớn càng kẹt.
 
-Lỗ hổng nằm ở điều khoản nhận đơn.
+Hai anh em ngồi dò sổ quý 4 hết nửa buổi, không cắt ai, cũng không mua thêm máy gì. Sửa đúng tờ báo giá: chốt bản in thì cọc 40% vật tư.
 
-Sợ tuột mối sỉ mới nên xưởng cho gối đầu hai chuyến hàng, giữa lúc tiền giấy cuộn đầu vào phải trả đứt sau 7 ngày. Nhận thêm đơn lớn kiểu đó chỉ làm chủ xưởng cạn sạch tiền tươi.
-
-Sáng thứ Sáu anh sửa lại báo giá, thu cọc 40% vật tư ngay lúc chốt bản in. Máy chạy vừa sức mà tối ngủ yên.
+Có 1 mối nghe vậy là đi chỗ khác. Anh nói thôi kệ
 ```
 
-- **Kỹ thuật spacing & nhịp:** Độ trùng 2-gram giữa lớp ảnh và caption bằng `0` (ảnh chốt nghịch lý, caption kể câu chuyện thực địa Tân Phú với câu neo 8 từ ở giữa bài tạo `CV = 0.38`), không dính `G3_IMAGE_NOTE_LEAK`.
+- **Kỹ thuật spacing & nhịp:** Caption không lặp cụm 2 chữ nào của lớp ảnh (ảnh chốt nghịch lý, caption kể chuyện xưởng ở Tân Phú), dừng bằng một chi tiết chưa giải quyết xong, không dính `G3_IMAGE_NOTE_LEAK`.
 
 ---
 

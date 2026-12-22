@@ -57,6 +57,14 @@ def _make_long_post() -> str:
     return "\n\n".join([para1, para2, para3])
 
 
+# Ba ô bắt buộc của phiếu trước khi viết (ngoài chủ đề, chi tiết thật, người đọc)
+THOUGHT = {
+    "reader_mind": "đếm hàng cuối ngày là ngán, chỉ muốn về cho lẹ",
+    "own_view": "đếm mỗi ngày một ít thì khỏe hơn dồn cuối tuần",
+    "insight": "chỗ lệch hay nằm ở món bán chạy nhất",
+}
+
+
 class TestVoicePack(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -78,7 +86,10 @@ class TestVoicePack(unittest.TestCase):
         self.assertIn("ingest", str(ctx_build.exception))
 
         with self.assertRaises(FileNotFoundError) as ctx_prompt:
-            voice.build_write_prompt({"topic": "Gọn kho cuối tuần"}, "chua-nap", "short")
+            voice.build_write_prompt(
+                {"topic": "Gọn kho cuối tuần", "facts": ["kho còn 14 thùng chưa dán mã", "cuộn tem hết từ thứ năm"], "audience": "chủ shop nhỏ", **THOUGHT},
+                "chua-nap", "short",
+            )
         self.assertIn("voice-pack build", str(ctx_prompt.exception))
 
         with self.assertRaises(ValueError):
@@ -292,6 +303,7 @@ class TestVoicePack(unittest.TestCase):
             "goal": "chia sẻ mẹo đếm nhanh tránh sót hàng",
             "cta": "hỏi xem mọi người hay kiểm kho vào thứ mấy",
             "length_words": 100,
+            **THOUGHT,
         }
         prompt = voice.build_write_prompt(brief, "wp", "short", k=1)
         self.assertEqual(prompt, voice.build_write_prompt(brief, "wp", "short", k=1))
@@ -354,9 +366,10 @@ class TestVoicePack(unittest.TestCase):
         brief_file.write_text(
             json.dumps({
                 "topic": "Đóng gói trà hoa cuối tuần",
-                "facts": ["12 hộp trà hoa đóng xong lúc 16h"],
+                "facts": ["12 hộp trà hoa đóng xong lúc 16h", "cuộn băng keo hết giữa chừng"],
                 "audience": "khách mua lẻ",
                 "goal": "kể chuyện giao hàng gọn",
+                **THOUGHT,
             }, ensure_ascii=False),
             encoding="utf-8",
         )
@@ -396,7 +409,7 @@ class TestVoicePack(unittest.TestCase):
         self.assertFalse(r_mbuild["isError"], msg=r_mbuild)
         self.assertEqual(json.loads(r_mbuild["content"][0]["text"])["label"], "cli-vp")
 
-        wp_args = {"brief": {"topic": "Trà hoa", "facts": ["5 hộp"]}, "label": "cli-vp", "format": "short", "k": 1}
+        wp_args = {"brief": {"topic": "Trà hoa", "facts": ["5 hộp trà hoa bị móp góc", "khách chê hộp cũ khó mở nắp"], "audience": "khách mua lẻ", **THOUGHT}, "label": "cli-vp", "format": "short", "k": 1}
         r_mwp = call_mcp("write_prompt", wp_args, False)
         self.assertFalse(r_mwp["isError"], msg=r_mwp)
         self.assertIn("5 hộp", json.loads(r_mwp["content"][0]["text"])["prompt"])

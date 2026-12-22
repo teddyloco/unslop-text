@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""
+train_ai_likeness.py — Học lại trọng số cho scripts/unslop_ai_likeness.py từ kho bài riêng.
+
+    python3 evals/train_ai_likeness.py --human nguoi.jsonl --post ai_bai.jsonl --reply ai_tra_loi.jsonl
+
+Mỗi dòng là {"text": "...", "author": "..."}. Mỗi tác giả (hoặc mỗi nguồn AI) nặng như nhau, để người viết nhiều
+không lấn người viết ít. Ngưỡng lấy từ điểm chấm chéo 5 phần, chia theo tác giả: bài của một người không bao giờ
+được chấm bằng mô hình đã học chính người đó. Trọng số chỉ được đẩy theo đúng chiều mà số đếm cho thấy, nên lời
+giải thích in ra cho người viết luôn khớp với điểm. Tệp ghi ra chỉ có số tổng hợp, không có câu chữ hay tên ai.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import pathlib
+import random
+import sys
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import unslop_ai_likeness as likeness  # noqa: E402
+
+FOLDS, STEPS, L2, RATE = 5, 250, 0.03, 0.05
+AI_FALSE_ALARM = {"post": 0.05, "reply": 0.01}  # phần bài người thật chấp nhận bị gắn "giống AI"
+HUMAN_MISS = {"post": 0.03, "reply": 0.10}  # phần bài AI chấp nhận lọt vào nhóm "rõ giọng người"
+Row = tuple[list[float], int, float]
+
+
+def read(path: str, min_words: int) -> list[tuple[str, list[float]]]:
+    rows = [json.loads(ln) for ln in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if ln.strip()]
+    return [
+        (str(r.get("author", "?")), list(likeness.voice_features(r["text"]).values()))
+        for r in rows if len(likeness._WORD_RE.findall(r["text"])) >= min_words
+    ]
+
+
+def weigh(rows: list[tuple[str, list[float]]], label: int) -> list[Row]:
+    per = Counter(a for a, _ in rows)
+    return [(x, label, 0.5 / len(per) / per[a]) for a, x in rows]
+
+
+def fit(rows: list[Row]) -> dict[str, Any]:
+    dim = range(len(rows[0][0]))
+    mean = [sum(w * x[j] for x, _, w in rows) for j in dim]
+    scale = [math.sqrt(sum(w * (x[j] - mean[j]) ** 2 for x, _, w in rows)) or 1.0 for j in dim]
+    data = [([(x[j] - mean[j]) / scale[j] for j in dim], y, w) for x, y, w in rows]
+    lean = [sum(w * z[j] * (1 if y else -1) for z, y, w in data) for j in dim]
+    b, c = [0.0] * len(dim), 0.0
+    m, v = [0.0] * (len(dim) + 1), [0.0] * (len(dim) + 1)
+    for k in range(1, STEPS + 1):
+        grad = [L2 * bj for bj in b] + [0.0]
+        for z, y, w in data:
+            s = c + sum(map(float.__mul__, b, z))
+            e = w * (1 / (1 + math.exp(-max(-30.0, min(30.0, s)))) - y)
+            for j, zj in enumerate(z):
+                grad[j] += e * zj
+            grad[-1] += e
+        for j, g in enumerate(grad):
+            m[j] = 0.9 * m[j] + 0.1 * g
+            v[j] = 0.999 * v[j] + 0.001 * g * g
+            step = RATE * (m[j] / (1 - 0.9 ** k)) / (math.sqrt(v[j] / (1 - 0.999 ** k)) + 1e-8)
+            if j == len(dim):
+                c -= step
+            else:
+                b[j] = b[j] - step if (b[j] - step) * lean[j] >= 0 else 0.0
+    return {"mean": mean, "scale": scale, "weight": b, "bias": c}
+
+
+def predict(model: dict[str, Any], x: list[float]) -> float:
+    return model["bias"] + sum(
+        w * (xj - mj) / sj for w, xj, mj, sj in zip(model["weight"], x, model["mean"], model["scale"])
+    )
+
+
+def quantile(values: list[float], q: float) -> float:
+    return sorted(values)[min(len(values) - 1, int(q * len(values)))]
+
+
+def _fold(job: tuple[list[tuple[str, list[float]]], list[tuple[str, list[float]]], int]) -> tuple[list[float], list[float]]:
+    human, ai, k = job
+    authors = sorted({a for a, _ in human})
+    random.Random(3).shuffle(authors)
+    held = {a for i, a in enumerate(authors) if i % FOLDS == k}
+    if k == FOLDS:  # không giữ lại phần nào: mô hình cuối
+        return fit(weigh(human, 0) + weigh(ai, 1)), []  # type: ignore[return-value]
+    model = fit(weigh([r for r in human if r[0] not in held], 0) + weigh([r for i, r in enumerate(ai) if i % FOLDS != k], 1))
+    return (
+        [predict(model, x) for a, x in human if a in held],
+        [predict(model, x) for i, (_, x) in enumerate(ai) if i % FOLDS == k],
+    )
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--human", required=True)
+    ap.add_argument("--post", required=True)
+    ap.add_argument("--reply", required=True)
+    args = ap.parse_args()
+    out = likeness.load_model()
+    names = list(likeness.voice_features("một hai ba"))
+    human = read(args.human, out["min_words"])
+    groups = {"post": read(args.post, out["min_words"]), "reply": read(args.reply, out["min_words"])}
+    for rows in groups.values():
+        random.Random(5).shuffle(rows)
+
+    def typical(rows: list[tuple[str, list[float]]]) -> list[float]:
+        weighed = weigh(rows, 0)
+        return [round(2 * sum(w * x[j] for x, _, w in weighed), 3) for j in range(len(names))]
+
+    out["features"] = names
+    out["typical"] = {
+        n: {"human": h, "post": p, "reply": r}
+        for n, h, p, r in zip(names, typical(human), typical(groups["post"]), typical(groups["reply"]))
+    }
+    out["models"] = {}
+    jobs = [(kind, k) for kind in groups for k in range(FOLDS + 1)]
+    with ProcessPoolExecutor() as pool:
+        results = dict(zip(jobs, pool.map(_fold, [(human, groups[kind], k) for kind, k in jobs])))
+    for kind, ai in groups.items():
+        h = [s for k in range(FOLDS) for s in results[kind, k][0]]
+        a = [s for k in range(FOLDS) for s in results[kind, k][1]]
+        model: Any = results[kind, FOLDS][0]
+        ai_at, human_at = quantile(h, 1 - AI_FALSE_ALARM[kind]), quantile(a, HUMAN_MISS[kind])
+        out["models"][kind] = {
+            **{key: [round(x, 5) for x in model[key]] for key in ("mean", "scale", "weight")},
+            "bias": round(model["bias"], 5), "ai_at": round(ai_at, 5), "human_at": round(min(ai_at, human_at), 5),
+        }
+        out["trained_on"][kind] = {
+            "ai_texts": len(ai), "ai_caught": round(sum(s > ai_at for s in a) / len(a), 3),
+            "human_flagged": round(sum(s > ai_at for s in h) / len(h), 3),
+            "human_cleared": round(sum(s <= min(ai_at, human_at) for s in h) / len(h), 3),
+        }
+        print(kind, out["trained_on"][kind])
+    out["trained_on"].update(human_texts=len(human), human_authors=len({a for a, _ in human}))
+    likeness.MODEL_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

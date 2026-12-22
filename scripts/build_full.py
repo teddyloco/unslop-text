@@ -63,6 +63,7 @@ def build_full_doc() -> str:
 def build_compact_doc() -> str:
     core_files = [
         ROOT / "SKILL.md",
+        ROOT / "references" / "nguoi-that-va-ai.md",
         ROOT / "references" / "anti-slop.md",
         ROOT / "references" / "cong-xuat-ban.md",
         ROOT / "references" / "khuon-viet-va-spacing.md",

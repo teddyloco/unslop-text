@@ -89,7 +89,7 @@ OTHER_AUTHOR_FRAGMENTS = [
 ]
 
 IN_STYLE_DRAFT = (
-    "sáng nay tui ngồi tính lại sổ sách, mới thấy tháng rồi lời được chút xíu\n\n"
+    "ngồi tính lại sổ sách, lời được chút xíu\n\n"
     "bán online gần 2 năm mà giờ mới chịu ghi chép đàng hoàng... nói ra cũng hơi quê á\n"
     "mấy chị khách quen cứ hỏi sao dạo này nhắn lại chậm, tui cười trừ thôi\n\n"
     "ai đang bán nhỏ như tui thì ghi từ sớm nha, đỡ rối lắm"
@@ -446,7 +446,7 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(
             set(default),
             {"label", "genre", "dialect", "persona_slug", "passed", "verdict", "slop_score",
-             "humanity_score", "estimated_spoken_seconds", "gates", "report"},
+             "humanity_score", "estimated_spoken_seconds", "gates", "report", "needs_human_read"},
         )
         self.assertEqual([g["gate"] for g in default["gates"]], [1, 2, 3, 4, 5])
         self.assertEqual(default["verdict"], "XUẤT BẢN (PASS 5/5)")

@@ -137,7 +137,7 @@ Tránh hai bẫy phá hỏng bài kể chuyện:
 
 ### 6.2. Bốn phong cách viết & tin nhắn chuyển đổi thực chiến
 1. **Phản hồi trực tiếp phá rào cản niềm tin (Direct Response Belief-Shifting):** không chê khách sai — chỉ ra lỗi nằm ở công cụ/quy trình cũ; tập trung thẳng vào kết quả đo được và tháo từng rào cản (giá, thời gian, sợ làm không nổi).
-2. **Kể chuyện điện ảnh 4 bước (Cinematic Story):** mở bằng 1 khung hình cụ thể có giờ giấc, âm thanh, ánh sáng → đẩy xung đột nội tâm thật → khoảnh khắc nhận ra từ va vấp → dư âm ngắn đọng lại.
+2. **Kể chuyện điện ảnh 4 bước (Cinematic Story):** mở bằng 1 việc đang xảy ra, có đồ vật, tiếng nói thật (không dựng "chiều thứ ba, 3 giờ…") → chỗ vướng thật → chuyện sau đó ra sao → hết chuyện là dừng. Khúc "vỡ lẽ ra" chỉ kể khi nó có thật: bài AI dùng khúc này gấp đôi người thật.
 3. **Tin nhắn tâm tình tri kỷ (Warm Peer Letter):** hạ cái tôi, không dùng thuật ngữ cao siêu, viết như người làm nghề đi trước ngồi kể lại một chuyện có thật cho người quen nghe; hợp Zalo/Email/DM chăm sóc.
 4. **Thẩm quyền tĩnh lặng (Quiet Authority):** quan sát vi mô rất nhỏ → tự soi chiếu không né khuyết điểm → lật góc nhìn → lối mở gọn sâu, không hô hào khẩu hiệu.
 

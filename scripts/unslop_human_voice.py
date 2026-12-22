@@ -501,16 +501,6 @@ def _numbers(text: str) -> set[str]:
     return nums | {_NUM_WORDS[t] for t in _tokens(text) if t in _NUM_WORDS}
 
 
-def known_numbers(brief: dict[str, Any]) -> set[str]:
-    """Số được phép xuất hiện trong bài: số có trong phiếu, cộng tổng/hiệu của hai số trong cùng một chi tiết."""
-    known = _numbers(" ".join(json.dumps(v, ensure_ascii=False) for v in brief.values()))
-    # 6 bánh trừ 2 bánh quên là 4: số tính ra từ phiếu không phải số bịa
-    for fact in [f for f in (brief.get("facts") or []) if isinstance(f, str)]:
-        ints = [int(n) for n in _numbers(fact) if n.isdigit() and len(n) <= 9]
-        known |= {str(v) for a in ints for b in ints if a > b for v in (a + b, a - b)}
-    return known
-
-
 def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] | None = None) -> list[dict[str, Any]]:
     """Đối chiếu bản nháp với phiếu: phiếu đủ chưa, bài có dùng chi tiết thật không, có tự thêm số không."""
     import unslop_core as core
@@ -537,7 +527,11 @@ def scan_against_brief(text: str, brief: dict[str, Any], *, disabled: set[str] |
         findings.append(_finding(_rule("HV_BRIEF_DETAIL_UNUSED"), norm, 0, norm[:110]))
 
     if "HV_BRIEF_NEW_NUMBER" not in disabled:
-        known = known_numbers(brief)
+        known = _numbers(" ".join(json.dumps(v, ensure_ascii=False) for v in brief.values()))
+        # 6 bánh trừ 2 bánh quên là 4: số tính ra từ phiếu không phải số bịa
+        for fact in facts:
+            ints = [int(n) for n in _numbers(fact) if n.isdigit() and len(n) <= 9]
+            known |= {str(v) for a in ints for b in ints if a > b for v in (a + b, a - b)}
         extra: list[str] = []
         for tok in [t for t, _ctx in core._extract_fact_occurrences(norm)] + [m.group(0) for m in core.VI_COUNTED_RE.finditer(norm.lower())]:
             missing = {re.sub(r"[.,]", "", n).lstrip("0") for n in _NUM_RE.findall(tok)} - known - {"", "1", "2", "3"}

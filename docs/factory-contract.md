@@ -75,10 +75,14 @@ Gọi `brief` để lấy prompt, người hoặc model viết bài, rồi gọi
 | `mix` | Tệp `mix.json` của content-factory, không bắt buộc. Chỉ dùng `title`, `allowed_facts`, `fact_ids`, `post_key`, `icp_id`, `pain_id`, `matrix_combo.archetype` (mã `AR-01`..`AR-14`). Khóa khác bị bỏ qua. |
 | `brief` | `channel` (`post` mặc định, `caption`, `script`), `topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight`, `doubt`, `knowledge`, `vision`, `goal`, `cta`, `length_words`. Khóa lạ là lỗi. |
 
-`topic` thiếu thì lấy `mix.title`. `facts` là `brief.facts` cộng `allowed_facts[].value` có `public_allowed: true`. `scope_note` chỉ vào cuối prompt, không vào phiếu.
+`topic` thiếu thì lấy `mix.title`; tiêu đề trong `handoff` luôn là `topic`. `facts` là `brief.facts` cộng `allowed_facts[].value` có `public_allowed: true`. `scope_note` chỉ vào cuối prompt, không vào phiếu.
+
+Dữ kiện không công khai luôn thắng: so theo chuỗi từ (bỏ dấu câu, hoa thường, ký tự vô hình). Nằm trong `topic`, ô chữ, dữ kiện hay `scope_note` được dùng thì là `invalid_request` (chỉ nêu tên khóa); nằm trong bản nháp thì `FAC1`. Chữ trong request giống khóa bí mật cũng là `invalid_request`.
+
+Số trong bài (`HV20`): phải có trong phiếu (`50 nghìn` = `50.000` = `50k`; `%` là loại riêng), hoặc là tổng/hiệu hai số trần viết bằng chữ số trong cùng một dữ kiện. Được miễn: 1, 2, 3 và số thứ tự của danh sách 1., 2., 3.
 
 Đầu ra `brief` (`unslop.factory_brief.v1`): `ok`, `status`, `missing` (`field`, `label`, `why`, `question`), `brief`, `prompt`, `excluded_fact_ids`.
-Đầu ra `pack` (`unslop.factory_output.v1`): `ok`, `status`, `missing`, `gates`, `violations`, `red_zones`, `needs_human_read`, `content_sha256`, `handoff`. Bài được chấm theo thể loại của kênh và thêm `social`. `handoff` chỉ có khi `ready`, luôn là `mode: draft` và `requires_human_approval: true`. Máy chỉ bắt số viết bằng chữ số; số viết bằng chữ vẫn cần người đọc.
+Đầu ra `pack` (`unslop.factory_output.v1`): `ok`, `status`, `missing`, `gates`, `violations`, `red_zones`, `needs_human_read`, `content_sha256`, `handoff`. Bài được chấm theo thể loại của kênh và thêm `social`. `handoff` chỉ có khi `ready`, luôn là `mode: draft` và `requires_human_approval: true`. Máy chỉ bắt số viết bằng chữ số và chỉ so nguyên văn dữ kiện riêng; số viết bằng chữ, dữ kiện riêng được viết lại theo lời khác vẫn cần người đọc.
 
 | Mã thoát | `status` |
 |---|---|

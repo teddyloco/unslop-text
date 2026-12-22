@@ -1642,7 +1642,7 @@ def cmd_factory(args: argparse.Namespace) -> int:
             plain, _, _ = _read_target(args.target)
             res = factory_mod.build_pack(plain, request)
         print(_dump_json(res))
-    except (ValueError, OSError, RecursionError) as exc:
+    except (ValueError, OSError, RecursionError, zipfile.BadZipFile, zlib.error) as exc:
         return _factory_error(str(exc))
     return 0 if res["status"] == "ready" else 1
 
@@ -1744,7 +1744,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml",
         "rules/rules.json", "rules/human_voice.json", "rules/ai_likeness.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py", "scripts/unslop_human_voice.py", "scripts/unslop_ai_likeness.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py", "scripts/unslop_human_voice.py", "scripts/unslop_ai_likeness.py", "scripts/unslop_factory.py",
         "scripts/unslop_judge.py", "scripts/unslop_content_bench.py", "scripts/unslop_gen_eval.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
         "evals/evals.json", "evals/human_voice_cases.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",

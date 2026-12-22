@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLI = ROOT / "scripts" / "unslop_cli.py"
@@ -48,6 +49,19 @@ DRAFT = (
 )
 
 
+SECRET = "nhà cung cấp bột đang đòi nợ"
+BASE = (
+    "Chị chủ tiệm ghi sót 4 đơn bánh trong sổ.\n"
+    'Khách nhắn: "chị ơi bánh của em đâu".\n\n'
+    "Mấy đơn đó đều tới lúc chị đang đứng lò, tay dính bột, liếc điện thoại rồi quên.\n"
+    "Giờ đóng cửa xong chị mở lại tin nhắn, dò từng cái với sổ.\n"
+    "Sổ vẫn là cuốn sổ cũ, bìa dính bột nên lật hơi khó.\n"
+    "Hỏi sao không đổi qua phần mềm thì chị cười, nói tay quen rồi, đổi lại mắc công nhập.\n"
+    "Cô phụ việc cũng được chỉ cách dò, bữa nào chị về sớm thì cô làm thay.\n"
+)
+HARMLESS = "Chị tính tuần sau nhờ cô đọc lại giúp một lượt.\n"
+
+
 def request(**brief) -> dict:
     req = copy.deepcopy(REQUEST)
     req["brief"].update(brief)
@@ -73,6 +87,11 @@ class FactoryBridgeTests(unittest.TestCase):
     def write(self, name: str, content) -> str:
         path = self.tmp / name
         path.write_text(content if isinstance(content, str) else json.dumps(content, ensure_ascii=False), encoding="utf-8")
+        return str(path)
+
+    def write_bytes(self, name: str, content: bytes) -> str:
+        path = self.tmp / name
+        path.write_bytes(content)
         return str(path)
 
     def pack(self, draft: str, req: dict | None = None) -> tuple[int, dict]:
@@ -150,16 +169,141 @@ class FactoryBridgeTests(unittest.TestCase):
                 self.assertEqual((rc, out["status"], out["handoff"]), (1, "needs_revision", None))
                 self.assertIn("HV20", [v["code"] for v in out["violations"]])
 
-    def test_length_words_is_not_an_allowed_number(self) -> None:
-        rc, out = self.pack(DRAFT + "Tiệm có 150 khách quen.", request(length_words=150))
-        self.assertEqual((rc, out["handoff"]), (1, None))
+    def rules(self, draft: str, req: dict | None = None) -> tuple[str, list[str]]:
+        rc, out = self.pack(draft, req)
+        self.assertEqual(rc, 0 if out["status"] == "ready" else 1, out)
+        return out["status"], sorted({v["rule_id"] for v in out["violations"]})
+
+    def test_base_draft_stays_ready_with_a_harmless_sentence(self) -> None:
+        for draft in (BASE, BASE + HARMLESS):
+            self.assertEqual(self.rules(draft), ("ready", []))
 
     def test_private_fact_in_draft_blocked_without_echo(self) -> None:
+        cases = {
+            "plain": (SECRET, f"Chưa kể {SECRET}."),
+            "trailing_dot": (SECRET + ".", f"Chưa kể {SECRET}, chị rầu."),
+            "quotes": (SECRET, 'Chưa kể nhà cung cấp bột "đang đòi nợ".'),
+            "zero_width": (SECRET, "Chưa kể nhà cung cấp bột đang đ\u200bòi nợ."),
+            "comma": (SECRET, "Chưa kể nhà cung cấp bột, ĐANG đòi_nợ."),
+        }
+        for name, (value, line) in cases.items():
+            with self.subTest(name=name):
+                req = request()
+                req["mix"]["allowed_facts"][1]["value"] = value
+                rc, out = self.pack(BASE + line, req)
+                self.assertEqual((rc, out["status"], out["handoff"]), (1, "needs_revision", None))
+                self.assertEqual([v["rule_id"] for v in out["violations"]], ["FACTORY_PRIVATE_FACT"])
+                self.assertNotIn("đòi", json.dumps(out, ensure_ascii=False))
+
+    def test_private_fact_in_request_text_is_an_error_naming_keys(self) -> None:
+        def public(key: str) -> dict:
+            req = request()
+            req["mix"]["allowed_facts"][0][key] = f"Chuyện {SECRET} hôm qua"
+            return req
+
+        def titled() -> dict:
+            req = request()
+            req["mix"]["title"] = f"Chuyện {SECRET}"
+            return req
+
+        cases = {
+            "brief.topic": request(topic=f"Chuyện {SECRET}"),
+            "brief.insight": request(insight=f"tiệm bị {SECRET} mà không ai hay"),
+            "brief.facts[0]": request(facts=[f'"{SECRET}"']),
+            "mix.allowed_facts[0].value": public("value"),
+            "mix.allowed_facts[0].scope_note": public("scope_note"),
+            "mix.title": titled(),
+        }
+        for key, req in cases.items():
+            with self.subTest(key=key):
+                req["mix"]["allowed_facts"][1]["value"] = SECRET + "."
+                for rc, out in (self.run_cli("brief", "-", stdin=json.dumps(req)), self.pack(BASE, req)):
+                    self.assertEqual((rc, out["status"]), (2, "invalid_request"), out)
+                    self.assertIn("mix.allowed_facts[1]", out["error"])
+                    self.assertIn(key, out["error"])
+                    self.assertNotIn("đòi", out["error"])
+
+    def test_title_is_brief_topic_and_unused_mix_title_is_ignored(self) -> None:
+        req = request(topic="Dò đơn bánh buổi tối")
+        req["mix"]["title"] = f"Chuyện {SECRET}"
+        req["mix"]["allowed_facts"][1]["value"] = SECRET
+        rc, out = self.pack(BASE, req)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out["handoff"]["title"], "Dò đơn bánh buổi tối")
+        self.assertIn("Dò đơn bánh buổi tối", json.dumps(out["handoff"]["unslop_v1"], ensure_ascii=False))
+        self.assertNotIn("đòi", json.dumps(out, ensure_ascii=False))
+
+    def test_new_numbers_blocked(self) -> None:
+        one_and_a_half = request(facts=[*REQUEST["brief"]["facts"], "tuần đó tiệm thu 1,5 triệu đồng tiền bánh"])
+        cases = {
+            "ty": ("Tháng đó tiệm lãi 3 tỷ.", None),
+            "percent": ("Đơn tăng 0,4%.", None),
+            "kind": ("Đơn tăng 4 phần trăm.", None),
+            "lone_marker": ("Con số chị nhắc là\n93. Chị nhớ rõ.", None),
+            "marker_gap": ("1. Dò sổ.\n93. Chị nhớ rõ.", None),
+            "decimal": ("Tuần đó tiệm thu 15 triệu đồng.", one_and_a_half),
+            "shorthand": ("Tuần đó tiệm thu 1tr2.", one_and_a_half),
+            "weekday_sum": ("Tiệm có 10 triệu tiền lời.", None),
+            "weekday_word_sum": ("Tiệm có 10 khách quen.", None),
+            "zero_width": ("Tiệm có 9\u200b3 khách quen.", None),
+            "scaled_sum": ("Tuần đó tiệm thu 2.500.000.", request(facts=[*REQUEST["brief"]["facts"], "tiệm thu 2 triệu, thêm 500 nghìn"])),
+            "length_words": ("Tiệm có 150 khách quen.", request(length_words=150)),
+        }
+        for name, (line, req) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(self.rules(BASE + line, req), ("needs_revision", ["HV_BRIEF_NEW_NUMBER"]))
+
+    def test_known_numbers_allowed(self) -> None:
+        cases = {
+            "nghin": ("tiền bột hết 50 nghìn", "Tiền bột hết 50.000 đồng, tức 50k."),
+            "trieu": ("tuần đó tiệm thu 1,5 triệu", "Tuần đó tiệm thu 1.500.000 đồng, là 1tr5."),
+            "spaced": ("tuần đó tiệm thu 1.200.000 đồng", "Tuần đó tiệm thu 1 triệu 2."),
+            "difference": ("chị làm 12 bánh, giao trước 5 cái", "Còn lại 7 cái."),
+            "words": ("tiệm có bảy bàn nhỏ", "Tiệm kê 7 bàn nhỏ."),
+            "percent": ("đơn online chiếm 40% số đơn", "Đơn online là 40 phần trăm."),
+            "list": ("chị làm theo mấy bước", "1. Chị mở lại tin nhắn trong điện thoại.\n2. Chị dò từng đơn với cuốn sổ.\n3. Đơn nào thiếu thì chị ghi bù vào.\n4. Đơn nào giao rồi thì chị gạch đi.\n5. Xong chị đọc lại cả trang một lượt."),
+        }
+        for name, (fact, line) in cases.items():
+            with self.subTest(name=name):
+                req = request(facts=[*REQUEST["brief"]["facts"], fact])
+                status, rules = self.rules(BASE + line, req)  # danh sách có thể kèm cảnh báo nhịp câu
+                self.assertEqual((status, "HV_BRIEF_NEW_NUMBER" in rules), ("ready", False), rules)
+
+    def test_archetype_reaches_the_gate_and_is_validated(self) -> None:
+        long = " ".join(["Giờ đóng cửa xong chị mở lại tin nhắn rồi dò từng cái với sổ."] * 4)
         req = request()
-        req["mix"]["allowed_facts"][1]["value"] = "nhà cung cấp bột đang đòi nợ"
-        rc, out = self.pack(DRAFT + "Chưa kể nhà cung cấp bột đang đòi nợ.", req)
-        self.assertEqual((rc, out["status"], out["handoff"]), (1, "needs_revision", None))
-        self.assertNotIn("đòi nợ", json.dumps(out, ensure_ascii=False))
+        req["mix"]["matrix_combo"] = {"archetype": "AR-14"}
+        self.assertNotEqual(self.pack(BASE + long)[1]["violations"], self.pack(BASE + long, req)[1]["violations"])
+        req["mix"]["matrix_combo"] = {"archetype": "AR-99"}
+        for rc, out in (self.run_cli("brief", "-", stdin=json.dumps(req)), self.pack(BASE, req)):
+            self.assertEqual((rc, out["status"]), (2, "invalid_request"))
+            self.assertIn("mix.matrix_combo.archetype", out["error"])
+
+    def test_secret_in_request_names_only_the_key(self) -> None:
+        token = "ghp_" + "a1B2" * 6
+        source = request()
+        source["mix"]["post_key"] = token
+        for key, req in (("brief.cta", request(cta=f"nhắn {token}")), ("mix.post_key", source)):
+            with self.subTest(key=key):
+                rc, out = self.run_cli("brief", "-", stdin=json.dumps(req))
+                self.assertEqual((rc, out["status"]), (2, "invalid_request"))
+                self.assertIn(key, out["error"])
+                self.assertNotIn(token, json.dumps(out))
+
+    def test_crlf_normalised_and_corrupt_docx(self) -> None:
+        rc, out = self.run_cli("pack", self.write_bytes("d.md", BASE.replace("\n", "\r\n").encode()),
+                               "--request", self.write("req.json", REQUEST))
+        self.assertEqual((rc, out["handoff"]["caption"]), (0, BASE.strip()))
+        good = self.tmp / "tot.docx"
+        with zipfile.ZipFile(good, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", "<w:document>" + "chữ " * 200 + "</w:document>")
+        data = bytearray(good.read_bytes())
+        start = 30 + len("word/document.xml")
+        data[start:start + 8] = b"\xff" * 8
+        for content in (b"khong phai zip", bytes(data)):
+            rc, out = self.run_cli("pack", self.write_bytes("hong.docx", content),
+                                   "--request", self.write("req.json", REQUEST))
+            self.assertEqual((rc, out["status"]), (2, "invalid_request"))
 
     def test_empty_draft(self) -> None:
         rc, out = self.pack("  \n")
@@ -193,6 +337,11 @@ class FactoryBridgeTests(unittest.TestCase):
                 self.assertEqual((rc, out["status"], out["schema"]), (2, "invalid_request", "unslop.factory_error.v1"))
                 self.assertTrue(out["error"])
                 self.assertNotIn(PRIVATE, json.dumps(out, ensure_ascii=False))
+
+    def test_length_words_superscript_names_the_key(self) -> None:
+        rc, out = self.run_cli("brief", "-", stdin=json.dumps(request(length_words="²")))
+        self.assertEqual(rc, 2)
+        self.assertIn("brief.length_words", out["error"])
 
     def test_invalid_usage(self) -> None:
         req = self.write("req.json", REQUEST)

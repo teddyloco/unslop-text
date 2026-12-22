@@ -27,6 +27,10 @@ Người hoặc model viết bài đứng giữa hai lệnh.
 - Chấm thêm thể loại `social` ngoài thể loại của kênh, vì content-factory chấm caption theo `social`. Tránh cảnh đạt bên này, trượt bên kia.
 - Gói bàn giao luôn là nháp và luôn cần người duyệt. Không có tuỳ chọn tắt.
 - Chỉ nhận kênh `post`, `caption`, `script`. `message` là tin gửi khách, ngoài phạm vi. `visual_text` do content-factory tự dựng từ caption.
+- Dữ kiện không công khai luôn thắng. Cùng một dữ kiện vừa riêng vừa nằm trong phiếu hay `scope_note` được dùng là lỗi request; không có ngoại lệ "người viết tự ghi".
+- Tiêu đề trong gói bàn giao là `topic`. `mix.title` chỉ dùng khi `brief.topic` trống.
+- Số trong bài phải truy được về phiếu, kể cả số nhân (`nghìn`, `triệu`, `tỷ`) và phần trăm; miễn 1, 2, 3 và số thứ tự danh sách. Đường này tự soi số nên tắt `HV20` của cổng, các lệnh khác giữ nguyên.
+- Còn hở: số viết bằng chữ trong bài không bị soi; dữ kiện riêng được viết lại bằng lời khác không bị phát hiện.
 
 ## Đã khớp với bên kia tới đâu
 

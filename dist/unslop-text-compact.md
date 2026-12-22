@@ -195,7 +195,7 @@ Con số trong tệp lấy từ một kho bài riêng, đã lọc trùng, chia �
 
 ## 1. Điều đáng nhớ nhất
 
-AI bây giờ không còn lộ ở "trong kỷ nguyên số" hay "chìa khóa vàng" nữa. Bảo nó viết cho đời thường thì nó viết **quá khéo cái vẻ đời thường**: chiều thứ ba, 3 giờ 15, mình ngồi nhìn cái gì đó, ai ngờ, rồi mình rút ra. Người thật kể lộn xộn hơn, ít dựng cảnh hơn, và hay dừng ngang.
+Các bài AI đã đếm (177 bài, 4 nguồn) không còn lộ ở "trong kỷ nguyên số" hay "chìa khóa vàng" nữa. Bảo nó viết cho đời thường thì nó viết **quá khéo cái vẻ đời thường**: chiều thứ ba, 3 giờ 15, mình ngồi nhìn cái gì đó, ai ngờ, rồi mình rút ra. Người thật kể lộn xộn hơn, ít dựng cảnh hơn, và hay dừng ngang.
 
 Mấy lời khuyên cũ như "mở bằng mốc giờ", "thêm con số lẻ cho thật", "tự chê một câu cho gần gũi" giờ đẩy bài về phía AI. Trong repo này chúng đã được gỡ hoặc viết lại.
 
@@ -324,25 +324,41 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 "Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào.
 
-`HV21` chấm 37 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
+`HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
+
+`HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan.
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo bốn lần: một lần trước khi duyệt mã, ba lần sau ba đợt sửa lỗi người duyệt tìm ra; bảng ghi lần cuối. Không số nào trong bảng lệch quá 3 điểm giữa bốn lần, và không lần nào chỉnh luật theo phần này.
+Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
+
+Số "sau" đo lại sau mỗi đợt sửa lỗi người duyệt mã tìm ra; bảng ghi lần cuối. Không lần nào chỉnh luật theo phần này. Lần cuối bắt AI ít hơn các lần trước, có nhóm ít hơn 9 điểm, vì đã bỏ những dấu dễ giả và nâng mức chặn.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
-| AI: bài đăng | 108 | 52,8% | 89,8% | 91,7% | 92,6% |
-| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 78,8% | 54,5% | 78,8% |
-| AI: trả lời chat | 292 | 38,0% | 67,1% | 74,0% | 79,1% |
-| Người thật | 1.545 | 42,3% | 29,7% | 65,8% | 41,3% |
-| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 38,0% |
+| AI: bài đăng | 108 | 52,8% | 87,0% | 91,7% | 91,7% |
+| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 69,7% | 54,5% | 72,7% |
+| AI: trả lời chat | 292 | 38,0% | 62,3% | 74,0% | 76,0% |
+| Người thật | 1.545 | 42,3% | 29,9% | 65,8% | 42,1% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 40,0% |
 
-Riêng kết luận "nghe ra AI" (mức chặn): bắt 78,7% bài đăng AI, 56,8% câu trả lời chat của AI, và nhầm 3,6% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
+Riêng kết luận "nghe ra AI" (mức chặn): bắt 69,4% bài đăng AI và 51,0% câu trả lời chat của AI.
 
-- **Bài người thật vẫn trượt `gate` 29,7%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
-- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 84,9% bài đăng AI và 42,9% câu trả lời chat.
-- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 52/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 3/6.
+Chặn oan bài người thật, chỉ tính bài từ 60 chữ (ngắn hơn thì `HV21` không chấm):
+
+| Bài người thật | Số bài | `HV21` chặn oan |
+|---|---:|---:|
+| Tất cả | 1.774 | 3,7% |
+| Viết trước 12/2022, lúc chưa có ChatGPT | 328 | 2,4% |
+| Viết sạch: không viết tắt, không ngoặc đơn, đủ dấu chấm cuối | 446 | 7,6% |
+| Câu mở có mốc thời gian | 91 | 12,1% |
+
+- **Người viết gọn, sạch vẫn bị oan nhiều gấp đôi.** Gặp bài mình biết chắc là người viết mà dính `HV21` thì tắt luật này: ở thư mục đang chạy lệnh, đặt tệp `.unsloprc.json` có dòng `{"disable_rules": ["HV21"]}`.
+- **Giả người bằng cách sửa bề mặt:** đổi "không" thành "ko", "được" thành "đc", bỏ dấu chấm cuối, thêm "haha" vào 433 bài AI. Số bài lọt cả `gate` lẫn `judge` gần như không đổi: 18,5% trước khi sửa, 17,3% sau khi sửa.
+
+- **Bài người thật vẫn trượt `gate` 29,9%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 3% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 68,6% bài đăng AI và 41,3% câu trả lời chat.
+- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 48/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 2/6.
 - **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 37,2% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
 - Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.
 
@@ -362,6 +378,8 @@ Cùng đề, bản viết trước và sau nâng cấp, trộn với bài ngư�
 - Điểm trung bình của bài người thật vẫn cao nhất: 74,4, so với 63,7 (không giọng) và 54,2 (học theo giọng).
 - Học theo giọng riêng làm bài đáng đọc hơn (thắng 17, thua 4) nhưng lộ hơn, vì AI bắt chước quá tay tiếng đệm và cách xuống dòng. Prompt giờ có mức trần cho tiếng đệm, emoji, chữ tiếng Anh.
 - Chữ trên ảnh, kịch bản nói và tin nhắn không có bài người thật để so.
+- Sau vòng 3, prompt không có giọng riêng được sửa ba dòng luật cứng (bỏ chỗ nhắc "bài mẫu" khi không có bài mẫu). Chưa so mù lại sau lần sửa đó.
+- Bản nháp và bài người thật dùng để so không nằm trong repo, vì có chữ từ kho kín.
 
 ## 9. Máy không bắt được, phải có người đọc
 
@@ -372,13 +390,30 @@ Cùng đề, bản viết trước và sau nâng cấp, trộn với bài ngư�
 - Bài dưới 60 chữ, tiếng Việt không dấu, câu trộn nhiều tiếng Anh: chỉ có luật từng câu canh (không dấu thì gần như không có gì canh).
 - Số bịa viết bằng chữ ("mười khách"): `HV20` chỉ so chữ số.
 - Chữ trên ảnh, kịch bản, tin nhắn: cách viết còn là giả thuyết, vì chưa có mẫu người thật để đếm.
-- "Máy" chỉ AI hay chỉ máy móc: luật bắt khi câu có việc của AI đi kèm (soạn, viết, trả lời tin). Câu mơ hồ thì để người đọc quyết.
+- "Máy" chỉ AI hay chỉ máy móc: luật bắt khi câu có việc của AI đi kèm (soạn, viết, trả lời tin). Câu có laptop, điện thoại ngay bên cạnh, hoặc "để máy làm phần viền" trong bài nói về xưởng, thì để người đọc quyết.
 
 `gate` và `judge` luôn in ba câu đầu ở cuối kết quả.
 
 ## 10. Phần trước đây còn thiếu
 
-So bộ 118 luật cũ với các nguồn dưới đây, thiếu nhất là: báo trước bài học, câu đối AI với người, chữ hô dừng, dán nhãn "nói thật", tách đôi câu đối lập, tự hỏi tự trả lời, giọng vỗ về, cú bẻ lái đóng hộp, châm ngôn khép bài, thói quen lặp qua nhiều bài, và không có luật nào nhìn cả bài. Tất cả giờ là `HV1` đến `HV21`.
+So bộ 118 luật cũ với các nguồn dưới đây, những thứ chưa có luật nào canh:
+
+| Còn thiếu | Giờ là |
+|---|---|
+| Báo trước bài học rồi tự chê | `HV1` |
+| Câu đối AI với người, câu chia vai | `HV2`, `HV3` |
+| Chữ hô dừng đứng một mình | `HV4` |
+| Gọi AI là "máy" | `HV5` |
+| Thói quen lặp qua nhiều bài: câu hỏi cuối, khuôn mở và kết | `HV6`, `HV7` |
+| Dán nhãn "nói thật", "nói gọn" | `HV8` |
+| Câu đối lập chẻ thành hai câu, hoặc lặp nhiều lần | `HV9`, `HV10` |
+| Tự hỏi tự trả lời | `HV11` |
+| Giọng vỗ về | `HV12` |
+| Cú bẻ lái đóng hộp, "âm thầm" gắn cho đồ vật | `HV13`, `HV14` |
+| Châm ngôn khép bài, câu hỏi xin tương tác | `HV15`, `HV16` |
+| Chuỗi câu một hai chữ | `HV17` |
+| Viết khi chưa có chuyện thật, số không có trong phiếu | `HV18`, `HV19`, `HV20` |
+| Không có gì nhìn cả bài | `HV21` |
 
 Nguồn đã đọc: "Signs of AI writing" của Wikipedia (đọc qua bản sao trên GitHub và một skill humanizer mã mở; trang gốc không mở được từ máy chạy) · `anhnx000/viet-nhu-nguoi` · danh sách của jefvandegraaf.com, tracysheen.com, Forbes 2/2026 · arXiv 2410.16107 (AI dùng mệnh đề phân từ gấp 2 đến 5 lần) · arXiv 2604.14111 (AI ít dùng tiếng đệm đầu câu) · nghiên cứu tình thái từ trên Facebook của ĐH Sư phạm Hà Nội ("nhé", "à", "ạ" nhiều nhất) · 1thegioi.vn về chuyện vu oan người thật là AI.
 

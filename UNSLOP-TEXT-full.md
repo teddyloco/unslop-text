@@ -2101,7 +2101,7 @@ Con số trong tệp lấy từ một kho bài riêng, đã lọc trùng, chia �
 
 ## 1. Điều đáng nhớ nhất
 
-AI bây giờ không còn lộ ở "trong kỷ nguyên số" hay "chìa khóa vàng" nữa. Bảo nó viết cho đời thường thì nó viết **quá khéo cái vẻ đời thường**: chiều thứ ba, 3 giờ 15, mình ngồi nhìn cái gì đó, ai ngờ, rồi mình rút ra. Người thật kể lộn xộn hơn, ít dựng cảnh hơn, và hay dừng ngang.
+Các bài AI đã đếm (177 bài, 4 nguồn) không còn lộ ở "trong kỷ nguyên số" hay "chìa khóa vàng" nữa. Bảo nó viết cho đời thường thì nó viết **quá khéo cái vẻ đời thường**: chiều thứ ba, 3 giờ 15, mình ngồi nhìn cái gì đó, ai ngờ, rồi mình rút ra. Người thật kể lộn xộn hơn, ít dựng cảnh hơn, và hay dừng ngang.
 
 Mấy lời khuyên cũ như "mở bằng mốc giờ", "thêm con số lẻ cho thật", "tự chê một câu cho gần gũi" giờ đẩy bài về phía AI. Trong repo này chúng đã được gỡ hoặc viết lại.
 
@@ -2230,25 +2230,41 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 "Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào.
 
-`HV21` chấm 37 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
+`HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
+
+`HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan.
 
 ## 7. Đo được tới đâu
 
-Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. Số "sau" đo bốn lần: một lần trước khi duyệt mã, ba lần sau ba đợt sửa lỗi người duyệt tìm ra; bảng ghi lần cuối. Không số nào trong bảng lệch quá 3 điểm giữa bốn lần, và không lần nào chỉnh luật theo phần này.
+Phần để riêng, không dùng để học hay chỉnh luật. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
+
+Số "sau" đo lại sau mỗi đợt sửa lỗi người duyệt mã tìm ra; bảng ghi lần cuối. Không lần nào chỉnh luật theo phần này. Lần cuối bắt AI ít hơn các lần trước, có nhóm ít hơn 9 điểm, vì đã bỏ những dấu dễ giả và nâng mức chặn.
 
 | Nhóm tiếng Việt | Số bài | `gate` trượt trước | sau | `judge` trượt trước | sau |
 |---|---:|---:|---:|---:|---:|
-| AI: bài đăng | 108 | 52,8% | 89,8% | 91,7% | 92,6% |
-| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 78,8% | 54,5% | 78,8% |
-| AI: trả lời chat | 292 | 38,0% | 67,1% | 74,0% | 79,1% |
-| Người thật | 1.545 | 42,3% | 29,7% | 65,8% | 41,3% |
-| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 38,0% |
+| AI: bài đăng | 108 | 52,8% | 87,0% | 91,7% | 91,7% |
+| AI: bài ngắn đã chỉnh cho mượt | 33 | 21,2% | 69,7% | 54,5% | 72,7% |
+| AI: trả lời chat | 292 | 38,0% | 62,3% | 74,0% | 76,0% |
+| Người thật | 1.545 | 42,3% | 29,9% | 65,8% | 42,1% |
+| Người thật, viết trước 12/2022 | 245 | 44,5% | 23,3% | 69,0% | 40,0% |
 
-Riêng kết luận "nghe ra AI" (mức chặn): bắt 78,7% bài đăng AI, 56,8% câu trả lời chat của AI, và nhầm 3,6% bài người thật (0,4% với bài viết trước 12/2022, lúc chưa có ChatGPT).
+Riêng kết luận "nghe ra AI" (mức chặn): bắt 69,4% bài đăng AI và 51,0% câu trả lời chat của AI.
 
-- **Bài người thật vẫn trượt `gate` 29,7%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
-- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 5% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 84,9% bài đăng AI và 42,9% câu trả lời chat.
-- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 52/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 3/6.
+Chặn oan bài người thật, chỉ tính bài từ 60 chữ (ngắn hơn thì `HV21` không chấm):
+
+| Bài người thật | Số bài | `HV21` chặn oan |
+|---|---:|---:|
+| Tất cả | 1.774 | 3,7% |
+| Viết trước 12/2022, lúc chưa có ChatGPT | 328 | 2,4% |
+| Viết sạch: không viết tắt, không ngoặc đơn, đủ dấu chấm cuối | 446 | 7,6% |
+| Câu mở có mốc thời gian | 91 | 12,1% |
+
+- **Người viết gọn, sạch vẫn bị oan nhiều gấp đôi.** Gặp bài mình biết chắc là người viết mà dính `HV21` thì tắt luật này: ở thư mục đang chạy lệnh, đặt tệp `.unsloprc.json` có dòng `{"disable_rules": ["HV21"]}`.
+- **Giả người bằng cách sửa bề mặt:** đổi "không" thành "ko", "được" thành "đc", bỏ dấu chấm cuối, thêm "haha" vào 433 bài AI. Số bài lọt cả `gate` lẫn `judge` gần như không đổi: 18,5% trước khi sửa, 17,3% sau khi sửa.
+
+- **Bài người thật vẫn trượt `gate` 29,9%.** Phần lớn vì lý do khác: không có chi tiết cụ thể nào, câu mở loãng, đoạn quá dài. Cổng đo "đáng đăng chưa", không chỉ đo "có phải AI không".
+- **Người viết và nguồn AI chưa từng gặp lúc học:** ngưỡng được đặt sẵn sao cho nhầm 3% bài người (với bài đăng) và 1% (với câu trả lời chat). Ở ngưỡng đó `HV21` bắt 68,6% bài đăng AI và 41,3% câu trả lời chat.
+- **60 bài viết từ 4 model không có trong kho** (GPT, Gemini, Haiku, Sonnet): `gate` bắt 48/60, trước đó 15/60. Gemini khó bắt nhất: riêng `HV21` chỉ bắt 2/6.
 - **Tiếng Anh:** gate trượt nhầm bài người 67,6% xuống 37,2% (398 bài). Chỉ có 2 bài AI tiếng Anh trong phần để riêng nên **chưa biết** tỉ lệ bắt.
 - Kho người thật còn lẫn ít bài AI viết hộ, nên tỉ lệ bắt nhầm thật có thể thấp hơn con số trên.
 
@@ -2268,6 +2284,8 @@ Cùng đề, bản viết trước và sau nâng cấp, trộn với bài ngư�
 - Điểm trung bình của bài người thật vẫn cao nhất: 74,4, so với 63,7 (không giọng) và 54,2 (học theo giọng).
 - Học theo giọng riêng làm bài đáng đọc hơn (thắng 17, thua 4) nhưng lộ hơn, vì AI bắt chước quá tay tiếng đệm và cách xuống dòng. Prompt giờ có mức trần cho tiếng đệm, emoji, chữ tiếng Anh.
 - Chữ trên ảnh, kịch bản nói và tin nhắn không có bài người thật để so.
+- Sau vòng 3, prompt không có giọng riêng được sửa ba dòng luật cứng (bỏ chỗ nhắc "bài mẫu" khi không có bài mẫu). Chưa so mù lại sau lần sửa đó.
+- Bản nháp và bài người thật dùng để so không nằm trong repo, vì có chữ từ kho kín.
 
 ## 9. Máy không bắt được, phải có người đọc
 
@@ -2278,13 +2296,30 @@ Cùng đề, bản viết trước và sau nâng cấp, trộn với bài ngư�
 - Bài dưới 60 chữ, tiếng Việt không dấu, câu trộn nhiều tiếng Anh: chỉ có luật từng câu canh (không dấu thì gần như không có gì canh).
 - Số bịa viết bằng chữ ("mười khách"): `HV20` chỉ so chữ số.
 - Chữ trên ảnh, kịch bản, tin nhắn: cách viết còn là giả thuyết, vì chưa có mẫu người thật để đếm.
-- "Máy" chỉ AI hay chỉ máy móc: luật bắt khi câu có việc của AI đi kèm (soạn, viết, trả lời tin). Câu mơ hồ thì để người đọc quyết.
+- "Máy" chỉ AI hay chỉ máy móc: luật bắt khi câu có việc của AI đi kèm (soạn, viết, trả lời tin). Câu có laptop, điện thoại ngay bên cạnh, hoặc "để máy làm phần viền" trong bài nói về xưởng, thì để người đọc quyết.
 
 `gate` và `judge` luôn in ba câu đầu ở cuối kết quả.
 
 ## 10. Phần trước đây còn thiếu
 
-So bộ 118 luật cũ với các nguồn dưới đây, thiếu nhất là: báo trước bài học, câu đối AI với người, chữ hô dừng, dán nhãn "nói thật", tách đôi câu đối lập, tự hỏi tự trả lời, giọng vỗ về, cú bẻ lái đóng hộp, châm ngôn khép bài, thói quen lặp qua nhiều bài, và không có luật nào nhìn cả bài. Tất cả giờ là `HV1` đến `HV21`.
+So bộ 118 luật cũ với các nguồn dưới đây, những thứ chưa có luật nào canh:
+
+| Còn thiếu | Giờ là |
+|---|---|
+| Báo trước bài học rồi tự chê | `HV1` |
+| Câu đối AI với người, câu chia vai | `HV2`, `HV3` |
+| Chữ hô dừng đứng một mình | `HV4` |
+| Gọi AI là "máy" | `HV5` |
+| Thói quen lặp qua nhiều bài: câu hỏi cuối, khuôn mở và kết | `HV6`, `HV7` |
+| Dán nhãn "nói thật", "nói gọn" | `HV8` |
+| Câu đối lập chẻ thành hai câu, hoặc lặp nhiều lần | `HV9`, `HV10` |
+| Tự hỏi tự trả lời | `HV11` |
+| Giọng vỗ về | `HV12` |
+| Cú bẻ lái đóng hộp, "âm thầm" gắn cho đồ vật | `HV13`, `HV14` |
+| Châm ngôn khép bài, câu hỏi xin tương tác | `HV15`, `HV16` |
+| Chuỗi câu một hai chữ | `HV17` |
+| Viết khi chưa có chuyện thật, số không có trong phiếu | `HV18`, `HV19`, `HV20` |
+| Không có gì nhìn cả bài | `HV21` |
 
 Nguồn đã đọc: "Signs of AI writing" của Wikipedia (đọc qua bản sao trên GitHub và một skill humanizer mã mở; trang gốc không mở được từ máy chạy) · `anhnx000/viet-nhu-nguoi` · danh sách của jefvandegraaf.com, tracysheen.com, Forbes 2/2026 · arXiv 2410.16107 (AI dùng mệnh đề phân từ gấp 2 đến 5 lần) · arXiv 2604.14111 (AI ít dùng tiếng đệm đầu câu) · nghiên cứu tình thái từ trên Facebook của ĐH Sư phạm Hà Nội ("nhé", "à", "ạ" nhiều nhất) · 1thegioi.vn về chuyện vu oan người thật là AI.
 
@@ -3856,16 +3891,16 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "post": {
    "ai_texts": 172,
    "ai_sources": 4,
-   "ai_caught": 0.849,
-   "human_flagged": 0.05,
-   "human_cleared": 0.873
+   "ai_caught": 0.686,
+   "human_flagged": 0.03,
+   "human_cleared": 0.838
   },
   "reply": {
    "ai_texts": 455,
    "ai_sources": 2,
-   "ai_caught": 0.429,
+   "ai_caught": 0.413,
    "human_flagged": 0.01,
-   "human_cleared": 0.859
+   "human_cleared": 0.84
   },
   "human_texts": 4138,
   "human_authors": 27
@@ -3874,7 +3909,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "open_len": "câu mở dài {v:.0f} chữ, người thật thường khoảng {human:.0f}",
   "open_line": "dòng đầu dài {v:.0f} chữ, người thật thường khoảng {human:.0f}",
   "open_time": "câu mở đặt sẵn mốc giờ/ngày, chỉ {pct:.0f}% bài người thật mở như vậy",
-  "open_me": "câu mở tự xưng ngay, chỉ {pct:.0f}% bài người thật mở như vậy",
   "close_len": "dòng cuối dài {v:.0f} chữ, người thật thường khoảng {human:.0f}",
   "close_question": "kết bằng câu hỏi, chỉ {pct:.0f}% bài người thật kết như vậy",
   "para_2_4": "{v:.0%} số đoạn dài đúng 2-4 câu, người thật khoảng {pct:.0f}%",
@@ -3892,17 +3926,14 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "bold": "có chữ **đậm** kiểu markdown",
   "bullets": "{v:.0%} số dòng là gạch đầu dòng hoặc đánh số, người thật khoảng {pct:.0f}%",
   "colon": "nhiều dấu hai chấm: {v:.1f} mỗi 100 chữ, người thật khoảng {human:.1f}",
-  "paren": "nhiều ngoặc đơn: {v:.1f} mỗi 100 chữ, người thật khoảng {human:.1f}",
   "digits": "dày con số: {v:.1f} mỗi 100 chữ, người thật khoảng {human:.1f}"
  },
  "features": [
   "open_len",
   "open_line",
   "open_time",
-  "open_me",
   "close_len",
   "close_short",
-  "close_unended",
   "close_question",
   "sent_mean",
   "sent_cv",
@@ -3915,15 +3946,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "comma",
   "period",
   "colon",
-  "paren",
   "ellipsis",
   "quote",
   "exclaim",
   "question",
-  "dash",
   "slash",
   "caps",
-  "abbr",
   "digits",
   "num_words",
   "time_marks",
@@ -3931,7 +3959,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "plain_words",
   "confiding",
   "bold",
-  "laugh",
   "bullets"
  ],
  "typical": {
@@ -3950,11 +3977,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "post": 0.404,
    "reply": 0.018
   },
-  "open_me": {
-   "human": 0.246,
-   "post": 0.7,
-   "reply": 0.293
-  },
   "close_len": {
    "human": 17.795,
    "post": 24.819,
@@ -3964,11 +3986,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "human": 0.411,
    "post": 0.179,
    "reply": 0.049
-  },
-  "close_unended": {
-   "human": 0.504,
-   "post": 0.248,
-   "reply": 0.221
   },
   "close_question": {
    "human": 0.025,
@@ -4030,11 +4047,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "post": 0.743,
    "reply": 2.242
   },
-  "paren": {
-   "human": 0.283,
-   "post": 0.04,
-   "reply": 0.986
-  },
   "ellipsis": {
    "human": 0.249,
    "post": 0.131,
@@ -4055,11 +4067,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "post": 0.363,
    "reply": 0.293
   },
-  "dash": {
-   "human": 0.33,
-   "post": 0.025,
-   "reply": 0.726
-  },
   "slash": {
    "human": 0.173,
    "post": 0.024,
@@ -4069,11 +4076,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "human": 1.314,
    "post": 0.135,
    "reply": 1.419
-  },
-  "abbr": {
-   "human": 0.302,
-   "post": 0.001,
-   "reply": 0.057
   },
   "digits": {
    "human": 2.299,
@@ -4110,11 +4112,6 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
    "post": 0.156,
    "reply": 0.015
   },
-  "laugh": {
-   "human": 0.127,
-   "post": 0.0,
-   "reply": 0.019
-  },
   "bullets": {
    "human": 0.124,
    "post": 0.028,
@@ -4127,10 +4124,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     15.96208,
     25.8628,
     0.22888,
-    0.47315,
     21.2151,
     0.29805,
-    0.37567,
     0.08673,
     16.072,
     0.55009,
@@ -4143,15 +4138,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     4.54729,
     5.30072,
     0.87408,
-    0.16121,
     0.19017,
     1.14035,
     0.1776,
     0.36567,
-    0.17759,
     0.09844,
     0.72466,
-    0.15172,
     2.10071,
     0.62512,
     0.42506,
@@ -4159,17 +4151,14 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.36508,
     0.92326,
     0.08018,
-    0.0635,
     0.07607
    ],
    "scale": [
     9.26602,
     19.31626,
     0.42011,
-    0.49928,
     16.03331,
     0.44848,
-    0.4843,
     0.28144,
     5.47374,
     0.15327,
@@ -4182,15 +4171,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     2.22511,
     2.12599,
     1.11194,
-    0.39407,
     0.42251,
     1.37434,
     0.49312,
     0.52315,
-    0.51519,
     0.31184,
     1.38556,
-    0.57389,
     2.44007,
     0.72465,
     0.54026,
@@ -4198,61 +4184,52 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.40142,
     0.97478,
     0.27158,
-    0.24386,
     0.16652
    ],
    "weight": [
-    0.01603,
-    0.2474,
-    0.27819,
-    0.29019,
-    0.27729,
-    -0.01548,
-    -0.04626,
-    0.28227,
-    -0.30183,
-    -0.10907,
-    -0.17923,
-    -0.38272,
-    -0.18056,
-    -0.13624,
-    0.49617,
-    0.25622,
-    -0.09266,
-    0.02972,
+    0.06216,
+    0.29211,
+    0.33269,
+    0.26497,
+    -0.03495,
+    0.30383,
+    -0.31339,
+    -0.13771,
+    -0.19186,
+    -0.3915,
+    -0.19277,
+    -0.16517,
+    0.52942,
+    0.28407,
+    -0.09889,
+    0.10008,
     0.0,
-    -0.23041,
     0.0,
-    0.28936,
+    0.27047,
     0.0,
-    -0.04509,
-    -0.37754,
-    -0.22022,
-    -0.41221,
-    -0.42025,
-    0.0,
-    0.16134,
-    0.44679,
-    0.27474,
-    -0.57141,
-    0.46315,
-    0.66854,
-    -0.33891,
-    -0.2679
+    -0.05559,
+    -0.26254,
+    -0.47273,
+    -0.0469,
+    0.2041,
+    0.48063,
+    0.37099,
+    -0.59548,
+    0.5528,
+    0.70051,
+    -0.29798
    ],
-   "bias": -0.24369,
-   "ai_at": 0.41421,
-   "human_at": -0.62411
+   "bias": -0.13166,
+   "ai_at": 0.88292,
+   "human_at": -0.82444
   },
   "reply": {
    "mean": [
     16.84753,
     22.90367,
     0.03591,
-    0.26934,
     23.62148,
     0.2287,
-    0.36202,
     0.07626,
     17.14132,
     0.58361,
@@ -4265,15 +4242,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     4.75704,
     4.33562,
     1.62352,
-    0.63415,
     0.17643,
     0.72229,
     0.30102,
     0.33103,
-    0.52784,
     0.50395,
     1.3665,
-    0.17939,
     3.16977,
     0.45906,
     0.20444,
@@ -4281,17 +4255,14 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.3913,
     0.39952,
     0.0098,
-    0.07304,
     0.2668
    ],
    "scale": [
     11.03726,
     16.43501,
     0.18607,
-    0.44361,
     16.90849,
     0.41857,
-    0.48058,
     0.26542,
     6.18664,
     0.18636,
@@ -4304,15 +4275,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     2.44778,
     2.31517,
     1.49843,
-    0.84369,
     0.41656,
     1.12687,
     0.63556,
     0.57603,
-    0.82073,
     0.82981,
     1.66182,
-    0.59946,
     2.75837,
     0.63256,
     0.40754,
@@ -4320,51 +4288,44 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     0.40585,
     0.58419,
     0.09849,
-    0.2602,
     0.32205
    ],
    "weight": [
-    0.16728,
-    0.37807,
-    -0.26424,
-    0.09101,
-    0.27419,
-    -0.2984,
-    -0.18487,
-    0.24578,
-    -0.07244,
-    -0.20908,
-    0.20649,
-    -0.08394,
-    -0.28757,
-    -0.38012,
-    0.3032,
-    0.04297,
-    0.1077,
-    -0.19865,
-    0.55627,
-    0.27937,
-    -0.27714,
-    -0.14671,
-    0.29205,
+    0.18068,
+    0.35573,
+    -0.26438,
+    0.30717,
+    -0.34067,
+    0.29479,
+    -0.08489,
+    -0.18925,
+    0.212,
+    -0.06615,
+    -0.29972,
+    -0.37882,
+    0.31733,
+    0.03523,
+    0.09511,
+    -0.19734,
+    0.60947,
+    -0.31319,
+    -0.14384,
+    0.35992,
     0.0,
-    0.1055,
-    0.42906,
+    0.48467,
     0.0,
-    -0.44499,
     0.0,
-    0.18409,
-    0.03819,
-    -0.19805,
-    -0.61576,
-    -0.23259,
-    0.03794,
-    -0.22872,
-    0.63561
+    0.18404,
+    0.06898,
+    -0.16944,
+    -0.61874,
+    -0.23066,
+    0.06005,
+    0.72755
    ],
-   "bias": -0.02974,
-   "ai_at": 1.92307,
-   "human_at": -0.27618
+   "bias": -0.04372,
+   "ai_at": 1.90637,
+   "human_at": -0.44453
   }
  },
  "finding": {
@@ -5240,7 +5201,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "HELP": "giùm|dùm|hộ|giúp|thay",
     "MACHINE_TAIL": "giặt|lạnh|in|tính|may|bơm|pha|ép|xay|ảnh|bay|móc|nén|khoan|cắt|sấy|rửa|chủ|quét|đo|đếm|điều hòa|quay|photo|photocopy|bộ|trạm|pos|chấm công|học|dịch|nhắn tin|trả lời tự động|đọc (?:sách|mã|thẻ|chỉ số)|đánh chữ|phân tích|hát|tạo (?:oxy|ẩm|khói|nhịp|bọt)|soạn thảo|cày|cấy|gặt|xúc|ủi|hút|lọc|nước|phát|thở|siêu âm|chiếu|cưa|mài|hàn|tiện|phay|dập|đóng|dán|ghi|nghe|tập|cạo|uốn|nướng|rút tiền|bán (?:hàng|nước)|này|đó|kia|ấy|nhà|em|tui|tôi|mình|anh|chị|cũ|mới|xịn",
     "TOOL": "máy(?! (?:<<MACHINE_TAIL>>)\\b)|(?-i:AI)|trí tuệ nhân tạo|chatgpt|gpt|gemini|claude|grok|copilot|(?:con )?(?:chat)?bot|robot|công cụ|phần mềm|tool|app|ứng dụng|thuật toán|hệ thống tự động|tự động hóa|trợ lý (?:ảo|(?-i:AI))|agent",
-    "START": "(?:^|(?<=[.!?…:;,\\n–—]))\\s*(?:[-•*>]\\s*)?(?:(?:<<LEAD>>),? ){0,2}(?:(?:chứ|còn|mà|thì|vì|dù|tuy|để|cứ|nhờ|có|mấy|cái|con) ){0,2}",
+    "START": "(?:^|(?<=[.!?…:;,\\n–—]))[^\\S\\n]*(?:[-•*>]\\s*)?(?:(?:<<LEAD>>),? ){0,2}(?:(?:chứ|còn|mà|thì|vì|dù|tuy|để|cứ|nhờ|có|mấy|cái|con) ){0,2}",
     "LEARN": "rút ra|nhận ra|học được|ngộ ra|hiểu ra|nghiệm ra|ngẫm ra|vỡ ra|phát hiện ra|đúc kết(?: ra)?|chợt hiểu|học lại|lượm được|thấm ra",
     "ONE": "(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:một|1|vài|mấy|đôi|hai|ba|2|3)",
     "THING": "điều|chuyện|bài học|sự thật|chân lý|triết lý|nghịch lý|kết luận",
@@ -5273,7 +5234,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
         "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)"
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)"
       ]
     },
     {
@@ -5307,7 +5268,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "<<START>>(?:<<TOOL>>) [^.!?;,:\\n]{2,60}[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|phần|để) )*(?P<s2>(?:<<ME>>)(?: (?:thì|sẽ|vẫn|chỉ|tự|cứ|lo|giữ|làm|để|được|phải|việc|phần|chuyện|có|mới))* (?:<<REL_TASK>>))(?: (?:thôi|nha|nhé|nghen|hơn|nhiều hơn))*<<END>>",
         "\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:<<TOOL>>)\\b[^\\n]{0,70}?(?P<s2>\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:con người|người|mình|tui|tôi|bạn)\\b)",
         "\\b(?:việc|phần|chuyện)(?: của)? (?:con người|người|mình|tui|tôi|bạn)\\b[^\\n]{0,70}?(?P<s2>\\b(?:việc|phần|chuyện)(?: nào)?(?: là)?(?: của)? (?:<<TOOL>>)\\b)",
-        "(?:^|(?<=[.!?…:;,\\n–—]))\\s*(?:(?:<<LEAD>>),? )?(?:<<MACHINE_WORK>>) thì (?:cứ |đã |có )?(?:(?:để|giao|nhờ)(?: cho)? )?(?:<<TOOL>>)(?: (?:làm|lo|viết|soạn))?(?: (?:được|hết|tốt|ngon|rồi|giùm|dùm))*[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|chứ|chuyện|việc) )*(?P<s2>(?:<<REL_TASK>>|(?:<<REL_V>>) (?:<<REL_OBJ>>))(?: \\w+){0,3}? (?:thì |là |vẫn )*(?:phải |để |cứ để |vẫn |tới |chỉ )*(?:là )?(?:<<ME>>)(?: (?:tự|phải|làm|lo|đi|gặp))*)<<END>>",
+        "(?:^|(?<=[.!?…:;,\\n–—]))[^\\S\\n]*(?:(?:<<LEAD>>),? )?(?:<<MACHINE_WORK>>) thì (?:cứ |đã |có )?(?:(?:để|giao|nhờ)(?: cho)? )?(?:<<TOOL>>)(?: (?:làm|lo|viết|soạn))?(?: (?:được|hết|tốt|ngon|rồi|giùm|dùm))*[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà|riêng|chứ|chuyện|việc) )*(?P<s2>(?:<<REL_TASK>>|(?:<<REL_V>>) (?:<<REL_OBJ>>))(?: \\w+){0,3}? (?:thì |là |vẫn )*(?:phải |để |cứ để |vẫn |tới |chỉ )*(?:là )?(?:<<ME>>)(?: (?:tự|phải|làm|lo|đi|gặp))*)<<END>>",
         "<<START>>(?:<<TOOL>>) (?:lo|giữ|làm|viết|gánh) (?:phần |chuyện |cái )?(?:chữ(?: nghĩa)?|câu chữ|bài vở|nội dung|con chữ|bản nháp|nháp)[.!;,:–—\\n]\\s*(?:(?:còn|nhưng|mà) )?(?P<s2>(?:<<ME>>) (?:lo|giữ|làm|gánh) (?:phần |chuyện |cái )?(?:khách(?: khứa| hàng)?|người|lòng người|tình cảm|cái tình|con người))<<END>>"
       ]
     },
@@ -5395,10 +5356,13 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "device_context": "\\b(?:điện thoại|laptop|pc|iphone|ipad|samsung|oppo|xiaomi|android|macbook|tablet|máy (?:tính|ảnh|in|may|bàn|giặt|pos|chủ|này|đó|em|tui|mình|anh|chị|cũ|mới|hư|đơ|lag|nóng|treo)|pin|sạc|màn hình|bàn phím|ram|ổ cứng|wifi|cài (?:win|lại)|hư máy|giật lag|khởi động|tổng đài|xưởng|nhà máy|công nhân|thợ máy|động cơ|bảo trì|vận hành máy|hết dung lượng)\\b",
       "patterns": [
         "(?<!\\w)máy(?: (?:<<MODAL>>)){0,4} (?:<<COG>>)\\b",
-        "\\b(?:để|nhờ|giao|kêu|bảo|bắt|thuê|dùng|xài|cho)(?: cho)? máy(?: (?:nó|tự|cứ))? (?:lo|làm) (?:phần|việc|chuyện|khâu|mấy|hết|thay|giùm|hộ)\\b",
         "(?<!\\w)máy (?:gõ|viết|soạn) (?:bài|chữ|văn|caption|nội dung)\\b"
       ],
-      "local_device": "\\b(?:laptop|pc|điện thoại|iphone|ipad|macbook|tablet|ram|ổ cứng|pin|sạc|màn hình|bàn phím|chip|máy tính|máy in|cài lại|win)\\b"
+      "local_device": "\\b(?:laptop|pc|điện thoại|iphone|ipad|macbook|tablet|ram|ổ cứng|pin|sạc|màn hình|bàn phím|chip|máy tính|máy in|cài lại|win)\\b",
+      "machine_work_patterns": [
+        "\\b(?:để|nhờ|giao|kêu|bảo|bắt|thuê|dùng|xài|cho)(?: cho)? máy(?: (?:nó|tự|cứ))? (?:lo|làm) (?:phần|việc|chuyện|khâu|mấy|hết|thay|giùm|hộ)\\b"
+      ],
+      "only_ai_does": "\\b(?:soạn|trả lời|rep|nghĩ|tóm tắt|tư vấn|sáng tác|sáng tạo|bịa)\\b"
     },
     {
       "id": "HV_SERIES_QUESTION_END",
@@ -5437,9 +5401,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Dán nhãn 'nói thật', 'nói gọn', 'nói cho công bằng' trước câu: người thật nói luôn, khỏi báo",
       "suggestion": "Xóa cái nhãn, giữ câu phía sau. Nếu câu phía sau yếu đi thì vấn đề nằm ở câu đó.",
       "patterns": [
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:nói (?:thật|thiệt|thẳng|gọn(?: lại)?|đơn giản|ngắn gọn|cho công bằng|cho vuông|một cách công bằng)|thú thật|thành thật mà nói)(?: (?:thì|là|nha|nhé|luôn))?\\s*:",
-        "(?:^|(?<=[.!?…\\n]))\\s*nói (?:cho công bằng|cho vuông|gọn lại) thì\\b",
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:đây là (?:phần|điều|chỗ) (?:không ai|ít ai|chẳng ai) (?:nói|kể|dạy))"
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:nói (?:thật|thiệt|thẳng|gọn(?: lại)?|đơn giản|ngắn gọn|cho công bằng|cho vuông|một cách công bằng)|thú thật|thành thật mà nói)(?: (?:thì|là|nha|nhé|luôn))?\\s*:",
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*nói (?:cho công bằng|cho vuông|gọn lại) thì\\b",
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:đây là (?:phần|điều|chỗ) (?:không ai|ít ai|chẳng ai) (?:nói|kể|dạy))"
       ]
     },
     {
@@ -5454,7 +5418,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "abstract_weight": 8,
       "abstract": "\\b(?:sự|niềm|nỗi|giấc|giải pháp|giá trị|cảm xúc|yên tâm|an tâm|cách|tư duy|thói quen|hy vọng|trải nghiệm|đúng|kỷ luật|thời gian|tự do|kết nối|câu chuyện|con người)\\b",
       "patterns": [
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:(?:đó|đây|chuyện này|vấn đề|cái này) )?không phải (?:là |vì |do |tại )?[^.!?\\n]{2,60}[.!?]\\s+(?:mà )?(?:là|vì|do|tại|đó là|chỉ là) ",
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:(?:đó|đây|chuyện này|vấn đề|cái này) )?không phải (?:là |vì |do |tại )?[^.!?\\n]{2,60}[.!?]\\s+(?:mà )?(?:là|vì|do|tại|đó là|chỉ là) ",
         "\\bkhông (?:hề |có gì )?khó[.,]\\s+(?:cái |chỗ |điều )?khó (?:là|ở chỗ|nhất là|nằm ở)\\b"
       ]
     },
@@ -5483,7 +5447,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Tự hỏi một mẩu rồi tự trả lời cho kịch tính ('Kết quả? …', 'Phần hay nhất? …')",
       "suggestion": "Nói luôn câu trả lời. Chỉ giữ câu hỏi khi có người thật đã hỏi, và ghi rõ ai hỏi.",
       "patterns": [
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:và |còn |nhưng )?(?:kết quả|lý do|vấn đề|cái giá|bí quyết|bí mật|sự thật|tin vui|tin buồn|bài học|điểm mấu chốt|mấu chốt|(?:phần|điều|đoạn|cái|chỗ) (?:hay|buồn cười|đáng (?:nói|sợ|tiếc)|thú vị|tệ|đau|khó|lạ)(?: nhất)?)(?: là gì| ở đâu)?\\s*\\?(?=\\s*\\S)"
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:và |còn |nhưng )?(?:kết quả|lý do|vấn đề|cái giá|bí quyết|bí mật|sự thật|tin vui|tin buồn|bài học|điểm mấu chốt|mấu chốt|(?:phần|điều|đoạn|cái|chỗ) (?:hay|buồn cười|đáng (?:nói|sợ|tiếc)|thú vị|tệ|đau|khó|lạ)(?: nhất)?)(?: là gì| ở đâu)?\\s*\\?(?=\\s*\\S)"
       ]
     },
     {
@@ -5555,9 +5519,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Câu hỏi xin tương tác lắp vào bài nào cũng được ('Bạn thì sao?', 'Nghe quen không?')",
       "suggestion": "Hỏi đúng thứ mình đang cần biết, người đọc trả lời được bằng một con số hay một cái tên; không thì đừng hỏi.",
       "patterns": [
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:còn )?(?:bạn|anh em|cả nhà|mọi người|các bạn|anh chị)(?: thì)?(?: (?:sao|nghĩ sao|thấy sao|nghĩ thế nào))?\\s*\\?",
-        "(?:^|(?<=[.!?…\\n]))\\s*(?:nghe|thấy) (?:có )?quen (?:không|hông|chưa)\\s*\\?",
-        "(?:^|(?<=[.!?…\\n]))\\s*nếu là bạn,? bạn sẽ (?:làm gì|chọn gì|xử lý (?:sao|thế nào))\\s*\\?"
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:còn )?(?:bạn|anh em|cả nhà|mọi người|các bạn|anh chị)(?: thì)?(?: (?:sao|nghĩ sao|thấy sao|nghĩ thế nào))?\\s*\\?",
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:nghe|thấy) (?:có )?quen (?:không|hông|chưa)\\s*\\?",
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*nếu là bạn,? bạn sẽ (?:làm gì|chọn gì|xử lý (?:sao|thế nào))\\s*\\?"
       ]
     },
     {
@@ -5655,7 +5619,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       },
       "caption": {
         "label": "Caption",
-        "genre": "social",
+        "genre": "micro_social",
         "format": "micro",
         "min_facts": 1,
         "notes": [
@@ -8809,7 +8773,6 @@ MODEL_PATH = pathlib.Path(__file__).resolve().parent.parent / "rules" / "ai_like
 _WORD_RE = re.compile(r"[^\W_]+")
 _SENT_RE = re.compile(r"(?<=[.!?…])[\"”’)\]]*\s+|\n+")
 _PARA_RE = re.compile(r"\n\s*\n")
-_ENDED_RE = re.compile(r"[.!?…][\"”’)]*$")
 _URL_RE = re.compile(r"https?://\S+|www\.\S+")
 
 
@@ -8830,7 +8793,6 @@ _NUM_WORD_RE = _phrases(
     r"(?! (?:nay|ngoái|rồi|trước|này|sau|tới|nào|kia|mới|cũ|học|đầu|cuối)\b)"
     r"|bốn|sáu|bảy|tám|chín|mười|vài|mấy)(?= [^\W\d_])"
 )
-_ABBR_RE = _phrases(r"ko|k|đc|dc|ae|mn|mng|ng|vs|cx|j|z|ntn|r|a|e|b|bn|trc|nc|lm|sp|dn|cty|ok|oke", 0)
 _PLAIN_RE = _phrases(
     r"thực sự|cực kỳ|đặc biệt|tuy nhiên|thậm chí|bởi vì|hoàn toàn|ngày càng|đồng thời|đối với|sử dụng|khả năng"
     r"|trở nên|không thể|như thế|tại sao|cần phải|cuối cùng|sau đó|rất nhiều|tất cả|bởi|càng|tức"
@@ -8842,11 +8804,13 @@ _CONFIDING_RE = _phrases(
     r"|cân nhắc|buồn cười"
 )
 _BULLET_RE = re.compile(r"(?:[-•*+👉✅🔹–]|\d+[.)/])\s")
-_LAUGH_RE = re.compile(r"[:=]\)+|:D|:v|\^\^|(?i:haha|hihi|kk+)")
 
 
 def voice_features(text: str) -> dict[str, float]:
     """Đếm thói quen viết của cả bài. Không số nào phụ thuộc chủ đề.
+
+    Cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang, ngoặc đơn: người thật có nhiều hơn thật, nhưng chỉ
+    cần tìm và thay là bài AI giả được, mà người viết gọn gàng lại bị oan.
 
     Bài chỉ có một khối chữ (dán qua lại hay mất xuống dòng) thì không biết người viết chia đoạn ra sao: các thói quen
     về dòng và đoạn trả về NaN và không được tính điểm.
@@ -8884,10 +8848,8 @@ def voice_features(text: str) -> dict[str, float]:
         "open_len": float(min(60, sent_len[0])),
         "open_line": layout(float(min(80, len(_WORD_RE.findall(first_line))))),
         "open_time": float(bool(_TIME_RE.search(first))),
-        "open_me": float(bool(_ME_RE.search(first))),
         "close_len": layout(float(min(60, last_words))),
         "close_short": layout(float(last_words <= 8)),
-        "close_unended": float(not _ENDED_RE.search(last_line)),
         "close_question": float(last_line.endswith("?")),
         "sent_mean": min(40.0, sent_mean),
         "sent_cv": statistics.pstdev(sent_len) / sent_mean if sent_mean else 0.0,
@@ -8900,15 +8862,12 @@ def voice_features(text: str) -> dict[str, float]:
         "comma": rate(t.count(","), 12),
         "period": rate(len(re.findall(r"(?<!\.)\.(?!\.|\d)", t)), 12),
         "colon": rare(t.count(":"), 6),
-        "paren": rare(t.count("("), 3),
         "ellipsis": rare(t.count("...") + t.count("…"), 3),
         "quote": rare(len(re.findall('["“”]', t)), 5),
         "exclaim": rare(t.count("!"), 3),
         "question": rare(t.count("?"), 3),
-        "dash": rare(len(re.findall(r"[–—]| - ", t)), 4),
         "slash": rare(len(re.findall(r"\w/\w", t)), 3),
         "caps": rare(sum(w.isupper() and len(w) > 1 for w in words), 5),
-        "abbr": rare(count(_ABBR_RE), 4),
         "digits": rate(len(re.findall(r"\d+", t)), 8),
         "num_words": rare(count(_NUM_WORD_RE), 6),
         "time_marks": rare(count(_TIME_RE), 3),
@@ -8916,7 +8875,6 @@ def voice_features(text: str) -> dict[str, float]:
         "plain_words": rare(count(_PLAIN_RE), 1),
         "confiding": rare(count(_CONFIDING_RE), 6),
         "bold": float("**" in t),
-        "laugh": float(bool(_LAUGH_RE.search(t))),
         "bullets": sum(bool(_BULLET_RE.match(ln)) for ln in lines) / max(1, len(lines)),
     }
 
@@ -19080,7 +19038,6 @@ _HUMAN_READ = (
 
 _VOCAB_RE = re.compile(r"<<([A-Z_]+)>>")
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
-_TAIL_NOISE_RE = re.compile(r"(?:\s|#[^\s#]+|https?://\S+|[^\w\s?!.…])+$", re.UNICODE)
 _POST_SEP_RE = re.compile(r"\n[ \t]*(?:-{3,}|={3,}|\*{3,})[ \t]*(?=\n)")
 _SENT_BREAK_RE = re.compile(r"(?<=[.!?…])\s+|\n+")
 _SINGLE_QUOTED_RE = re.compile(r"(?<!\w)'[^'\n]{4,200}'(?!\w)")
@@ -19218,18 +19175,20 @@ def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[
 
 def _match_may_for_ai(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
     has_ai = bool(_compile(rule["ai_context"]).search(text))
-    if not has_ai and _compile(rule["device_context"]).search(text):
-        return []
+    # Máy soạn tin, viết bài thì là AI, bài có nhắc xưởng hay điện thoại cũng vậy. "Để máy làm phần viền" thì có thể là
+    # máy may: chỉ bắt khi cả bài không nói gì tới máy móc.
     pats = rule["patterns"] + (rule["ai_context_patterns"] if has_ai else [])
-    skip_prev, local_device = set(rule["not_after"]), _compile(rule["local_device"])
-    # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó
+    if has_ai or not _compile(rule["device_context"]).search(text):
+        pats = pats + rule["machine_work_patterns"]
+    skip_prev, local_device, only_ai = set(rule["not_after"]), _compile(rule["local_device"]), _compile(rule["only_ai_does"])
+    # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó, trừ việc laptop không biết làm
     starts = [0] + [m.end() for m in _SENT_BREAK_RE.finditer(text)]
     names_device = [bool(local_device.search(text, a, b)) for a, b in zip(starts, starts[1:] + [len(text)])]
     hits = []
     for pat in pats:
         for m in _compile(pat).finditer(text):
             i = bisect.bisect_right(starts, m.start()) - 1
-            if any(names_device[max(0, i - 1):i + 1]):
+            if any(names_device[max(0, i - 1):i + 1]) and not only_ai.search(m.group(0)):
                 continue
             prev = _tokens(text[max(0, m.start() - 20):m.start()].rsplit("\n", 1)[-1])
             gap = text[max(0, m.start() - 1):m.start()]
@@ -19320,12 +19279,29 @@ def scan_text(
 # ---------------------------------------------------------------------------
 
 def _body(text: str) -> str:
-    return _TAIL_NOISE_RE.sub("", _nfc(text).strip())
+    """Bỏ hashtag, link, emoji ở cuối bài. Gỡ từng chữ từ cuối lên, vì regex neo ở cuối chạy rất lâu với bài nhiều dòng trống."""
+    out = _nfc(text).strip()
+    while out:
+        last = out.rsplit(None, 1)[-1]
+        tag = last.rfind("#")
+        if last.startswith(("http://", "https://")):
+            keep = 0
+        elif 0 <= tag < len(last) - 1:
+            keep = tag
+        else:
+            keep = len(last)
+            while keep and not (last[keep - 1].isalnum() or last[keep - 1] in "_?!.…"):
+                keep -= 1
+        if keep == len(last):
+            break
+        out = out[:len(out) - len(last) + keep].rstrip()
+    return out
 
 
 def ends_with_question(text: str) -> bool:
     """Câu cuối cùng (bỏ hashtag, link, emoji) là câu hỏi."""
-    return bool(re.search(r"\?[\s\"”’')\]!?]*$", _body(text)))
+    body = _body(text)
+    return "?" in body[len(body.rstrip(" \n\t\"”’')]!?")):]
 
 
 def split_posts(text: str) -> list[str]:
@@ -21206,7 +21182,7 @@ BRIEF_SCHEMA: dict[str, Any] = {
     "properties": {
         "channel": {"type": "string", "enum": list(human_voice_mod.channels()), "default": "post"},
         "topic": {"type": "string"},
-        "facts": {"type": "array", "items": {"type": "string"}, "description": _ASK_USER + "Chi tiết nhìn thấy, nghe thấy, đếm được: ngày giờ, con số, tên, lời nói nguyên văn."},
+        "facts": {"type": "array", "items": {"type": "string"}, "description": _ASK_USER + "Chi tiết nhìn thấy, nghe thấy, đếm được: món gì, bao nhiêu, ai nói câu gì."},
         "audience": {"type": "string", "description": _ASK_USER + "Một người đọc cụ thể."},
         "reader_mind": {"type": "string", "description": _ASK_USER + "Người đó đang nghĩ gì, ngại gì ngay trước khi đọc."},
         "own_view": {"type": "string", "description": _ASK_USER + "Điều người viết tin mà có người sẽ cãi."},
@@ -21218,6 +21194,8 @@ BRIEF_SCHEMA: dict[str, Any] = {
         "cta": {"type": "string"},
         "length_words": {"type": "integer", "minimum": 1},
     },
+    # write_prompt cần đủ 6 ô. Ở đây chỉ khai topic để phiếu thiếu vẫn vào tới nơi và nhận về câu cần hỏi lại người dùng,
+    # thay vì một lỗi tham số khô khan.
     "required": ["topic"],
 }
 HUMAN_VOICE_PROPS: dict[str, Any] = {
@@ -27954,17 +27932,14 @@ def build_write_prompt(
 
     lines.extend([
         "",
-        "## DỮ KIỆN BẮT BUỘC — không bịa thêm số liệu/tên/giá",
-        "Giữ đúng từng dữ kiện dưới đây; tuyệt đối không bịa thêm số liệu/tên/giá. Chi tiết phụ không hợp mạch thì để ngoài, đừng nhét cho đủ.",
+        "## DỮ KIỆN THẬT — chỉ dùng những gì có ở đây",
+        "Dữ kiện nào dùng thì giữ đúng; tuyệt đối không bịa thêm số liệu/tên/giá. Chi tiết phụ không hợp mạch thì để ngoài, đừng nhét cho đủ.",
     ])
     lines.extend(f"- {fact}" for fact in facts)
     lines.extend(human_voice.prewrite_prompt_lines(brief))
 
-    lines.extend([
-        "",
-        "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu",
-    ])
     if chosen_exemplars:
+        lines.extend(["", "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu"])
         for idx, (b_name, item) in enumerate(chosen_exemplars, 1):
             wc = item.get("word_count") or _word_count(str(item["text"]))
             note = b_name if b_name == fmt_norm else f"{b_name}, mượn từ nhóm khác"
@@ -27973,8 +27948,6 @@ def build_write_prompt(
             lines.append("")
         if lines[-1] == "":
             lines.pop()
-    else:
-        lines.append("(Chưa có bài mẫu.)")
 
     if bullets:
         lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
@@ -28063,19 +28036,26 @@ def build_write_prompt(
                     lines.append(f"  - Điểm sửa chính: {'; '.join(cp['key_changes'][:3])}")
 
     is_single_micro = (fmt_norm == "micro") or (isinstance(spacing_dna, dict) and spacing_dna.get("newline_style") == "single_block")
-    rule4 = (
-        "4. Giữ trọn bài trong 1 nhịp nén gọn đúng bài mẫu, không bẻ vụn nhiều đoạn."
-        if is_single_micro
-        else "4. Thay đổi độ dài đoạn linh hoạt giống các bài mẫu (xen đoạn ngắn và đoạn dài tự nhiên)."
-    )
+    if chosen_exemplars:
+        rules_3_to_5 = [
+            "3. Viết đúng cách tác giả các bài mẫu nói chuyện ngoài đời, không dựng bố cục bài văn/essay gọn gàng kiểu sách giáo khoa.",
+            "4. Giữ trọn bài trong 1 nhịp nén gọn đúng bài mẫu, không bẻ vụn nhiều đoạn."
+            if is_single_micro
+            else "4. Thay đổi độ dài đoạn linh hoạt giống các bài mẫu (xen đoạn ngắn và đoạn dài tự nhiên).",
+            "5. Kết bài theo đúng kiểu các bài mẫu kết (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        ]
+    else:
+        rules_3_to_5 = [
+            "3. Viết như đang kể cho một người quen, không dựng bố cục bài văn gọn gàng kiểu sách giáo khoa.",
+            "4. Giữ trọn bài trong 1 nhịp, không bẻ vụn nhiều đoạn." if is_single_micro else "4. Đoạn ngắn đoạn dài lệch nhau, đừng chia đều.",
+            "5. Hết chuyện là dừng (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        ]
     lines.extend([
         "",
         "## 5 LUẬT CỨNG",
         "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
         '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
-        "3. Viết đúng cách tác giả các bài mẫu nói chuyện ngoài đời, không dựng bố cục bài văn/essay gọn gàng kiểu sách giáo khoa.",
-        rule4,
-        "5. Kết bài theo đúng kiểu các bài mẫu kết (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        *rules_3_to_5,
         *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
         *human_voice.final_check_lines(),
         "",
@@ -30122,6 +30102,26 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "code": "HV4",
    "text": "Khoan.\nMọi người hay nói vậy, nhưng sự thật khác."
+  },
+  {
+   "code": "HV5",
+   "text": "Xưởng mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Mấy tin xin lỗi là tui để máy soạn.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Quầy điện thoại mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Caption này máy viết đó.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Quán có wifi, quán mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Bình luận khuya là máy trả lời đó.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Công nhân về đủ, xưởng mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Ảnh thật, chữ thì máy viết.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Điện thoại rung hoài, mấy tin xin lỗi là tui để máy soạn."
   }
  ],
  "must_pass": [
@@ -30384,6 +30384,26 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "near": "HV2",
    "text": "Tool đăng bài tự động có cũng được, mà thương khách thì không cần tool."
+  },
+  {
+   "near": "HV5",
+   "text": "Điện thoại này máy gợi ý từ sai hoài."
+  },
+  {
+   "near": "HV5",
+   "text": "Điện thoại rớt xuống nước, máy lên nguồn mà màn hình sọc."
+  },
+  {
+   "near": "HV5",
+   "text": "Laptop đời 2015, máy viết ổ cứng chậm lắm."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy cắt hư, anh thợ nói để máy nghỉ 1 bữa."
+  },
+  {
+   "near": "HV5",
+   "text": "Tổng đài để máy trả lời tự động, khách bấm số 2 mới gặp người."
   }
  ],
  "series": {

@@ -3039,17 +3039,14 @@ def build_write_prompt(
 
     lines.extend([
         "",
-        "## DỮ KIỆN BẮT BUỘC — không bịa thêm số liệu/tên/giá",
-        "Giữ đúng từng dữ kiện dưới đây; tuyệt đối không bịa thêm số liệu/tên/giá. Chi tiết phụ không hợp mạch thì để ngoài, đừng nhét cho đủ.",
+        "## DỮ KIỆN THẬT — chỉ dùng những gì có ở đây",
+        "Dữ kiện nào dùng thì giữ đúng; tuyệt đối không bịa thêm số liệu/tên/giá. Chi tiết phụ không hợp mạch thì để ngoài, đừng nhét cho đủ.",
     ])
     lines.extend(f"- {fact}" for fact in facts)
     lines.extend(human_voice.prewrite_prompt_lines(brief))
 
-    lines.extend([
-        "",
-        "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu",
-    ])
     if chosen_exemplars:
+        lines.extend(["", "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu"])
         for idx, (b_name, item) in enumerate(chosen_exemplars, 1):
             wc = item.get("word_count") or _word_count(str(item["text"]))
             note = b_name if b_name == fmt_norm else f"{b_name}, mượn từ nhóm khác"
@@ -3058,8 +3055,6 @@ def build_write_prompt(
             lines.append("")
         if lines[-1] == "":
             lines.pop()
-    else:
-        lines.append("(Chưa có bài mẫu.)")
 
     if bullets:
         lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
@@ -3148,19 +3143,26 @@ def build_write_prompt(
                     lines.append(f"  - Điểm sửa chính: {'; '.join(cp['key_changes'][:3])}")
 
     is_single_micro = (fmt_norm == "micro") or (isinstance(spacing_dna, dict) and spacing_dna.get("newline_style") == "single_block")
-    rule4 = (
-        "4. Giữ trọn bài trong 1 nhịp nén gọn đúng bài mẫu, không bẻ vụn nhiều đoạn."
-        if is_single_micro
-        else "4. Thay đổi độ dài đoạn linh hoạt giống các bài mẫu (xen đoạn ngắn và đoạn dài tự nhiên)."
-    )
+    if chosen_exemplars:
+        rules_3_to_5 = [
+            "3. Viết đúng cách tác giả các bài mẫu nói chuyện ngoài đời, không dựng bố cục bài văn/essay gọn gàng kiểu sách giáo khoa.",
+            "4. Giữ trọn bài trong 1 nhịp nén gọn đúng bài mẫu, không bẻ vụn nhiều đoạn."
+            if is_single_micro
+            else "4. Thay đổi độ dài đoạn linh hoạt giống các bài mẫu (xen đoạn ngắn và đoạn dài tự nhiên).",
+            "5. Kết bài theo đúng kiểu các bài mẫu kết (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        ]
+    else:
+        rules_3_to_5 = [
+            "3. Viết như đang kể cho một người quen, không dựng bố cục bài văn gọn gàng kiểu sách giáo khoa.",
+            "4. Giữ trọn bài trong 1 nhịp, không bẻ vụn nhiều đoạn." if is_single_micro else "4. Đoạn ngắn đoạn dài lệch nhau, đừng chia đều.",
+            "5. Hết chuyện là dừng (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        ]
     lines.extend([
         "",
         "## 5 LUẬT CỨNG",
         "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
         '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
-        "3. Viết đúng cách tác giả các bài mẫu nói chuyện ngoài đời, không dựng bố cục bài văn/essay gọn gàng kiểu sách giáo khoa.",
-        rule4,
-        "5. Kết bài theo đúng kiểu các bài mẫu kết (không thêm đoạn răn dạy hay tóm tắt thừa).",
+        *rules_3_to_5,
         *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
         *human_voice.final_check_lines(),
         "",

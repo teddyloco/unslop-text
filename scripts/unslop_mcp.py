@@ -91,7 +91,7 @@ BRIEF_SCHEMA: dict[str, Any] = {
     "properties": {
         "channel": {"type": "string", "enum": list(human_voice_mod.channels()), "default": "post"},
         "topic": {"type": "string"},
-        "facts": {"type": "array", "items": {"type": "string"}, "description": _ASK_USER + "Chi tiết nhìn thấy, nghe thấy, đếm được: ngày giờ, con số, tên, lời nói nguyên văn."},
+        "facts": {"type": "array", "items": {"type": "string"}, "description": _ASK_USER + "Chi tiết nhìn thấy, nghe thấy, đếm được: món gì, bao nhiêu, ai nói câu gì."},
         "audience": {"type": "string", "description": _ASK_USER + "Một người đọc cụ thể."},
         "reader_mind": {"type": "string", "description": _ASK_USER + "Người đó đang nghĩ gì, ngại gì ngay trước khi đọc."},
         "own_view": {"type": "string", "description": _ASK_USER + "Điều người viết tin mà có người sẽ cãi."},
@@ -103,6 +103,8 @@ BRIEF_SCHEMA: dict[str, Any] = {
         "cta": {"type": "string"},
         "length_words": {"type": "integer", "minimum": 1},
     },
+    # write_prompt cần đủ 6 ô. Ở đây chỉ khai topic để phiếu thiếu vẫn vào tới nơi và nhận về câu cần hỏi lại người dùng,
+    # thay vì một lỗi tham số khô khan.
     "required": ["topic"],
 }
 HUMAN_VOICE_PROPS: dict[str, Any] = {

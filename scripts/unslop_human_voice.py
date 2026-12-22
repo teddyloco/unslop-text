@@ -34,7 +34,6 @@ _HUMAN_READ = (
 
 _VOCAB_RE = re.compile(r"<<([A-Z_]+)>>")
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
-_TAIL_NOISE_RE = re.compile(r"(?:\s|#[^\s#]+|https?://\S+|[^\w\s?!.…])+$", re.UNICODE)
 _POST_SEP_RE = re.compile(r"\n[ \t]*(?:-{3,}|={3,}|\*{3,})[ \t]*(?=\n)")
 _SENT_BREAK_RE = re.compile(r"(?<=[.!?…])\s+|\n+")
 _SINGLE_QUOTED_RE = re.compile(r"(?<!\w)'[^'\n]{4,200}'(?!\w)")
@@ -172,18 +171,20 @@ def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[
 
 def _match_may_for_ai(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
     has_ai = bool(_compile(rule["ai_context"]).search(text))
-    if not has_ai and _compile(rule["device_context"]).search(text):
-        return []
+    # Máy soạn tin, viết bài thì là AI, bài có nhắc xưởng hay điện thoại cũng vậy. "Để máy làm phần viền" thì có thể là
+    # máy may: chỉ bắt khi cả bài không nói gì tới máy móc.
     pats = rule["patterns"] + (rule["ai_context_patterns"] if has_ai else [])
-    skip_prev, local_device = set(rule["not_after"]), _compile(rule["local_device"])
-    # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó
+    if has_ai or not _compile(rule["device_context"]).search(text):
+        pats = pats + rule["machine_work_patterns"]
+    skip_prev, local_device, only_ai = set(rule["not_after"]), _compile(rule["local_device"]), _compile(rule["only_ai_does"])
+    # cùng câu hoặc câu liền trước đang nói laptop, điện thoại thì 'máy' là cái máy đó, trừ việc laptop không biết làm
     starts = [0] + [m.end() for m in _SENT_BREAK_RE.finditer(text)]
     names_device = [bool(local_device.search(text, a, b)) for a, b in zip(starts, starts[1:] + [len(text)])]
     hits = []
     for pat in pats:
         for m in _compile(pat).finditer(text):
             i = bisect.bisect_right(starts, m.start()) - 1
-            if any(names_device[max(0, i - 1):i + 1]):
+            if any(names_device[max(0, i - 1):i + 1]) and not only_ai.search(m.group(0)):
                 continue
             prev = _tokens(text[max(0, m.start() - 20):m.start()].rsplit("\n", 1)[-1])
             gap = text[max(0, m.start() - 1):m.start()]
@@ -274,12 +275,29 @@ def scan_text(
 # ---------------------------------------------------------------------------
 
 def _body(text: str) -> str:
-    return _TAIL_NOISE_RE.sub("", _nfc(text).strip())
+    """Bỏ hashtag, link, emoji ở cuối bài. Gỡ từng chữ từ cuối lên, vì regex neo ở cuối chạy rất lâu với bài nhiều dòng trống."""
+    out = _nfc(text).strip()
+    while out:
+        last = out.rsplit(None, 1)[-1]
+        tag = last.rfind("#")
+        if last.startswith(("http://", "https://")):
+            keep = 0
+        elif 0 <= tag < len(last) - 1:
+            keep = tag
+        else:
+            keep = len(last)
+            while keep and not (last[keep - 1].isalnum() or last[keep - 1] in "_?!.…"):
+                keep -= 1
+        if keep == len(last):
+            break
+        out = out[:len(out) - len(last) + keep].rstrip()
+    return out
 
 
 def ends_with_question(text: str) -> bool:
     """Câu cuối cùng (bỏ hashtag, link, emoji) là câu hỏi."""
-    return bool(re.search(r"\?[\s\"”’')\]!?]*$", _body(text)))
+    body = _body(text)
+    return "?" in body[len(body.rstrip(" \n\t\"”’')]!?")):]
 
 
 def split_posts(text: str) -> list[str]:

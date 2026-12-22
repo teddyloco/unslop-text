@@ -337,6 +337,26 @@
   {
    "code": "HV4",
    "text": "Khoan.\nMọi người hay nói vậy, nhưng sự thật khác."
+  },
+  {
+   "code": "HV5",
+   "text": "Xưởng mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Mấy tin xin lỗi là tui để máy soạn.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Quầy điện thoại mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Caption này máy viết đó.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Quán có wifi, quán mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Bình luận khuya là máy trả lời đó.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Công nhân về đủ, xưởng mở lại rồi, bữa đầu đông hơn tui nghĩ.\n\nBữa đó giao 14 thùng cho chị Hạnh, thiếu 2 thùng mà không ai hay. Ảnh thật, chữ thì máy viết.\nChị Hạnh nhắn lại hỏi sao kêu chỉ bằng anh."
+  },
+  {
+   "code": "HV5",
+   "text": "Điện thoại rung hoài, mấy tin xin lỗi là tui để máy soạn."
   }
  ],
  "must_pass": [
@@ -599,6 +619,26 @@
   {
    "near": "HV2",
    "text": "Tool đăng bài tự động có cũng được, mà thương khách thì không cần tool."
+  },
+  {
+   "near": "HV5",
+   "text": "Điện thoại này máy gợi ý từ sai hoài."
+  },
+  {
+   "near": "HV5",
+   "text": "Điện thoại rớt xuống nước, máy lên nguồn mà màn hình sọc."
+  },
+  {
+   "near": "HV5",
+   "text": "Laptop đời 2015, máy viết ổ cứng chậm lắm."
+  },
+  {
+   "near": "HV5",
+   "text": "Máy cắt hư, anh thợ nói để máy nghỉ 1 bữa."
+  },
+  {
+   "near": "HV5",
+   "text": "Tổng đài để máy trả lời tự động, khách bấm số 2 mới gặp người."
   }
  ],
  "series": {

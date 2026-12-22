@@ -128,6 +128,11 @@ class TestHumanVoice(unittest.TestCase):
         self.assertNotEqual(likeness.ai_likeness(" ".join(PERSON_POST.split()))["verdict"], "ai")
         self.assertEqual(likeness.ai_likeness(" ".join(AI_POST.split()))["verdict"], "ai")
 
+    def test_cheap_disguise_does_not_turn_an_ai_post_into_a_human_one(self) -> None:
+        disguised = AI_POST.replace("không", "ko").replace("được", "đc").rstrip(". \n") + " (vậy đó) haha"
+        self.assertEqual(likeness.ai_likeness(AI_POST)["verdict"], "ai")
+        self.assertEqual(likeness.ai_likeness(disguised)["verdict"], "ai")
+
     def test_model_file_is_consistent_and_holds_only_aggregates(self) -> None:
         data = json.loads((ROOT / "rules" / "ai_likeness.json").read_text(encoding="utf-8"))
         self.assertEqual(list(likeness.voice_features(PERSON_POST)), data["features"])
@@ -226,10 +231,11 @@ class TestHumanVoice(unittest.TestCase):
         self.assertIn("/khong/co/that", missing.stdout + missing.stderr)
 
     def test_long_input_stays_fast(self) -> None:
-        for unit in ("máy viết ", "AI máy viết bài. ", "Khoan.\n"):
+        quoted = '"Chị ơi cái này còn hàng không vậy chị"\n'
+        for unit, size in (("máy viết ", 100_000), ("AI máy viết bài. ", 100_000), ("Khoan.\n", 100_000), (quoted, 30_000), ("\n", 30_000), (" ", 30_000)):
             started = time.perf_counter()
-            core.analyze_text((unit * 12_000)[:100_000], genre="social")
-            self.assertLess(time.perf_counter() - started, 20, unit)
+            core.run_publish_gate("Quán mở lại rồi, 14 thùng.\n" + (unit * size)[:size] + "\nhết", genre="social")
+            self.assertLess(time.perf_counter() - started, 20, repr(unit))
 
     def test_one_long_paragraph_among_short_ones_is_not_a_fault(self) -> None:
         long_para = "Khách bảo tưởng tiệm giao luôn, " + ", ".join(["mình thì cứ gói hết hộp này tới hộp kia"] * 6)

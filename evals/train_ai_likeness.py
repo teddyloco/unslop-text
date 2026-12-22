@@ -28,7 +28,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import unslop_ai_likeness as likeness  # noqa: E402
 
 FOLDS, STEPS, L2, RATE = 5, 250, 0.03, 0.05
-AI_FALSE_ALARM = {"post": 0.05, "reply": 0.01}  # phần bài người thật chấp nhận bị gắn "giống AI"
+# Phần bài người thật chấp nhận bị gắn "giống AI". Để 5% thì bắt thêm được 4 điểm bài đăng AI, nhưng người viết gọn gàng
+# (không viết tắt, đủ dấu chấm) bị oan gấp ba mức chung, nên giữ 3%.
+AI_FALSE_ALARM = {"post": 0.03, "reply": 0.01}
 HUMAN_MISS = {"post": 0.06, "reply": 0.20}  # phần bài AI chấp nhận lọt vào nhóm "rõ giọng người", đo trên nguồn AI chưa từng thấy
 Row = tuple[list[float], int, float]
 

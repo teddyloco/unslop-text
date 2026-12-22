@@ -27,7 +27,6 @@ MODEL_PATH = pathlib.Path(__file__).resolve().parent.parent / "rules" / "ai_like
 _WORD_RE = re.compile(r"[^\W_]+")
 _SENT_RE = re.compile(r"(?<=[.!?…])[\"”’)\]]*\s+|\n+")
 _PARA_RE = re.compile(r"\n\s*\n")
-_ENDED_RE = re.compile(r"[.!?…][\"”’)]*$")
 _URL_RE = re.compile(r"https?://\S+|www\.\S+")
 
 
@@ -48,7 +47,6 @@ _NUM_WORD_RE = _phrases(
     r"(?! (?:nay|ngoái|rồi|trước|này|sau|tới|nào|kia|mới|cũ|học|đầu|cuối)\b)"
     r"|bốn|sáu|bảy|tám|chín|mười|vài|mấy)(?= [^\W\d_])"
 )
-_ABBR_RE = _phrases(r"ko|k|đc|dc|ae|mn|mng|ng|vs|cx|j|z|ntn|r|a|e|b|bn|trc|nc|lm|sp|dn|cty|ok|oke", 0)
 _PLAIN_RE = _phrases(
     r"thực sự|cực kỳ|đặc biệt|tuy nhiên|thậm chí|bởi vì|hoàn toàn|ngày càng|đồng thời|đối với|sử dụng|khả năng"
     r"|trở nên|không thể|như thế|tại sao|cần phải|cuối cùng|sau đó|rất nhiều|tất cả|bởi|càng|tức"
@@ -60,11 +58,13 @@ _CONFIDING_RE = _phrases(
     r"|cân nhắc|buồn cười"
 )
 _BULLET_RE = re.compile(r"(?:[-•*+👉✅🔹–]|\d+[.)/])\s")
-_LAUGH_RE = re.compile(r"[:=]\)+|:D|:v|\^\^|(?i:haha|hihi|kk+)")
 
 
 def voice_features(text: str) -> dict[str, float]:
     """Đếm thói quen viết của cả bài. Không số nào phụ thuộc chủ đề.
+
+    Cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang, ngoặc đơn: người thật có nhiều hơn thật, nhưng chỉ
+    cần tìm và thay là bài AI giả được, mà người viết gọn gàng lại bị oan.
 
     Bài chỉ có một khối chữ (dán qua lại hay mất xuống dòng) thì không biết người viết chia đoạn ra sao: các thói quen
     về dòng và đoạn trả về NaN và không được tính điểm.
@@ -102,10 +102,8 @@ def voice_features(text: str) -> dict[str, float]:
         "open_len": float(min(60, sent_len[0])),
         "open_line": layout(float(min(80, len(_WORD_RE.findall(first_line))))),
         "open_time": float(bool(_TIME_RE.search(first))),
-        "open_me": float(bool(_ME_RE.search(first))),
         "close_len": layout(float(min(60, last_words))),
         "close_short": layout(float(last_words <= 8)),
-        "close_unended": float(not _ENDED_RE.search(last_line)),
         "close_question": float(last_line.endswith("?")),
         "sent_mean": min(40.0, sent_mean),
         "sent_cv": statistics.pstdev(sent_len) / sent_mean if sent_mean else 0.0,
@@ -118,15 +116,12 @@ def voice_features(text: str) -> dict[str, float]:
         "comma": rate(t.count(","), 12),
         "period": rate(len(re.findall(r"(?<!\.)\.(?!\.|\d)", t)), 12),
         "colon": rare(t.count(":"), 6),
-        "paren": rare(t.count("("), 3),
         "ellipsis": rare(t.count("...") + t.count("…"), 3),
         "quote": rare(len(re.findall('["“”]', t)), 5),
         "exclaim": rare(t.count("!"), 3),
         "question": rare(t.count("?"), 3),
-        "dash": rare(len(re.findall(r"[–—]| - ", t)), 4),
         "slash": rare(len(re.findall(r"\w/\w", t)), 3),
         "caps": rare(sum(w.isupper() and len(w) > 1 for w in words), 5),
-        "abbr": rare(count(_ABBR_RE), 4),
         "digits": rate(len(re.findall(r"\d+", t)), 8),
         "num_words": rare(count(_NUM_WORD_RE), 6),
         "time_marks": rare(count(_TIME_RE), 3),
@@ -134,7 +129,6 @@ def voice_features(text: str) -> dict[str, float]:
         "plain_words": rare(count(_PLAIN_RE), 1),
         "confiding": rare(count(_CONFIDING_RE), 6),
         "bold": float("**" in t),
-        "laugh": float(bool(_LAUGH_RE.search(t))),
         "bullets": sum(bool(_BULLET_RE.match(ln)) for ln in lines) / max(1, len(lines)),
     }
 

@@ -1,3 +1,6 @@
+## Chưa phát hành
+- `factory pack` trả thêm `advisories` (cảnh báo của cổng chấm, như `PII_NAME_SENSITIVE`, `PII_PHONE`), trước đây bị bỏ rơi. Chỉ là cảnh báo, không đổi `status` hay mã thoát.
+
 ## [7.2.1] — 2026-12-23
 ### Dọn trùng khóa sau merge & sửa số liệu tài liệu
 - Gộp khóa trùng trong `blank_brief` (`consent`, `raw_words`) và `BRIEF_SCHEMA` MCP (`raw_words`); giá trị giữ nguyên, chỉ bỏ bản lặp.

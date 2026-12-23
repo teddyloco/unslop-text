@@ -118,6 +118,44 @@ class BlindTest(unittest.TestCase):
         self.assertEqual(set(docs), {*POSTS, "Hôm nay nghỉ bán, tiệm sửa lò nướng tới mai."})
         self.assertGreater(docs[POSTS[0]], 0)
 
+    def test_refresh_never_stores_contacts_or_keys(self) -> None:
+        self._pack()
+        secret = ("0912345678", "hoa.banh@example.com", "sk-abcdefghijklmnopqrstuvwxyz123456")
+        new = self._jsonl("moi.jsonl", [{"text": f"Đặt bánh thì gọi chị Hoa {secret[0]} hoặc {secret[1]} nha, khoá là {secret[2]}"}])
+        self.assertEqual(self._cli("corpus", "refresh", "tiem", new).returncode, 0)
+        stored = "".join(p.read_text(encoding="utf-8", errors="ignore") for p in (self.tmp / "home").rglob("*") if p.is_file())
+        self.assertIn("gọi chị Hoa", stored)
+        for value in secret:
+            self.assertNotIn(value, stored)
+
+    def test_refresh_without_numbers_keeps_the_known_engagement(self) -> None:
+        corpus.ingest("tiem", [self._jsonl("cu.jsonl", [{"text": t, "likes": 10} for t in POSTS])])
+        before = {d["text"]: d["engagement"] for d in corpus._load_docs("tiem")}
+        corpus.refresh("tiem", [self._jsonl("moi.jsonl", [{"text": POSTS[0]}])])
+        self.assertEqual({d["text"]: d["engagement"] for d in corpus._load_docs("tiem")}, before)
+
+    def test_refresh_keeps_pack_size_and_says_when_learned_bans_are_lost(self) -> None:
+        corpus.ingest("tiem", [self._jsonl("cu.jsonl", [{"text": t} for t in POSTS])])
+        ai = self._jsonl("ai.jsonl", [{"text": f"Trong kỷ nguyên số, tiệm bánh thứ {i} nâng tầm trải nghiệm khách hàng một cách toàn diện."} for i in range(12)])
+        voice.build_voice_pack("tiem", ai_samples_path=ai, per_format=6)
+        new = self._jsonl("moi.jsonl", [{"text": "Hôm nay nghỉ bán, tiệm sửa lò nướng tới mai."}])
+        self.assertNotIn("--ai-samples", self._cli("corpus", "refresh", "tiem", new, "--ai-samples", ai).stdout)
+        self.assertEqual(voice.load_voice_pack("tiem")["learned_bans_source"], "log_odds")
+        self.assertIn("--ai-samples", self._cli("corpus", "refresh", "tiem", new).stdout)
+        self.assertEqual(voice.load_voice_pack("tiem")["per_format"], 6)
+
+    def test_mcp_bounds_every_free_text_field(self) -> None:
+        big = "chữ " * 60_000
+        for args in (
+            {"brief": BRIEF, "step": "revise", "draft": "nháp", "tells": [big]},
+            {"brief": BRIEF, "step": "cut", "draft": big},
+            {"brief": {**BRIEF, "raw_words": big}},
+            {"brief": {**BRIEF, "raw_words": ["chữ"] * 60_000}},
+            {"brief": {**COMMENT, "parent_post": big}},
+        ):
+            with self.subTest(list(args)), self.assertRaisesRegex(ValueError, "vượt giới hạn"):
+                mcp.call_tool("write_prompt", args)
+
     def test_refresh_of_an_unknown_label_fails_and_creates_nothing(self) -> None:
         run = self._cli("corpus", "refresh", "chua-co", self._jsonl("x.jsonl", [{"text": POSTS[0]}]))
         self.assertNotEqual(run.returncode, 0)

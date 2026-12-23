@@ -718,7 +718,7 @@
         "id": "dung_bai",
         "name": "Dừng bài",
         "do": "Hết ý là dừng: dừng bằng điều mình tin, một lời khuyên thẳng, lời chúc, câu đùa hoặc cụt ngang đều được. Không gom ý lại lần nữa, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật.",
-        "evidence": "49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; chỉ 4/77 dừng bằng lời khuyên hay bài học. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%.",
+        "evidence": "49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; 4/77 dừng bằng lời khuyên hay bài học, nên lời khuyên được phép nhưng không phải cách dừng thường gặp. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%.",
         "counter": "5/77 bài kết bằng câu hỏi thật, người viết cần câu trả lời.",
         "channels": [
           "post",
@@ -855,7 +855,7 @@
     ],
     "final_check": [
       "Câu cuối: bỏ đi mà chuyện vẫn đủ thì xoá.",
-      "Câu nào chỉ để giải thích vì sao, để dặn dò hoặc để làm duyên thì xoá.",
+      "Câu nào chỉ để giải thích vì sao hoặc để làm duyên thì xoá. Lời khuyên chỉ giữ khi đó là điều người đứng tên tin, nói một lần.",
       "Cảnh nhỏ, tâm trạng hay câu rào đón nào phiếu không có thì cắt, không viết câu khác thế vào.",
       "Mấy câu đang đứng mỗi câu một dòng thì gộp bớt lại thành một mạch kể.",
       "Tiếng đệm cuối câu, emoji, tiếng Anh, ngoặc đơn: cái nào bỏ ra mà câu vẫn y nghĩa thì bỏ."

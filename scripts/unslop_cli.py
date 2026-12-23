@@ -566,14 +566,19 @@ def cmd_corpus(args: argparse.Namespace) -> int:
         if hygiene.get("warning"):
             msg += f"\n⚠️ {hygiene['warning']}"
     elif c == "refresh":
+        try:
+            old_pack = voice_mod.load_voice_pack(args.label)
+        except FileNotFoundError:
+            old_pack = {}
         res = corpus_mod.refresh(args.label, args.sources, text_field=args.text_field)
-        pack = voice_mod.build_voice_pack(args.label)
-        res["voice_pack"] = {"doc_count": pack.get("doc_count"), "rebuilt": True}
+        voice_mod.build_voice_pack(args.label, ai_samples_path=args.ai_samples, per_format=int(old_pack.get("per_format") or 4))
         rc = 0
         msg = (
             f"✅ Corpus '{res['label']}': thêm {res['added']} bài mới, tổng {res['doc_count']} "
             f"(trùng {res['duplicates']} · bỏ qua {res['skipped']}). Đã dựng lại Voice Pack, giữ nguyên phần học từ bản sửa tay."
         )
+        if old_pack.get("learned_bans_source") == "log_odds" and not args.ai_samples:
+            msg += "\n⚠️ Danh sách từ cấm học từ bài AI đã về mặc định. Muốn giữ thì chạy lại kèm --ai-samples <tệp>."
     elif c == "list":
         items = corpus_mod.list_corpora()
         res = {"count": len(items), "corpora": items}
@@ -2206,6 +2211,7 @@ def build_parser() -> argparse.ArgumentParser:
     c_ref.add_argument("label")
     c_ref.add_argument("sources", nargs="+", help="Tệp .jsonl chứa bài mới, mỗi dòng 1 bài")
     c_ref.add_argument("--text-field", default="text")
+    c_ref.add_argument("--ai-samples", default=None, help="Tệp bài AI để học lại danh sách từ cấm riêng, như voice-pack learn")
     c_list = csub.add_parser("list", parents=[common], help="Liệt kê corpus đã nạp")
     c_rm = csub.add_parser("remove", parents=[common], help="Xóa corpus LABEL")
     c_rm.add_argument("label")

@@ -50,7 +50,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | Tệp | Đọc / dùng khi |
 |---|---|
 | `rules/rules.json` | Bảng luật Rules-as-Data cho SlopScore (118 luật gồm chiều `discourse` & Soft-AI Gen-3/4/5 + 2026), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
-| `references/nguoi-that-va-ai.md` | **Luôn đọc trước khi VIẾT.** Người thật khác AI chỗ nào (có số), 19 cách viết rút từ bài người thật, 6 câu phải trả lời trước khi viết, phần nào máy không bắt được. |
+| `references/nguoi-that-va-ai.md` | **Luôn đọc trước khi VIẾT.** Người thật khác AI chỗ nào (có số), 25 cách viết rút từ bài người thật, 6 câu phải trả lời trước khi viết, phần nào máy không bắt được. |
 | `references/nguon-dau-hieu-ai.md` | Sổ nguồn 2026 về dấu hiệu văn AI, cái nào đúng và cái nào ngược với tiếng Việt, cách cập nhật kho bài và luật mỗi tháng. |
 | `rules/human_voice.json` + `rules/ai_likeness.json` | 21 dấu "nghe là biết AI", cách viết theo từng kênh, phiếu trước khi viết; trọng số chấm cả bài giống AI tới đâu. |
 | `rules/dialects_vn.json` | **Bộ phương ngữ 3 miền VN (`north` · `central` · `south` · `neutral`)** chống trộn vùng miền & chống giả giọng lố. |

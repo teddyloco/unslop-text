@@ -1310,9 +1310,11 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         k = min(10, max(1, int(arguments.get("k", 3))))
         step = str(arguments.get("step") or "write")
         draft = arguments.get("draft")
-        if draft is not None:
-            _check_mcp_text_len(str(draft), "draft")
-        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=arguments.get("tells"), seed=int(arguments.get("seed", 0)))
+        tells = arguments.get("tells")
+        for field, value in (("brief", brief), ("draft", draft), ("tells", tells)):
+            if value is not None:
+                _check_mcp_text_len(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), field)
+        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=tells, seed=int(arguments.get("seed", 0)))
         return {"label": label, "format": fmt, "step": step, **prompt}
     if name == "unslop_judge":
         txt = str(arguments["text"])

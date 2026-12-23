@@ -463,6 +463,18 @@
           "Đọc to lên trước khi giao. Chỗ nào hụt hơi hoặc ngượng miệng thì đổi chữ."
         ]
       },
+      "threads": {
+        "label": "Threads (bài ngắn)",
+        "genre": "social",
+        "format": "short",
+        "min_facts": 1,
+        "methods_from": "post",
+        "notes": [
+          "80 đến 100 chữ cho một chuyện. Loại ngắn không quá 180 chữ.",
+          "Threads cắt ở 500 ký tự: viết xong đếm lại.",
+          "Một chuyện, một ý. Không đánh số, không kết bằng câu mời bình luận."
+        ]
+      },
       "group_post": {
         "label": "Bài trong nhóm",
         "genre": "social",
@@ -480,7 +492,11 @@
         "genre": "micro_social",
         "format": "micro",
         "min_facts": 0,
-        "required": ["topic", "parent_post", "own_view"],
+        "required": [
+          "topic",
+          "parent_post",
+          "own_view"
+        ],
         "methods_from": "message",
         "notes": [
           "Một đến ba câu, thường dưới 40 chữ. Một bình luận chỉ nói một ý.",

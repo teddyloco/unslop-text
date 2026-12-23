@@ -189,6 +189,15 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 
 `HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan. Lúc học, mỗi bài AI còn được học kèm bản đã sửa vặt: nối câu bằng dấu phẩy, đổi cuối đoạn thành "..." và "!!", tách mỗi câu một dòng.
 
+### Ô không bắt buộc `consent` và `raw_words`
+
+- `consent`: người trong chuyện đã đồng ý lên bài chưa. Chưa thì giấu họ tên, số điện thoại, địa chỉ nhà, số nợ, bệnh.
+- `raw_words`: vài câu người đứng tên tự gõ. Prompt dặn giữ ít nhất một cụm nguyên văn; bản viết không giữ thì có cảnh báo. **Đây vẫn là giả thuyết.** So mù thử ngày 23/12: 12 đề tự soạn, một model viết hai bản (có và không có ô này), model khác chấm hai lượt độc lập bản nào giống người hơn. Bản có `raw_words` được chọn 11/12 và 8/12. Câu `raw_words` trong thử nghiệm là đồ soạn sẵn giọng đời thường, chưa phải chữ người dùng tự gõ, và chưa so với bài người thật.
+
+### Cảnh báo bắt trên bài người thật bao nhiêu
+
+Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,4% (gồm cả địa chỉ tiệm, công ty; nửa còn lại của kho ra 0,2%), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Cảnh báo địa chỉ còn sót ít nhất các kiểu: gõ thường mà không có chữ dẫn lẫn phường, quận (“45 lê lợi”); chữ dẫn “đến”, “cho” với tên gõ thường; số nhà từ 1 đến 9 gõ thường; “số 1” kèm tên; địa chỉ nằm giữa câu tiếng Anh; nơi ở không có số nhà (ấp, tòa nhà). GIỮ không chọn câu nào có chữ số, nên câu lọt cảnh báo cũng không được khen. Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
+
 ## 7. Đo được tới đâu
 
 ### So mù (đo 2026-12-23): bài viết bằng skill vẫn bị nhận ra

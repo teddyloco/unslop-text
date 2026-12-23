@@ -394,7 +394,10 @@ def blank_brief(channel: str = "post") -> dict[str, Any]:
         **{f: slot(q[f]) if f in needed else "" for f in (*needed, *_POST_FIELDS)},
         "facts": [slot(q["facts"])] * ch["min_facts"],
         "raw_words": [],
+        "consent": "",
         "doubt": "",
+        "consent": "",
+        "raw_words": [],
         "knowledge": "",
         "vision": "",
         "cta": "",
@@ -524,6 +527,9 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
         lines.extend(f"- {p}" for p in mind["paths"])
         lines.append("")
         lines.extend(f"- {h}" for h in mind["habits"])
+    lines.extend(["", "## NGƯỜI TRONG CHUYỆN",
+                  f"- Đã đồng ý lên bài chưa: {get('consent') or 'chưa trả lời'}",
+                  "- Chưa đồng ý hoặc chưa trả lời: không ghi họ tên đủ, số điện thoại, địa chỉ nhà, số nợ, bệnh của họ."])
     lines.extend(["", f"## CÁCH VIẾT CHO {ch['label'].upper()} (rút từ bài người thật)"])
     lines.extend(f"- {m['name']}: {m['do']}" for m in methods(channel))
     lines.extend(f"- {note}" for note in ch["notes"])

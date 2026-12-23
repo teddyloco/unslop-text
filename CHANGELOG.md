@@ -1,3 +1,10 @@
+## [Chưa phát hành] — Bài ngắn: che danh tính, giữ/gọt, Threads
+
+- Cảnh báo (không làm trượt) khi bài có số điện thoại, địa chỉ nhà, hoặc họ tên đủ đi kèm chuyện nợ, bệnh, khiếu nại.
+- `judge` in thêm hai dòng GIỮ / GỌT trích đúng câu; cảnh báo câu báo bài học và khẩu hiệu ba nhịp (bài tối đa 180 chữ).
+- Kênh mới `threads` (`--channel threads`): mốc 80–100 chữ, trần 180, giới hạn 500 ký tự, báo số ký tự.
+- Phiếu thêm hai ô không bắt buộc `consent`, `raw_words`.
+
 ## Chưa phát hành
 ### Chữ nghe như người thật: phiếu trước khi viết, 21 dấu "nghe là biết AI", chấm cả bài
 - **Đổi cách dùng:** `unslop write-prompt` (và MCP `write_prompt`) dừng lại khi phiếu thiếu một trong 6 ô `topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight`, hoặc trả lời chung chung. Trước đây chỉ cần `topic`.

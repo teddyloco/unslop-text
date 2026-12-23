@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_judge.py — Bộ chấm đa chiều 6 trục Craft, Blind Pairwise Judge & bộ điều khiển
-vòng lặp viết lại tối đa 3 vòng cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · zero-dependency).
+vòng lặp viết lại tối đa 3 vòng cho unslop-text v7.2.1 (AgentSea · Apache-2.0 · zero-dependency).
 
 Hoàn thiện Lát cắt 3 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
   1. analyze_craft_axes(): chấm tách bạch 6 trục vi mô:

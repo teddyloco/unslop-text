@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unslop-text"
-version = "7.2.0"
+version = "7.2.1"
 description = "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine v7.1 (Apache-2.0): 115 rules (Gen-3/4/5 + 2026), 10 genres, Voice Pack v2 User-DNA (Spacing/Typography/Signature/Edit-Diff) + Write Prompt, 6-Axis Craft Judge + Voice Fidelity, Blind Pairwise Judge, 3-Round Rewrite Loop, 12-Article Gold Showcase & 38-tool MCP server."
 readme = "README.md"
 license = { text = "Apache-2.0" }

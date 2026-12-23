@@ -1,14 +1,14 @@
 ---
 name: unslop-text
-description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v7.2.0 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage/website 5s (TPL-27), Zalo, email 1-1 (TPL-26) và SEO/AEO — 118 luật 7 chiều + 21 dấu "nghe là biết AI" (HV1–HV21) + phiếu bắt buộc trước khi viết + discourse + Living Tells, 10 thể loại, 82 giọng văn, vòng lặp v7.1 Learn → Write → Judge (Voice Pack v2 User-DNA Spacing/Typography/Signature/Edit-Diff + Judge 6 trục Craft + Voice Fidelity + Blind Pairwise A↔B), Living Persona, 3 Miền VN, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng, 5/6 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1.1, CLI 28 lệnh và MCP 38 công cụ (33 tool trong --public-safe)."
+description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v7.2.1 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage/website 5s (TPL-27), Zalo, email 1-1 (TPL-26) và SEO/AEO — 118 luật 7 chiều + 21 dấu "nghe là biết AI" (HV1–HV21) + phiếu bắt buộc trước khi viết + discourse + Living Tells, 10 thể loại, 82 giọng văn, vòng lặp v7.1 Learn → Write → Judge (Voice Pack v2 User-DNA Spacing/Typography/Signature/Edit-Diff + Judge 6 trục Craft + Voice Fidelity + Blind Pairwise A↔B), Living Persona, 3 Miền VN, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng, 5/6 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1.1, CLI 31 lệnh và MCP 38 công cụ (33 tool trong --public-safe)."
 metadata:
-  version: "7.2.0"
+  version: "7.2.1"
   license: "Apache-2.0"
   author: "AgentSea"
   repository: "https://github.com/teddyloco/unslop-text"
 ---
 
-# UNSLOP-TEXT — Văn máy thành văn người (v7.2.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v7.2.1)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddyloco/unslop-text`
@@ -22,7 +22,7 @@ Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offl
 6. **14 Khuôn viết (`AR-01`–`AR-14`) & 27 Template × 10 Mảng (`TPL-01`–`TPL-27`, gồm `TPL-26` Email 1-1/Zalo OA & `TPL-27` Website 5s)** do AgentSea chưng cất định lượng ẩn danh 100% (mọi sample đều của AgentSea, Zero-Leak).
 7. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–500+ bài viết thật → tự ẩn danh PII → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
 8. **Hợp đồng `ContentBundle v1.1` (`unslop bundle` / `unslop_export_bundle`)**: từ 1 bài gốc PASS 5/5 (hoặc PASS 6/6) xuất ngay `fb_background_card`, **`visualize_image_brief`** (`render_tokens` + prompt Art Director + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền (`tts_profile: vieneu-tts`, `start_ms/duration_ms/tts_text`) & `social_variants`.
-9. **Vòng lặp v7.1 Learn → Write → Judge (Voice Pack v2 User-DNA) + 3 Tầng Benchmark + CLI 30 lệnh + MCP 38 công cụ**: học sâu từ chính bài viết & lần sửa tay của người dùng (`unslop voice-pack learn|learn-edit|fidelity` — spacing, dấu câu, viết hoa, chữ ký từ vựng, contrastive edits), sinh prompt grounded từ mẫu (`write-prompt`), chấm điểm khớp giọng Voice Fidelity (`judge --voice`), so sánh cặp mù đảo chiều A↔B (`pairwise --voice`), theo dõi 3 vòng sửa tối đa (`rewrite_loop`), kiểm định benchmark (`benchmark --suite all`), tự kiểm (`doctor`), hỗ trợ `--public-safe` (33 công cụ an toàn cho bot khách ngoài).
+9. **Vòng lặp v7.1 Learn → Write → Judge (Voice Pack v2 User-DNA) + 3 Tầng Benchmark + CLI 31 lệnh + MCP 38 công cụ**: học sâu từ chính bài viết & lần sửa tay của người dùng (`unslop voice-pack learn|learn-edit|fidelity` — spacing, dấu câu, viết hoa, chữ ký từ vựng, contrastive edits), sinh prompt grounded từ mẫu (`write-prompt`), chấm điểm khớp giọng Voice Fidelity (`judge --voice`), so sánh cặp mù đảo chiều A↔B (`pairwise --voice`), theo dõi 3 vòng sửa tối đa (`rewrite_loop`), kiểm định benchmark (`benchmark --suite all`), tự kiểm (`doctor`), hỗ trợ `--public-safe` (33 công cụ an toàn cho bot khách ngoài).
 
 ---
 
@@ -81,7 +81,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/tieng-anh.md` | Văn bản tiếng Anh (cập nhật 2026). |
 | `references/cham-diem.md` | Thang SlopScore 0–100 (118 luật + chiều `discourse`), Judge 6 trục Craft + Voice Fidelity, Blind Pairwise A↔B, Rewrite Loop 3 vòng & truy nguồn. |
 | `references/vi-du-mau.md` | 13 ví dụ trọn vẹn trước/sau. |
-| `scripts/unslop_cli.py` / `bin/unslop` | CLI 30 lệnh: `lint`, `gate`, `judge`, `pairwise`, `eval-gen`, `corpus`, `voice-pack`, `write-prompt`, `fact-check-prompt`, `judged`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
+| `scripts/unslop_cli.py` / `bin/unslop` | CLI 31 lệnh: `lint`, `gate`, `judge`, `pairwise`, `eval-gen`, `corpus`, `voice-pack`, `write-prompt`, `fact-check-prompt`, `judged`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `factory`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
 | `scripts/unslop_judge.py` | **v7 Lát cắt 3:** Chấm 6 trục Craft (`word_sentence`, `hook`, `bait_cta`, `layout_cadence`, `anchor_specificity`, `format_fit`) + Gen-5 De-Polish + Blind Pairwise 2 chiều A↔B + bộ điều khiển vòng lặp sửa tối đa 3 vòng. |
 | `scripts/unslop_content_bench.py` | **Micro-Content Craft Benchmark:** 120 ca (60 Golden / 60 Adversarial) × 6 tầng × 10 thể loại, đo F1/FPR/Contract/Craft Separation & xuất `benchmarks/BENCHMARK-REPORT.md`. |
 | `scripts/unslop_gen_eval.py` | **v7 Lát cắt 4 (Fixed Gen-Eval):** 18 cặp Trước → Sau cố định trên 6 kênh (`benchmarks/gen_eval_prompts.json`), đo win rate mù 2 chiều & bảo toàn số liệu, xuất `benchmarks/GEN-EVAL-REPORT.md`. |

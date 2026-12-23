@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-label="unslop-text v7.2.0 Benchmark">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-label="unslop-text v7.2.1 Benchmark">
   <defs>
     <style>
       .t { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -8,7 +8,7 @@
   <rect width="960" height="430" rx="16" fill="#0C0E12" stroke="#232936" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="32" y="40" class="t" font-size="18" font-weight="700" fill="#F4F6F9">unslop-text v7.2.0 — Benchmark Đo Lường Thực Tế</text>
+  <text x="32" y="40" class="t" font-size="18" font-weight="700" fill="#F4F6F9">unslop-text v7.2.1 — Benchmark Đo Lường Thực Tế</text>
   <text x="32" y="61" class="m" font-size="11.5" fill="#94A0B4">Tự sinh từ scripts/unslop_bench.py · 105 ca × 10 thể loại · Python 3.11.18 · Darwin arm64 · 0 external deps</text>
   <rect x="752" y="22" width="176" height="28" rx="14" fill="#13171F" stroke="#10B981" stroke-width="1"/>
   <text x="840" y="40" text-anchor="middle" class="m" font-size="11.5" font-weight="700" fill="#10B981">F1 100.0% · FPR 0.0%</text>
@@ -19,7 +19,7 @@
   <text x="52" y="125" class="t" font-size="11" fill="#94A0B4">Cao hơn tốt hơn (F1) · Thấp hơn tốt hơn (phạt nhầm văn chuẩn)</text>
 
   <!-- Row 1: unslop-text v5.2 -->
-  <text x="52" y="156" class="t" font-size="12" font-weight="700" fill="#F4F6F9">unslop-text v7.2.0 (7-Dim + 10-Genre)</text>
+  <text x="52" y="156" class="t" font-size="12" font-weight="700" fill="#F4F6F9">unslop-text v7.2.1 (7-Dim + 10-Genre)</text>
   <text x="452" y="156" text-anchor="end" class="m" font-size="11.5" font-weight="700" fill="#10B981">F1 100.0% · FPR 0.0%</text>
   <rect x="52" y="164" width="256" height="14" rx="4" fill="#1C222D"/>
   <rect x="52" y="164" width="256.0" height="14" rx="4" fill="#10B981"/>
@@ -45,7 +45,7 @@
   <text x="508" y="125" class="t" font-size="11" fill="#94A0B4">Compiled Rule Plan + C-Prefilter vs Quét tuần tự 115 luật</text>
 
   <!-- Opt bar -->
-  <text x="508" y="162" class="t" font-size="12" font-weight="700" fill="#F4F6F9">unslop-text v7.2.0 (Full 7-Dim Engine)</text>
+  <text x="508" y="162" class="t" font-size="12" font-weight="700" fill="#F4F6F9">unslop-text v7.2.1 (Full 7-Dim Engine)</text>
   <text x="908" y="162" text-anchor="end" class="m" font-size="11.5" font-weight="700" fill="#10B981">2,024.9 docs/s</text>
   <rect x="508" y="170" width="285" height="18" rx="4" fill="#1C222D"/>
   <rect x="508" y="170" width="285.0" height="18" rx="4" fill="#10B981"/>

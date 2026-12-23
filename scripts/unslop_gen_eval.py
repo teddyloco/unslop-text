@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_gen_eval.py — Bộ đánh giá sinh bài cố định (Fixed Generation & Blind Pairwise Before/After Eval)
-cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v7.2.1 (AgentSea · Apache-2.0 · zero-dependency).
 
 Hoàn thiện Lát cắt 4 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
   - Giữ một tập đề cố định (benchmarks/gen_eval_prompts.json — 18 cặp Trước/Sau phủ 6 kênh)

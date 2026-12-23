@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://github.com/teddyloco/unslop-text/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/teddyloco/unslop-text/ci.yml?style=flat-square&logo=github&label=CI" alt="CI"></a>
-  <a href="https://github.com/teddyloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v7.2.0-10b981?style=flat-square" alt="v7.2.0"></a>
+  <a href="https://github.com/teddyloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v7.2.1-10b981?style=flat-square" alt="v7.2.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0f172a?style=flat-square" alt="Apache-2.0 License"></a>
   <a href="https://github.com/teddyloco/unslop-text/stargazers"><img src="https://img.shields.io/github/stars/teddyloco/unslop-text?style=flat-square&color=f59e0b" alt="GitHub Stars"></a>
 </p>
@@ -51,21 +51,21 @@
 
 ---
 
-## Benchmark đo lường thực tế (3 tầng kiểm định · v7.2.0)
+## Benchmark đo lường thực tế (3 tầng kiểm định · v7.2.1)
 
-Thay vì hứa suông *"viết tự nhiên hơn"*, mọi tuyên bố của `unslop-text v7.2.0` được kiểm chứng tự động bằng **3 bộ benchmark độc lập** tái lập 100% tại máy (`unslop benchmark --suite all` · xem đầy đủ tại [benchmarks/BENCHMARK.md](benchmarks/BENCHMARK.md), [benchmarks/BENCHMARK-REPORT.md](benchmarks/BENCHMARK-REPORT.md) và [benchmarks/GEN-EVAL-REPORT.md](benchmarks/GEN-EVAL-REPORT.md)):
+Thay vì hứa suông *"viết tự nhiên hơn"*, mọi tuyên bố của `unslop-text v7.2.1` được kiểm chứng tự động bằng **3 bộ benchmark độc lập** tái lập 100% tại máy (`unslop benchmark --suite all` · xem đầy đủ tại [benchmarks/BENCHMARK.md](benchmarks/BENCHMARK.md), [benchmarks/BENCHMARK-REPORT.md](benchmarks/BENCHMARK-REPORT.md) và [benchmarks/GEN-EVAL-REPORT.md](benchmarks/GEN-EVAL-REPORT.md)):
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmark-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/benchmark-light.svg">
-    <img alt="unslop-text v7.2.0 Benchmark Chart" src="./assets/benchmark-dark.svg" width="100%">
+    <img alt="unslop-text v7.2.1 Benchmark Chart" src="./assets/benchmark-dark.svg" width="100%">
   </picture>
 </p>
 
 | Phương pháp (trên cùng 105 ca eval × 10 thể loại) | Precision | Recall | **F1 Score** | **False Positive** | Tách biệt (Slop vs Sạch) |
 |---|---:|---:|---:|---:|---:|
-| **`unslop-text v7.2.0` (118 luật · 7-Dim + Discourse + 10-Genre)** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **+30.3 điểm** |
+| **`unslop-text v7.2.1` (118 luật · 7-Dim + Discourse + 10-Genre)** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **+30.3 điểm** |
 | 7-Dim Single-Genre (không tách thể loại) | 100.0% | 57.6% | 73.1% | 0.0% | +18.6 điểm |
 | Keyword-Only Baseline (chỉ lọc từ cấm) | 77.8% | 23.7% | 36.4% | 8.7% | +9.3 điểm |
 
@@ -107,7 +107,7 @@ unslop doctor && unslop eval && unslop benchmark
 
 ## 10 Hồ sơ thể loại chống phạt nhầm
 
-Phần lớn công cụ chống AI slop rơi vào hai bẫy: (1) phạt nhầm công văn hành chính/phiếu kỹ thuật chuẩn; (2) xóa hết sáo ngữ rồi để lại câu cụt vô hồn hoặc ép bài status nền màu 15 từ phải viết dài 500 chữ. `unslop-text v7.2.0` tách bạch **10 hồ sơ thể loại (`--genre`)** đi kèm **118 luật định lượng 7 chiều + discourse** (gồm lá chắn Soft-AI Gen-3/4/5, `anchor_density`, No AI Slop Manifesto 2026 & bộ bắt hook clickbait/bait comment/save-bait/self-Q&A/Broetry), **4 hồ sơ phương ngữ 3 miền VN (`--dialect`)** và **14 khuôn viết (`AR-01..AR-14`, gồm khuôn AgentSea Hybrid Chuyên Sâu Gần Gũi `AR-14`)**:
+Phần lớn công cụ chống AI slop rơi vào hai bẫy: (1) phạt nhầm công văn hành chính/phiếu kỹ thuật chuẩn; (2) xóa hết sáo ngữ rồi để lại câu cụt vô hồn hoặc ép bài status nền màu 15 từ phải viết dài 500 chữ. `unslop-text v7.2.1` tách bạch **10 hồ sơ thể loại (`--genre`)** đi kèm **118 luật định lượng 7 chiều + discourse** (gồm lá chắn Soft-AI Gen-3/4/5, `anchor_density`, No AI Slop Manifesto 2026 & bộ bắt hook clickbait/bait comment/save-bait/self-Q&A/Broetry), **4 hồ sơ phương ngữ 3 miền VN (`--dialect`)** và **14 khuôn viết (`AR-01..AR-14`, gồm khuôn AgentSea Hybrid Chuyên Sâu Gần Gũi `AR-14`)**:
 
 | `--genre` | Kênh nội dung | Cơ chế kiểm định chuyên biệt |
 |---|---|---|
@@ -181,7 +181,7 @@ unslop gate draft.md --corpus my-voice --humanness       # thêm Cổng 6 "Văn 
 ## Tham khảo CLI & MCP
 
 <details open>
-<summary><b>CLI — 28 lệnh cốt lõi (`unslop`)</b></summary>
+<summary><b>CLI — 31 lệnh cốt lõi (`unslop`)</b></summary>
 
 ```bash
 # Chấm SlopScore 7 chiều (118 luật + 21 dấu "nghe là biết AI" · 10 thể loại · 3 miền · Living Persona)

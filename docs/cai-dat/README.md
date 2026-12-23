@@ -1,4 +1,4 @@
-# Hướng dẫn cài đặt `unslop-text` cho mọi Agent Coding & CI (v7.2.0)
+# Hướng dẫn cài đặt `unslop-text` cho mọi Agent Coding & CI (v7.2.1)
 
 `unslop-text` (Apache-2.0 · **AgentSea**) chạy **100% offline bằng thư viện chuẩn Python 3.10+** — không cần API key, không cần cài thư viện ngoài.
 

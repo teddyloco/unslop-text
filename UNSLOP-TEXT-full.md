@@ -2246,7 +2246,7 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 ### Cảnh báo bắt trên bài người thật bao nhiêu
 
-Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,5% (gồm cả địa chỉ tiệm, công ty), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
+Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,5% (gồm cả địa chỉ tiệm, công ty), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Cảnh báo địa chỉ còn sót ít nhất các kiểu: tên đường gõ thường mà không có chữ dẫn (“45 đường lê lợi”), số nhà “1” chỉ kèm chữ “số”, địa danh không có số nhà (ấp, tòa nhà). GIỮ vì vậy không chọn câu nào có số đứng trước tên riêng. Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
 
 ## 7. Đo được tới đâu
 
@@ -25011,7 +25011,7 @@ THREADS_WORDS = (80, 100)
 THREADS_MAX_CHARS = 500
 
 _WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*")
-_SENT_RE = re.compile(r"[^.!?…\n]+[.!?…]*[”\"’)\]]*")
+_SENT_RE = re.compile(r"(?:(?<!\w)(?:P|Q|TP)\.|[^.!?…\n])+[.!?…]*[”\"’)\]]*")
 
 _SEP = r"[ .\-–\u00a0]"
 _PHONE_RE = re.compile(
@@ -25025,27 +25025,33 @@ _URL_RE = re.compile(r"https?://\S+|www\.\S+")
 # Mọi chữ cái viết hoa (dải "À-Ỵ" trong regex gồm cả chữ thường nên phải liệt kê)
 _UP = "".join(c for c in map(chr, range(0x41, 0x1EFA)) if c.isupper())
 _CAP_WORD = rf"(?-i:[{_UP}])\w*"
-_HOUSE = r"\d+[a-zA-Z]?(?:/\d+[a-zA-Z]?)*"
-# Hai chữ viết hoa sau số nhà mà không phải tên đường
-_NOT_STREET = r"(?!(?i:việt nam|đông nam|thế giới|cửa hàng|chi nhánh|tầng|phòng ngủ|thành viên|khách hàng)\b)"
+# Địa chỉ xét theo cấu trúc: số nhà + tên đường, kèm ít nhất một dấu chỉ (chữ dẫn, chữ "đường/hẻm", hoặc phường quận đi sau)
+_HOUSE = r"\d+[a-zA-Z]?(?:[/-]\d+[a-zA-Z]?)*"
+# Hai chữ viết hoa sau số mà không phải tên đường
+_NOT_STREET = r"(?!(?i:việt nam|đông nam|thế giới|sài gòn|đà nẵng|hà nội|bến thành|cửa hàng|chi nhánh|tầng|phòng ngủ|thành viên|khách hàng)\b)"
 _NAMED = rf"{_NOT_STREET}{_CAP_WORD}[ \t]+{_CAP_WORD}"  # "Lê Lợi", "Láng Hạ"
-_ROAD = rf"(?:đường|phố)[ \t]+(?=(?-i:[{_UP}0-9]))"  # "đường Lê Lợi", "đường 3/2"; "1/2 đường, 1/2 sữa" không khớp
+_ROAD = rf"(?:đường|phố)[ \t]+(?=(?-i:[{_UP}0-9])|số\s+\d)"  # "đường Lê Lợi", "đường số 7"; "1/2 đường, 1/2 sữa" không khớp
 _ALLEY = r"(?:ngõ|ngách|hẻm|kiệt|ấp|thôn|xóm|tổ)\b"
-_WARD = r"(?:phường|quận|huyện|xã|P\.|Q\.)"
+_WARD = r"(?:phường|quận|huyện|xã|[PQ]\.?[ ]?\d{1,2}\b|[PQ]\.)"
+_DATE_BEFORE = r"(?<!năm )(?<!tháng )(?<!ngày )"  # "Tháng 12 đường Lê Lợi ngập"
+_CUE = r"(?:\b(?:ở|tại|nhà|đ/c|(?:giao|ship) (?:tới|đến|qua)|địa chỉ(?:[ \t]+\w+){0,3})(?:[ \t]*:)?\s+(?:số\s+)?|\(\s*(?=\d\d|\d+/))"
 _ADDRESS_RE = re.compile(
     rf"\bsố\s+nhà\s+{_HOUSE}\b"
     # có chữ "số", "nhà" đứng trước thì tên đường gõ thường cũng nhận; "Quán số 1 phố này" thì không
     rf"|\b(?:số|nhà)\s+{_HOUSE},?\s+(?:{_ALLEY}|(?:đường|phố)[ \t]+(?!(?:này|đó|kia|ấy)\b)\w)"
-    # "123 đường Lê Lợi", không cần chữ dẫn
-    rf"|(?<![\w/.,]){_HOUSE}\s+(?:{_ALLEY}\s+\d+|{_ROAD})"
-    # "số 12 Lê Lợi", "ở 123 Nguyễn Trãi", "địa chỉ nhà chị: 12 Lê Lợi"
-    rf"|\b(?:số|ở|tại|nhà|địa chỉ(?:[ \t]+\w+){{0,3}}[ \t]*:?|giao (?:tới|đến|qua))\s+(?:số\s+)?(?!0\b){_HOUSE},?\s+{_NAMED}"
-    rf"|(?<![\w/.,]){_HOUSE},?\s+{_CAP_WORD}(?:[ \t]+{_CAP_WORD}){{1,3}},?\s+{_WARD}"  # "45 Lê Lợi, phường 4"
+    rf"|(?<![\w/.,-]){_DATE_BEFORE}{_HOUSE}\s+(?:{_ALLEY}\s+\d+|{_ROAD})"  # "123 đường Lê Lợi"
+    rf"|{_CUE}(?!0\b){_HOUSE},?\s+{_NAMED}"  # "ở 123 Nguyễn Trãi", "đ/c 45/2 Lê Lợi", "(45 Lê Lợi)"
+    # "số 12 Lê Lợi"; "số 1 …", "áo số 10 …" hay là thứ hạng, số áo
+    rf"|(?<!áo )(?<!metro )(?<!tuyến )\bsố\s+(?![01]\b){_HOUSE},?\s+{_NAMED}"
+    rf"|(?<![\w/.,-]){_DATE_BEFORE}{_HOUSE},?\s+{_CAP_WORD}(?:[ \t]+{_CAP_WORD}){{1,3}},?\s+{_WARD}"  # "45 Lê Lợi, Q1"
     rf"|\b(?:ngõ|ngách|hẻm|kiệt)\s+\d+(?:/\d+)*,?\s+(?:(?:đường|phố)\b|{_NAMED})"
     r"|\b(?:căn hộ|căn|phòng)\s+(?:số\s+)?[A-Z]{0,3}[.-]?\d{3,5}[A-Z]?,?\s+(?:chung cư|tòa|toà)\b"
     r"|\b\d{1,5}\s+(?-i:[A-Z][a-z]+\s+){1,3}(?-i:Street|Avenue|Road|Lane|Drive|St\.|Ave\.?)(?!\w)",
     re.IGNORECASE,
 )
+# Rộng hơn _ADDRESS_RE, chỉ để GIỮ né: số đứng trước tên riêng hoặc chữ "đường, phố, hẻm…" thì không khen câu đó,
+# để luật cảnh báo có sót một kiểu địa chỉ thì công cụ cũng không tự khen câu lộ địa chỉ
+_HOUSEISH_RE = re.compile(rf"(?<!\w){_HOUSE}\)?,?[ \t]+(?:(?:đường|phố|ngõ|ngách|hẻm|kiệt)\b|(?-i:[{_UP}])\w*)", re.IGNORECASE)
 _SURNAMES = (
     "Nguyễn|Trần|Lê|Phạm|Hoàng|Huỳnh|Phan|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Dương|Lý|Đinh|Đoàn|Trịnh|Mai|Đào|Lâm|Phùng|"
     "Tạ|Tăng|Lương|Trương|Cao|Châu|Quách|Tôn|Thái|Triệu|Kiều|Từ|Hà|Vương|Chu|Mạc|Đàm|Doãn|Khổng|Nghiêm|Diệp|Lưu|Giang"
@@ -25290,7 +25296,8 @@ def keep_cut(text: str, findings: list[dict[str, Any]]) -> dict[str, str | None]
     clean = sorted((i for i in range(len(sentences)) if not weights[i] and concrete(sentences[i][1]) >= 2),
                    key=lambda i: -concrete(sentences[i][1]))
     # Câu kể nợ, bệnh, khiếu nại cũng không khen: luật bắt tên, địa chỉ không thể đủ mọi kiểu viết
-    keep = next((i for i in clean if not _identifies(sentences[i][1]) and not _SENSITIVE_RE.search(sentences[i][1])), None)
+    keep = next((i for i in clean if not _identifies(sentences[i][1])
+                 and not _SENSITIVE_RE.search(sentences[i][1]) and not _HOUSEISH_RE.search(sentences[i][1])), None)
     cut_text = None if cut is None else sentences[cut][1]
     if cut_text is not None and (_PHONE_RE.search(cut_text) or _ADDRESS_RE.search(cut_text)):
         cut_text = _mask_digits(cut_text)

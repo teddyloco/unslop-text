@@ -337,7 +337,7 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 ### Cảnh báo bắt trên bài người thật bao nhiêu
 
-Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,5% (gồm cả địa chỉ tiệm, công ty), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
+Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,5% (gồm cả địa chỉ tiệm, công ty), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Cảnh báo địa chỉ còn sót ít nhất các kiểu: tên đường gõ thường mà không có chữ dẫn (“45 đường lê lợi”), số nhà “1” chỉ kèm chữ “số”, địa danh không có số nhà (ấp, tòa nhà). GIỮ vì vậy không chọn câu nào có số đứng trước tên riêng. Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
 
 ## 7. Đo được tới đâu
 

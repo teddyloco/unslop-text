@@ -120,6 +120,20 @@ class ReviewRegressionTest(unittest.TestCase):
         for text in ("Tại 3 Cửa Hàng bán 2 món.", "Nhà 3 Tầng Mặt Tiền.", "Quán số 1 phố này.", "Bắt đầu từ Số 0 Đến Triệu đô.", "Đầu năm 2011, Đường Sách mở lại."):
             self.assertNotIn("PII_ADDRESS", ids(text), text)
 
+    def test_abbreviated_addresses(self) -> None:
+        for text in ("Chị Lan, 45 Lê Lợi, Q1, mua 3 ổ hôm qua.", "Khách quen, đ/c 45/2 Lê Lợi, P4, Q5, mua 3 ổ hôm qua.",
+                     "Hôm qua mình ship tới 45 Lê Lợi cho chị Lan 3 ổ.", "Chị Lan, 45 Lê Lợi, Q.1, mua 3 ổ hôm qua.",
+                     "Giao 45-47 Lê Lợi, Q1 lúc 3 giờ.", "Chị Lan (45 Lê Lợi) mua 3 ổ.", "Ghé 123/4 đường số 7 lúc 3 giờ."):
+            self.assertIn("PII_ADDRESS", ids(text), text)
+            self.assertIsNone(short.keep_cut(text, [])["keep"], text)
+        # luật cảnh báo sót kiểu này, nhưng GIỮ vẫn không khen
+        self.assertIsNone(short.keep_cut("Chị Lan, 45 đường lê lợi, mua 3 ổ hôm qua.", [])["keep"])
+
+    def test_numbers_that_are_not_addresses(self) -> None:
+        for text in ("Quán phở số 1 Sài Gòn đó.", "Bánh mì số 1 Đà Nẵng đây.", "Năm 2019 đường Nguyễn Huệ đông nghẹt.",
+                     "Tháng 12 đường Lê Lợi ngập.", "Áo số 10 Nguyễn Quang Hải ghi 2 bàn.", "Metro số 1 Bến Thành chạy rồi.", "Two books (4 Focus Habits) here."):
+            self.assertNotIn("PII_ADDRESS", ids(text), text)
+
     def test_keep_skips_debt_sentences_even_when_address_is_missed(self) -> None:
         self.assertIsNone(short.keep_cut("Chị Lan ở lầu 2 cuối chợ còn nợ 200 nghìn.", [])["keep"])
 
@@ -128,7 +142,8 @@ class ReviewRegressionTest(unittest.TestCase):
             self.assertIn("PII_PHONE", ids(text), text)
 
     def test_long_runs_of_symbols_stay_fast(self) -> None:
-        for text in ("Bán" + " " * 50000 + "cho đúng.", "“" * 30000 + " 12 hôm"):
+        for text in ("Bán" + " " * 50000 + "cho đúng.", "“" * 30000 + " 12 hôm", "địa chỉ a" + " " * 30000,
+                     "ở" + " " * 30000, "số 12 " * 5000, "Q." * 20000):
             start = time.perf_counter()
             short.advisories(text)
             short.keep_cut(text, [])

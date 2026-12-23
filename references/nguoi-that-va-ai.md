@@ -139,6 +139,11 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 `HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan. Lúc học, mỗi bài AI còn được học kèm bản đã sửa vặt: nối câu bằng dấu phẩy, đổi cuối đoạn thành "..." và "!!", tách mỗi câu một dòng.
 
+### Ô không bắt buộc `consent` và `raw_words`
+
+- `consent`: người trong chuyện đã đồng ý lên bài chưa. Chưa thì giấu họ tên, số điện thoại, địa chỉ nhà, số nợ, bệnh.
+- `raw_words`: vài câu người đứng tên tự gõ. Prompt dặn giữ ít nhất một cụm nguyên văn; bản viết không giữ thì có cảnh báo. **Đây là giả thuyết**, xem số so mù bên dưới trước khi coi là có tác dụng.
+
 ## 7. Đo được tới đâu
 
 Phần để riêng, không bài nào trong đó được đưa vào học. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.

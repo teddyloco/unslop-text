@@ -731,6 +731,7 @@ def judge_text(
     recent_texts: list[str] | None = None,
     brief: dict[str, Any] | None = None,
     user_config: dict[str, Any] | None = None,
+    channel: str | None = None,
 ) -> dict[str, Any]:
     """Chấm hợp nhất một bài viết theo kiến trúc v7.1 (Linter G4 + 6 trục Craft + Gen-5 + Corpus/Humanness + Voice Fidelity)."""
     norm_text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
@@ -766,6 +767,7 @@ def judge_text(
         include_custom_tells=include_custom_tells,
         recent_texts=recent_texts,
         brief=brief,
+        channel=channel,
     )
     ai_sounding = core.human_voice_mod.blocking_findings(rep["findings"])
     audit = core.humanize_line_audit(
@@ -949,6 +951,9 @@ def judge_text(
         "ai_sounding": ai_sounding,
         "ai_likeness": rep.get("ai_likeness"),
         "needs_human_read": core.human_voice_mod.needs_human_read(norm_text, recent_texts),
+        "advisories": rep.get("advisories", []),
+        "char_count": rep.get("char_count", 0),
+        "keep_cut": core.short_form_mod.keep_cut(norm_text, rep["findings"]),
         "surgical_rewrite_plan": plan,
         "corpus_style": corpus_info,
         "voice_fidelity": voice_fidelity,
@@ -1404,6 +1409,12 @@ def format_judge_text(res: dict[str, Any]) -> str:
     if res.get("ai_sounding"):
         lines.append("--- Đọc Là Biết AI (phải viết lại mới qua) ---")
         lines.extend(f"  - dòng {f['line']}: {f['snippet']!r} [{f['code']}] -> {f['suggestion']}" for f in res["ai_sounding"])
+    kc = res.get("keep_cut")
+    if kc:
+        lines.append(f"Số ký tự      : {res.get('char_count', 0)}")
+        lines.append(f"GIỮ: {kc['keep'] or '(máy chưa chọn được, người đọc tự chọn)'}")
+        lines.append(f"GỌT: {kc['cut'] or '(máy không thấy câu nào phải bỏ)'}")
+    lines.extend(core.short_form_mod.format_advisories(res.get("advisories") or []))
     if res.get("needs_human_read"):
         lines.append("--- Còn Phải Người Đọc ---")
         lines.extend(f"  - {item}" for item in res["needs_human_read"])

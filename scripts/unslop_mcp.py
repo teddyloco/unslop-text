@@ -97,6 +97,8 @@ BRIEF_SCHEMA: dict[str, Any] = {
         "own_view": {"type": "string", "description": _ASK_USER + "Điều người viết tin mà có người sẽ cãi."},
         "insight": {"type": "string", "description": _ASK_USER + "Chỗ người đọc đang hiểu sai hoặc chưa để ý, và vì sao."},
         "doubt": {"type": "string", "description": "Tùy chọn. Chỗ người viết làm hớ, chưa chắc hoặc từng đổi ý; không có thì bỏ trống, đừng tự chế."},
+        "consent": {"type": "string", "description": _ASK_USER + "Người trong chuyện đã đồng ý lên bài chưa. Không bắt buộc."},
+        "raw_words": {"type": "array", "items": {"type": "string"}, "description": _ASK_USER + "Vài câu người đứng tên tự gõ, bản viết giữ ít nhất một cụm nguyên. Không bắt buộc."},
         "knowledge": {"type": "string"},
         "vision": {"type": "string"},
         "goal": {"type": "string"},

@@ -2964,7 +2964,10 @@ def build_write_prompt(
         if not isinstance(raw_facts, (list, tuple)) or not all(isinstance(f, str) for f in raw_facts):
             raise ValueError("brief['facts'] phải là danh sách chuỗi.")
     facts = [f.strip() for f in (raw_facts or []) if f.strip()]
-    for opt_field in ("audience", "goal", "cta", "reader_mind", "own_view", "insight", "doubt", "knowledge", "vision"):
+    raw_words = brief.get("raw_words")
+    if raw_words is not None and not (isinstance(raw_words, str) or (isinstance(raw_words, (list, tuple)) and all(isinstance(x, str) for x in raw_words))):
+        raise ValueError("brief['raw_words'] phải là chuỗi hoặc danh sách chuỗi.")
+    for opt_field in ("audience", "goal", "cta", "reader_mind", "own_view", "insight", "doubt", "consent", "knowledge", "vision"):
         opt_val = brief.get(opt_field)
         if opt_val is not None and not isinstance(opt_val, str):
             raise ValueError(f"brief['{opt_field}'] phải là chuỗi.")

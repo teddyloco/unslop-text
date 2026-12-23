@@ -89,6 +89,8 @@ def _normalize_report_json(rep: dict[str, Any]) -> dict[str, Any]:
     out = dict(rep)
     metrics = dict(out.get("metrics") or {})
     metrics.setdefault("estimated_spoken_seconds", 0.0)
+    out.setdefault("advisories", [])
+    out.setdefault("char_count", 0)
     out["metrics"] = metrics
     out.setdefault(
         "score_breakdown",
@@ -513,6 +515,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
         target_archetype=args.archetype,
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
         recent_texts=_load_recent_arg(args.recent), brief=_load_brief_arg(args.brief),
+        channel=args.channel,
     )
     if args.format == "json":
         gate_out = _gate_contract_payload(res)
@@ -545,6 +548,9 @@ def cmd_gate(args: argparse.Namespace) -> int:
                 print(f"  - {tip}")
         for f in human_voice_mod.blocking_findings(res["report"]["findings"]):
             print(f"VIẾT LẠI dòng {f['line']}: {f['snippet']!r}\n  - {f['label']}\n  - {f['suggestion']}")
+        print(f"Số ký tự: {res.get('char_count', 0)}")
+        for line in core.short_form_mod.format_advisories(res.get("advisories") or []):
+            print(line)
         if res.get("needs_human_read"):
             print("Còn phải người đọc:")
             for item in res["needs_human_read"]:
@@ -1122,6 +1128,7 @@ def cmd_judge(args: argparse.Namespace) -> int:
         recent_texts=_load_recent_arg(args.recent),
         brief=_load_brief_arg(args.brief),
         user_config=_load_config_arg(args.config),
+        channel=args.channel,
     )
     if _is_json_mode(args):
         print(_dump_json(res))
@@ -1817,6 +1824,8 @@ def _add_human_voice_args(parser: argparse.ArgumentParser) -> None:
                         help="Các bài đã đăng gần đây (thư mục, .jsonl, .csv, .md cách nhau bằng ---): kiểm bài nào cũng kết bằng câu hỏi")
     parser.add_argument("--brief", default=None, metavar="JSON",
                         help="Phiếu trước khi viết: kiểm bài có dùng chi tiết thật và có tự thêm con số không")
+    parser.add_argument("--channel", default=None, choices=list(human_voice_mod.channels()),
+                        help="Kênh đăng; 'threads' thì nhắc mốc 80–100 chữ, giới hạn 500 ký tự và báo số ký tự")
 
 
 def build_parser() -> argparse.ArgumentParser:

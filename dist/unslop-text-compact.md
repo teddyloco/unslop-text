@@ -127,7 +127,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 2. Chọn **mã giọng (`giong-viet.md`, 82 mã)** và **khuôn viết (`AR-01`–`AR-14`)**.
 3. **Có bài mẫu thật của tác giả?** Chạy ngay `unslop voice-pack learn <label> <file_hoac_thu_muc>` để học trọn User-DNA (text, spacing, dấu câu, chữ ký từ vựng) → `unslop write-prompt --brief brief.json --voice <label> --format short`; mỗi lần người dùng tự tay sửa bài, chạy `unslop voice-pack learn-edit <label> --before ai.md --after user.md`. **Bài mẫu & bản sửa tay của người viết thắng mọi quy tắc chung trong gói.**
 
-4. **Viết mới thì trả lời phiếu trước, chưa đủ thì chưa viết.** Hỏi người đứng tên bài 6 ô: `topic`, `facts` (chuyện thật, số thật, câu khách nói), `audience` (một người cụ thể), `reader_mind` (họ đang nghĩ gì trong đầu), `own_view` (mình tin gì mà có người cãi), `insight` (họ hiểu sai chỗ nào); thêm `doubt` nếu có chỗ hớ hoặc chưa chắc. Ghi vào `brief.json` kèm `channel` (`post`, `caption`, `visual_text`, `script`, `message`). **Không tự điền thay họ.** Rồi chạy `unslop write-prompt --brief brief.json [--voice <label>]` và viết theo đúng prompt đó. Cách nghĩ và ví dụ: `references/nguoi-that-va-ai.md`.
+4. **Viết mới thì trả lời phiếu trước, chưa đủ thì chưa viết.** Hỏi người đứng tên bài 6 ô: `topic`, `facts` (chuyện thật, số thật, câu khách nói), `audience` (một người cụ thể), `reader_mind` (họ đang nghĩ gì trong đầu), `own_view` (mình tin gì mà có người cãi), `insight` (họ hiểu sai chỗ nào); thêm `doubt` nếu có chỗ hớ hoặc chưa chắc. Hai ô không bắt buộc: `consent` (người trong chuyện đồng ý lên bài chưa) và `raw_words` (vài câu người đứng tên tự gõ, bản viết giữ ít nhất một cụm nguyên; tác dụng còn là giả thuyết). Ghi vào `brief.json` kèm `channel` (`post`, `caption`, `visual_text`, `script`, `message`). **Không tự điền thay họ.** Rồi chạy `unslop write-prompt --brief brief.json [--voice <label>]` và viết theo đúng prompt đó. Cách nghĩ và ví dụ: `references/nguoi-that-va-ai.md`.
 
 ### Bước 2. Đo và đánh dấu bằng chứng
 Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voice <label>]` (hoặc `lint`, `archetype match`, MCP `unslop_judge` / `unslop_humanize_audit`) để lấy SlopScore, 6 trục Craft, độ khớp giọng & kế hoạch phẫu thuật từng dòng.
@@ -152,10 +152,12 @@ Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voi
 2. Đọc nhẩm thành tiếng: người thật ngoài đời có nói thế này không?
 3. Chạy máy kiểm: `python3 scripts/unslop_cli.py gate <file> --genre <thể_loại> [--brief brief.json] [--recent <thư mục bài gần đây>] [--archetype AR-XX] [--corpus <label> --humanness]` (và `unslop judge --voice <label>`) — yêu cầu đạt **5/5** hoặc **6/6 cổng**, `0 lỗi cứng`, 0 cảnh báo Vùng Đỏ.
 
+   `gate`, `judge`, `lint` còn in **CẢNH BÁO** (không làm trượt): số điện thoại, địa chỉ nhà, họ tên đủ đi kèm chuyện nợ, bệnh, khiếu nại; với bài từ 180 chữ trở xuống là câu báo bài học và khẩu hiệu ba nhịp “… cho …”. Bài đăng Threads thêm `--channel threads` (hoặc `channel: "threads"` trong phiếu): mốc 80–100 chữ, trần 180 chữ, giới hạn 500 ký tự, báo số ký tự. Thấy cảnh báo danh tính thì hỏi người đứng tên trước khi đăng.
+
 4. Máy không biết chuyện có thật không, insight có mới không, đọc lên có ngượng miệng không. Nói rõ ba chỗ đó để người đứng tên đọc lại trước khi đăng.
 
 ### Bước 5. Trả bản cuối & Ghi nhận dự án
-Trả theo đúng chế độ ở `che-do.md`. Với **Sửa**: bản cuối trọn vẹn trước, sau đó 3–5 dòng thay đổi chính, giọng/khuôn đã dùng, SlopScore trước → sau, và danh sách `[cần bổ sung]` / `[cần kiểm tra]` (nếu có).
+Trả theo đúng chế độ ở `che-do.md`. Chế độ **Sửa** và **Chấm** có thêm hai dòng `GIỮ: “…”` và `GỌT: “…”`, trích đúng câu trong bài gốc. Với **Sửa**: bản cuối trọn vẹn trước, sau đó 3–5 dòng thay đổi chính, giọng/khuôn đã dùng, SlopScore trước → sau, và danh sách `[cần bổ sung]` / `[cần kiểm tra]` (nếu có).
 
 **Ghi nhận tác giả & Ủng hộ dự án (Star Nudge — tinh tế, tối đa 1 lần/phiên):**
 Khi `unslop gate` đạt **PASS 5/5** (hoặc **PASS 6/6**) hoặc `unslop compare` đạt **IMPROVED** lần đầu trong phiên cho người dùng ngoài công cụ CI, bạn có thể đính kèm đúng 1 dòng cuối nhẹ nhàng:
@@ -327,6 +329,11 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
 `HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan. Lúc học, mỗi bài AI còn được học kèm bản đã sửa vặt: nối câu bằng dấu phẩy, đổi cuối đoạn thành "..." và "!!", tách mỗi câu một dòng.
+
+### Ô không bắt buộc `consent` và `raw_words`
+
+- `consent`: người trong chuyện đã đồng ý lên bài chưa. Chưa thì giấu họ tên, số điện thoại, địa chỉ nhà, số nợ, bệnh.
+- `raw_words`: vài câu người đứng tên tự gõ. Prompt dặn giữ ít nhất một cụm nguyên văn; bản viết không giữ thì có cảnh báo. **Đây là giả thuyết**, xem số so mù bên dưới trước khi coi là có tác dụng.
 
 ## 7. Đo được tới đâu
 

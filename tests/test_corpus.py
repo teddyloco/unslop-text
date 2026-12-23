@@ -449,7 +449,7 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(
             set(default),
             {"label", "genre", "dialect", "persona_slug", "passed", "verdict", "slop_score",
-             "humanity_score", "estimated_spoken_seconds", "gates", "report", "needs_human_read"},
+             "humanity_score", "estimated_spoken_seconds", "gates", "report", "needs_human_read", "advisories", "char_count"},
         )
         self.assertEqual([g["gate"] for g in default["gates"]], [1, 2, 3, 4, 5])
         self.assertEqual(default["verdict"], "XUẤT BẢN (PASS 5/5)")

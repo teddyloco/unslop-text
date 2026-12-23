@@ -7,6 +7,7 @@ import json
 import pathlib
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -96,15 +97,22 @@ class ContextualGateTests(unittest.TestCase):
 
     def test_teaser_with_self_mockery_is_blocked_in_long_posts_too(self):
         self.assertGreater(len(core.WORD_RE.findall(LONG_POST)), 800)
-        self.assertTrue(core.run_publish_gate(LONG_POST, genre="social")["passed"])
-        self.assertTrue(judge.judge_text(LONG_POST, genre="social")["passed"])
         sentences = [c["text"] for c in CASES["must_fail"] if c["code"] == "HV1"]
         self.assertIn("Tui rút ra một điều hơi quê", sentences)
         paragraphs = LONG_POST.split("\n\n")
+
+        def insert(sentence, place):
+            return "\n\n".join([*paragraphs[:place], sentence, *paragraphs[place:]])
+
+        places = (0, 8, len(paragraphs))
+        for place in places:  # câu thường ở đúng chỗ đó thì bài vẫn đạt, nên trượt là do câu báo trước
+            text = insert("Hôm đó trời mưa to.", place)
+            self.assertTrue(core.run_publish_gate(text, genre="social")["passed"])
+            self.assertTrue(judge.judge_text(text, genre="social")["passed"])
         for sentence in sentences:
-            for place in (0, len(paragraphs) // 2, len(paragraphs)):
+            for place in places:
                 with self.subTest(sentence=sentence, place=place):
-                    text = "\n\n".join([*paragraphs[:place], sentence, *paragraphs[place:]])
+                    text = insert(sentence, place)
                     self.assertFalse(core.run_publish_gate(text, genre="social")["passed"])
                     verdict = judge.judge_text(text, genre="social")
                     self.assertFalse(verdict["passed"])
@@ -114,6 +122,7 @@ class ContextualGateTests(unittest.TestCase):
         for sentence in (
             "Tôi rút ra một điều.", "Tôi thấm ra một điều.", "Tôi học lại một bài học.", "Tôi cũng nhận ra thêm một điều.",
             "Tôi nhận ra một điều đơn giản.", "Tôi rút ra một bài học xương máu.", "Tôi nhận ra một sự thật phũ phàng.",
+            "Tôi rút ra một điều khó nghe.", "Tôi nhận ra hai điều hơi kỳ: thiếu 3 hộp, dư 1 hộp rỗng.",
             "Tôi nhận ra một điều. Kỳ này hàng về trễ 3 ngày.", "Tôi nhận ra một điều. Khó nói: phiếu ghi sai từ đầu.",
         ):
             with self.subTest(sentence=sentence):
@@ -121,6 +130,13 @@ class ContextualGateTests(unittest.TestCase):
                 self.assertIn("HV1", {f.get("code") for f in core.analyze_text(text, genre="social")["findings"]})
                 self.assertTrue(core.run_publish_gate(text, genre="social")["passed"])
                 self.assertTrue(judge.judge_text(text, genre="social")["passed"])
+
+    def test_teaser_matching_stays_fast_on_padded_text(self):
+        for padding in ("nghe là ", "điều này ", "hơi ", "nghe thì "):
+            with self.subTest(padding=padding):
+                started = time.perf_counter()
+                core.analyze_text("Tui rút ra một điều " + (padding * 40_000)[:40_000] + "rất buồn cười.", genre="social")
+                self.assertLess(time.perf_counter() - started, 10)
 
     def test_hv2_hv3_hv21_each_prevent_hv1_exception(self):
         companions = {

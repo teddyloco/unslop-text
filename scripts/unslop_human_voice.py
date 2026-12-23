@@ -162,9 +162,10 @@ def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[in
 
     # 'một điều "hơi quê"': ngoặc kép để làm duyên, không phải lời trích, nên vẫn phải đọc chữ bên trong
     bare = _compile(r"[\"“'‘](?:<<SELF_MOCK>>)<<SELF_TAIL>>[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
-    hits = _match_regex(rule, _mask_quotes(bare))
-    self_mock = _compile(r"\b(?:<<SELF_MOCK>>)(?![^\W_])")
-    mocking = [h for h in hits if self_mock.search(h[1])]
+    masked = _mask_quotes(bare)
+    hits = _match_regex(rule, masked)
+    # Đọc lố vài ký tự để biết sau đó có dấu hai chấm không: "hơi kỳ: thiếu 3 hộp" là kể luôn chuyện, không phải tự chê
+    mocking = [(at, s) for at, s in hits if _compile(rule["self_mock"]).search(masked, at, at + len(s) + 4)]
     plain = {(at, s) for at, s in hits if not any(at < m_at + len(m) and m_at < at + len(s) for m_at, m in mocking)}
     return mocking + list(plain), plain
 
@@ -299,7 +300,8 @@ def scan_text(
 def relax_lone_teaser(findings: list[dict[str, Any]], word_count: int) -> None:
     """Bài dài chỉ có một câu báo trước bài học thì nhắc, không chặn. Câu báo trước kèm tự chê ('hơi quê') vẫn chặn ở mọi độ dài."""
     teasers = [f for f in findings if f.get("code") == "HV1"]
-    if len(teasers) != 1 or not teasers[0].get("long_post_ok") or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
+    plain = [f.pop("long_post_ok", False) for f in teasers]
+    if plain != [True] or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
         return
     if word_count > next(r for r in load_rules()["rules"] if r["code"] == "HV1")["long_post_words"]:
         teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)

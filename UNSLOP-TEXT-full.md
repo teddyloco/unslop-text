@@ -142,7 +142,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 **Đối chiếu gu chủ:** `unslop judged nhan.jsonl --no-star-prompt`, mỗi dòng `{"id":"mau-1","text":"...","verdict":"khen"}` (hoặc `che`). In bảng gate; exit 1 nếu khen trượt hoặc chê qua, exit 2 nếu dữ liệu không hợp lệ. Giữ dữ liệu thật ngoài repo công khai.
 
-C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "nhỏ thôi") thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
+C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê ("quê", "sến") hoặc rào đón ("hơi ngược", "nghe kỳ", "nhỏ thôi") thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
 
 
 ### Bước 2. Đo và đánh dấu bằng chứng
@@ -2294,7 +2294,11 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 | `HV20` | Bài có số không nằm trong phiếu | chặn |
 | `HV21` | Cả bài có quá nhiều thói quen của AI cộng lại (tiếng Việt, từ 60 chữ; không áp cho kịch bản, chữ trên ảnh, văn bản hành chính, kỹ thuật) | chặn |
 
-"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "khó nghe", "nhỏ thôi") chặn ở mọi bài. "Một điều quan trọng", "một sự thật phũ phàng" không phải tự chê nên vẫn được nới. Máy nhận ra theo danh sách từ: từ tự chê lạ, chữ viết không dấu, hoặc cả câu đặt trong ngoặc kép thì phải người đọc.
+"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Ranh giới ở bài dài:
+
+- **Vẫn chặn:** có từ tự chê ("quê", "sến", "ngượng", "xấu hổ", "khờ", "ngớ ngẩn", "dở hơi"); hoặc có rào đón "hơi", "khá", "nghe" đi với "ngược", "khó nghe", "phũ", "buồn cười", "kỳ"; hoặc tự hạ kiểu "nhỏ thôi", "đơn giản đến buồn cười".
+- **Chỉ nhắc:** "Tui rút ra một điều.", "một điều quan trọng", "một sự thật phũ phàng", "một điều khó nghe" (không rào đón), "một chuyện hơi kỳ" (đang kể chuyện).
+- **Máy không thấy, phải người đọc:** từ tự chê ngoài danh sách, chữ không dấu, ký tự ẩn chen giữa chữ, cả câu đặt trong ngoặc kép (coi là lời trích), câu tự chê nằm xa câu báo trước.
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
@@ -5381,23 +5385,36 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "LEARN": "rút ra|nhận ra|học được|ngộ ra|hiểu ra|nghiệm ra|ngẫm ra|vỡ ra|phát hiện ra|đúc kết(?: ra)?|chợt hiểu|học lại|lượm được|thấm ra",
     "ONE": "(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:một|1|vài|mấy|đôi|hai|ba|2|3)",
     "THING": "điều|chuyện|bài học|sự thật|chân lý|triết lý|nghịch lý|kết luận",
-    "FILL": "nghe|nghĩ|nói ra|kể ra|viết ra|nói thiệt|nói thật|tự|nhưng|thấy|có vẻ|tưởng|coi bộ|mà|thì|lại|cũng|là|này|nọ",
-    "INTENS": "(?:hơi|khá|rất|cực|quá|có chút|hết sức|vừa)(?: (?:là|bị|chi là))?(?:…|\\.{2,4})?",
+    "FILL": "nghe(?: qua)?|(?:mới|thoạt) nghe|nghĩ|nói ra|kể ra|viết ra|nói (?:thiệt|thật|trước)|thú thật|tự|nhưng|tuy|dù|chắc|có(?: thể| lẽ| vẻ)?|hình như|biết|nó|(?:<<I>>) (?:thấy|nghĩ|biết|nghe)|thấy|tưởng|coi bộ|ừ|ờ,?|mà|thì|lại|cũng|là|này|nọ",
+    "SOFTLY": "(?:hơi|khá|có chút|có phần|tương đối)(?: (?:là|bị))?(?:…|\\.{2,4})?",
+    "INTENS": "(?:<<SOFTLY>>|(?:rất|cực|quá|hết sức|vừa|siêu)(?: (?:là|chi là))?)",
     "SOFTEN": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )*",
-    "SELF_WORD": "quê(?: quê| mùa| kiểng)?|ngược(?: đời| ngạo)?|nghịch(?: lý| đời| nhĩ)|buồn cười|mắc cười|tức cười|xấu hổ|mắc cỡ|ngượng|khó nói|ngại(?: nói| kể)?|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi|kỳ(?: (?:cục|lạ|khôi))?",
-    "SELF_TAIL": "(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|một chút|chút))*",
+    "HEDGE": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )+",
+    "HEDGE_SOFT": "(?:(?:<<FILL>>) )*(?:(?:<<SOFTLY>> )+|(?:nghe|nói ra|kể ra) (?:(?:thì|cũng|mà|có vẻ) )*)",
+    "CORNY": "quê[eê]*(?: quê| mùa| kiểng| xệ| độ| ơi là quê| một cục)?|sến(?: súa| sẩm)?|ngớ ngẩn|dở hơi",
+    "SHY": "<<CORNY>>|xấu hổ|mắc cỡ|ngượng|khờ(?: khạo)?",
+    "ODD": "ngược(?: đời| ngạo| ngược)?|nghịch(?: lý| đời| nhĩ)|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi",
+    "FUNNY": "buồn cười|mắc cười|tức cười|khó nói|ngại(?: nói| kể)?|kỳ(?: (?:cục|lạ|khôi|kỳ))?",
+    "SELF_WORD": "<<SHY>>|<<ODD>>|<<FUNNY>>",
+    "SELF_TAIL": "(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|(?:một )?(?:chút|tí)(?: xíu)?))*",
     "SELF_A": "<<SOFTEN>>(?:<<SELF_WORD>>)<<SELF_TAIL>>",
     "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
     "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
+    "VERB": "<<LEARN>>|đúc kết được|rút được|thấy ra|nhìn ra|nhận (?:thấy|được)|hiểu được|học (?:thêm|ra)|biết thêm|thu được|nhặt được|có được",
+    "FOR_ME": "(?: (?:được|đc|thêm|cho (?:<<I>>|bản thân|chính mình)))*",
+    "COUNT": "(?:<<ONE>>|(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:bốn|năm|sáu|bảy|tám|chín|mười|\\d{1,2}|nhiều|những))",
+    "LESSON": "điều|bài học(?: kinh nghiệm)?|kinh nghiệm|kết luận|sự thật|chân lý|triết lý|nghịch lý|mẹo|ý",
+    "SIZE": "(?: (?:nhỏ|nho nhỏ|duy nhất|<<SELF_B>>))?",
+    "GAP": "\\b(?:[^\\w\\n.…:!?]|_)*(?:\\n\\s*)?",
+    "GAP_DOT": "\\b(?:[^\\w\\n:]|_)*(?:\\n\\s*)?",
+    "GAP_ANY": "\\b(?:[^\\w\\n]|_)*(?:\\n\\s*)?",
     "STOP": "\\s*(?=[^\\w\\s]|_|\\n|$)",
-    "SHY": "quê(?: quê| mùa| kiểng)?|xấu hổ|mắc cỡ|ngượng|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi",
-    "HEDGE": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )+",
-    "GO_ON": "là|rằng|nhưng|mà|và|đó|sau|kiểu|quá trời|quá chừng|xíu|haha|hihi|hehe|hen|nhen|nhỉ|ạ|luôn|mọi người|cả nhà|các bạn",
-    "GAP": "\\b(?:[^\\w\\n]|_)*(?:\\n\\s*)?",
-    "BELITTLE": "<<SOFTEN>>(?:nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|đến (?:<<SELF_WORD>>))",
-    "SELF_MOCK": "<<HEDGE>>(?:<<SELF_WORD>>)|<<SOFTEN>>(?:<<SHY>>)|<<BELITTLE>>",
-    "JOKE": "(?:<<HEDGE>>(?:<<SHY>>)|<<SOFTEN>>quê quê)(?![^\\W_])|<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>(?:<<STOP>>| (?:<<GO_ON>>)(?![^\\W_]))|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>><<STOP>>|<<BELITTLE>>(?![^\\W_])",
-    "FOR_ME": "(?: (?:được|cho (?:mình|tui|tôi|em|bản thân|chính mình|tụi mình)))*",
+    "GO_ON": "(?:<<STOP>>| (?:là|rằng|nhưng|xíu|tí|haha|hihi|hehe|hen|nhen|nhỉ|ạ|luôn|quá trời|quá chừng|mọi người|mn|cả nhà|(?:các|mấy) bạn|mà (?:đúng|trúng|thật|thiệt|đáng|hay|xài|hiệu quả|được|vậy)|với (?:số đông|nhiều người))(?![^\\W_]))",
+    "BELITTLE": "(?:nhỏ(?: nhỏ)?|nho nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|(?:đến|tới)(?: (?:mức|nỗi|độ))? (?:<<SELF_WORD>>))(?![^\\W_])",
+    "MOCK": "(?:(?:điều|cái) này )?(?:<<SOFTEN>>(?:<<SHY>>)|<<HEDGE_SOFT>>(?:<<ODD>>|<<FUNNY>>))<<SELF_TAIL>><<GO_ON>>",
+    "JOKE": "(?:<<GAP>>(?:<<HEDGE>>(?:<<CORNY>>)|<<SOFTEN>>quê quê)(?![^\\W_])|<<GAP_ANY>>(?:(?:điều|cái) này )?(?:<<HEDGE>>(?:<<CORNY>>)<<SELF_TAIL>><<GO_ON>>|<<SOFTEN>><<BELITTLE>>))",
+    "SELF_MOCK": "<<SOFTEN>>(?:<<SHY>>|<<BELITTLE>>)|<<HEDGE_SOFT>>(?:<<ODD>>|<<FUNNY>>)",
+    "HEDGED": "(?:<<SOFTLY>>|(?:nghe|nói ra|kể ra)(?: (?:thì|cũng|mà|có vẻ)){0,3})",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
     "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|chăm(?: sóc)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
     "REL_SOLO": "hỏi thăm|đồng cảm|tâm sự|bắt tay(?: khách| ai)?|uống cà phê|đi cà phê|nhậu|xin lỗi|chịu trách nhiệm|có (?:trái tim|cảm xúc|tình cảm|linh hồn|tâm)|biết (?:thương|buồn|đau|lo|quan tâm|xin lỗi|nhớ|quen)|làm người",
@@ -5426,11 +5443,16 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
         "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)",
-        "\\b(?:<<LEARN>>|rút được|thấy ra|nhìn ra)<<FOR_ME>>\\s+(?:(?:<<ONE>>)\\s+(?:<<THING>>)|điều|bài học)(?: này| nọ)?(?: (?:<<SELF_B>>))?<<GAP>>(?:<<JOKE>>)",
-        "\\b(?:điều|bài học|chuyện)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)<<FOR_ME>><<GAP>>(?:<<JOKE>>)",
-        "\\b(?:điều|bài học|chuyện) <<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>,? (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
-        "\\b(?:một|1|cái|có) (?:<<THING>>),? <<HEDGE>>(?:<<SHY>>)<<SELF_TAIL>> (?:mà )?(?:<<I>>) (?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b"
-      ]
+        "\\b(?:<<VERB>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+(?:<<LESSON>>|chuyện|cái|thứ)|điều|bài học|kinh nghiệm)(?: này| nọ)?<<SIZE>><<JOKE>>",
+        "\\b(?:<<VERB>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+)?(?:<<LESSON>>)(?: này| nọ)?<<SIZE>><<GAP_DOT>>(?:<<MOCK>>)",
+        "\\b(?:<<LESSON>>|chuyện|cái|thứ)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<VERB>>)<<FOR_ME>>(?: (?:hôm nay|lần này|sau \\w+ \\w+))?<<JOKE>>",
+        "\\b(?:<<LESSON>>)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<VERB>>)<<FOR_ME>><<GAP_DOT>>(?:<<MOCK>>)",
+        "\\b(?:(?:<<LESSON>>) (?:<<HEDGE>>(?:<<SHY>>)|<<HEDGE_SOFT>>(?:<<ODD>>|<<FUNNY>>))|chuyện <<HEDGE>>(?:<<CORNY>>))<<SELF_TAIL>>,? (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<VERB>>)\\b",
+        "\\b(?:một|1|cái|có) (?:<<THING>>),? <<HEDGE>>(?:<<CORNY>>)<<SELF_TAIL>> (?:mà )?(?:<<I>>) (?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
+        "(?:^|(?<=[.!?…\\n])|\\bcó (?:một|1) )[^\\S\\n]*(?:bài học|kinh nghiệm)(?: \\w+){0,3}? <<HEDGE>>(?:<<CORNY>>)(?![^\\W_])",
+        "\\b(?:<<INTENS>>|nghe(?: thì)?) (?:<<CORNY>>|<<ODD>>)<<SELF_TAIL>>(?: xíu| tí)?[^\\S\\n]*[,.…;–—-]*\\s+(?:(?:nhưng|mà|chứ|song|thiệt|thật|vẫn|thôi|cũng|là|kệ|có điều) )*(?:(?:<<I>>) )?(?:(?:mới|vừa|đã|cũng|có|vẫn) )*(?:<<VERB>>)<<FOR_ME>>\\s+(?:<<COUNT>>)\\s+(?:<<LESSON>>|chuyện)<<STOP>>"
+      ],
+      "self_mock": "\\b(?:<<SHY>>|<<BELITTLE>>|<<HEDGED>> (?:<<ODD>>)|(?:<<LESSON>>)\\b[\\s\\S]{0,80}?\\b<<HEDGED>> (?:<<FUNNY>>)(?!(?: \\w+){0,3}\\s*:[^\\S\\n]*\\w))(?![^\\W_])"
     },
     {
       "id": "HV_TOOL_CANT_HUMAN",
@@ -20439,9 +20461,10 @@ def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[in
 
     # 'một điều "hơi quê"': ngoặc kép để làm duyên, không phải lời trích, nên vẫn phải đọc chữ bên trong
     bare = _compile(r"[\"“'‘](?:<<SELF_MOCK>>)<<SELF_TAIL>>[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
-    hits = _match_regex(rule, _mask_quotes(bare))
-    self_mock = _compile(r"\b(?:<<SELF_MOCK>>)(?![^\W_])")
-    mocking = [h for h in hits if self_mock.search(h[1])]
+    masked = _mask_quotes(bare)
+    hits = _match_regex(rule, masked)
+    # Đọc lố vài ký tự để biết sau đó có dấu hai chấm không: "hơi kỳ: thiếu 3 hộp" là kể luôn chuyện, không phải tự chê
+    mocking = [(at, s) for at, s in hits if _compile(rule["self_mock"]).search(masked, at, at + len(s) + 4)]
     plain = {(at, s) for at, s in hits if not any(at < m_at + len(m) and m_at < at + len(s) for m_at, m in mocking)}
     return mocking + list(plain), plain
 
@@ -20576,7 +20599,8 @@ def scan_text(
 def relax_lone_teaser(findings: list[dict[str, Any]], word_count: int) -> None:
     """Bài dài chỉ có một câu báo trước bài học thì nhắc, không chặn. Câu báo trước kèm tự chê ('hơi quê') vẫn chặn ở mọi độ dài."""
     teasers = [f for f in findings if f.get("code") == "HV1"]
-    if len(teasers) != 1 or not teasers[0].get("long_post_ok") or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
+    plain = [f.pop("long_post_ok", False) for f in teasers]
+    if plain != [True] or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
         return
     if word_count > next(r for r in load_rules()["rules"] if r["code"] == "HV1")["long_post_words"]:
         teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
@@ -32023,6 +32047,86 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
    "text": "Mình học được một điều hơi ngược đời nhưng đúng."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra 4 điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui nhận thấy một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui học thêm được một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra được một kinh nghiệm hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều, chắc hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều, tuy hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều mà mình thấy hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều thoạt nghe hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều đơn giản đến mức buồn cười."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi ngược với số đông."
+  },
+  {
+   "code": "HV1",
+   "text": "Nói ra thì hơi quê, nhưng tui rút ra một điều."
+  },
+  {
+   "code": "HV1",
+   "text": "Nghe hơi quê, nhưng mình rút ra được một điều:\nkhách nhắn sau 9 giờ tối chốt nhanh hơn."
+  },
+  {
+   "code": "HV1",
+   "text": "Hơi quê. Nhưng tui rút ra một điều."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Nó hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Biết là hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều nghe kỳ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều nói ra thì ngại."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều quê ơi là quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Bài học lần này hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Điều tui học được hôm nay hơi quê."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -32319,6 +32423,46 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "near": "HV1",
    "text": "Tui phát hiện ra một chuyện hơi kỳ ở cái máy in số 3, in 10 tờ thì lem 2 tờ."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui phát hiện ra một chuyện hơi kỳ và gọi ngay cho anh Phúc."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình nhận ra một điều khá kỳ lạ sau 2 tuần chạy quảng cáo: đơn buổi sáng nhiều gấp 3 buổi tối."
+  },
+  {
+   "near": "HV1",
+   "text": "Con bé phát hiện ra một chuyện hơi buồn cười mà nó kể hoài."
+  },
+  {
+   "near": "HV1",
+   "text": "Tôi nhận ra một điều: hơi sến một chút thì khách lại nhớ."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một điều: \"hơi kỳ\" là chữ khách hay dùng khi không ưng."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một điều, khách hơi ngượng khi hỏi giá."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học được một điều: ngượng mấy cũng phải hỏi giá."
+  },
+  {
+   "near": "HV1",
+   "text": "Áo này hơi quê, nhưng tui rút ra được một tờ 500 trong túi."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra mình hơi quê khi đứng giữa siêu thị."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình học được nhiều thứ ở quê hồi nhỏ."
   },
   {
    "near": "HV4",

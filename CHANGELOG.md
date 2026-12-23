@@ -1,9 +1,9 @@
 ## [Chưa phát hành]
 
-### Câu "Tui rút ra một điều hơi quê" bị chặn ở mọi độ dài bài
-- Từ 7.2.0, `HV1` xuất hiện đúng một lần trong bài trên 800 từ thì chỉ cảnh báo, nên câu báo trước kèm tự chê lọt cả `gate` lẫn `judge`. Giờ chỉ câu báo trước không tự chê ("Tui rút ra một điều.", "một điều quan trọng.", "một sự thật phũ phàng.") mới được nới; câu kèm tự chê hoặc rào đón chặn ở mọi bài.
-- `HV1` bắt thêm các cách viết từng lọt ở cả bài ngắn: chữ đi tiếp sau "hơi quê" ("hơi quê nhưng thật", "hơi quê haha", "hơi quê sau 3 năm bán hàng"), dấu ngăn khác ("một điều: hơi quê", "(hơi quê)", "*hơi quê*", "hơi quê" trong ngoặc kép), xuống dòng giữa câu, tách thành câu sau, đảo thành "Điều hơi quê tui rút ra".
-- `rules/human_voice.json`: từ tự chê nằm ở `SELF_MOCK`, mốc bài dài nằm ở `long_post_words` của `HV1`.
+### Câu "Tui rút ra một điều hơi quê" bị chặn cả ở bài dài
+- Từ 7.2.0, `HV1` xuất hiện đúng một lần trong bài trên 800 từ thì chỉ cảnh báo, nên câu báo trước kèm tự chê lọt cả `gate` lẫn `judge`. Giờ có từ tự chê ("quê", "sến") hoặc rào đón ("hơi ngược", "nghe kỳ", "nhỏ thôi") thì chặn ở mọi độ dài. Câu báo trước không tự chê ("Tui rút ra một điều.", "một sự thật phũ phàng.") vẫn chỉ nhắc ở bài dài như cũ.
+- `HV1` nhận ra câu này theo nhóm từ (động từ, số đếm, danh từ, từ tự chê) thay vì đúng một khuôn, nên bắt thêm các cách viết từng lọt ở cả bài ngắn: "nhận thấy một điều hơi quê", "4 điều hơi quê", "hơi quê nhưng thật", "một điều. Nó hơi quê.", "Nói ra thì hơi quê, nhưng tui rút ra một điều."
+- Ranh giới và phần máy không thấy: `references/nguoi-that-va-ai.md`.
 
 ## [7.2.1] — 2026-12-23
 ### Dọn trùng khóa sau merge & sửa số liệu tài liệu

@@ -161,14 +161,12 @@ def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[in
     import unslop_core as core
 
     # 'một điều "hơi quê"': ngoặc kép để làm duyên, không phải lời trích, nên vẫn phải đọc chữ bên trong
-    bare = _compile(rf"[\"“'‘]({rule['scare_quotes']})[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
-    masked = _mask_quotes(bare)
-    joking = _match_regex(rule, masked)
-    plain = {
-        (start, snippet) for start, snippet in _match_regex({"patterns": rule["plain_patterns"]}, masked)
-        if not any(start < at + len(joke) and at < start + len(snippet) for at, joke in joking)
-    }
-    return joking + list(plain), plain
+    bare = _compile(r"[\"“'‘](?:<<SELF_MOCK>>)<<SELF_TAIL>>[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
+    hits = _match_regex(rule, _mask_quotes(bare))
+    self_mock = _compile(r"\b(?:<<SELF_MOCK>>)(?![^\W_])")
+    mocking = [h for h in hits if self_mock.search(h[1])]
+    plain = {(at, s) for at, s in hits if not any(at < m_at + len(m) and m_at < at + len(s) for m_at, m in mocking)}
+    return mocking + list(plain), plain
 
 
 def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[str, Any]]) -> list[tuple[int, str]]:

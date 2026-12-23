@@ -1,9 +1,9 @@
 ## [Chưa phát hành]
 
 ### Câu "Tui rút ra một điều hơi quê" bị chặn ở mọi độ dài bài
-- Từ 7.2.0, `HV1` xuất hiện đúng một lần trong bài trên 800 từ thì chỉ cảnh báo, nên câu báo trước kèm tự chê lọt cả `gate` lẫn `judge`. Giờ chỉ câu báo trước không tự chê ("Tui rút ra một điều.", "một điều quan trọng.") mới được nới; câu kèm tự chê hoặc rào đón chặn ở mọi bài.
+- Từ 7.2.0, `HV1` xuất hiện đúng một lần trong bài trên 800 từ thì chỉ cảnh báo, nên câu báo trước kèm tự chê lọt cả `gate` lẫn `judge`. Giờ chỉ câu báo trước không tự chê ("Tui rút ra một điều.", "một điều quan trọng.", "một sự thật phũ phàng.") mới được nới; câu kèm tự chê hoặc rào đón chặn ở mọi bài.
 - `HV1` bắt thêm các cách viết từng lọt ở cả bài ngắn: chữ đi tiếp sau "hơi quê" ("hơi quê nhưng thật", "hơi quê haha", "hơi quê sau 3 năm bán hàng"), dấu ngăn khác ("một điều: hơi quê", "(hơi quê)", "*hơi quê*", "hơi quê" trong ngoặc kép), xuống dòng giữa câu, tách thành câu sau, đảo thành "Điều hơi quê tui rút ra".
-- `rules/human_voice.json`: `HV1` có thêm `plain_patterns` (nhóm được nới), `long_post_words`, `scare_quotes`.
+- `rules/human_voice.json`: từ tự chê nằm ở `SELF_MOCK`, mốc bài dài nằm ở `long_post_words` của `HV1`.
 
 ## [7.2.1] — 2026-12-23
 ### Dọn trùng khóa sau merge & sửa số liệu tài liệu

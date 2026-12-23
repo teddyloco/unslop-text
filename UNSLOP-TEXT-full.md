@@ -2294,7 +2294,7 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 | `HV20` | Bài có số không nằm trong phiếu | chặn |
 | `HV21` | Cả bài có quá nhiều thói quen của AI cộng lại (tiếng Việt, từ 60 chữ; không áp cho kịch bản, chữ trên ảnh, văn bản hành chính, kỹ thuật) | chặn |
 
-"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "khó nghe", "nhỏ thôi") chặn ở mọi bài. "Một điều quan trọng", "bài học xương máu" không phải tự chê nên vẫn được nới. Máy nhận ra theo danh sách từ: từ tự chê lạ, chữ viết không dấu, hoặc cả câu đặt trong ngoặc kép thì phải người đọc.
+"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "khó nghe", "nhỏ thôi") chặn ở mọi bài. "Một điều quan trọng", "một sự thật phũ phàng" không phải tự chê nên vẫn được nới. Máy nhận ra theo danh sách từ: từ tự chê lạ, chữ viết không dấu, hoặc cả câu đặt trong ngoặc kép thì phải người đọc.
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
@@ -5394,7 +5394,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "HEDGE": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )+",
     "GO_ON": "là|rằng|nhưng|mà|và|đó|sau|kiểu|quá trời|quá chừng|xíu|haha|hihi|hehe|hen|nhen|nhỉ|ạ|luôn|mọi người|cả nhà|các bạn",
     "GAP": "\\b(?:[^\\w\\n]|_)*(?:\\n\\s*)?",
-    "JOKE": "(?:<<HEDGE>>(?:<<SHY>>)|<<SOFTEN>>quê quê)(?![^\\W_])|<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>(?:<<STOP>>| (?:<<GO_ON>>)(?![^\\W_]))|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>><<STOP>>|<<SOFTEN>>(?:nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|đến (?:<<SELF_WORD>>))(?![^\\W_])",
+    "BELITTLE": "<<SOFTEN>>(?:nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|đến (?:<<SELF_WORD>>))",
+    "SELF_MOCK": "<<HEDGE>>(?:<<SELF_WORD>>)|<<SOFTEN>>(?:<<SHY>>)|<<BELITTLE>>",
+    "JOKE": "(?:<<HEDGE>>(?:<<SHY>>)|<<SOFTEN>>quê quê)(?![^\\W_])|<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>(?:<<STOP>>| (?:<<GO_ON>>)(?![^\\W_]))|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>><<STOP>>|<<BELITTLE>>(?![^\\W_])",
     "FOR_ME": "(?: (?:được|cho (?:mình|tui|tôi|em|bản thân|chính mình|tụi mình)))*",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
     "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|chăm(?: sóc)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
@@ -5415,24 +5417,19 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Báo trước bài học rồi tự chê cho dễ thương ('Tui rút ra một điều hơi quê'), chưa nói điều đó là gì",
       "suggestion": "Bỏ câu báo trước. Nói thẳng điều mình thấy, kèm lúc nó xảy ra: ngày nào, ai nói câu gì, mất bao nhiêu.",
       "matcher": "lesson_teaser",
+      "long_post_words": 800,
       "patterns": [
         "\\b(?:<<LEARN>>)(?: được)?(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)?,? (?:<<SELF_A>>)(?: mọi người(?: ơi)?| cả nhà(?: ơi)?| các bạn(?: ơi)?)?(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>)(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
+        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
+        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
+        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
         "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)",
         "\\b(?:<<LEARN>>|rút được|thấy ra|nhìn ra)<<FOR_ME>>\\s+(?:(?:<<ONE>>)\\s+(?:<<THING>>)|điều|bài học)(?: này| nọ)?(?: (?:<<SELF_B>>))?<<GAP>>(?:<<JOKE>>)",
         "\\b(?:điều|bài học|chuyện)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)<<FOR_ME>><<GAP>>(?:<<JOKE>>)",
         "\\b(?:điều|bài học|chuyện) <<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>,? (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? <<HEDGE>>(?:<<SHY>>)<<SELF_TAIL>> (?:mà )?(?:<<I>>) (?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b"
-      ],
-      "scare_quotes": "<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>>",
-      "long_post_words": 800,
-      "plain_patterns": [
-        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
-        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
-        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b"
       ]
     },
     {
@@ -20441,14 +20438,12 @@ def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[in
     import unslop_core as core
 
     # 'một điều "hơi quê"': ngoặc kép để làm duyên, không phải lời trích, nên vẫn phải đọc chữ bên trong
-    bare = _compile(rf"[\"“'‘]({rule['scare_quotes']})[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
-    masked = _mask_quotes(bare)
-    joking = _match_regex(rule, masked)
-    plain = {
-        (start, snippet) for start, snippet in _match_regex({"patterns": rule["plain_patterns"]}, masked)
-        if not any(start < at + len(joke) and at < start + len(snippet) for at, joke in joking)
-    }
-    return joking + list(plain), plain
+    bare = _compile(r"[\"“'‘](?:<<SELF_MOCK>>)<<SELF_TAIL>>[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
+    hits = _match_regex(rule, _mask_quotes(bare))
+    self_mock = _compile(r"\b(?:<<SELF_MOCK>>)(?![^\W_])")
+    mocking = [h for h in hits if self_mock.search(h[1])]
+    plain = {(at, s) for at, s in hits if not any(at < m_at + len(m) and m_at < at + len(s) for m_at, m in mocking)}
+    return mocking + list(plain), plain
 
 
 def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[str, Any]]) -> list[tuple[int, str]]:

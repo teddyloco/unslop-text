@@ -113,7 +113,7 @@ class ContextualGateTests(unittest.TestCase):
     def test_plain_teaser_in_a_long_post_only_warns(self):
         for sentence in (
             "Tôi rút ra một điều.", "Tôi thấm ra một điều.", "Tôi học lại một bài học.", "Tôi cũng nhận ra thêm một điều.",
-            "Tôi nhận ra một điều đơn giản.", "Tôi rút ra một bài học xương máu.",
+            "Tôi nhận ra một điều đơn giản.", "Tôi rút ra một bài học xương máu.", "Tôi nhận ra một sự thật phũ phàng.",
             "Tôi nhận ra một điều. Kỳ này hàng về trễ 3 ngày.", "Tôi nhận ra một điều. Khó nói: phiếu ghi sai từ đầu.",
         ):
             with self.subTest(sentence=sentence):

@@ -33,7 +33,9 @@
     "HEDGE": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )+",
     "GO_ON": "là|rằng|nhưng|mà|và|đó|sau|kiểu|quá trời|quá chừng|xíu|haha|hihi|hehe|hen|nhen|nhỉ|ạ|luôn|mọi người|cả nhà|các bạn",
     "GAP": "\\b(?:[^\\w\\n]|_)*(?:\\n\\s*)?",
-    "JOKE": "(?:<<HEDGE>>(?:<<SHY>>)|<<SOFTEN>>quê quê)(?![^\\W_])|<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>(?:<<STOP>>| (?:<<GO_ON>>)(?![^\\W_]))|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>><<STOP>>|<<SOFTEN>>(?:nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|đến (?:<<SELF_WORD>>))(?![^\\W_])",
+    "BELITTLE": "<<SOFTEN>>(?:nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|đến (?:<<SELF_WORD>>))",
+    "SELF_MOCK": "<<HEDGE>>(?:<<SELF_WORD>>)|<<SOFTEN>>(?:<<SHY>>)|<<BELITTLE>>",
+    "JOKE": "(?:<<HEDGE>>(?:<<SHY>>)|<<SOFTEN>>quê quê)(?![^\\W_])|<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>(?:<<STOP>>| (?:<<GO_ON>>)(?![^\\W_]))|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>><<STOP>>|<<BELITTLE>>(?![^\\W_])",
     "FOR_ME": "(?: (?:được|cho (?:mình|tui|tôi|em|bản thân|chính mình|tụi mình)))*",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
     "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|chăm(?: sóc)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
@@ -54,24 +56,19 @@
       "label": "Báo trước bài học rồi tự chê cho dễ thương ('Tui rút ra một điều hơi quê'), chưa nói điều đó là gì",
       "suggestion": "Bỏ câu báo trước. Nói thẳng điều mình thấy, kèm lúc nó xảy ra: ngày nào, ai nói câu gì, mất bao nhiêu.",
       "matcher": "lesson_teaser",
+      "long_post_words": 800,
       "patterns": [
         "\\b(?:<<LEARN>>)(?: được)?(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)?,? (?:<<SELF_A>>)(?: mọi người(?: ơi)?| cả nhà(?: ơi)?| các bạn(?: ơi)?)?(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>)(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
+        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
+        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
+        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
         "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)",
         "\\b(?:<<LEARN>>|rút được|thấy ra|nhìn ra)<<FOR_ME>>\\s+(?:(?:<<ONE>>)\\s+(?:<<THING>>)|điều|bài học)(?: này| nọ)?(?: (?:<<SELF_B>>))?<<GAP>>(?:<<JOKE>>)",
         "\\b(?:điều|bài học|chuyện)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)<<FOR_ME>><<GAP>>(?:<<JOKE>>)",
         "\\b(?:điều|bài học|chuyện) <<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>,? (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? <<HEDGE>>(?:<<SHY>>)<<SELF_TAIL>> (?:mà )?(?:<<I>>) (?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b"
-      ],
-      "scare_quotes": "<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>>",
-      "long_post_words": 800,
-      "plain_patterns": [
-        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
-        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
-        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b"
       ]
     },
     {

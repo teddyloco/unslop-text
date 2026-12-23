@@ -12,7 +12,7 @@ Mọi chế độ có viết lại văn bản đều đi qua quy trình 5 bướ
 - **Câu kích hoạt:** "bớt giọng AI", "viết lại cho tự nhiên", "sửa cho giống người viết", "humanize".
 - **Làm:** quy trình 5 bước với giọng đã chọn.
 - **Trả về:** bản cuối trọn vẹn + 3–5 dòng thay đổi chính + các chỗ `[cần bổ sung]` + hai dòng GIỮ và GỌT.
-  - `GIỮ: “…”` một câu trong bản gốc đáng giữ nguyên nhất (chi tiết thật, lời người thật).
+  - `GIỮ: “…”` một câu trong bản gốc đáng giữ nguyên nhất (chi tiết thật, lời người thật) Không chọn câu có chữ số, số điện thoại, địa chỉ hay chuyện nợ, bệnh.
   - `GỌT: “…”` một câu trong bản gốc bỏ đi thì bài khá hơn.
   - Trích đúng từng chữ. Không có câu nào đáng ghi thì ghi “không có”, đừng chọn cho đủ.
 - **Tùy chọn:** "sửa mạnh" (viết lại triệt để, cắt nhiều), "sửa nhẹ" (chỉ dấu hiệu mạnh nhóm A, E, H), "lặp đến khi sạch" (chấm → sửa → chấm lại, tối đa 3 vòng).
@@ -20,7 +20,7 @@ Mọi chế độ có viết lại văn bản đều đi qua quy trình 5 bướ
 ### 2. Chấm
 - **Câu kích hoạt:** "bài này có giống AI không", "chấm giọng AI", "kiểm tra xem".
 - **Làm:** đếm dấu hiệu theo `dau-hieu-ai.md` và `dau-hieu-nen-tang.md`, tính điểm theo `cham-diem.md`.
-- **Trả về:** điểm 0–100, dấu hiệu tìm thấy (mạnh trước), chỗ nên sửa trước, hai dòng `GIỮ: “…”` và `GỌT: “…”` trích đúng câu trong bài; không viết lại. Hỏi một câu: có sửa luôn không.
+- **Trả về:** điểm 0–100, dấu hiệu tìm thấy (mạnh trước), chỗ nên sửa trước, hai dòng `GIỮ: “…”` và `GỌT: “…”` trích đúng câu trong bài (GIỮ không chọn câu có chữ số hay thông tin riêng); không viết lại. Hỏi một câu: có sửa luôn không.
 
 ### 3. Truy nguồn
 - **Câu kích hoạt:** "AI nào viết bài này", "bài này là kiểu N1 hay N2", "đoán xem dùng công cụ gì".

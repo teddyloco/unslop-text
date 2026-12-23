@@ -22,7 +22,7 @@ THREADS_WORDS = (80, 100)
 THREADS_MAX_CHARS = 500
 
 _WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*")
-_SENT_RE = re.compile(r"(?:(?<!\w)(?:P|Q|TP)\.|[^.!?…\n])+[.!?…]*[”\"’)\]]*")
+_SENT_RE = re.compile(r"(?:(?<!\w)(?:[PpQq]|TP|Tp|tp|Đ|đ)\.|[^.!?…\n])+[.!?…]*[”\"’)\]]*")
 
 _SEP = r"[ .\-–\u00a0]"
 _PHONE_RE = re.compile(
@@ -36,33 +36,118 @@ _URL_RE = re.compile(r"https?://\S+|www\.\S+")
 # Mọi chữ cái viết hoa (dải "À-Ỵ" trong regex gồm cả chữ thường nên phải liệt kê)
 _UP = "".join(c for c in map(chr, range(0x41, 0x1EFA)) if c.isupper())
 _CAP_WORD = rf"(?-i:[{_UP}])\w*"
-# Địa chỉ xét theo cấu trúc: số nhà + tên đường, kèm ít nhất một dấu chỉ (chữ dẫn, chữ "đường/hẻm", hoặc phường quận đi sau)
-_HOUSE = r"\d+[a-zA-Z]?(?:[/-]\d+[a-zA-Z]?)*"
+# Địa chỉ: đi từ từng con số, nhìn chữ ngay trước và ngay sau. Từ khóa nhận cả bản có dấu lẫn không dấu
+# (không tự bỏ dấu cả câu, để "quán" không thành "quận", "ngô" không thành "ngõ").
+_NUM_RE = re.compile(r"(?<![\w/.,%-])\d{1,5}[a-hA-H]?(?:[/-]\d{1,5}[a-hA-H]?){0,4}(?![\w%/-])")
+_ROADW = r"(?:(?:đường|duong|phố|pho)(?!\w)|đ\.)"
+_ALLEY = r"(?:ngõ|ngo|ngách|ngach|hẻm|hem|kiệt|kiet)"
+_WARD = (
+    r"(?:(?:phường|quận|huyện|thị trấn|xã|thôn)(?!\w)|"
+    r"(?:phuong|quan|huyen|thi tran)(?![ ]+(?:trọng|trong|sát|hệ|điểm|tâm)(?!\w))(?=[ ]*(?:\d|(?-i:[A-Z])))|"  # không dấu: "quan trọng" không phải quận
+    r"[pq]\.?[ ]?\d{1,2}(?!\w)|[pq]\.(?=[ ]?\w)|tp\.?(?!\w))"
+)
+_CUE_RE = re.compile(
+    r"(?<!\w)(?:nhà|nha|ở|o|tại|tai|đ/c|d/c|đc|dc|địa chỉ(?:[ ]\w+){0,3}|dia chi|"
+    r"(?:giao|ship|gửi|gui)(?:[ ](?:hàng|hang))?(?:[ ](?:tới|toi|đến|den|qua|về|ve))?)(?:[ ](?:em|mình|minh|chị|chi|anh|tui|tôi))?[ ]?:?[ ]+(?:(?:số|so)[ ]+)?$",
+    re.IGNORECASE,
+)
+_SO_RE = re.compile(r"(?<!áo )(?<!metro )(?<!tuyến )(?<!\w)(?:số|so)[ ]+$", re.IGNORECASE)
+_HOUSE_NO_RE = re.compile(r"(?<!\w)(?:số|so)[ ]+(?:nhà|nha)[ ]+$", re.IGNORECASE)
+_ALLEY_BEFORE_RE = re.compile(rf"(?<!\w){_ALLEY}[ ]+$", re.IGNORECASE)
+# Ngày, giờ: "Sáng 12/3 đường Lê Lợi cấm xe", "7 giờ 30 đường Nguyễn Huệ"
+_DATE_BEFORE_RE = re.compile(
+    r"(?<!\w)(?:năm|tháng|ngày|giờ|lúc|sáng|chiều|tối|trưa|hôm|mùng|h|cấp|lớp|bước|top)[ ]+$|\d[ ]?h[ ]?$", re.IGNORECASE
+)
+_ALLEY_AFTER_RE = re.compile(rf"[ ]*,?[ ]*{_ALLEY}[ ]+\d", re.IGNORECASE)
+_ROAD_AFTER_RE = re.compile(rf"[ ]*,?[ ]*{_ROADW}[ ]*(?=\w)", re.IGNORECASE)
+_WARD_AFTER_RE = re.compile(rf"[ ]*[,.\-]?[ ]*{_WARD}", re.IGNORECASE)
+_WORD_AFTER_RE = re.compile(r"[ ]*([^\W\d_]+)")
+# Chữ đứng sau con số mà không bao giờ mở đầu hay nằm trong tên đường: đơn vị đếm, thời gian, tiền, chữ nối
+_NOT_NAME = frozenset("""
+ổ cái cai ly phần phan suất suat hộp hop kg ký người nguoi khách khach bạn ngày ngay tuần tuan tháng thang năm nam
+giờ gio phút phut h k nghìn nghin ngàn ngan triệu trieu tỷ ty đ đồng dong bài bai tầng tang phòng phong đứa con chiếc
+chiec đôi doi bộ lần lan buổi buoi tiếng tieng món mon thợ tho bàn đơn don quán quan shop tiệm tiem chi cửa cua hộ
+trường truong mét km cm tuổi tuoi mươi đêm dem mặt mat ở o tại tai của cua và va là la thì thi mà ma cho rồi roi nữa
+nua thôi thoi nha nhé nhe ạ để de khi nào nao này nay đó do kia ấy với voi có co không khong được duoc đang dang đã
+da sẽ se vẫn van cũng cung trong trên tren dưới duoi từ tu đến den tới toi hết het xong đóng phường phuong quận huyện
+huyen xã thôn nhánh giúp mình giùm quá rất hơi khá hàng hang thành phố ae đừng
+""".split())
+# Đoạn tiếng Anh quanh con số ("Ship 30 helped me…"): chỉ tin phường, quận, đường, hẻm
+_ENGLISH_RE = re.compile(r"\b(?:the|and|of|to|is|in|we|you|this|for|with|my|me|i|a)\b", re.IGNORECASE)
 # Hai chữ viết hoa sau số mà không phải tên đường
-_NOT_STREET = r"(?!(?i:việt nam|đông nam|thế giới|sài gòn|đà nẵng|hà nội|bến thành|cửa hàng|chi nhánh|tầng|phòng ngủ|thành viên|khách hàng)\b)"
-_NAMED = rf"{_NOT_STREET}{_CAP_WORD}[ \t]+{_CAP_WORD}"  # "Lê Lợi", "Láng Hạ"
-_ROAD = rf"(?:đường|phố)[ \t]+(?=(?-i:[{_UP}0-9])|số\s+\d)"  # "đường Lê Lợi", "đường số 7"; "1/2 đường, 1/2 sữa" không khớp
-_ALLEY = r"(?:ngõ|ngách|hẻm|kiệt|ấp|thôn|xóm|tổ)\b"
-_WARD = r"(?:phường|quận|huyện|xã|[PQ]\.?[ ]?\d{1,2}\b|[PQ]\.)"
-_DATE_BEFORE = r"(?<!năm )(?<!tháng )(?<!ngày )"  # "Tháng 12 đường Lê Lợi ngập"
-_CUE = r"(?:\b(?:ở|tại|nhà|đ/c|(?:giao|ship) (?:tới|đến|qua)|địa chỉ(?:[ \t]+\w+){0,3})(?:[ \t]*:)?\s+(?:số\s+)?|\(\s*(?=\d\d|\d+/))"
-_ADDRESS_RE = re.compile(
-    rf"\bsố\s+nhà\s+{_HOUSE}\b"
-    # có chữ "số", "nhà" đứng trước thì tên đường gõ thường cũng nhận; "Quán số 1 phố này" thì không
-    rf"|\b(?:số|nhà)\s+{_HOUSE},?\s+(?:{_ALLEY}|(?:đường|phố)[ \t]+(?!(?:này|đó|kia|ấy)\b)\w)"
-    rf"|(?<![\w/.,-]){_DATE_BEFORE}{_HOUSE}\s+(?:{_ALLEY}\s+\d+|{_ROAD})"  # "123 đường Lê Lợi"
-    rf"|{_CUE}(?!0\b){_HOUSE},?\s+{_NAMED}"  # "ở 123 Nguyễn Trãi", "đ/c 45/2 Lê Lợi", "(45 Lê Lợi)"
-    # "số 12 Lê Lợi"; "số 1 …", "áo số 10 …" hay là thứ hạng, số áo
-    rf"|(?<!áo )(?<!metro )(?<!tuyến )\bsố\s+(?![01]\b){_HOUSE},?\s+{_NAMED}"
-    rf"|(?<![\w/.,-]){_DATE_BEFORE}{_HOUSE},?\s+{_CAP_WORD}(?:[ \t]+{_CAP_WORD}){{1,3}},?\s+{_WARD}"  # "45 Lê Lợi, Q1"
-    rf"|\b(?:ngõ|ngách|hẻm|kiệt)\s+\d+(?:/\d+)*,?\s+(?:(?:đường|phố)\b|{_NAMED})"
-    r"|\b(?:căn hộ|căn|phòng)\s+(?:số\s+)?[A-Z]{0,3}[.-]?\d{3,5}[A-Z]?,?\s+(?:chung cư|tòa|toà)\b"
+_NOT_STREET = frozenset({"việt nam", "đông nam", "thế giới", "sài gòn", "đà nẵng", "đà lạt", "hà nội", "bến thành",
+                         "cristiano ronaldo"})
+_EXTRA_ADDRESS_RE = re.compile(
+    r"\b(?:căn hộ|căn|phòng)\s+(?:số\s+)?[A-Z]{0,3}[.-]?\d{3,5}[A-Z]?,?\s+(?:chung cư|tòa|toà)\b"
     r"|\b\d{1,5}\s+(?-i:[A-Z][a-z]+\s+){1,3}(?-i:Street|Avenue|Road|Lane|Drive|St\.|Ave\.?)(?!\w)",
     re.IGNORECASE,
 )
-# Rộng hơn _ADDRESS_RE, chỉ để GIỮ né: số đứng trước tên riêng hoặc chữ "đường, phố, hẻm…" thì không khen câu đó,
-# để luật cảnh báo có sót một kiểu địa chỉ thì công cụ cũng không tự khen câu lộ địa chỉ
-_HOUSEISH_RE = re.compile(rf"(?<!\w){_HOUSE}\)?,?[ \t]+(?:(?:đường|phố|ngõ|ngách|hẻm|kiệt)\b|(?-i:[{_UP}])\w*)", re.IGNORECASE)
+
+
+def _name_after(text: str, pos: int) -> tuple[list[str], int]:
+    """Tối đa 4 chữ có thể là tên đường ngay sau `pos`, cùng vị trí kết thúc."""
+    words: list[str] = []
+    while len(words) < 4:
+        if _WARD_AFTER_RE.match(text, pos):
+            break
+        m = _WORD_AFTER_RE.match(text, pos)
+        if not m or m.group(1).lower() in _NOT_NAME:
+            break
+        words.append(m.group(1))
+        pos = m.end()
+        if words[-1] == "Đ" and text[pos: pos + 1] == ".":  # "Đ. Lê Lợi"
+            pos += 1
+    return words, pos
+
+
+def _find_address(text: str) -> tuple[int, int] | None:
+    """(đầu, cuối) của chỗ đầu tiên trông như địa chỉ nhà."""
+    for m in _NUM_RE.finditer(text):
+        start, end = m.span()
+        before = text[max(0, start - 40): start]
+        if _HOUSE_NO_RE.search(before):
+            return start, end
+        if _DATE_BEFORE_RE.search(before):
+            continue
+        if _ALLEY_AFTER_RE.match(text, end):
+            return start, end
+        number = m.group(0)
+        n = int(re.match(r"\d+", number).group(0))
+        slash = "/" in number
+        big = n >= 10 or slash
+        cue = bool(_CUE_RE.search(before))
+        so = bool(_SO_RE.search(before))
+        paren = before.rstrip().endswith("(")
+        if n == 0:
+            continue
+        road = _ROAD_AFTER_RE.match(text, end)
+        if road:
+            if re.match(r"(?:số|so)[ ]+\d", text[road.end(): road.end() + 8], re.IGNORECASE):
+                return start, road.end()
+            words, stop = _name_after(text, road.end())
+            # "123 đường Lê Lợi"; chữ thường thì cần số lớn hoặc chữ dẫn, để "2 đường cát trắng" không dính
+            if words and (words[0][0].isupper() or big or cue or so):
+                return start, stop
+        words, stop = _name_after(text, end)
+        if _ALLEY_BEFORE_RE.search(before) and (words or road or _WARD_AFTER_RE.match(text, end)):
+            return start, stop
+        if len(words) < 2 or " ".join(words[:2]).lower() in _NOT_STREET:
+            continue
+        capital = words[0][0].isupper() and words[1][0].isupper()
+        # "45 lê lợi, quận 1"; số nhỏ viết thường ("cấp 3 bắt xe lên Quận 5") thì không
+        if _WARD_AFTER_RE.match(text, stop) and (capital or big or cue):
+            return start, stop
+        if _ENGLISH_RE.search(text[max(0, start - 40): end + 60]):
+            continue
+        if capital and (cue or (so and n >= 2) or (paren and big)):
+            return start, stop
+        # Viết thường hết: cần chữ dẫn, số lớn; tên dài 4 chữ thì phải hết ý ngay sau đó
+        if not capital and big and cue and (len(words) < 4 or re.match(r"[ ]*(?:[,.;!?)\n]|$)", text[stop:])):
+            return start, stop
+    extra = _EXTRA_ADDRESS_RE.search(text)
+    return extra.span() if extra else None
+
+
 _SURNAMES = (
     "Nguyễn|Trần|Lê|Phạm|Hoàng|Huỳnh|Phan|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Dương|Lý|Đinh|Đoàn|Trịnh|Mai|Đào|Lâm|Phùng|"
     "Tạ|Tăng|Lương|Trương|Cao|Châu|Quách|Tôn|Thái|Triệu|Kiều|Từ|Hà|Vương|Chu|Mạc|Đàm|Doãn|Khổng|Nghiêm|Diệp|Lưu|Giang"
@@ -175,9 +260,9 @@ def privacy(text: str, brief: dict[str, Any] | None = None) -> list[dict[str, An
                          "Số của tiệm thì giữ. Số của khách hay người khác thì bỏ." + ask))
         if len(seen) == 3:
             break
-    address = _ADDRESS_RE.search(text)
+    address = _find_address(text)
     if address:
-        out.append(_item("PII_ADDRESS", text, address.start(), _mask_digits(address.group(0)), "Bài có số nhà, địa chỉ",
+        out.append(_item("PII_ADDRESS", text, address[0], _mask_digits(text[address[0]: address[1]]), "Bài có số nhà, địa chỉ",
                          "Địa chỉ tiệm thì giữ. Địa chỉ nhà của khách thì bỏ." + ask))
     paragraphs = [(m.start(), m.group(0)) for m in re.finditer(r"(?:[^\n]|\n(?![ \t]*\n))+", text)]
     for i, (start, para) in enumerate(paragraphs):
@@ -272,7 +357,7 @@ def advisories(text: str, *, channel: str | None = None, brief: dict[str, Any] |
 
 
 def _identifies(sentence: str) -> bool:
-    return bool(_PHONE_RE.search(_URL_RE.sub(" ", sentence)) or _ADDRESS_RE.search(sentence) or _full_name(sentence))
+    return bool(_PHONE_RE.search(_URL_RE.sub(" ", sentence)) or _find_address(sentence) or _full_name(sentence))
 
 
 def keep_cut(text: str, findings: list[dict[str, Any]]) -> dict[str, str | None]:
@@ -302,15 +387,16 @@ def keep_cut(text: str, findings: list[dict[str, Any]]) -> dict[str, str | None]
         cut = None
 
     def concrete(s: str) -> int:
-        return 3 * bool(re.search(r"[“\"][^“”\"]{6,}[”\"]", s)) + 2 * bool(re.search(r"\d", s)) + (6 <= word_count(s) <= 30)
+        return 3 * bool(re.search(r"[“\"][^“”\"]{6,}[”\"]", s)) + (6 <= word_count(s) <= 30)
 
     clean = sorted((i for i in range(len(sentences)) if not weights[i] and concrete(sentences[i][1]) >= 2),
                    key=lambda i: -concrete(sentences[i][1]))
-    # Câu kể nợ, bệnh, khiếu nại cũng không khen: luật bắt tên, địa chỉ không thể đủ mọi kiểu viết
-    keep = next((i for i in clean if not _identifies(sentences[i][1])
-                 and not _SENSITIVE_RE.search(sentences[i][1]) and not _HOUSEISH_RE.search(sentences[i][1])), None)
+    # Không khen câu có con số (số nhà, số nợ, số điện thoại), câu kể nợ, bệnh, khiếu nại, câu có tên đủ:
+    # luật nhận địa chỉ không thể đủ mọi kiểu viết, nên GIỮ không dựa vào nó
+    keep = next((i for i in clean if not re.search(r"\d", sentences[i][1]) and not _SENSITIVE_RE.search(sentences[i][1])
+                 and not _identifies(sentences[i][1])), None)
     cut_text = None if cut is None else sentences[cut][1]
-    if cut_text is not None and (_PHONE_RE.search(cut_text) or _ADDRESS_RE.search(cut_text)):
+    if cut_text is not None and (_PHONE_RE.search(cut_text) or _find_address(cut_text)):
         cut_text = _mask_digits(cut_text)
     return {"keep": None if keep is None else sentences[keep][1], "cut": cut_text}
 

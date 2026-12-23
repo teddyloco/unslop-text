@@ -392,7 +392,7 @@ def blank_brief(channel: str = "post") -> dict[str, Any]:
         "insight": slot(q["insight"]),
         "doubt": "",
         "consent": "",
-        "raw_words": "",
+        "raw_words": [],
         "knowledge": "",
         "vision": "",
         "cta": "",

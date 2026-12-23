@@ -9,6 +9,7 @@ import json
 import pathlib
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -18,6 +19,7 @@ import unslop_cli  # noqa: E402
 import unslop_core as core  # noqa: E402
 import unslop_human_voice as human  # noqa: E402
 import unslop_judge as judge  # noqa: E402
+import unslop_mcp  # noqa: E402
 import unslop_short_form as short  # noqa: E402
 import unslop_voice as voice  # noqa: E402
 
@@ -87,6 +89,70 @@ class PrivacyTest(unittest.TestCase):
         [agreed] = [a for a in short.advisories("Gọi 0900000123.", brief={"consent": "Có, chị ấy đồng ý"}) if a["rule_id"] == "PII_PHONE"]
         self.assertIn("đồng ý lên bài chưa", asked["suggestion"])
         self.assertNotIn("đồng ý lên bài chưa", agreed["suggestion"])
+
+
+class ReviewRegressionTest(unittest.TestCase):
+    """Các ca người duyệt tìm ra ở bản 77ce619."""
+
+    def test_keep_never_praises_an_identifying_sentence(self) -> None:
+        text = "Sáng nay mưa.\n\nChị Trần Thị Bịa số 0912345678 còn nợ tiệm 2 triệu.\n\nTui buồn."
+        out = judge.format_judge_text(judge.judge_text(text, genre="social"))
+        self.assertNotIn("0912345678", out)
+        self.assertIsNone(short.keep_cut(text, [])["keep"])
+        cut = short.keep_cut("Bài học ở đây là gọi 0912345678 sớm.", [])["cut"]
+        self.assertNotIn("0912345678", cut)
+
+    def test_common_address_forms(self) -> None:
+        for text in ("Chị ở 123 Nguyễn Trãi, quận 5.", "Nhà chị ở số 12 Lê Lợi, Huế.", "Ghi số nhà 12 Nguyễn Trãi.",
+                     "Nhà ở 45 đường Giả Định.", "Tới 12 ngõ 34 Ví Dụ.", "Qua 12/3 Lê Lợi phường 4."):
+            self.assertIn("PII_ADDRESS", ids(text), text)
+        for text in ("Quán số 1 phố này.", "Tiệm số 1 Việt Nam.", "Tỷ lệ 1/2 đường, 1/2 sữa.",
+                     "Luật 80/20 Framework For teams.", "Ngày 9/7/2011, Nam Sudan.", "Mở 24/7 Slack DM."):
+            self.assertNotIn("PII_ADDRESS", ids(text), text)
+
+    def test_slogan_layouts_and_adjectives(self) -> None:
+        for text in ("Ăn cho khỏe. Ngủ cho sớm. Sống cho lành.", "Bán cho đúng. Giao cho lẹ. Nói cho thật.",
+                     "- Bán cho đúng\n- Giao cho nhanh\n- Nói cho thật", "1. Bán cho đúng.\n2. Giao cho nhanh.\n3. Nói cho thật.",
+                     "**Bán cho đúng.** **Giao cho nhanh.** **Nói cho thật.**", "Bán cho đúng! 🔥 Giao cho nhanh! 🔥 Nói cho thật!"):
+            self.assertIn("SLOGAN_TRIPLE", ids(text), text)
+
+    def test_names_and_sensitive_words(self) -> None:
+        for text in ("Mai kể Nguyễn Văn Bịa còn nợ 3 triệu.", "Hồ sơ của Nguyễn Văn Bịa ghi còn nợ.",
+                     "Hôm qua Hà gặp Nguyễn Văn Bịa đòi nợ.", "Nguyễn Bịa còn nợ.", "NGUYỄN VĂN BỊA còn nợ.", "Chu Văn Bịa còn nợ.",
+                     "Nguyễn Văn Bịa nằm viện.", "Nguyễn Văn Bịa bị viêm gan.", "Nguyễn Văn Bịa bị HIV.",
+                     "Nguyễn Văn Bịa vay 30 triệu chưa trả.", "Trần Thị Bịa kiện tiệm."):
+            self.assertIn("PII_NAME_SENSITIVE", ids(text), text)
+        for text in ("TP Hồ Chí Minh nhiều người bệnh.", "Cao Bằng Lạng Sơn mưa, khách bệnh."):
+            self.assertNotIn("PII_NAME_SENSITIVE", ids(text), text)
+
+    def test_phone_forms(self) -> None:
+        for text in ("(+84) 912 345 678", "0912345678/0987654321", "0912345678,0987654321", "Zalo0912345678",
+                     "0912\u00a0345\u00a0678", "0912–345–678"):
+            self.assertIn("PII_PHONE", ids(text), repr(text))
+        for text in ("Giá 200 300 4000 đồng", "Ngày 02 03 2026 1200 ổ", "Mã vận đơn 0212345678"):
+            self.assertNotIn("PII_PHONE", ids(text), text)
+        two = short.privacy("Đặt bánh gọi 0900000123. Khách quen số 0911000456 bom hàng.")
+        self.assertEqual(2, sum(a["rule_id"] == "PII_PHONE" for a in two))
+
+    def test_consent_refusals_still_ask(self) -> None:
+        for consent in ("Có người chưa đồng ý", "có hỏi mà chị từ chối"):
+            [item] = short.privacy("Gọi 0900000123.", {"consent": consent})
+            self.assertIn("đồng ý lên bài chưa", item["suggestion"], consent)
+
+    def test_more_lesson_openers(self) -> None:
+        for text in ("Bài học: gói cho kỹ.", "Và đây là bài học:", "Bài học lớn nhất là kiên nhẫn.", "Bài học mình rút ra là gói kỹ."):
+            self.assertIn("LESSON_ANNOUNCE", ids(text), text)
+
+    def test_blank_brief_goes_through_mcp(self) -> None:
+        for raw in ([], "", "trời ơi bánh ỉu"):
+            unslop_mcp._validate_tool_arguments("write_prompt", {"brief": dict(BRIEF, consent="", raw_words=raw)})
+
+    def test_large_inputs_stay_fast(self) -> None:
+        for text in ("Trần Thị Bịa ghé mua hai ổ bánh mì nóng rồi về.\n" * 2000, "Trần Thị Bịa ghé. " * 5555):
+            start = time.perf_counter()
+            short.advisories(text + " còn nợ")
+            short.keep_cut(text, [{"line": 1, "snippet": "ghé", "weight": 1}] * 3000)
+            self.assertLess(time.perf_counter() - start, 5)
 
 
 class LessonAndSloganTest(unittest.TestCase):
@@ -165,7 +231,7 @@ class BriefFieldsTest(unittest.TestCase):
 
     def test_blank_brief_keeps_optional_fields_empty(self) -> None:
         blank = human.blank_brief("post")
-        self.assertEqual(("", ""), (blank["consent"], blank["raw_words"]))
+        self.assertEqual(("", []), (blank["consent"], blank["raw_words"]))
 
     def test_raw_words(self) -> None:
         brief = dict(BRIEF, raw_words=["trời ơi bánh ỉu xìu như bánh tráng nhúng"])

@@ -24,43 +24,61 @@ THREADS_MAX_CHARS = 500
 _WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*")
 _SENT_RE = re.compile(r"[^.!?…\n]+[.!?…]*[”\"’)\]]*")
 
+_SEP = r"[ .\-–\u00a0]"
 _PHONE_RE = re.compile(
-    r"(?<![\w.,/])(?:"
-    r"(?:\+?84[ .-]?|\(?0)[235789]\)?(?:[ .-]?\d){8,9}"  # Việt Nam, di động và cố định
-    r"|(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?|\d{3}[ .-])\d{3}[ .-]\d{4}"  # Bắc Mỹ
-    r")(?![\w/]|[.,]\d)"
+    r"(?<!\d)(?<!\d[ .,])(?:"  # "02 03 2026 1200": không bắt đầu giữa một dãy số
+    rf"(?:\(\+?84\){_SEP}?|\+?84{_SEP}?|\(?0)"  # Việt Nam: di động 10 số, cố định 02x 11 số
+    rf"(?:[35789]\)?(?:{_SEP}?\d){{8}}|2\)?(?:{_SEP}?\d){{9}})"
+    r"|(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?\d{3}[ .-]\d{4}|\d{3}[.-]\d{3}[.-]\d{4})"  # Bắc Mỹ
+    r")(?!\d)"
 )
+_URL_RE = re.compile(r"https?://\S+|www\.\S+")
+# Mọi chữ cái viết hoa (dải "À-Ỵ" trong regex gồm cả chữ thường nên phải liệt kê)
+_UP = "".join(c for c in map(chr, range(0x41, 0x1EFA)) if c.isupper())
+_CAP_WORD = rf"(?-i:[{_UP}])\w*"
 _HOUSE = r"\d+[a-zA-Z]?(?:/\d+[a-zA-Z]?)*"
+_STREET = rf"(?:(?:ngõ|ngách|hẻm|kiệt|ấp|thôn|xóm|tổ)\b|(?:đường|phố)\s+(?=(?-i:[{_UP}0-9])))"
 _ADDRESS_RE = re.compile(
-    rf"\bsố(?:\s+nhà)?\s+{_HOUSE},?\s+(?:ngõ|ngách|hẻm|kiệt|đường|phố|ấp|thôn|xóm|tổ)\b"
-    rf"|\bnhà\s+(?:số\s+)?{_HOUSE},?\s+(?:ngõ|ngách|hẻm|kiệt|đường|phố)\b"
+    rf"\bsố\s+nhà\s+{_HOUSE}\b"
+    rf"|\b(?:số|nhà)\s+{_HOUSE},?\s+{_STREET}"
+    # "ở 123 Nguyễn Trãi", "nhà chị ở số 12 Lê Lợi"
+    rf"|\b(?:ở|tại|nhà|địa chỉ:?|giao (?:tới|đến|qua))\s+(?:số\s+)?{_HOUSE},?\s+(?:{_STREET}|{_CAP_WORD}[ \t]+{_CAP_WORD})"
+    rf"|(?<![\w/]){_HOUSE},?\s+(?:ngõ|ngách|hẻm|kiệt)\s+\d+"
+    # Số có "/" mà không có chữ dẫn trước thì hay là ngày hoặc tỷ lệ ("80/20 Framework"): đòi tên đường hoặc phường, quận đi sau
+    rf"|(?<![\w/])\d+(?:/\d+)+,?\s+(?:{_STREET}|{_CAP_WORD}(?:[ \t]+{_CAP_WORD}){{1,3}},?\s+(?:phường|quận|huyện|xã|P\.|Q\.))"
     r"|\b(?:ngõ|ngách|hẻm|kiệt)\s+\d+(?:/\d+)*,?\s+(?:đường|phố)\b"
-    r"|(?<![\w/])\d+(?:/\d+)+\s+(?:đường|phố)\s+(?-i:[A-ZĐ0-9])"  # "1/2 đường, 1/2 sữa" không phải địa chỉ
     r"|\b(?:căn hộ|căn|phòng)\s+(?:số\s+)?[A-Z]{0,3}[.-]?\d{3,5}[A-Z]?,?\s+(?:chung cư|tòa|toà)\b"
     r"|\b\d{1,5}\s+(?-i:[A-Z][a-z]+\s+){1,3}(?-i:Street|Avenue|Road|Lane|Drive|St\.|Ave\.?)(?!\w)",
     re.IGNORECASE,
 )
 _SURNAMES = (
     "Nguyễn|Trần|Lê|Phạm|Hoàng|Huỳnh|Phan|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Dương|Lý|Đinh|Đoàn|Trịnh|Mai|Đào|Lâm|Phùng|"
-    "Tạ|Tăng|Lương|Trương|Cao|Châu|Quách|Tôn|Thái|Triệu|Kiều|Từ|Hà|Vương"
+    "Tạ|Tăng|Lương|Trương|Cao|Châu|Quách|Tôn|Thái|Triệu|Kiều|Từ|Hà|Vương|Chu|Mạc|Đàm|Doãn|Khổng|Nghiêm|Diệp|Lưu|Giang"
 )
-# Họ + ít nhất 2 chữ nữa; chữ nào viết hoa thì xét bằng isupper() (dải "À-Ỵ" trong regex gồm cả chữ thường).
-# Đường, trường, bệnh viện mang tên người thì bỏ qua (xét ở _full_names).
-_NAME_RE = re.compile(rf"(?<!\w)(?:{_SURNAMES})(?:[ \t]+\w+){{2,4}}")
+# Họ này hiếm khi là chữ thường ngày, nên "Họ + Tên" hai chữ cũng tính
+_SHORT_OK = {"nguyễn", "trần", "phạm", "huỳnh", "phan", "đặng", "bùi", "ngô", "trịnh", "đinh"}
+# Lookahead để khớp chồng lấn: "Mai Nguyễn Văn …" không được nuốt mất tên thật
+_NAME_RE = re.compile(
+    rf"(?<!\w)(?=((?:{_SURNAMES}|{_SURNAMES.upper()})(?:[ \t]+[{_UP}]\w*){{1,4}}))"
+)
 _PLACE_BEFORE_RE = re.compile(
-    r"(?:đường|phố|trường|bệnh viện|quận|huyện|phường|xã|chợ|cầu|công viên|thư viện|nhà sách|giải|THPT|THCS)\s+$",
+    r"(?:đường|phố|trường|bệnh viện|quận|huyện|phường|xã|chợ|cầu|công viên|thư viện|nhà sách|giải|THPT|THCS|TP\.?|thành phố|tỉnh|sông)\s+$",
     re.IGNORECASE,
 )
+# Viết hoa mà không phải tên người: tiêu đề và địa danh
+_NOT_NAMES = {"lý do", "đào tạo", "cao cấp", "cao bằng", "hà nội", "hà giang", "hà tĩnh", "hồ chí", "thái độ", "thái nguyên", "thái bình", "châu á", "châu âu"}
 _SENSITIVE_RE = re.compile(
-    r"\b(?:nợ|thiếu tiền|quỵt|bệnh(?! viện)|ung thư|tiểu đường|huyết áp|trầm cảm|nhập viện|phẫu thuật|mổ|uống thuốc|"
-    r"khiếu nại|phàn nàn|tố cáo|bóc phốt|đòi hoàn tiền|đòi trả lại tiền|đòi bồi thường|bắt đền|khởi kiện|thưa kiện|đi kiện|đòi kiện|bị kiện|kiện ra t(?:òa|oà))\b",
+    r"\b(?:nợ|thiếu tiền|chưa trả|quỵt|vay (?:tiền|nóng|\d+)|bệnh(?! viện)|nằm viện|nhập viện|ung thư|viêm \w+|HIV|tiểu đường|"
+    r"huyết áp|trầm cảm|phẫu thuật|mổ|uống thuốc|khiếu nại|phàn nàn|tố cáo|bóc phốt|đòi hoàn tiền|đòi trả lại tiền|"
+    r"đòi bồi thường|bắt đền|khởi kiện|thưa kiện|đi kiện|đòi kiện|bị kiện|kiện (?:tiệm|quán|shop|công ty|cửa hàng|chủ|ra t(?:òa|oà)))\b",
     re.IGNORECASE,
 )
-_CONSENT_RE = re.compile(r"^\s*(?:có|rồi|đã đồng ý|đồng ý|được phép|yes|y)\b(?!\s*(?:chưa|không))", re.IGNORECASE)
+_CONSENT_RE = re.compile(r"^\s*(?:có|rồi|đã đồng ý|đồng ý|được phép|yes)\b", re.IGNORECASE)
+_NO_CONSENT_RE = re.compile(r"\b(?:chưa|không|từ chối|no|not)\b", re.IGNORECASE)
 
 _LESSON_RE = re.compile(
-    r"\bbài học(?: rút ra)?(?: (?:ở đây|của (?:mình|tui|tôi|em|chuyện này)|là))+\b"
-    r"|\bbài học rút ra\b"
+    r"\bbài học(?: (?:lớn nhất|rút ra(?: được)?|(?:mình|tui|tôi|em) rút ra(?: được)?))?(?: (?:ở đây|của (?:mình|tui|tôi|em|chuyện này)))?(?: là\b|[ \t]*:)"
+    r"|\bbài học rút ra\b|\bđây là bài học\b"
     r"|\bđiều (?:này|đó) (?:cho (?:thấy|ta thấy|chúng ta thấy)|chứng tỏ)\b"
     r"|\b(?:qua|từ) (?:đó|đây|chuyện này) (?:mới )?(?:thấy rằng|thấy được|rút ra)\b"
     r"|\bthe lesson (?:here )?is\b|\bthis (?:just )?(?:shows|goes to show) that\b",
@@ -70,7 +88,8 @@ _LESSON_RE = re.compile(
 # Chỉ nhận tính từ, để "Gửi cho anh. Đưa cho chị." không bị bắt.
 _ADJ = (
     "đúng|nhanh|thật|kỹ|kĩ|đủ|đều|sạch|đẹp|chuẩn|gọn|chắc|rõ|sâu|tốt|hay|khéo|tròn|trọn|vui|ngon|chất|xịn|bền|"
-    "đúng hẹn|đúng giá|tử tế|đàng hoàng|cẩn thận|tới nơi|đến nơi|hết mình"
+    "đúng hẹn|đúng giá|tử tế|đàng hoàng|cẩn thận|tới nơi|đến nơi|hết mình|khỏe|khoẻ|sớm|lành|lẹ|đã|sướng|no|ấm|êm|nhiệt|"
+    "mạnh|giỏi|xinh|chu đáo|chỉnh chu|tận tâm|tận tình|mượt|tươi|nóng|giòn|thơm|rẻ|xong|hết"
 )
 _SLOGAN_RE = re.compile(rf"^\w+(?: \w+)? cho (?:{_ADJ})$", re.IGNORECASE)
 
@@ -115,49 +134,63 @@ def _mask_digits(snippet: str) -> str:
     return "".join(out)
 
 
-def _full_names(paragraph: str) -> list[tuple[int, str]]:
-    out = []
+def _full_name(paragraph: str) -> tuple[int, str] | None:
+    """Họ tên đủ đầu tiên trong đoạn. Chỉ nhìn 30 ký tự ngay trước tên để đoạn dài không bị quét lại."""
     for m in _NAME_RE.finditer(paragraph):
-        words = m.group(0).split()
-        size = next((i for i, w in enumerate(words) if not w[0].isupper()), len(words))
-        # "Lý Do Cốt Lõi", "Đào Tạo Doanh Nhân" là tiêu đề viết hoa, không phải tên người
-        if size >= 3 and " ".join(words[:2]) not in {"Lý Do", "Đào Tạo", "Cao Cấp", "Hà Nội", "Thái Độ", "Châu Á", "Châu Âu"} and not _PLACE_BEFORE_RE.search(paragraph[: m.start()]):
-            out.append((m.start(), " ".join(words[:size])))
-    return out
+        words = m.group(1).split()
+        if len(words) < (2 if words[0].lower() in _SHORT_OK else 3):
+            continue
+        if " ".join(words[:2]).lower() in _NOT_NAMES or _PLACE_BEFORE_RE.search(paragraph[max(0, m.start() - 30): m.start()]):
+            continue
+        return m.start(), " ".join(words)
+    return None
 
 
 def privacy(text: str, brief: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     consent = str((brief or {}).get("consent") or "")
-    ask = "" if _CONSENT_RE.match(consent) else " Người trong chuyện đã đồng ý lên bài chưa?"
+    agreed = bool(_CONSENT_RE.match(consent)) and not _NO_CONSENT_RE.search(consent)
+    ask = "" if agreed else " Người trong chuyện đã đồng ý lên bài chưa?"
     out: list[dict[str, Any]] = []
-    phone = _PHONE_RE.search(text)
-    if phone:
+    # Che URL bằng khoảng trắng (giữ nguyên vị trí) để số trong link không bị tính
+    plain = _URL_RE.sub(lambda m: " " * len(m.group(0)), text)
+    seen: set[str] = set()
+    for phone in _PHONE_RE.finditer(plain):
+        digits = re.sub(r"\D", "", phone.group(0))
+        if digits in seen:
+            continue
+        seen.add(digits)
         out.append(_item("PII_PHONE", text, phone.start(), _mask_digits(phone.group(0)), "Bài có số điện thoại",
                          "Số của tiệm thì giữ. Số của khách hay người khác thì bỏ." + ask))
+        if len(seen) == 3:
+            break
     address = _ADDRESS_RE.search(text)
     if address:
         out.append(_item("PII_ADDRESS", text, address.start(), _mask_digits(address.group(0)), "Bài có số nhà, địa chỉ",
                          "Địa chỉ tiệm thì giữ. Địa chỉ nhà của khách thì bỏ." + ask))
     paragraphs = [(m.start(), m.group(0)) for m in re.finditer(r"(?:[^\n]|\n(?![ \t]*\n))+", text)]
     for i, (start, para) in enumerate(paragraphs):
-        names = _full_names(para)
-        if not names:
-            continue
         # Tên ở đoạn này, chuyện nợ / bệnh ở đoạn ngay trước hoặc sau cũng là nói về người đó
-        near = "\n".join(p for _, p in paragraphs[max(0, i - 1): i + 2])
-        topic = _SENSITIVE_RE.search(near)
-        if topic:
-            offset, name = names[0]
-            out.append(_item("PII_NAME_SENSITIVE", text, start + offset, name,
+        topic = _SENSITIVE_RE.search("\n".join(p for _, p in paragraphs[max(0, i - 1): i + 2]))
+        found = _full_name(para) if topic else None
+        if found:
+            out.append(_item("PII_NAME_SENSITIVE", text, start + found[0], found[1],
                              f"Họ tên đủ đi kèm chuyện “{topic.group(0).lower()}”",
                              "Đổi thành cách gọi không nhận ra người (“một chị khách quen”) và bỏ số tiền, số nhà." + ask))
             break
     return out
 
 
+def _bare(sentence: str) -> str:
+    """Bỏ gạch đầu dòng, đánh số, in đậm, emoji, ngoặc kép ở hai đầu để so khuôn."""
+    s = re.sub(r"[*_~`]", "", sentence)
+    s = re.sub(r"^[^\w]*(?:\d{1,2}[.)]\s+)?[^\w]*", "", s)
+    return re.sub(r"[^\w]+$", "", s)
+
+
 def slogan(text: str) -> list[dict[str, Any]]:
-    sentences = _sentences(text)
-    hit = [bool(_SLOGAN_RE.match(s.strip(".!?… “”\"").strip())) and 2 <= word_count(s) <= 5 for _, s in sentences]
+    # Câu không có chữ cái nào (số thứ tự "1.", emoji đứng riêng) không cắt đứt chuỗi ba câu
+    sentences = [(i, s) for i, s in _sentences(text) if any(c.isalpha() for c in s)]
+    hit = [bool(_SLOGAN_RE.match(_bare(s))) and 2 <= word_count(_bare(s)) <= 5 for _, s in sentences]
     for i in range(len(sentences) - 2):
         if all(hit[i: i + 3]):
             start = sentences[i][0]
@@ -223,19 +256,30 @@ def advisories(text: str, *, channel: str | None = None, brief: dict[str, Any] |
     return out
 
 
+def _identifies(sentence: str) -> bool:
+    return bool(_PHONE_RE.search(_URL_RE.sub(" ", sentence)) or _ADDRESS_RE.search(sentence) or _full_name(sentence))
+
+
 def keep_cut(text: str, findings: list[dict[str, Any]]) -> dict[str, str | None]:
-    """Một câu nên giữ và một câu nên gọt, trích đúng chữ trong bài. Không thấy thì để None, không đoán."""
+    """Một câu nên giữ và một câu nên gọt, trích đúng chữ trong bài. Không thấy thì để None, không đoán.
+
+    Câu có thể lộ danh tính không bao giờ được khen giữ; nếu nó là câu nên gọt thì số bị che.
+    """
     sentences = _sentences(text)
     weights = [0.0] * len(sentences)
-    for i, (_, s) in enumerate(sentences):
+    by_line: dict[int, list[tuple[int, str]]] = {}
+    line, last = 1, 0
+    for i, (start, s) in enumerate(sentences):
+        line, last = line + text.count("\n", last, start), start
+        by_line.setdefault(line, []).append((i, " ".join(s.split())))
         if _LESSON_RE.search(s):
             weights[i] += 100
     for f in findings:
-        snippet = " ".join(str(f.get("snippet") or "").split())[:40]
+        snippet = " ".join(str(f.get("snippet") or "").split())[:20]
         if not snippet:
             continue
-        for i, (start, s) in enumerate(sentences):
-            if _line(text, start) == f.get("line") and (snippet[:20] in " ".join(s.split())):
+        for i, flat in by_line.get(f.get("line"), []):
+            if snippet in flat:
                 weights[i] += float(f.get("weight") or 1)
                 break
     cut = max(range(len(sentences)), key=weights.__getitem__, default=None)
@@ -245,12 +289,13 @@ def keep_cut(text: str, findings: list[dict[str, Any]]) -> dict[str, str | None]
     def concrete(s: str) -> int:
         return 3 * bool(re.search(r"[“\"][^”\"]{6,}[”\"]", s)) + 2 * bool(re.search(r"\d", s)) + (6 <= word_count(s) <= 30)
 
-    clean = [i for i in range(len(sentences)) if not weights[i] and concrete(sentences[i][1]) >= 2]
-    keep = max(clean, key=lambda i: concrete(sentences[i][1]), default=None)
-    return {
-        "keep": None if keep is None else sentences[keep][1],
-        "cut": None if cut is None else sentences[cut][1],
-    }
+    clean = sorted((i for i in range(len(sentences)) if not weights[i] and concrete(sentences[i][1]) >= 2),
+                   key=lambda i: -concrete(sentences[i][1]))
+    keep = next((i for i in clean if not _identifies(sentences[i][1])), None)
+    cut_text = None if cut is None else sentences[cut][1]
+    if cut_text is not None and (_PHONE_RE.search(cut_text) or _ADDRESS_RE.search(cut_text)):
+        cut_text = _mask_digits(cut_text)
+    return {"keep": None if keep is None else sentences[keep][1], "cut": cut_text}
 
 
 def format_advisories(items: list[dict[str, Any]]) -> list[str]:

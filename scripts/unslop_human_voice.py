@@ -396,8 +396,6 @@ def blank_brief(channel: str = "post") -> dict[str, Any]:
         "raw_words": [],
         "consent": "",
         "doubt": "",
-        "consent": "",
-        "raw_words": [],
         "knowledge": "",
         "vision": "",
         "cta": "",

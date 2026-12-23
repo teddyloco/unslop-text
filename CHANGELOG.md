@@ -1,8 +1,14 @@
+## [7.2.1] — 2026-12-23
+### Dọn trùng khóa sau merge & sửa số liệu tài liệu
+- Gộp khóa trùng trong `blank_brief` (`consent`, `raw_words`) và `BRIEF_SCHEMA` MCP (`raw_words`); giá trị giữ nguyên, chỉ bỏ bản lặp.
+- Sửa số liệu phát hành cho khớp mã: CLI **31 lệnh**, **118 luật**; cập nhật `SKILL.md`, `README.md`, `.claude-plugin/marketplace.json`, docstring CLI và mô tả Đường viết trong mục 7.2.0.
+- Không đổi hành vi runtime; toàn bộ test và benchmark giữ nguyên kết quả.
+
 ## [7.2.0] — 2026-12-23
 
 ### Chữ nghe như người thật — phiếu trước khi viết, 21 dấu "nghe là biết AI", chấm cả bài
 - **Đổi cách dùng:** `unslop write-prompt` (và MCP `write_prompt`) dừng lại khi phiếu thiếu một trong 6 ô `topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight`, hoặc trả lời chung chung. Trước đây chỉ cần `topic`.
-- **Đường viết:** 19 cách viết rút từ bài người thật, mỗi cách có số bài ủng hộ, trường hợp ngược lại, và ghi rõ cái nào còn là giả thuyết; chia theo 5 kênh `post`, `caption`, `visual_text`, `script`, `message`. `--voice` không còn bắt buộc. Có mức trần cho tiếng đệm, emoji, chữ tiếng Anh khi học theo giọng.
+- **Đường viết:** 19 cách viết rút từ bài người thật (mở rộng lên 26 cách và 9 kênh ở mục tầng cách nghĩ bên dưới), mỗi cách có số bài ủng hộ, trường hợp ngược lại, và ghi rõ cái nào còn là giả thuyết; ban đầu chia theo 5 kênh `post`, `caption`, `visual_text`, `script`, `message`. `--voice` không còn bắt buộc. Có mức trần cho tiếng đệm, emoji, chữ tiếng Anh khi học theo giọng.
 - **Đường chấm:** `HV1`–`HV20` bắt câu nghe là biết AI (báo trước bài học, câu đối AI với người, "Khoan." đứng một mình, gọi AI là "máy", bài nào cũng kết bằng câu hỏi…), `HV21` chấm cả bài (không đếm viết tắt, "haha", dấu chấm cuối, vì bài AI giả được ngay). Dòng nào mang `blocks_publish` thì trượt cả `gate` lẫn `judge`. Thêm `--brief`, `--recent` cho hai lệnh này. `judge` giờ cũng đọc `.unsloprc.json` và nhận `--config` như `lint` và `gate`.
 - **Bớt bắt oan:** cổng 1 hiểu "24 ổ", "3 thùng"; tiếng Anh nhận chi tiết cụ thể đúng hơn; một đoạn dài lẻ loi không còn bị phạt; bài rõ giọng người thì lỗi trình bày lặt vặt hạ xuống mức nhắc.
 - **Bài mẫu viết lại:** 3 mẫu trong `bai-viet-chuan-xin.md`, 3 bản trong `vi-du-1-chu-de-5-goc.md`, mẫu `TPL-25`, 4 cặp gen-eval và vài ví dụ đọc ra giống AI. Lời khuyên "mở bằng mốc giờ" đã gỡ.

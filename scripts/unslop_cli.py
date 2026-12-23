@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.2.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.2.1 (AgentSea · Apache-2.0).
 
-30 lệnh chính:
+31 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
   gate       Chạy 5/6 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-14 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)

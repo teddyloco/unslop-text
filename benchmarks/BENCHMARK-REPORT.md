@@ -1,4 +1,4 @@
-# Báo Cáo Micro-Content Benchmark — `unslop-text v7.2.0`
+# Báo Cáo Micro-Content Benchmark — `unslop-text v7.2.1`
 
 > Tự động sinh từ phép đo thật bởi `python3 scripts/unslop_content_bench.py --write-md benchmarks/BENCHMARK-REPORT.md` (không hardcode số liệu).
 > **Môi trường đo (`FACT`):** Python `3.11.18` · `Darwin arm64` · `0 external dependencies (Python stdlib)` · Corpus: `benchmarks/content_craft_corpus.json` (`120` ca = `60` Golden Human + `60` Adversarial).

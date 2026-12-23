@@ -333,7 +333,11 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 ### Ô không bắt buộc `consent` và `raw_words`
 
 - `consent`: người trong chuyện đã đồng ý lên bài chưa. Chưa thì giấu họ tên, số điện thoại, địa chỉ nhà, số nợ, bệnh.
-- `raw_words`: vài câu người đứng tên tự gõ. Prompt dặn giữ ít nhất một cụm nguyên văn; bản viết không giữ thì có cảnh báo. **Đây là giả thuyết**, xem số so mù bên dưới trước khi coi là có tác dụng.
+- `raw_words`: vài câu người đứng tên tự gõ. Prompt dặn giữ ít nhất một cụm nguyên văn; bản viết không giữ thì có cảnh báo. **Đây vẫn là giả thuyết.** So mù thử ngày 23/12: 12 đề tự soạn, một model viết hai bản (có và không có ô này), model khác chấm hai lượt độc lập bản nào giống người hơn. Bản có `raw_words` được chọn 11/12 và 8/12. Câu `raw_words` trong thử nghiệm là đồ soạn sẵn giọng đời thường, chưa phải chữ người dùng tự gõ, và chưa so với bài người thật.
+
+### Cảnh báo bắt trên bài người thật bao nhiêu
+
+Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: danh tính 0,2% (họ tên kèm chuyện nhạy cảm), câu báo bài học 0,2%, số điện thoại dưới 0,1%, địa chỉ và khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
 
 ## 7. Đo được tới đâu
 

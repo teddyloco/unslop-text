@@ -952,6 +952,30 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
     return _ingest_prepared_docs(label, docs, skipped=skipped, duplicates=duplicates)
 
 
+def refresh(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field: str = "text") -> dict[str, Any]:
+    """Thêm bài mới vào corpus đang có, khử số điện thoại, email, link, khoá trước khi ghi như `voice-pack learn`.
+
+    Bài cũ giữ nguyên. Bài trùng chỉ cập nhật số tương tác khi dòng mới có số.
+    """
+    label = validate_label(label)
+    merged = {d["text"]: float(d.get("engagement") or 0.0) for d in _load_docs(label)}
+    known = {core.sanitize_for_learning(t)[0]: t for t in merged}  # kho nạp bằng `ingest` còn giữ bản chưa khử
+    before, skipped, duplicates = len(merged), 0, 0
+    for obj in _read_jsonl(jsonl_paths):
+        text, _ = core.sanitize_for_learning(_record_text(obj, text_field) or "")
+        if not text or not core.WORD_RE.search(text):
+            skipped += 1
+            continue
+        text = known.setdefault(text, text)
+        engagement = _engagement(obj)
+        duplicates += text in merged
+        if text not in merged or engagement > 0:
+            merged[text] = engagement
+    added = len(merged) - before
+    res = _ingest_prepared_docs(label, [{"text": t, "engagement": e} for t, e in merged.items()], skipped=skipped, duplicates=duplicates)
+    return {**res, "added": added}
+
+
 def _is_nonneg_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool) and x >= 0
 

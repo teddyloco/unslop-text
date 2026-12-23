@@ -14,6 +14,18 @@
 - **Bài mẫu viết lại:** 3 mẫu trong `bai-viet-chuan-xin.md`, 3 bản trong `vi-du-1-chu-de-5-goc.md`, mẫu `TPL-25`, 4 cặp gen-eval và vài ví dụ đọc ra giống AI. Lời khuyên "mở bằng mốc giờ" đã gỡ.
 - Số đo, cách đo và phần chưa biết: `references/nguoi-that-va-ai.md`.
 
+### Chưa phát hành: tầng cách nghĩ và kênh email
+- `write-prompt` thêm phần cách nghĩ (đường đi của ý, thói quen) cho bài đăng, caption, kịch bản.
+- Thêm kênh `email` cùng 6 cách viết rút từ thư marketing (đều là giả thuyết, chưa có số mở thư).
+- Sửa hai lời dặn đi ngược bài người thật: cấm lời khuyên cuối bài, cấm nói thẳng điều mình tin.
+- Thêm bước cắt: cảnh nhỏ, câu rào đón, tâm trạng tự thêm.
+- `write-prompt --step lineup|revise|cut` (MCP: `write_prompt` với `step`, `draft`, `tells`): trộn bản nháp vào giữa bài thật để tìm chỗ lộ, viết lại theo chỗ lộ, hoặc chỉ xoá.
+- Phiếu nhận thêm `raw_words` (lời người đứng tên tự gõ). Thêm kênh `comment` (cần `parent_post`) và `group_post`.
+- `corpus refresh` thêm bài mới vào kho đang có rồi dựng lại Voice Pack.
+- `eval-gen --blind-pairs` và `--blind-score` để đo lại tỉ lệ bị nhận ra bằng cùng một cách.
+- Sổ nguồn dấu hiệu văn AI 2026: `references/nguon-dau-hieu-ai.md`.
+- Giới hạn: so mù 50 bài để dành, model chấm vẫn nhận ra 46 đến 50 trên 50 bài viết bằng skill, tuỳ model viết. Chưa đạt mức dưới 35 trên 50.
+
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập
 - **Voice Pack v2 (`unslop.voice_pack.v2` — tương thích ngược 100% `v1`, `scripts/unslop_voice.py`):**

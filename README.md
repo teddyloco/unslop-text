@@ -195,6 +195,8 @@ unslop voice-pack learn my-voice ./my-posts.jsonl --ai-samples ai.jsonl
 unslop voice-pack learn-edit my-voice --before ai.md --after my-edited.md
 unslop voice-pack fidelity post.md --voice my-voice
 unslop write-prompt --brief brief.json --voice my-voice --format short --k 3   # thiếu 1 trong 6 ô của phiếu là dừng, hỏi lại
+unslop write-prompt --brief brief.json --voice my-voice --step lineup --draft post.md   # trộn nháp với 3 bài thật để tìm chỗ lộ (rồi --step revise)
+unslop corpus refresh my-voice bai-moi.jsonl   # thêm bài mới, giữ bài cũ, dựng lại Voice Pack
 unslop gate post.md --genre social --brief brief.json --recent ./bai-gan-day/
 unslop judge post.md --genre social --dialect south --voice my-voice --rewrite-prompt
 unslop pairwise draft-ai.md draft-clean.md --genre social --before-after --blind-prompt

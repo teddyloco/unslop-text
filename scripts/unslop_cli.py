@@ -56,6 +56,7 @@ import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_gen_eval as gen_eval_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
+import unslop_blind as blind_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
@@ -564,6 +565,23 @@ def cmd_corpus(args: argparse.Namespace) -> int:
         hygiene = res.get("slop_hygiene") or {}
         if hygiene.get("warning"):
             msg += f"\n⚠️ {hygiene['warning']}"
+    elif c == "refresh":
+        try:
+            old_pack = voice_mod.load_voice_pack(args.label)
+        except FileNotFoundError:
+            old_pack = {}
+        if args.ai_samples:
+            voice_mod._read_ai_samples_file(args.ai_samples)  # tệp sai thì dừng trước khi ghi kho
+        res = corpus_mod.refresh(args.label, args.sources, text_field=args.text_field)
+        voice_mod.build_voice_pack(args.label, ai_samples_path=args.ai_samples, per_format=int(old_pack.get("per_format") or 4))
+        res["learned_bans_reset"] = old_pack.get("learned_bans_source") == "log_odds" and not args.ai_samples
+        rc = 0
+        msg = (
+            f"✅ Corpus '{res['label']}': thêm {res['added']} bài mới, tổng {res['doc_count']} "
+            f"(trùng {res['duplicates']} · bỏ qua {res['skipped']}). Đã dựng lại Voice Pack, giữ nguyên phần học từ bản sửa tay."
+        )
+        if res["learned_bans_reset"]:
+            msg += "\n⚠️ Danh sách từ cấm học từ bài AI đã về mặc định. Muốn giữ thì chạy lại kèm --ai-samples <tệp>."
     elif c == "list":
         items = corpus_mod.list_corpora()
         res = {"count": len(items), "corpora": items}
@@ -724,6 +742,21 @@ def cmd_voice_pack(args: argparse.Namespace) -> int:
     return 2
 
 
+def _read_jsonl_rows(path: str) -> list[dict[str, Any]]:
+    rows = []
+    for no, line in enumerate(pathlib.Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            row = None
+        if not isinstance(row, dict):
+            raise ValueError(f"{path} dòng {no} không phải đối tượng JSON.")
+        rows.append(row)
+    return rows
+
+
 def cmd_write_prompt(args: argparse.Namespace) -> int:
     if args.blank_brief:
         print(json.dumps(human_voice_mod.blank_brief(args.blank_brief), ensure_ascii=False, indent=2))
@@ -731,7 +764,11 @@ def cmd_write_prompt(args: argparse.Namespace) -> int:
     brief = _load_brief_arg(args.brief)
     if brief is None:
         raise ValueError("Thiếu --brief. Lấy phiếu trống bằng: unslop write-prompt --blank-brief post")
-    print(voice_mod.build_write_prompt(brief, args.voice, args.format, k=args.k))
+    draft = _read_target(args.draft)[0] if args.draft else None
+    out = blind_mod.step_prompt(args.step, brief, args.voice, args.format, k=args.k, draft=draft, tells=args.tells, seed=args.seed)
+    print(out["prompt"])
+    if "answer" in out:
+        print(f"Đáp án (đừng đưa cho model soát): bản nháp là bài {out['answer']}", file=sys.stderr)
     return 0
 
 
@@ -1160,6 +1197,20 @@ def cmd_pairwise(args: argparse.Namespace) -> int:
 
 
 def cmd_eval_gen(args: argparse.Namespace) -> int:
+    if args.blind_pairs:
+        for row in _read_jsonl_rows(args.blind_pairs):
+            if not all(isinstance(row.get(f), str) and row[f].strip() for f in ("id", "human", "ai")):
+                raise ValueError("Mỗi dòng của --blind-pairs cần id, human, ai là chuỗi không rỗng.")
+            print(json.dumps(blind_mod.pair_prompt(row["human"], row["ai"], key=row["id"]), ensure_ascii=False))
+        return 0
+    if args.blind_score:
+        score = blind_mod.score_pairs(_read_jsonl_rows(args.blind_score))
+        lo, hi = score["ci95"]
+        print(_dump_json(score) if args.json else (
+            f"Máy chấm đoán trúng {score['caught']}/{score['pairs']} cặp ({score['caught_share']*100:.0f}%, khoảng tin cậy {lo*100:.0f}–{hi*100:.0f}%). "
+            f"Đoán mò là 50%. {'ĐẠT' if score['passed'] else 'CHƯA ĐẠT'} (cần dưới {blind_mod.PASS_BELOW*100:.0f}% trên ít nhất {blind_mod.MIN_PAIRS} cặp)."
+        ))
+        return 0 if score["passed"] else 1
     suite_p = pathlib.Path(args.suite) if getattr(args, "suite", None) else None
     res = gen_eval_mod.run_gen_eval(suite_p)
     if getattr(args, "write_md", None):
@@ -1711,7 +1762,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml",
         "rules/rules.json", "rules/human_voice.json", "rules/ai_likeness.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py", "scripts/unslop_human_voice.py", "scripts/unslop_ai_likeness.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py", "scripts/unslop_human_voice.py", "scripts/unslop_blind.py", "scripts/unslop_ai_likeness.py",
         "scripts/unslop_judge.py", "scripts/unslop_content_bench.py", "scripts/unslop_gen_eval.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
         "evals/evals.json", "evals/human_voice_cases.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",
@@ -1983,6 +2034,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_eg.add_argument("--suite", default=None, help="Đường dẫn tệp gen_eval_prompts.json tùy chỉnh")
     p_eg.add_argument("--write-md", default=None, help="Ghi báo cáo Markdown ra tệp chỉ định")
     p_eg.add_argument("--json", action="store_true")
+    p_eg.add_argument("--blind-pairs", default=None, metavar="JSONL", help="Dựng prompt so mù từ tệp {id, human, ai}; in ra JSONL kèm đáp án")
+    p_eg.add_argument("--blind-score", default=None, metavar="JSONL", help="Tính tỉ lệ bị nhận ra từ tệp {human: 1|2, guess: 1|2}")
     p_eg.set_defaults(func=cmd_eval_gen)
 
     # archetype
@@ -2157,6 +2210,11 @@ def build_parser() -> argparse.ArgumentParser:
     c_ing.add_argument("label")
     c_ing.add_argument("sources", nargs="+", help="Tệp .jsonl, mỗi dòng 1 bài")
     c_ing.add_argument("--text-field", default="text")
+    c_ref = csub.add_parser("refresh", parents=[common], help="Thêm bài mới vào corpus LABEL đang có rồi dựng lại Voice Pack")
+    c_ref.add_argument("label")
+    c_ref.add_argument("sources", nargs="+", help="Tệp .jsonl chứa bài mới, mỗi dòng 1 bài")
+    c_ref.add_argument("--text-field", default="text")
+    c_ref.add_argument("--ai-samples", default=None, help="Tệp bài AI để học lại danh sách từ cấm riêng, như voice-pack learn")
     c_list = csub.add_parser("list", parents=[common], help="Liệt kê corpus đã nạp")
     c_rm = csub.add_parser("remove", parents=[common], help="Xóa corpus LABEL")
     c_rm.add_argument("label")
@@ -2187,7 +2245,7 @@ def build_parser() -> argparse.ArgumentParser:
     c_sc = csub.add_parser("score-humanness", parents=[common], help="Chấm p_human của bản nháp")
     c_sc.add_argument("target", nargs="?", default="-")
     c_sc.add_argument("--model", default=None)
-    for c_p in (c_ing, c_list, c_rm, c_card, c_fit, c_ex, c_cr, c_cal, c_tr, c_sc):
+    for c_p in (c_ing, c_ref, c_list, c_rm, c_card, c_fit, c_ex, c_cr, c_cal, c_tr, c_sc):
         c_p.add_argument("--json", action="store_true")
     p_cor.set_defaults(func=cmd_corpus)
 
@@ -2235,6 +2293,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_wp.add_argument("--voice", default=None, metavar="LABEL", help="Nhãn Voice Pack đã dựng (bỏ trống khi chưa có kho giọng)")
     p_wp.add_argument("--format", default=None, choices=list(voice_mod.FORMAT_BUCKETS), help="Nhóm định dạng bài viết (mặc định theo kênh trong phiếu)")
     p_wp.add_argument("--k", type=int, default=3, help="Số bài mẫu thật đính kèm (mặc định: 3)")
+    p_wp.add_argument("--step", default="write", choices=list(blind_mod.STEPS),
+                      help="write: viết · lineup: trộn nháp với 3 bài thật để tìm chỗ lộ · revise: viết lại theo chỗ lộ · cut: lượt chỉ xoá")
+    p_wp.add_argument("--draft", default=None, metavar="FILE", help="Bản nháp, cho bước lineup, revise, cut")
+    p_wp.add_argument("--tells", action="append", default=None, metavar="CHỖ_LỘ", help="Chỗ lộ lấy từ bước lineup, lặp lại cờ này cho nhiều chỗ")
+    p_wp.add_argument("--seed", type=int, default=0, help="Đổi số này để lineup trộn với bài khác")
     p_wp.set_defaults(func=cmd_write_prompt)
 
     # doctor

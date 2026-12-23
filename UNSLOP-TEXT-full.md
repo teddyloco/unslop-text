@@ -2298,7 +2298,7 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 
 - **Vẫn chặn:** có từ tự chê ("quê", "sến", "ngượng", "xấu hổ", "khờ", "ngớ ngẩn", "dở hơi"); hoặc có rào đón "hơi", "khá", "nghe" đi với "ngược", "khó nghe", "phũ", "buồn cười", "kỳ"; hoặc tự hạ kiểu "nhỏ thôi", "đơn giản đến buồn cười".
 - **Chỉ nhắc:** "Tui rút ra một điều.", "một điều quan trọng", "một sự thật phũ phàng", "một điều khó nghe" (không rào đón), "một chuyện hơi kỳ" (đang kể chuyện), và "hơi kỳ", "hơi buồn cười" có dấu hai chấm rồi nói luôn chuyện đó ("hai điều hơi kỳ: thiếu 3 hộp").
-- **Máy không thấy, phải người đọc:** từ tự chê ngoài danh sách, chữ không dấu, ký tự ẩn chen giữa chữ, cả câu đặt trong ngoặc kép (coi là lời trích), câu tự chê nằm xa câu báo trước, "hơi ngược đời" hay "hơi kỳ" có vế khác nối ngay sau ("hơi ngược đời về chuyện giảm giá"), câu báo trước không có động từ trong danh sách ("Kết luận hơi quê:").
+- **Máy không thấy, phải người đọc:** từ tự chê ngoài danh sách, chữ không dấu, ký tự ẩn chen giữa chữ, cả câu đặt trong ngoặc kép (coi là lời trích), câu tự chê nằm xa câu báo trước, chữ lạ chen giữa câu báo trước và câu tự chê ("Tui rút ra một điều. Thật ra hơi quê." ở bài dài chỉ nhắc), "hơi ngược", "hơi phũ", "hơi kỳ", "hơi buồn cười" có vế khác nối ngay sau ("hơi ngược đời về chuyện giảm giá"), động từ, danh từ hay từ nhấn ngoài danh sách ("thấy một điều hơi quê", "một insight hơi quê", "cực kỳ quê", "Kết luận hơi quê:").
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
@@ -5388,34 +5388,35 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "FILL": "nghe(?: qua)?|(?:mới|thoạt) nghe|nghĩ|nói ra|kể ra|viết ra|nói (?:thiệt|thật|trước)|thú thật|tự|nhưng|tuy|dù|chắc|có(?: thể| lẽ| vẻ)?|hình như|biết|nó|(?:<<I>>) (?:thấy|nghĩ|biết|nghe)|thấy|tưởng|coi bộ|ừ|ờ,?|mà|và|thì|lại|cũng|là|này|nọ",
     "SOFTLY": "(?:hơi|khá|có chút|có phần|tương đối)(?: (?:là|bị))?(?:…|\\.{2,4})?",
     "INTENS": "(?:<<SOFTLY>>|(?:rất|cực|quá|hết sức|vừa|siêu)(?: (?:là|chi là))?)",
-    "SOFTEN": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )*",
-    "HEDGE": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )+",
-    "HEDGE_SOFT": "(?:(?:<<FILL>>) )*(?:(?:<<SOFTLY>> )+|(?:nghe|nói ra|kể ra) (?:(?:thì|cũng|mà|có vẻ) )*)",
-    "CORNY": "quê[eê]*(?: quê| mùa| kiểng| xệ| độ| ơi là quê| một cục)?|sến(?: súa| sẩm| sến)?|ngớ ngẩn|dở hơi",
-    "SHY": "<<CORNY>>|xấu hổ|mắc cỡ|ngượng|khờ(?: khạo)?",
+    "SOFTEN": "(?:(?:<<FILL>>) ){0,20}(?:<<INTENS>> ){0,4}",
+    "HEDGE": "(?:(?:<<FILL>>) ){0,20}(?:<<INTENS>> ){1,4}",
+    "HEDGE_SOFT": "(?:(?:<<FILL>>) ){0,20}(?:(?:<<SOFTLY>> ){1,4}|(?:nghe|nói ra|kể ra) (?:(?:thì|cũng|mà|có vẻ) ){0,3})",
+    "CORNY": "quê[eê]*(?! (?:hương|nhà|ngoại|nội)\\b)(?: quê| mùa| kiểng| xệ| độ| ơi là quê| một cục)?|sến(?: súa| sẩm| sến)?|ngớ ngẩn|dở hơi",
+    "SHY": "<<CORNY>>|xấu hổ|mắc cỡ|ngượng(?: ngùng| nghịu)?|khờ(?: khạo)?",
     "ODD": "ngược(?: đời| ngạo| ngược)?|nghịch(?: lý| đời| nhĩ)|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi",
     "FUNNY": "buồn cười|mắc cười|tức cười|khó nói|ngại(?: nói| kể)?|kỳ(?: (?:cục|lạ|khôi|kỳ))?",
     "SELF_WORD": "<<SHY>>|<<ODD>>|<<FUNNY>>",
-    "SELF_TAIL": "(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|(?:một )?(?:chút|tí)(?: xíu)?))*",
-    "MOCK_TAIL": "(?: (?:thôi|lắm|quá|ghê|nha|nhé|nè|á|ạ|vậy|thiệt|thật(?: sự)?|thực sự|đấy|đó|rồi|luôn|hết sức|(?:một )?(?:chút|tí|xíu)(?: xíu)?))*",
+    "SELF_TAIL": "(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|(?:một )?(?:chút|tí)(?: xíu)?)){0,5}",
+    "MOCK_TAIL": "(?: (?:thôi|lắm|quá|ghê|nha|nhé|nè|á|ạ|vậy|thiệt|thật(?: sự)?|thực sự|đấy|đó|rồi|luôn|hết sức|(?:một )?(?:chút|tí|xíu)(?: xíu)?)){0,5}",
     "SELF_A": "<<SOFTEN>>(?:<<SELF_WORD>>)<<SELF_TAIL>>",
-    "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
+    "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt)){0,5}",
     "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
     "VERB": "<<LEARN>>|đúc kết được|rút được|thấy ra|nhìn ra|nhận thấy|hiểu được|học (?:thêm|ra)|phát hiện|thấm|ngộ được",
     "GOT": "nhận được|biết thêm|thu được|nhặt được|có được",
     "TELL": "(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)",
-    "FOR_ME": "(?: (?:được|đc|dc|thêm|cho (?:<<I>>|bản thân|chính mình)))*",
+    "FOR_ME": "(?: (?:được|đc|dc|thêm|cho (?:<<I>>|bản thân|chính mình))){0,4}",
     "COUNT": "(?:<<ONE>>(?: (?:vài|số|đôi))?|(?:(?:đúng|chỉ|được|có|thêm|ra|lại) ){0,5}(?:(?:mỗi|duy nhất) (?:một|1)|bốn|năm|sáu|bảy|tám|chín|mười|dăm(?: ba)?|\\d{1,2}|nhiều|những))",
-    "LESSON": "điều|bài học(?: kinh nghiệm)?|kinh nghiệm|kết luận|sự thật|chân lý|triết lý|nghịch lý|mẹo|ý",
+    "LESSON": "điều|bài học(?: kinh nghiệm)?|kinh nghiệm|kết luận|sự thật|chân lý|triết lý|nghịch lý|chân lí|ý",
     "SIZE": "(?: (?:nhỏ|nho nhỏ|duy nhất|<<SELF_B>>))?",
     "GAP": "\\b(?:[^\\w\\n.…:!?]|_)*(?:\\n\\s*)?",
     "GAP_DOT": "\\b(?:[^\\w\\n:]|_)*(?:\\n\\s*)?",
     "GAP_ANY": "\\b(?:[^\\w\\n]|_)*(?:\\n\\s*)?",
     "STOP": "\\s*(?=[^\\w\\s]|_|\\n|$)",
-    "GO_ON": "(?:<<STOP>>| (?:nhưng|xíu|tí|haha|hihi|hehe|hen|nhen|nhỉ|ạ|luôn|quá trời|quá chừng|mọi người|mn|cả nhà|(?:các|mấy) bạn|mà (?:đúng|trúng|thật|thiệt|đáng|hay|xài|hiệu quả|được|vậy)|với (?:số đông|nhiều người))(?![^\\W_]))",
+    "GO_ON": "(?:<<STOP>>| (?:nhưng|xíu|tí|haha|hihi|hehe|hen|nhen|nhỉ|ạ|à|luôn|quá trời|quá chừng|mọi người|mn|cả nhà|(?:các|mấy) bạn|mà (?:đúng|trúng|thật|thiệt|đáng|hay|xài|hiệu quả|được|vậy)|với (?:số đông|nhiều người))(?![^\\W_]))",
+    "NO_STORY": "(?!\\s*:[^\\S\\n]*\\w)",
     "BELITTLE": "(?:nhỏ(?: nhỏ)?|nho nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|(?:đến|tới)(?: (?:mức|nỗi|độ))? (?:<<SELF_WORD>>))(?![^\\W_])",
-    "MOCK": "(?:(?:điều|cái) (?:này|đó) )?(?:<<SOFTEN>>(?:<<SHY>>)<<MOCK_TAIL>><<GO_ON>>|(?:<<HEDGE>>(?:<<SHY>>)|<<HEDGE_SOFT>>(?:<<ODD>>|<<FUNNY>>))<<MOCK_TAIL>>(?:<<GO_ON>>| (?:là|rằng|và)(?![^\\W_])))",
-    "JOKE": "(?:<<GAP>>(?:<<HEDGE>>(?:<<CORNY>>)|<<SOFTEN>>(?:quê quê|sến sến))(?![^\\W_]| của (?:ngoại|nội|má|mẹ|ba|bà|ông)\\b)|<<GAP_ANY>>(?:(?:điều|cái) (?:này|đó) )?(?:<<HEDGE>>(?:<<CORNY>>)<<MOCK_TAIL>><<GO_ON>>|<<SOFTEN>><<BELITTLE>>))",
+    "MOCK": "(?:(?:điều|cái) (?:này|đó) )?(?:<<SOFTEN>>(?:<<SHY>>)<<MOCK_TAIL>><<GO_ON>>|<<HEDGE>>(?:<<SHY>>)<<MOCK_TAIL>>(?:<<GO_ON>>| (?:là|rằng|và)(?![^\\W_]))|<<HEDGE_SOFT>>(?:<<ODD>>|<<FUNNY>>|kì(?: (?:cục|lạ|khôi|kì))?)<<MOCK_TAIL>>(?:<<GO_ON>>| (?:là|rằng)(?![^\\W_])))",
+    "JOKE": "(?:<<GAP>>(?:<<HEDGE>>(?:<<CORNY>>)|<<SOFTEN>>(?:quê quê|sến sến))(?![^\\W_])|<<GAP_ANY>>(?:(?:điều|cái) (?:này|đó) )?(?:<<HEDGE>>(?:<<CORNY>>)<<MOCK_TAIL>><<GO_ON>>|<<SOFTEN>><<BELITTLE>><<GO_ON>>))",
     "SELF_MOCK": "<<SOFTEN>>(?:<<SHY>>|<<BELITTLE>>)|<<HEDGE_SOFT>>(?:<<ODD>>|<<FUNNY>>)",
     "HEDGED": "(?:<<SOFTLY>>|(?:nghe|nói ra|kể ra)(?: (?:thì|cũng|mà|có vẻ)){0,3})",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
@@ -5446,18 +5447,19 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
         "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)",
-        "\\b(?:(?:<<VERB>>)<<FOR_ME>>\\s+(?:<<COUNT>>)\\s+(?:chuyện|cái|thứ)|(?:<<VERB>>|<<GOT>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+(?:<<LESSON>>)|điều|bài học|kinh nghiệm))(?: này| nọ)?<<SIZE>><<JOKE>>",
-        "\\b(?:<<VERB>>|<<GOT>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+)?(?:<<LESSON>>)(?: này| nọ)?<<SIZE>><<GAP_DOT>>(?:<<MOCK>>)",
-        "\\b(?:<<VERB>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+)?(?:<<LESSON>>)(?: này| nọ)?<<SIZE>><<GAP>><<HEDGE>>(?:<<SHY>>)(?![^\\W_]| ngùng| của (?:ngoại|nội|má|mẹ|ba|bà|ông)\\b)",
-        "\\b(?:<<TELL>>)(?: (?:với|cho) (?:mọi người|cả nhà|mn|anh em|(?:các )?bạn))?\\s+(?:<<COUNT>>)\\s+(?:<<LESSON>>|chuyện)<<GAP>><<HEDGE>>(?:<<CORNY>>)(?![^\\W_])",
+        "\\b(?:<<VERB>>|<<GOT>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+(?:<<LESSON>>)|điều|bài học|kinh nghiệm)(?: này| nọ)?<<SIZE>><<JOKE>>",
+        "\\b(?:<<VERB>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+chuyện|(?:một|1)\\s+(?:cái|thứ|mẹo))(?: này| nọ)?<<GAP>><<HEDGE>>(?:<<CORNY>>)<<MOCK_TAIL>><<GO_ON>><<NO_STORY>>",
+        "\\b(?:<<VERB>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+)?(?:<<LESSON>>)(?: này| nọ)?<<SIZE>><<GAP_DOT>>(?:<<MOCK>>)",
+        "\\b(?:<<VERB>>)<<FOR_ME>>\\s+(?:(?:<<COUNT>>)\\s+)?(?:<<LESSON>>)(?: này| nọ)?<<SIZE>><<GAP>><<HEDGE>>(?:<<SHY>>)(?![^\\W_])",
+        "\\b(?:<<TELL>>)(?: (?:với|cho) (?:mọi người|cả nhà|mn|anh em|(?:các )?bạn))?\\s+(?:<<COUNT>>)\\s+(?:<<LESSON>>|chuyện)<<GAP>><<HEDGE_SOFT>>(?:<<CORNY>>)<<MOCK_TAIL>><<GO_ON>><<NO_STORY>>",
         "\\b(?:<<LESSON>>|chuyện|cái|thứ)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<VERB>>)<<FOR_ME>>(?: (?:hôm nay|lần này|sau \\w+ \\w+))?<<JOKE>>",
         "\\b(?:<<LESSON>>)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<VERB>>)<<FOR_ME>><<GAP_DOT>>(?:<<MOCK>>)",
         "\\b(?:(?:<<LESSON>>) (?:<<HEDGE>>(?:<<SHY>>)|<<HEDGE_SOFT>>(?:<<ODD>>|<<FUNNY>>))|chuyện <<HEDGE>>(?:<<CORNY>>))<<SELF_TAIL>>,? (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<VERB>>)\\b",
         "\\b(?:một|1|cái|có) (?:<<THING>>),? <<HEDGE>>(?:<<CORNY>>)<<SELF_TAIL>> (?:mà )?(?:<<I>>) (?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
         "(?:^|(?<=[.!?…\\n])|\\bcó (?:một|1) )[^\\S\\n]*(?:bài học|kinh nghiệm)(?: \\w+){0,3}? <<HEDGE_SOFT>>(?:<<CORNY>>)(?![^\\W_])",
-        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:(?:chuyện|điều|cái) này )?(?:<<HEDGE>>|<<HEDGE_SOFT>>)(?:(?:<<CORNY>>)<<MOCK_TAIL>>[^\\S\\n]*[,.…;–—-]*|(?:<<ODD>>)<<MOCK_TAIL>>[^\\S\\n]*[,;–—-]*)\\s+(?:(?:nhưng|mà|chứ|song|thiệt|thật|vẫn|thôi|cũng|là|kệ|có điều) )*(?:(?:<<I>>) )?(?:(?:mới|vừa|đã|cũng|có|vẫn) )*(?:<<VERB>>)<<FOR_ME>>\\s+(?:<<COUNT>>)\\s+(?:<<LESSON>>|chuyện)<<STOP>>"
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:(?:chuyện|điều|cái) này )?(?:<<HEDGE>>|<<HEDGE_SOFT>>)(?:<<CORNY>>|<<ODD>>)<<MOCK_TAIL>>(?:[^\\S\\n]*[,…;–—-]*\\s+(?:(?:nhưng|mà|chứ|song|thiệt|thật|vẫn|thôi|cũng|là|kệ|có điều) ){0,4}|\\.+\\s+(?:(?:nhưng|mà|song) |(?=[^\\n:.!?…]{0,60}(?:[.!?…\\n]|$))))(?:(?:<<I>>) )?(?:(?:mới|vừa|đã|cũng|có|vẫn) ){0,3}(?:<<VERB>>)<<FOR_ME>>\\s+(?:<<COUNT>>)\\s+(?:<<LESSON>>|chuyện)<<STOP>>"
       ],
-      "self_mock": "\\b(?:<<SHY>>|<<BELITTLE>>|<<HEDGED>> (?:<<ODD>>)|(?:<<LESSON>>)\\b[\\s\\S]{0,80}?\\b<<HEDGED>> (?:<<FUNNY>>)(?!(?: \\w+){0,3}\\s*:[^\\S\\n]*\\w))(?![^\\W_])"
+      "self_mock": "\\b(?:<<SHY>>|<<BELITTLE>>|<<HEDGED>> (?:<<ODD>>)|(?:<<LESSON>>)\\b[\\s\\S]{0,80}?\\b<<HEDGED>> (?:<<FUNNY>>|kì(?: (?:cục|lạ|khôi|kì))?)(?!(?: \\w+){0,3}\\s*:[^\\S\\n]*\\w))(?![^\\W_])"
     },
     {
       "id": "HV_TOOL_CANT_HUMAN",
@@ -20473,11 +20475,11 @@ def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[in
     self_mock = _compile(rule["self_mock"])
     mocking, covered = [], bytearray(len(masked) + 1)
     for at, s in hits:
-        end = at + len(s)
+        end = at + len(s.lstrip())
         found = self_mock.search(masked, at, end + 40)
         if found and found.end() <= end:
             mocking.append((at, s))
-            covered[at:end] = b"\x01" * len(s)
+            covered[at:end] = b"\x01" * (end - at)
     plain = {(at, s) for at, s in hits if 1 not in covered[at:at + len(s)]}
     return mocking + list(plain), plain
 
@@ -32200,6 +32202,18 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
    "text": "Tui rút ra một điều và nó hơi quê."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi kì cục."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi ngượng ngùng."
+  },
+  {
+   "code": "HV1",
+   "text": "Hơi quê. Tui rút ra một điều."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -32572,6 +32586,38 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "near": "HV1",
    "text": "Có một kinh nghiệm rất quê mùa mà hiệu quả: lấy tro bếp chà nồi."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một điều hơi kỳ và gọi ngay cho kho."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình học được nhiều thứ rất quê mùa nhưng vui: cấy lúa, bắt cá."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra mấy thứ hơi quê trong ảnh cưới của ba má."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học thêm một mẹo hơi quê từ má: chà nồi bằng tro bếp."
+  },
+  {
+   "near": "HV1",
+   "text": "Nó hơi quê. Tui học được một điều: ấm là được."
+  },
+  {
+   "near": "HV1",
+   "text": "Em nhận được một kết luận khá phũ phàng là phải mổ lại."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui rút ra một điều: nhỏ thôi cũng được, miễn đều."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học được một điều rất quê hương."
   },
   {
    "near": "HV4",

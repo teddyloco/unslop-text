@@ -563,6 +563,18 @@
    "text": "Tui rút ra một điều và nó hơi quê."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi kì cục."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi ngượng ngùng."
+  },
+  {
+   "code": "HV1",
+   "text": "Hơi quê. Tui rút ra một điều."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -935,6 +947,38 @@
   {
    "near": "HV1",
    "text": "Có một kinh nghiệm rất quê mùa mà hiệu quả: lấy tro bếp chà nồi."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một điều hơi kỳ và gọi ngay cho kho."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình học được nhiều thứ rất quê mùa nhưng vui: cấy lúa, bắt cá."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra mấy thứ hơi quê trong ảnh cưới của ba má."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học thêm một mẹo hơi quê từ má: chà nồi bằng tro bếp."
+  },
+  {
+   "near": "HV1",
+   "text": "Nó hơi quê. Tui học được một điều: ấm là được."
+  },
+  {
+   "near": "HV1",
+   "text": "Em nhận được một kết luận khá phũ phàng là phải mổ lại."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui rút ra một điều: nhỏ thôi cũng được, miễn đều."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học được một điều rất quê hương."
   },
   {
    "near": "HV4",

@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import time
@@ -15,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import unslop_cli as cli
 import unslop_core as core
+import unslop_human_voice as human_voice
 import unslop_judge as judge
 import unslop_mcp as mcp
 import unslop_voice as voice
@@ -133,11 +135,18 @@ class ContextualGateTests(unittest.TestCase):
                 self.assertTrue(judge.judge_text(text, genre="social")["passed"])
 
     def test_teaser_matching_stays_fast_on_padded_text(self):
-        for padding in ("nghe là ", "điều này ", "hơi ", "nghe thì ", "có được ", "vỡ ra ý sến. "):
+        for padding in ("nghe là ", "điều này ", "hơi ", "nghe thì ", "có được ", "vỡ ra ý sến. ", "hơi… ", "khá... ", "nghe thì hơi… "):
             with self.subTest(padding=padding):
                 started = time.perf_counter()
                 core.analyze_text("Tui rút ra một điều " + (padding * 40_000)[:40_000] + "rất buồn cười.", genre="social")
                 self.assertLess(time.perf_counter() - started, 10)
+
+    def test_teaser_patterns_have_no_unbounded_phrase_loop(self):
+        # Vòng lặp cụm từ không có trần làm máy chậm theo bình phương độ dài khi gặp văn bản lặp. Chỉ khe dấu câu được lặp tự do.
+        rule = next(r for r in human_voice.load_rules()["rules"] if r["code"] == "HV1")
+        for pattern in [*rule["patterns"], rule["self_mock"]]:
+            expanded = re.sub(r"\(\?:\[\^[^\]]*\]\|_\)\*", "", human_voice._compile(pattern).pattern)
+            self.assertNotRegex(expanded, r"\)(?:[*+]|\{\d*,\})")
 
     def test_hv2_hv3_hv21_each_prevent_hv1_exception(self):
         companions = {

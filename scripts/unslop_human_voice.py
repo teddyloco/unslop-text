@@ -169,11 +169,11 @@ def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[in
     self_mock = _compile(rule["self_mock"])
     mocking, covered = [], bytearray(len(masked) + 1)
     for at, s in hits:
-        end = at + len(s)
+        end = at + len(s.lstrip())
         found = self_mock.search(masked, at, end + 40)
         if found and found.end() <= end:
             mocking.append((at, s))
-            covered[at:end] = b"\x01" * len(s)
+            covered[at:end] = b"\x01" * (end - at)
     plain = {(at, s) for at, s in hits if 1 not in covered[at:at + len(s)]}
     return mocking + list(plain), plain
 

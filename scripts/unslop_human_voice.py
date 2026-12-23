@@ -478,7 +478,13 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
         lines.append(f"- Hiểu nghề, giải thích vì sao ra như vậy: {get('knowledge')}")
     if get("vision"):
         lines.append(f"- Chuyện này rồi sẽ đi tới đâu: {get('vision')}")
-    lines.append("- Ba dòng trên phải thấm vào cách kể. Đừng nói thẳng chúng ra thành bài học ở cuối.")
+    lines.append("- Ba dòng trên phải thấm vào cách kể. Tin gì thì nói thẳng được, đừng gói thành câu châm ngôn.")
+    mind = load_rules()["prewrite"]["mind"]
+    if channel in mind["channels"]:
+        lines.extend(["", "## NGHĨ NHƯ NGƯỜI ĐANG CÓ CHUYỆN TRONG ĐẦU", "Chọn một đường hợp với chuyện này, đừng cố đi hết:"])
+        lines.extend(f"- {p}" for p in mind["paths"])
+        lines.append("")
+        lines.extend(f"- {h}" for h in mind["habits"])
     lines.extend(["", f"## CÁCH VIẾT CHO {ch['label'].upper()} (rút từ bài người thật)"])
     lines.extend(f"- {m['name']}: {m['do']}" for m in methods(channel))
     lines.extend(f"- {note}" for note in ch["notes"])

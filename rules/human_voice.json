@@ -470,7 +470,44 @@
           "Gọi đúng tên, nhắc đúng việc của người nhận. Một tin một việc.",
           "Không mở bằng lời chúc, không kết bằng 'nếu cần gì cứ nhắn em nhé'."
         ]
+      },
+      "email": {
+        "label": "Email",
+        "genre": "general",
+        "format": "short",
+        "min_facts": 1,
+        "notes": [
+          "Một thư một việc chính. Việc phụ để P.S. hoặc thư sau.",
+          "Trước khi gửi: bấm thử từng link, đọc lại ngày giờ, tên người nhận và lời hứa trong thư."
+        ]
       }
+    },
+    "mind": {
+      "channels": [
+        "post",
+        "caption",
+        "script"
+      ],
+      "basis": "So 213 bài người thật với 639 bài AI viết cùng đề theo 32 nét cách nghĩ, đo 13.085 bài của 24 người viết tiếng Việt và 13 người viết tiếng Anh. Chỉ mô tả người viết khác AI chỗ nào, không chứng minh viết vậy thì lan rộng hơn. So mù trên 80 bài để dành: người chấm vẫn nhận ra phần lớn bài AI.",
+      "paths": [
+        "Lật một điều nhiều người tin: nêu câu quen, bảo nó sai hoặc thiếu, đưa lý lẽ của mình",
+        "Nói thẳng nhận định ngay câu đầu, khai triển vài câu cùng hướng rồi kết luận hoặc khuyên",
+        "Thấy lạ hoặc bực, nói quá và mỉa cho đã, dừng ở câu đùa",
+        "Kể rồi để yên đó, dừng ở chỗ chuyện dừng",
+        "Một chuyện nhỏ kéo mình nghĩ tới một ý lớn hơn, nói thẳng ý đó ra",
+        "Nghe tin hay thấy con số, nói luôn theo mình nó nghĩa là gì",
+        "Nhìn lại một chặng: kể công, kể người, tự hào, cảm ơn",
+        "Làm thử, vướng, tìm ra lý do, chỉ cách làm",
+        "Khó chịu chuyện ngoài kia rồi thấy phần của mình trong đó, có khi chưa ngã ngũ"
+      ],
+      "habits": [
+        "Ý nào bật ra trước viết trước: được nhớ sực thêm giữa chừng, được quay lại ý cũ, được bỏ lửng.",
+        "Tin gì thì nói thẳng, được khoe, khuyên, chê. Chỉ rào 'chắc là', 'không biết' khi người đứng tên thật sự chưa chắc.",
+        "Không chế cảnh, cử chỉ hay tâm trạng (ngồi nhìn, tự nhủ, thấy buồn cười) để cho giống đời thường.",
+        "Không giảng lại ý vừa nói, không giảng câu đùa, không cân hai bên cho công bằng.",
+        "Dữ kiện thích thì tả kỹ, không thích thì kể trơn một dòng hoặc bỏ. Đừng cho mỗi dữ kiện một đoạn.",
+        "Chữ thường ngày, hơi vụng cũng được. Không rắc tiếng đệm cho ra vẻ dân dã, không câu cụt đứng riêng để chốt."
+      ]
     },
     "basis": {
       "read": "Đọc 162 bài của 38 người viết (139 bài tiếng Việt, 23 bài tiếng Anh), bốc ngẫu nhiên trong phần học của kho kín: mỗi người vài bài ngắn, vừa, dài, thêm 11 bài dài và 30 mẩu dưới 60 chữ. Bỏ 41 bài tiếng Việt nghi AI viết, bỏ tiếp 21 bài bán hàng hoặc báo tin, còn 77 bài của 20 người để rút cách viết.",
@@ -529,7 +566,8 @@
           "caption",
           "visual_text",
           "script",
-          "message"
+          "message",
+          "email"
         ],
         "status": "có số"
       },
@@ -590,7 +628,7 @@
       {
         "id": "ngat_cau",
         "name": "Ngắt câu",
-        "do": "Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau.",
+        "do": "Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ nằm trong mạch kể. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng để câu cụt đứng riêng làm câu chốt.",
         "evidence": "Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%.",
         "counter": "Gần nửa số bài người thật không có câu dài nào.",
         "channels": [
@@ -650,7 +688,7 @@
       {
         "id": "dung_bai",
         "name": "Dừng bài",
-        "do": "Hết chuyện là dừng, dừng hơi cụt cũng được. Không gom ý, không lời khuyên, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng quay ra dặn đám đông ('Bạn nào đang… thì nhớ…'). Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật.",
+        "do": "Hết ý là dừng: dừng bằng điều mình tin, một lời khuyên thẳng, lời chúc, câu đùa hoặc cụt ngang đều được. Không gom ý lại lần nữa, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật.",
         "evidence": "49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; chỉ 4/77 dừng bằng lời khuyên hay bài học. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%.",
         "counter": "5/77 bài kết bằng câu hỏi thật, người viết cần câu trả lời.",
         "channels": [
@@ -718,11 +756,78 @@
           "message"
         ],
         "status": "giả thuyết"
+      },
+      {
+        "id": "thu_tieu_de",
+        "name": "Tiêu đề",
+        "do": "Đặt đúng câu người nhận đang tự hỏi, hoặc báo thẳng tin. Không úp mở, không gắn 'RE:' giả.",
+        "evidence": "31/168 thư marketing có tiêu đề là câu hỏi. Không có số mở thư nên không biết kiểu nào được mở nhiều hơn.",
+        "counter": "Thư báo việc nói thẳng việc.",
+        "channels": [
+          "email"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "thu_mo",
+        "name": "Mở thư",
+        "do": "Mở bằng lời thật của khách, học viên, người đọc hoặc điều mình quan sát được, rồi mới nói ý mình. Chưa có lời thật thì đừng bịa.",
+        "evidence": "Ít nhất 17/168 thư mở bằng lời người đọc hoặc khách.",
+        "counter": "Thư báo việc gấp vào thẳng việc.",
+        "channels": [
+          "email"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "thu_cho_truoc",
+        "name": "Cho trước",
+        "do": "Phần dùng được ngay đặt trước, lời mời để cuối và nói nhẹ.",
+        "evidence": "89/168 thư có ước chừng 90% nội dung nằm trước lời mời (model ước lượng).",
+        "counter": "Thư xác nhận, đổi link, nhắc giờ đưa việc cần làm lên đầu.",
+        "channels": [
+          "email"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "thu_hoi",
+        "name": "Câu hỏi cuối thư",
+        "do": "Muốn được trả lời thì hỏi điều đáp được trong một dòng: một con số, có hay không, đang kẹt ở đâu.",
+        "evidence": "Một chuỗi có 36/38 thư hỏi hoặc mời trả lời, chuỗi khác 21/33.",
+        "counter": "Bản tin dài của một nguồn (17 thư) không thấy lời mời trả lời.",
+        "channels": [
+          "email"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "thu_han",
+        "name": "Hạn chót",
+        "do": "Chỉ nêu hạn khi hạn có thật, nói lý do, giữ đúng hạn, nói rõ ai chưa nên mua.",
+        "evidence": "Ít nhất 8 thư mời mua nói rõ chưa mua cũng không sao hoặc ai không nên mua. Một chuỗi lùi hạn giảm giá hai lần, đó là ví dụ nên tránh.",
+        "counter": "Thư không bán gì thì bỏ.",
+        "channels": [
+          "email"
+        ],
+        "status": "giả thuyết"
+      },
+      {
+        "id": "thu_noi",
+        "name": "Nối thư",
+        "do": "Trong một chuỗi, hẹn một điều cụ thể cho thư sau rồi mở thư sau bằng đúng điều đó. Thư nào cũng phải tự hiểu được nếu lỡ thư trước.",
+        "evidence": "22/38 thư trong một chuỗi có hẹn thư sau hoặc nhắc lại thư trước.",
+        "counter": "Thư lẻ không cần.",
+        "channels": [
+          "email"
+        ],
+        "status": "giả thuyết"
       }
     ],
     "final_check": [
       "Câu cuối: bỏ đi mà chuyện vẫn đủ thì xoá.",
       "Câu nào chỉ để giải thích vì sao, để dặn dò hoặc để làm duyên thì xoá.",
+      "Cảnh nhỏ, tâm trạng hay câu rào đón nào phiếu không có thì cắt, không viết câu khác thế vào.",
       "Mấy câu đang đứng mỗi câu một dòng thì gộp bớt lại thành một mạch kể.",
       "Tiếng đệm cuối câu, emoji, tiếng Anh, ngoặc đơn: cái nào bỏ ra mà câu vẫn y nghĩa thì bỏ."
     ]

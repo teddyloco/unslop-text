@@ -7,6 +7,13 @@
 - **Bài mẫu viết lại:** 3 mẫu trong `bai-viet-chuan-xin.md`, 3 bản trong `vi-du-1-chu-de-5-goc.md`, mẫu `TPL-25`, 4 cặp gen-eval và vài ví dụ đọc ra giống AI. Lời khuyên "mở bằng mốc giờ" đã gỡ.
 - Số đo, cách đo và phần chưa biết: `references/nguoi-that-va-ai.md`.
 
+### Chưa phát hành: tầng cách nghĩ và kênh email
+- `write-prompt` thêm phần cách nghĩ (đường đi của ý, thói quen) cho bài đăng, caption, kịch bản.
+- Thêm kênh `email` cùng 6 cách viết rút từ thư marketing (đều là giả thuyết, chưa có số mở thư).
+- Sửa hai lời dặn đi ngược bài người thật: cấm lời khuyên cuối bài, cấm nói thẳng điều mình tin.
+- Thêm bước cắt: cảnh nhỏ, câu rào đón, tâm trạng tự thêm.
+- Giới hạn: so mù trên 80 bài để dành, người chấm (model) vẫn nhận ra 89 đến 96% cặp. Riêng prompt cách nghĩ chưa làm giảm độ lệch trên tập để dành (9,8 điểm trước và sau); giảm được là nhờ bước cắt (9,8 còn 7,8).
+
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập
 - **Voice Pack v2 (`unslop.voice_pack.v2` — tương thích ngược 100% `v1`, `scripts/unslop_voice.py`):**

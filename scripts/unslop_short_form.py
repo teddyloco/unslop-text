@@ -53,7 +53,7 @@ _PLACE_BEFORE_RE = re.compile(
 )
 _SENSITIVE_RE = re.compile(
     r"\b(?:nợ|thiếu tiền|quỵt|bệnh(?! viện)|ung thư|tiểu đường|huyết áp|trầm cảm|nhập viện|phẫu thuật|mổ|uống thuốc|"
-    r"khiếu nại|phàn nàn|tố cáo|bóc phốt|đòi hoàn tiền|đòi trả lại tiền|đòi bồi thường|bắt đền|kiện)\b",
+    r"khiếu nại|phàn nàn|tố cáo|bóc phốt|đòi hoàn tiền|đòi trả lại tiền|đòi bồi thường|bắt đền|khởi kiện|thưa kiện|đi kiện|đòi kiện|bị kiện|kiện ra t(?:òa|oà))\b",
     re.IGNORECASE,
 )
 _CONSENT_RE = re.compile(r"^\s*(?:có|rồi|đã đồng ý|đồng ý|được phép|yes|y)\b(?!\s*(?:chưa|không))", re.IGNORECASE)
@@ -120,7 +120,8 @@ def _full_names(paragraph: str) -> list[tuple[int, str]]:
     for m in _NAME_RE.finditer(paragraph):
         words = m.group(0).split()
         size = next((i for i, w in enumerate(words) if not w[0].isupper()), len(words))
-        if size >= 3 and not _PLACE_BEFORE_RE.search(paragraph[: m.start()]):
+        # "Lý Do Cốt Lõi", "Đào Tạo Doanh Nhân" là tiêu đề viết hoa, không phải tên người
+        if size >= 3 and " ".join(words[:2]) not in {"Lý Do", "Đào Tạo", "Cao Cấp", "Hà Nội", "Thái Độ", "Châu Á", "Châu Âu"} and not _PLACE_BEFORE_RE.search(paragraph[: m.start()]):
             out.append((m.start(), " ".join(words[:size])))
     return out
 

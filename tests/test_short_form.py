@@ -77,6 +77,11 @@ class PrivacyTest(unittest.TestCase):
         [item] = [a for a in short.advisories("Chị Trần Thị Mẫu Thử ở gần còn nợ.") if a["rule_id"] == "PII_NAME_SENSITIVE"]
         self.assertEqual("Trần Thị Mẫu Thử", item["snippet"])
 
+    def test_common_words_are_not_complaints_or_names(self) -> None:
+        for text in ("Anh Lê Văn Giả Định lo sự kiện, đủ điều kiện và phụ kiện.", "Lý Do Cốt Lõi làm tiệm còn nợ.", "Đào Tạo Doanh Nhân giúp hết nợ."):
+            self.assertNotIn("PII_NAME_SENSITIVE", ids(text), text)
+        self.assertIn("PII_NAME_SENSITIVE", ids("Anh Lê Văn Giả Định đòi kiện tiệm."))
+
     def test_consent_question(self) -> None:
         [asked] = [a for a in short.advisories("Gọi 0900000123.") if a["rule_id"] == "PII_PHONE"]
         [agreed] = [a for a in short.advisories("Gọi 0900000123.", brief={"consent": "Có, chị ấy đồng ý"}) if a["rule_id"] == "PII_PHONE"]

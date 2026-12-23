@@ -26,6 +26,11 @@
 - Sổ nguồn dấu hiệu văn AI 2026: `references/nguon-dau-hieu-ai.md`.
 - Giới hạn: so mù 50 bài để dành, model chấm vẫn nhận ra 46 đến 50 trên 50 bài viết bằng skill, tuỳ model viết. Chưa đạt mức dưới 35 trên 50.
 
+### Đường viết cho content-factory: `factory brief` / `factory pack`
+- `unslop factory brief` nhận request kèm `mix.json`, trả prompt viết bài hoặc danh sách ô còn thiếu kèm câu cần hỏi.
+- `unslop factory pack` chấm bản nháp, đạt thì trả gói bàn giao dạng nháp cần người duyệt. Hợp đồng: `docs/factory-contract.md`.
+
+
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập
 - **Voice Pack v2 (`unslop.voice_pack.v2` — tương thích ngược 100% `v1`, `scripts/unslop_voice.py`):**

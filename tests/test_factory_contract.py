@@ -384,7 +384,10 @@ class TestFactoryContract(unittest.TestCase):
         self.assertTrue(doc_path.exists(), msg="Thiếu docs/factory-contract.md")
         text = doc_path.read_text(encoding="utf-8")
         lines = text.splitlines()
-        self.assertLessEqual(len(lines), 60, msg=f"docs/factory-contract.md vượt 60 dòng: {len(lines)}")
+        # Phần lint/gate giữ trần 60 dòng; mục "Đường viết" (docs/project/01-SPEC.md) có trần riêng.
+        core_part, _, writing_part = text.partition("\n## Đường viết")
+        self.assertLessEqual(len(core_part.splitlines()), 60, msg="docs/factory-contract.md: phần lint/gate vượt 60 dòng")
+        self.assertLessEqual(len(writing_part.splitlines()), 60, msg="docs/factory-contract.md: mục Đường viết vượt 60 dòng")
         for token in (*FACTORY_GENRES, *CONTRACT_FIELDS, "`0`", "`1`", "`2`"):
             self.assertIn(token, text, msg=f"docs/factory-contract.md thiếu mục {token!r}")
 

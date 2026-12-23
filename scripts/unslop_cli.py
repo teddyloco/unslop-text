@@ -17,6 +17,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (
   research   Market Viral Research Blueprint + 11 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
   bundle     Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
+  factory    Nối content-factory: brief (xin prompt viết) và pack (chấm nháp, trả gói bàn giao)
   tell       Living Slop Tell Ingestion: nạp/xem/xóa dấu hiệu AI slop mới cục bộ
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
   archetype  Tra cứu & đối chiếu 14 khuôn viết (AR-01..AR-14)
@@ -54,6 +55,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import unslop_content_bench as content_bench_mod  # noqa: E402
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
+import unslop_factory as factory_mod  # noqa: E402
 import unslop_gen_eval as gen_eval_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
 import unslop_blind as blind_mod  # noqa: E402
@@ -189,7 +191,7 @@ def _maybe_print_star_nudge(args: argparse.Namespace) -> None:
         return
     if getattr(args, "json", False) or getattr(args, "format", "text") in {"json", "sarif"}:
         return
-    if getattr(args, "command", "") in {"star", "clean"}:
+    if getattr(args, "command", "") in {"star", "clean", "factory"}:
         return
     state = _load_cli_state()
     if state.get("starred") or state.get("star_prompt_dismissed"):
@@ -1672,6 +1674,37 @@ def cmd_bundle(args: argparse.Namespace) -> int:
     return 0 if bundle["gate_verdict"]["passed"] else 1
 
 
+def _factory_error(message: str) -> int:
+    print(_dump_json({"schema": "unslop.factory_error.v1", "ok": False, "status": "invalid_request", "error": message}))
+    return 2
+
+
+class _FactoryParser(argparse.ArgumentParser):
+    """Sai tham số `factory` cũng trả JSON trên stdout, stderr để trống."""
+
+    def error(self, message: str) -> None:  # type: ignore[override]
+        raise SystemExit(_factory_error(message))
+
+
+def cmd_factory(args: argparse.Namespace) -> int:
+    try:
+        path = args.request
+        if args.factory_cmd == "pack" and path == "-" and args.target == "-":
+            raise ValueError("Không thể đọc cả bản nháp lẫn request từ stdin ('-').")
+        request = _load_brief_arg(path)
+        if request is None:
+            raise ValueError("Thiếu tệp request.")
+        if args.factory_cmd == "brief":
+            res = factory_mod.build_brief(request, voice=args.voice)
+        else:
+            plain, _, _ = _read_target(args.target)
+            res = factory_mod.build_pack(plain, request)
+        print(_dump_json(res))
+    except (ValueError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as exc:
+        return _factory_error(str(exc))
+    return 0 if res["status"] == "ready" else 1
+
+
 def cmd_star(args: argparse.Namespace) -> int:
     """Nút thả sao 1 chạm cho repo GitHub teddyloco/unslop-text."""
     state = _load_cli_state()
@@ -1769,7 +1802,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml",
         "rules/rules.json", "rules/human_voice.json", "rules/ai_likeness.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py", "scripts/unslop_human_voice.py", "scripts/unslop_blind.py", "scripts/unslop_ai_likeness.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py", "scripts/unslop_voice.py", "scripts/unslop_human_voice.py", "scripts/unslop_blind.py", "scripts/unslop_ai_likeness.py", "scripts/unslop_factory.py",
         "scripts/unslop_judge.py", "scripts/unslop_content_bench.py", "scripts/unslop_gen_eval.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
         "evals/evals.json", "evals/human_voice_cases.json", "benchmarks/content_craft_corpus.json", "benchmarks/gen_eval_prompts.json",
@@ -2212,6 +2245,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_bd.add_argument("--json", action="store_true")
     p_bd.set_defaults(func=cmd_bundle)
 
+    # factory
+    p_fac = sub.add_parser("factory", parents=[common], help="Nối content-factory: xin prompt viết bài và đóng gói bản nháp (JSON)")
+    p_fac.__class__ = _FactoryParser
+    facsub = p_fac.add_subparsers(dest="factory_cmd", required=True, parser_class=_FactoryParser)
+    f_brief = facsub.add_parser("brief", parents=[common], help="Phiếu đủ thì trả prompt; thiếu thì trả câu cần hỏi")
+    f_brief.add_argument("request", help="Tệp request JSON hoặc '-'")
+    f_brief.add_argument("--voice", default=None, metavar="LABEL")
+    f_pack = facsub.add_parser("pack", parents=[common], help="Chấm bản nháp; đạt thì trả handoff")
+    f_pack.add_argument("target", help="Tệp bản nháp hoặc '-'")
+    f_pack.add_argument("--request", required=True, help="Tệp request JSON hoặc '-'")
+    p_fac.set_defaults(func=cmd_factory)
+
     # corpus
     p_cor = sub.add_parser("corpus", parents=[common], help="Corpus Style Engine: học văn phong người thật từ kho bài riêng (JSONL)")
     csub = p_cor.add_subparsers(dest="corpus_cmd", required=True)
@@ -2328,7 +2373,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args, extra = parser.parse_known_args(argv)
+    if extra:
+        message = f"unrecognized arguments: {' '.join(extra)}"
+        if args.command == "factory":
+            return _factory_error(message)
+        parser.error(message)
     if not getattr(args, "command", None):
         parser.print_help()
         return 0

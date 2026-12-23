@@ -1,4 +1,4 @@
-# Báo Cáo Bộ Đánh Giá Sinh Bài Cố Định (Fixed Generation & Pairwise Eval) — `unslop-text v7.1.0`
+# Báo Cáo Bộ Đánh Giá Sinh Bài Cố Định (Fixed Generation & Pairwise Eval) — `unslop-text v7.2.0`
 
 > Tự động sinh từ phép đo thật bởi `python3 scripts/unslop_gen_eval.py --write-md benchmarks/GEN-EVAL-REPORT.md`.
 > **Môi trường đo (`FACT`):** Python `3.13.18` · `Linux x86_64` · `0 external dependencies (Python stdlib)` · Tập đề: `benchmarks/gen_eval_prompts.json` (`18` cặp Trước/Sau).

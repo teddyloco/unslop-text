@@ -1,4 +1,4 @@
-# UNSLOP-TEXT v7.1.0 — bản gộp một tệp (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v7.2.0 — bản gộp một tệp (AgentSea · Apache-2.0)
 
 
 ---
@@ -10,7 +10,7 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddyloco/unslop-text).
 
 # FILE: SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v7.1.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v7.2.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddyloco/unslop-text`
@@ -361,7 +361,7 @@ Ví dụ bài X tiếng Anh: xem cuối `tieng-anh.md`.
 
 # FILE: references/bai-viet-chuan-xin.md
 
-# Kho 12 Bài Viết Mẫu Chuẩn Xịn — AgentSea Gold Showcase (`v7.1.0`)
+# Kho 12 Bài Viết Mẫu Chuẩn Xịn — AgentSea Gold Showcase (`v7.2.0`)
 
 Mười hai bài viết mẫu nguyên bản 100% do AgentSea biên soạn (Zero-Leak, 0 tên cá nhân thật hay thương hiệu nguồn mẫu bên ngoài), phủ trọn các kênh và khuôn viết thực chiến trọng tâm từ status nền màu 22 từ đến bài phân tích P&L TMĐT, bài tư duy chuyên sâu gần gũi (`AR-14`), Email 1-1 (`TPL-26`), Landing 5 giây (`TPL-27`), kịch bản Reels 45 giây (`AR-09`), Carousel 5 thẻ (`AR-10`), Copy 2 lớp (`TPL-20`) và bài luận kỹ sư tiếng Anh.
 
@@ -6275,8 +6275,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ```json
 {
-  "schema_version": "7.1.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v7.1.0 (AgentSea · Apache-2.0): 115 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3/4/5, EN Claudisms 2026, Tropes chiều discourse, Self-Q&A Pivot, Meta-Thesis Colon, Save-Bookmark Bait 2026, Hook clickbait, Bait ép bình luận từ khóa, LinkedIn Broetry VN) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "7.2.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v7.2.0 (AgentSea · Apache-2.0): 118 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3/4/5, EN Claudisms 2026, Tropes chiều discourse, Self-Q&A Pivot, Meta-Thesis Colon, Save-Bookmark Bait 2026, Hook clickbait, Bait ép bình luận từ khóa, LinkedIn Broetry VN) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -9327,7 +9327,7 @@ def apply(
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.2.0 (AgentSea · Apache-2.0).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
@@ -10148,7 +10148,7 @@ def score_pairs(rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
 ```python
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v7.2.0 (AgentSea · Apache-2.0).
 
 30 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
@@ -13251,7 +13251,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.2.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -13285,7 +13285,7 @@ import unslop_short_form as short_form_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "7.1.0"
+VERSION = "7.2.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddyloco/unslop-text"
 REPO_URL = "https://github.com/teddyloco/unslop-text"
@@ -17413,7 +17413,7 @@ def humanize_line_audit(
 ```python
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,
@@ -19926,7 +19926,7 @@ def build_pack(draft: str, request: dict[str, Any], *, dialect: str = "south") -
 #!/usr/bin/env python3
 """
 unslop_gen_eval.py — Bộ đánh giá sinh bài cố định (Fixed Generation & Blind Pairwise Before/After Eval)
-cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Hoàn thiện Lát cắt 4 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
   - Giữ một tập đề cố định (benchmarks/gen_eval_prompts.json — 18 cặp Trước/Sau phủ 6 kênh)
@@ -20883,7 +20883,7 @@ def scan(
 #!/usr/bin/env python3
 """
 unslop_judge.py — Bộ chấm đa chiều 6 trục Craft, Blind Pairwise Judge & bộ điều khiển
-vòng lặp viết lại tối đa 3 vòng cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · zero-dependency).
+vòng lặp viết lại tối đa 3 vòng cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Hoàn thiện Lát cắt 3 của kiến trúc v7 (docs/decisions/2026-12-17-v7-generate-judge-loop.md):
   1. analyze_craft_axes(): chấm tách bạch 6 trục vi mô:
@@ -22411,7 +22411,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v7.2.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -24108,7 +24108,7 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v7.1.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v7.2.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -25288,7 +25288,7 @@ def fetch_public_apify_facebook(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
-            "User-Agent": "unslop-text/7.1.0",
+            "User-Agent": "unslop-text/7.2.0",
         },
         method="POST",
     )
@@ -25504,7 +25504,7 @@ def format_spy_report_markdown(res: dict[str, Any]) -> str:
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 
@@ -26647,7 +26647,7 @@ def format_advisories(items: list[dict[str, Any]]) -> list[str]:
 """
 unslop_voice.py — Voice Pack v2 (User-DNA Deep Learner), Edit-Diff Contrastive Learning,
 Multi-Source Ingest, Exemplar-Grounded Write Prompt & Voice Fidelity Engine
-cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · stdlib-only).
+cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · stdlib-only).
 
 Học trọn vẹn dấu vân tay thật từ chính bài viết & chỉnh sửa của người dùng tại `$UNSLOP_HOME/voices/<label>/pack.json`:
   - exemplars: bài thật đã khử PII/secret, chia 4 nhóm (micro, short, long, sales), lọc đa dạng MMR (3-gram Jaccard, lambda=0.7).

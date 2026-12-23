@@ -1,14 +1,14 @@
 ---
 name: unslop-text
-description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v7.1.0 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage/website 5s (TPL-27), Zalo, email 1-1 (TPL-26) và SEO/AEO — 118 luật 7 chiều + 21 dấu "nghe là biết AI" (HV1–HV21) + phiếu bắt buộc trước khi viết + discourse + Living Tells, 10 thể loại, 82 giọng văn, vòng lặp v7.1 Learn → Write → Judge (Voice Pack v2 User-DNA Spacing/Typography/Signature/Edit-Diff + Judge 6 trục Craft + Voice Fidelity + Blind Pairwise A↔B), Living Persona, 3 Miền VN, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng, 5/6 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1.1, CLI 28 lệnh và MCP 38 công cụ (33 tool trong --public-safe)."
+description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v7.2.0 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage/website 5s (TPL-27), Zalo, email 1-1 (TPL-26) và SEO/AEO — 118 luật 7 chiều + 21 dấu "nghe là biết AI" (HV1–HV21) + phiếu bắt buộc trước khi viết + discourse + Living Tells, 10 thể loại, 82 giọng văn, vòng lặp v7.1 Learn → Write → Judge (Voice Pack v2 User-DNA Spacing/Typography/Signature/Edit-Diff + Judge 6 trục Craft + Voice Fidelity + Blind Pairwise A↔B), Living Persona, 3 Miền VN, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng, 5/6 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1.1, CLI 28 lệnh và MCP 38 công cụ (33 tool trong --public-safe)."
 metadata:
-  version: "7.1.0"
+  version: "7.2.0"
   license: "Apache-2.0"
   author: "AgentSea"
   repository: "https://github.com/teddyloco/unslop-text"
 ---
 
-# UNSLOP-TEXT — Văn máy thành văn người (v7.1.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v7.2.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddyloco/unslop-text`

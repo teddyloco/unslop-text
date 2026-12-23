@@ -1,5 +1,5 @@
 ---
-description: Enforce unslop-text v7.1.0 anti-slop, Voice Pack v2 User-DNA, Living Persona, 3-region VN dialect & ContentBundle checks on all Vietnamese & English copy, FB background status, video scripts, captions, visual/carousel copy, fanpages and salepages.
+description: Enforce unslop-text v7.2.0 anti-slop, Voice Pack v2 User-DNA, Living Persona, 3-region VN dialect & ContentBundle checks on all Vietnamese & English copy, FB background status, video scripts, captions, visual/carousel copy, fanpages and salepages.
 globs: ["**/*.md", "**/*.txt", "**/*.html", "**/*.tsx", "**/*.jsx"]
 alwaysApply: false
 ---

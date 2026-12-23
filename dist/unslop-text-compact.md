@@ -1,11 +1,11 @@
-# UNSLOP-TEXT v7.1.0 — bản rút gọn (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v7.2.0 — bản rút gọn (AgentSea · Apache-2.0)
 
 
 ---
 
 ## SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v7.1.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v7.2.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddyloco/unslop-text`
@@ -1383,7 +1383,7 @@ Bộ kiểm định này triệt tận gốc căn bệnh *"máy đội lốt ng�
 
 ## references/bai-viet-chuan-xin.md
 
-# Kho 12 Bài Viết Mẫu Chuẩn Xịn — AgentSea Gold Showcase (`v7.1.0`)
+# Kho 12 Bài Viết Mẫu Chuẩn Xịn — AgentSea Gold Showcase (`v7.2.0`)
 
 Mười hai bài viết mẫu nguyên bản 100% do AgentSea biên soạn (Zero-Leak, 0 tên cá nhân thật hay thương hiệu nguồn mẫu bên ngoài), phủ trọn các kênh và khuôn viết thực chiến trọng tâm từ status nền màu 22 từ đến bài phân tích P&L TMĐT, bài tư duy chuyên sâu gần gũi (`AR-14`), Email 1-1 (`TPL-26`), Landing 5 giây (`TPL-27`), kịch bản Reels 45 giây (`AR-09`), Carousel 5 thẻ (`AR-10`), Copy 2 lớp (`TPL-20`) và bài luận kỹ sư tiếng Anh.
 

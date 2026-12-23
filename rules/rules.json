@@ -1,6 +1,6 @@
 {
-  "schema_version": "7.1.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v7.1.0 (AgentSea · Apache-2.0): 115 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3/4/5, EN Claudisms 2026, Tropes chiều discourse, Self-Q&A Pivot, Meta-Thesis Colon, Save-Bookmark Bait 2026, Hook clickbait, Bait ép bình luận từ khóa, LinkedIn Broetry VN) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "7.2.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v7.2.0 (AgentSea · Apache-2.0): 118 luật định lượng (gồm lá chắn Soft-AI Slop Thế hệ 3/4/5, EN Claudisms 2026, Tropes chiều discourse, Self-Q&A Pivot, Meta-Thesis Colon, Save-Bookmark Bait 2026, Hook clickbait, Bait ép bình luận từ khóa, LinkedIn Broetry VN) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",

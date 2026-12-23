@@ -1,4 +1,4 @@
-# Kho 12 Bài Viết Mẫu Chuẩn Xịn — AgentSea Gold Showcase (`v7.1.0`)
+# Kho 12 Bài Viết Mẫu Chuẩn Xịn — AgentSea Gold Showcase (`v7.2.0`)
 
 Mười hai bài viết mẫu nguyên bản 100% do AgentSea biên soạn (Zero-Leak, 0 tên cá nhân thật hay thương hiệu nguồn mẫu bên ngoài), phủ trọn các kênh và khuôn viết thực chiến trọng tâm từ status nền màu 22 từ đến bài phân tích P&L TMĐT, bài tư duy chuyên sâu gần gũi (`AR-14`), Email 1-1 (`TPL-26`), Landing 5 giây (`TPL-27`), kịch bản Reels 45 giây (`AR-09`), Carousel 5 thẻ (`AR-10`), Copy 2 lớp (`TPL-20`) và bài luận kỹ sư tiếng Anh.
 

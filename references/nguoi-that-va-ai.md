@@ -202,12 +202,12 @@ Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi k
 
 Mốc chữ lấy từ luật đã có: 45 (trần `micro_social`), 180 (trần loại bài ngắn), 800 (mốc bài dài của `HV1`). Bảng đo ngày 23/12 trên 5.245 bài người thật tiếng Việt từ kho bài riêng (lọc trùng, mỗi kho tối đa 160 bài). Số trong cột hình dáng là trung vị.
 
-| Loại | Chiếm | Chữ / đoạn / chữ mỗi câu / chữ dòng đầu | `gate` / `judge` trượt khi chấm `social` | Cách chấm khi chọn `--length` |
+| Loại | Chiếm | Chữ / đoạn / chữ mỗi câu / chữ dòng đầu | `gate` / `judge` trượt khi chấm `social` | Cách chấm |
 |---|---:|---|---|---|
-| Cực ngắn (≤45) | 22% | 26 / 1 / 11 / 15 | 63,7% / 20,6% | `micro_social`: 8,6% / 21,6% |
-| Ngắn (46–180) | 27% | 98 / 3 / 15 / 15 | 41,3% / 48,5% | `social`, thêm cảnh báo bài học, khẩu hiệu |
+| Cực ngắn (≤45) | 22% | 26 / 1 / 11 / 15 | 63,7% / 20,6% | `gate --length`: `micro_social`, trượt 8,6%. `judge` giữ `social` (nếu đổi sẽ trượt 21,6%) |
+| Ngắn (46–180) | 27% | 98 / 3 / 15 / 15 | 41,3% / 48,5% | `social`; cảnh báo bài học, khẩu hiệu đã có sẵn, không cần `--length` |
 | Dài (181–800) | 30% | 382 / 11 / 16 / 14 | 39,6% / 52,4% | `social` |
-| Cực dài (>800) | 20% | 1.402 / 43 / 17 / 12 | 49,5% / 67,7% | `social`, `HV1` đúng một lần chỉ cảnh báo |
+| Cực dài (>800) | 20% | 1.402 / 43 / 17 / 12 | 49,5% / 67,7% | `social`; sẵn có: `HV1` đúng một lần, không kèm `HV2`/`HV3`/`HV21`, chỉ cảnh báo |
 
 Chỉ cực ngắn đổi cách chấm: chấm như bài đăng thường thì gần hai phần ba bài người thật bị trượt oan ở `gate`. Đổi lại, máy không phân biệt được bài AI cực ngắn: kho chỉ có 12 mẩu AI cỡ này, `micro_social` cho qua cả 12. Với bài AI dài hơn (1.132 bài, `social`), `gate` / `judge` trượt 62% / 72% ở loại ngắn, 84% / 94% ở loại dài, 94% / 99% ở cực dài. Loại dài và cực dài còn chặn oan nhiều, chưa nới vì chưa đo luật nào nới được mà không thả bài AI. Chưa biết loại nào được tương tác tốt hơn.
 

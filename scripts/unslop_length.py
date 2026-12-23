@@ -35,14 +35,28 @@ def _range(spec: dict[str, Any]) -> str:
     return f"{spec['min_words']}–{spec['max_words']} chữ"
 
 
-def resolve(text: str, length: str, genre: str) -> tuple[str, dict[str, Any]]:
-    """(thể loại để chấm, thông tin loại). Chỉ đổi thể loại khi đang là `social` (mặc định của gate và judge)."""
+def choose(length: str | None, brief: dict[str, Any] | None) -> str | None:
+    """Loại dùng để chấm: tham số thắng, không có thì lấy ô `length` của phiếu. Ô trong phiếu luôn được kiểm."""
+    if not brief or brief.get("length") in (None, ""):
+        return length
+    import unslop_human_voice as human_voice
+
+    from_brief = brief_type(brief, human_voice.resolve_channel(brief))
+    return length or from_brief
+
+
+def resolve(text: str, length: str, genre: str, *, regrade: bool = True) -> tuple[str, dict[str, Any]]:
+    """(thể loại để chấm, thông tin loại).
+
+    Chỉ `gate` đổi thể loại (`regrade`), và chỉ khi đang là `social`. `judge` chấm cực ngắn theo `micro_social`
+    thì trượt nhiều hơn trên bài người thật, nên giữ nguyên.
+    """
     if length not in CHOICES:
         raise ValueError(f"length phải là một trong: {', '.join(CHOICES)}.")
     words = word_count(text)
     type_id = classify(words) if length == "auto" else length
     spec = load()["types"][type_id]
-    used = spec["genre"] if genre == "social" else genre
+    used = spec["genre"] if regrade and genre == "social" else genre
     note = None
     if classify(words) != type_id:
         note = f"Bài {words} chữ, ngoài mốc {_range(spec)} của loại {spec['label'].lower()}."
@@ -51,7 +65,7 @@ def resolve(text: str, length: str, genre: str) -> tuple[str, dict[str, Any]]:
 
 def format_line(info: dict[str, Any]) -> str:
     line = f"Loại bài: {info['label']} ({info['words']} chữ, mốc {info['range']}, chấm theo {info['genre']})"
-    return line + (f"\nCẢNH BÁO (không làm trượt): {info['note']}" if info["note"] else "")
+    return line + (f"\nLƯU Ý: {info['note']}" if info["note"] else "")
 
 
 def templates_for(type_id: str) -> list[str]:
@@ -74,6 +88,9 @@ def brief_type(brief: dict[str, Any], channel: str) -> str | None:
         raise ValueError(f"Kênh '{channel}' có mốc độ dài riêng, không dùng ô length.")
     if not isinstance(raw, str) or raw not in allowed:
         raise ValueError(f"brief['length'] của kênh '{channel}' phải là một trong: {', '.join(allowed)}.")
+    target = str(brief.get("length_words") or "").strip()
+    if target.isdigit() and int(target) > 0 and classify(int(target)) != raw:
+        raise ValueError(f"brief['length_words']={target} không nằm trong mốc {_range(load()['types'][raw])} của length='{raw}'.")
     return raw
 
 
@@ -84,6 +101,7 @@ def prompt_lines(type_id: str) -> list[str]:
         "",
         f"## LOẠI BÀI: {spec['label'].upper()} ({_range(spec)})",
         f"- {spec['guide']}",
+        "- Mốc chữ ở phần này thay cho mốc chữ ghi ở định dạng và kênh.",
         f"- Người thật viết loại này (trung vị, để tham khảo, đừng ép cho đúng): khoảng {shape['words']} chữ, "
         f"{shape['paragraphs']} đoạn, câu {shape['words_per_sentence']} chữ, dòng đầu {shape['first_line_words']} chữ.",
     ]

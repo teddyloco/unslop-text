@@ -113,7 +113,7 @@ BRIEF_SCHEMA: dict[str, Any] = {
     # thay vì một lỗi tham số khô khan.
     "required": ["topic"],
 }
-LENGTH_PROP: dict[str, Any] = {"type": "string", "enum": list(length_mod.CHOICES), "description": "Loại bài theo độ dài; auto tự xếp theo số chữ. Cực ngắn chấm theo micro_social khi genre là social."}
+LENGTH_PROP: dict[str, Any] = {"type": "string", "enum": list(length_mod.CHOICES), "description": "Loại bài theo độ dài; auto tự xếp theo số chữ. Riêng unslop_gate chấm cực ngắn theo micro_social khi genre là social."}
 HUMAN_VOICE_PROPS: dict[str, Any] = {
     "recent_texts": {"type": "array", "maxItems": 50, "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
     "brief": {**BRIEF_SCHEMA, "required": []},
@@ -950,8 +950,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         )
         check_hum = bool(arguments.get("check_humanness", False))
         genre, length_info = str(arguments.get("genre", "social")), None
-        if arguments.get("length"):
-            genre, length_info = length_mod.resolve(plain, str(arguments["length"]), genre)
+        length = length_mod.choose(arguments.get("length") or None, _human_voice_args(arguments).get("brief"))
+        if length:
+            genre, length_info = length_mod.resolve(plain, str(length), genre)
         try:
             res = core.run_publish_gate(
                 plain,
@@ -1351,8 +1352,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             vp_obj = voice_mod.sanitize_pack_for_public_prompt(raw_vp, allow_exemplars=allow_ex)
             rewrite_vp_obj = vp_obj
         genre, length_info = str(arguments.get("genre", "social")), None
-        if arguments.get("length"):
-            genre, length_info = length_mod.resolve(txt, str(arguments["length"]), genre)
+        length = length_mod.choose(arguments.get("length") or None, _human_voice_args(arguments).get("brief"))
+        if length:
+            length_info = length_mod.resolve(txt, str(length), genre, regrade=False)[1]
         res = judge_mod.judge_text(
             txt,
             genre=genre,

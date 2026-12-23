@@ -514,14 +514,16 @@ def cmd_gate(args: argparse.Namespace) -> int:
     vp = _load_voice_arg(args.voice)
     persona = _load_persona_arg(getattr(args, "persona", None))
     plain, raw_html, label = _read_target(args.target)
-    genre, length_info = length_mod.resolve(plain, args.length, args.genre) if args.length else (args.genre, None)
+    brief = _load_brief_arg(args.brief)
+    length = length_mod.choose(args.length, brief)
+    genre, length_info = length_mod.resolve(plain, length, args.genre) if length else (args.genre, None)
     res = core.run_publish_gate(
         plain, label=label, genre=genre, raw_html=raw_html,
         rules_data=rules, user_config=cfg, voice_profile=vp,
         persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
-        recent_texts=_load_recent_arg(args.recent), brief=_load_brief_arg(args.brief),
+        recent_texts=_load_recent_arg(args.recent), brief=brief,
         channel=args.channel,
     )
     if length_info:
@@ -1226,10 +1228,12 @@ def cmd_judge(args: argparse.Namespace) -> int:
         raise _CLIError(f"Xung đột nhãn giữa --voice ({v_primary}) và --voice-pack ({v_alias}).", code="invalid_input")
     v_label = v_primary or v_alias
     vp_pack = voice_mod.load_voice_pack(v_label) if v_label else None
-    genre, length_info = length_mod.resolve(plain, args.length, args.genre) if args.length else (args.genre, None)
+    brief = _load_brief_arg(args.brief)
+    length = length_mod.choose(args.length, brief)
+    length_info = length_mod.resolve(plain, length, args.genre, regrade=False)[1] if length else None
     res = judge_mod.judge_text(
         plain,
-        genre=genre,
+        genre=args.genre,
         dialect=getattr(args, "dialect", None),
         raw_notes=raw_notes_val,
         corpus_label=getattr(args, "corpus", None),
@@ -1240,7 +1244,7 @@ def cmd_judge(args: argparse.Namespace) -> int:
         label=label,
         include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
         recent_texts=_load_recent_arg(args.recent),
-        brief=_load_brief_arg(args.brief),
+        brief=brief,
         user_config=_load_config_arg(args.config),
         channel=args.channel,
     )

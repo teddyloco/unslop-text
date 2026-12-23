@@ -2,6 +2,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -84,7 +85,7 @@ class SurfaceTest(unittest.TestCase):
         for command in ("gate", "judge"):
             out = json.loads(cli(command, "-", "--length", "auto", "--format", "json", text=SHORT_POST).stdout)
             self.assertEqual(out["length_type"]["id"], "cuc_ngan", command)
-            self.assertEqual(out["length_type"]["genre"], "micro_social", command)
+            self.assertEqual(out["length_type"]["genre"], "micro_social" if command == "gate" else "social", command)
             plain = json.loads(cli(command, "-", "--format", "json", text=SHORT_POST).stdout)
             self.assertNotIn("length_type", plain)
             self.assertIn("Loại bài: Cực ngắn", cli(command, "-", "--length", "auto", text=SHORT_POST).stdout)
@@ -92,8 +93,29 @@ class SurfaceTest(unittest.TestCase):
     def test_mcp_gate_and_judge(self):
         for name in ("unslop_gate", "unslop_judge"):
             res = mcp.call_tool(name, {"text": SHORT_POST, "length": "auto"})
-            self.assertEqual(res["length_type"]["genre"], "micro_social", name)
+            self.assertEqual(res["length_type"]["genre"], "micro_social" if name == "unslop_gate" else "social", name)
             self.assertNotIn("length_type", mcp.call_tool(name, {"text": SHORT_POST}))
+
+    def test_brief_length_applies_on_gate_and_judge(self):
+        brief = {**hv.blank_brief("post"), "length": "cuc_ngan"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "brief.json"
+            path.write_text(json.dumps(brief), encoding="utf-8")
+            for command in ("gate", "judge"):
+                out = json.loads(cli(command, "-", "--brief", str(path), "--format", "json", text=SHORT_POST).stdout)
+                self.assertEqual(out["length_type"]["id"], "cuc_ngan", command)
+        for name in ("unslop_gate", "unslop_judge"):
+            res = mcp.call_tool(name, {"text": SHORT_POST, "brief": brief})
+            self.assertEqual(res["length_type"]["id"], "cuc_ngan", name)
+        self.assertEqual(length.choose("ngan", brief), "ngan")
+
+    def test_bad_brief_length_is_rejected_everywhere(self):
+        for brief in ({**hv.blank_brief("post"), "length": "vua"}, {**hv.blank_brief("comment"), "length": "ngan"},
+                      {**hv.blank_brief("post"), "length": "cuc_ngan", "length_words": 500}):
+            with self.assertRaises(ValueError):
+                length.choose(None, brief)
+            with self.assertRaises(ValueError):
+                length.choose("auto", brief)
 
 
 if __name__ == "__main__":

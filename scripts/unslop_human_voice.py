@@ -137,6 +137,13 @@ def _has_scene_anchor(snippet: str) -> bool:
     return any(kind != "first_person_past" for _, _, kind in core._find_concrete_anchors(snippet))
 
 
+def _mask_quotes(text: str) -> str:
+    """Che lời trích trong ngoặc kép, ngoặc đơn bằng khoảng trắng cùng độ dài."""
+    import unslop_core as core
+
+    return _SINGLE_QUOTED_RE.sub(lambda m: " " * len(m.group(0)), core._mask_quoted_text(text))
+
+
 def _match_regex(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
     hits: list[tuple[int, str]] = []
     group = rule.get("anchor_exempt_group")
@@ -147,6 +154,21 @@ def _match_regex(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
             lead = len(m.group(0)) - len(m.group(0).lstrip())
             hits.append((m.start() + lead, m.group(0)))
     return hits
+
+
+def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[int, str]], set[tuple[int, str]]]:
+    """Câu báo trước bài học. Trả thêm nhóm báo trước mà không tự chê: bài dài chỉ có một câu như vậy thì được nới."""
+    import unslop_core as core
+
+    # 'một điều "hơi quê"': ngoặc kép để làm duyên, không phải lời trích, nên vẫn phải đọc chữ bên trong
+    bare = _compile(rf"[\"“'‘]({rule['scare_quotes']})[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
+    masked = _mask_quotes(bare)
+    joking = _match_regex(rule, masked)
+    plain = {
+        (start, snippet) for start, snippet in _match_regex({"patterns": rule["plain_patterns"]}, masked)
+        if not any(start < at + len(joke) and at < start + len(snippet) for at, joke in joking)
+    }
+    return joking + list(plain), plain
 
 
 def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[str, Any]]) -> list[tuple[int, str]]:
@@ -233,7 +255,7 @@ def scan_text(
     data = load_rules()
     if genre not in data["genres"]:
         return []
-    masked = _SINGLE_QUOTED_RE.sub(lambda m: " " * len(m.group(0)), core._mask_quoted_text(core._mask_code_spans(text)))
+    masked = _mask_quotes(core._mask_code_spans(text))
     sents = [s for s in sentences if masked[s["start"]:s["start"] + len(s["text"])].strip()]
     findings: list[dict[str, Any]] = []
     for rule in data["rules"]:
@@ -242,7 +264,10 @@ def scan_text(
         if lang != "vi" and not rule.get("any_lang"):
             continue
         matcher = rule.get("matcher")
-        if matcher == "whole_sentence":
+        plain: set[tuple[int, str]] = set()
+        if matcher == "lesson_teaser":
+            hits, plain = _match_lesson_teaser(rule, text)
+        elif matcher == "whole_sentence":
             hits = _match_whole_sentence(rule, masked, sents)
         elif matcher == "may_for_ai":
             hits = _match_may_for_ai(rule, masked)
@@ -267,17 +292,18 @@ def scan_text(
             f = _finding(rule, text, start, snippet)
             if rule.get("abstract") and _compile(rule["abstract"]).search(snippet):
                 f["weight"] = rule["abstract_weight"]
+            if (start, snippet) in plain:
+                f["long_post_ok"] = True
             findings.append(f)
     return findings
 
 
 def relax_lone_teaser(findings: list[dict[str, Any]], word_count: int) -> None:
     """Bài dài chỉ có một câu báo trước bài học thì nhắc, không chặn. Câu báo trước kèm tự chê ('hơi quê') vẫn chặn ở mọi độ dài."""
-    rule = next(r for r in load_rules()["rules"] if r["code"] == "HV1")
     teasers = [f for f in findings if f.get("code") == "HV1"]
-    if word_count <= rule["long_post_words"] or len(teasers) != 1 or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
+    if len(teasers) != 1 or not teasers[0].get("long_post_ok") or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
         return
-    if not _compile(rule["always_blocks"]).search(teasers[0]["snippet"]):
+    if word_count > next(r for r in load_rules()["rules"] if r["code"] == "HV1")["long_post_words"]:
         teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
 
 

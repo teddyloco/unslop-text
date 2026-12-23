@@ -28,6 +28,8 @@ BRIEF = {
 }
 TEASER = "Tôi rút ra một điều hơi quê: tôi đã đếm thiếu."
 PLAIN_TEASER = "Tôi rút ra một điều. Tôi đã đếm thiếu."  # báo trước mà không tự chê
+CASES = json.loads((ROOT / "evals" / "human_voice_cases.json").read_text(encoding="utf-8"))
+LONG_POST = CASES["long_human_post"]
 PLAIN = "Tôi đếm 17 cây bút trong hộp giấy, phiếu ghi 19 nên tôi bỏ thêm 2 cây rồi dán hộp."
 
 
@@ -93,33 +95,32 @@ class ContextualGateTests(unittest.TestCase):
                     self.assertEqual(teasers[0]["weight"], 0)
 
     def test_teaser_with_self_mockery_is_blocked_in_long_posts_too(self):
-        clean = long_text(900, PLAIN)
-        self.assertTrue(core.run_publish_gate(clean, genre="social")["gates"][1]["passed"])
-        self.assertEqual(judge.judge_text(clean, genre="social")["ai_sounding"], [])
-        cases = json.loads((ROOT / "evals" / "human_voice_cases.json").read_text(encoding="utf-8"))["must_fail"]
-        sentences = [c["text"] for c in cases if c["code"] == "HV1"]
+        self.assertGreater(len(core.WORD_RE.findall(LONG_POST)), 800)
+        self.assertTrue(core.run_publish_gate(LONG_POST, genre="social")["passed"])
+        self.assertTrue(judge.judge_text(LONG_POST, genre="social")["passed"])
+        sentences = [c["text"] for c in CASES["must_fail"] if c["code"] == "HV1"]
         self.assertIn("Tui rút ra một điều hơi quê", sentences)
-        middle = clean.index("bút bút") + 4 * 400
+        paragraphs = LONG_POST.split("\n\n")
         for sentence in sentences:
-            for place, text in (
-                ("đầu bài", sentence + "\n" + clean),
-                ("giữa bài", clean[:middle] + "\n" + sentence + "\n" + clean[middle:]),
-                ("cuối bài", clean + "\n" + sentence),
-            ):
+            for place in (0, len(paragraphs) // 2, len(paragraphs)):
                 with self.subTest(sentence=sentence, place=place):
-                    self.assertFalse(core.run_publish_gate(text, genre="social")["gates"][1]["passed"])
+                    text = "\n\n".join([*paragraphs[:place], sentence, *paragraphs[place:]])
+                    self.assertFalse(core.run_publish_gate(text, genre="social")["passed"])
                     verdict = judge.judge_text(text, genre="social")
                     self.assertFalse(verdict["passed"])
                     self.assertEqual({f["code"] for f in verdict["ai_sounding"]}, {"HV1"})
 
     def test_plain_teaser_in_a_long_post_only_warns(self):
-        # "lại", "cũng" chứa chữ "lạ", "cũ" nhưng không phải tự chê
-        for sentence in ("Tôi rút ra một điều.", "Tôi học lại một bài học.", "Tôi cũng nhận ra thêm một điều."):
+        for sentence in (
+            "Tôi rút ra một điều.", "Tôi thấm ra một điều.", "Tôi học lại một bài học.", "Tôi cũng nhận ra thêm một điều.",
+            "Tôi nhận ra một điều đơn giản.", "Tôi rút ra một bài học xương máu.",
+            "Tôi nhận ra một điều. Kỳ này hàng về trễ 3 ngày.", "Tôi nhận ra một điều. Khó nói: phiếu ghi sai từ đầu.",
+        ):
             with self.subTest(sentence=sentence):
-                text = long_text(900, PLAIN + "\n" + sentence)
+                text = LONG_POST + "\n\n" + sentence
                 self.assertIn("HV1", {f.get("code") for f in core.analyze_text(text, genre="social")["findings"]})
-                self.assertTrue(core.run_publish_gate(text, genre="social")["gates"][1]["passed"])
-                self.assertEqual(judge.judge_text(text, genre="social")["ai_sounding"], [])
+                self.assertTrue(core.run_publish_gate(text, genre="social")["passed"])
+                self.assertTrue(judge.judge_text(text, genre="social")["passed"])
 
     def test_hv2_hv3_hv21_each_prevent_hv1_exception(self):
         companions = {

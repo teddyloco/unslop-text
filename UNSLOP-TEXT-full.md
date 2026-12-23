@@ -142,7 +142,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 **Đối chiếu gu chủ:** `unslop judged nhan.jsonl --no-star-prompt`, mỗi dòng `{"id":"mau-1","text":"...","verdict":"khen"}` (hoặc `che`). In bảng gate; exit 1 nếu khen trượt hoặc chê qua, exit 2 nếu dữ liệu không hợp lệ. Giữ dữ liệu thật ngoài repo công khai.
 
-C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê như "Tui rút ra một điều hơi quê" thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
+C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "nhỏ thôi") thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
 
 
 ### Bước 2. Đo và đánh dấu bằng chứng
@@ -2294,7 +2294,7 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 | `HV20` | Bài có số không nằm trong phiếu | chặn |
 | `HV21` | Cả bài có quá nhiều thói quen của AI cộng lại (tiếng Việt, từ 60 chữ; không áp cho kịch bản, chữ trên ảnh, văn bản hành chính, kỹ thuật) | chặn |
 
-"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê như "Tui rút ra một điều hơi quê" chặn ở mọi bài.
+"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "khó nghe", "nhỏ thôi") chặn ở mọi bài. "Một điều quan trọng", "bài học xương máu" không phải tự chê nên vẫn được nới. Máy nhận ra theo danh sách từ: từ tự chê lạ, chữ viết không dấu, hoặc cả câu đặt trong ngoặc kép thì phải người đọc.
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
@@ -5381,11 +5381,21 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "LEARN": "rút ra|nhận ra|học được|ngộ ra|hiểu ra|nghiệm ra|ngẫm ra|vỡ ra|phát hiện ra|đúc kết(?: ra)?|chợt hiểu|học lại|lượm được|thấm ra",
     "ONE": "(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:một|1|vài|mấy|đôi|hai|ba|2|3)",
     "THING": "điều|chuyện|bài học|sự thật|chân lý|triết lý|nghịch lý|kết luận",
-    "SOFTEN": "(?:(?:nghe|nghĩ|nói ra|kể ra|thấy|có vẻ|tưởng|coi bộ|mà|thì|lại|cũng|là|này|nọ) )*(?:(?:hơi|khá|rất|cực|quá|có chút|hết sức|vừa)(?: (?:là|bị))? )*",
-    "SELF_A": "<<SOFTEN>>(?:quê(?: quê| mùa| kiểng)?|ngược(?: đời| ngạo)?|nghịch(?: lý| đời| nhĩ)|buồn cười|mắc cười|tức cười|xấu hổ|mắc cỡ|ngượng|khó nói|ngại(?: nói| kể)?|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi|kỳ(?: (?:cục|lạ|khôi))?)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|một chút|chút))*",
+    "FILL": "nghe|nghĩ|nói ra|kể ra|viết ra|nói thiệt|nói thật|tự|nhưng|thấy|có vẻ|tưởng|coi bộ|mà|thì|lại|cũng|là|này|nọ",
+    "INTENS": "(?:hơi|khá|rất|cực|quá|có chút|hết sức|vừa)(?: (?:là|bị|chi là))?(?:…|\\.{2,4})?",
+    "SOFTEN": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )*",
+    "SELF_WORD": "quê(?: quê| mùa| kiểng)?|ngược(?: đời| ngạo)?|nghịch(?: lý| đời| nhĩ)|buồn cười|mắc cười|tức cười|xấu hổ|mắc cỡ|ngượng|khó nói|ngại(?: nói| kể)?|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi|kỳ(?: (?:cục|lạ|khôi))?",
+    "SELF_TAIL": "(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|một chút|chút))*",
+    "SELF_A": "<<SOFTEN>>(?:<<SELF_WORD>>)<<SELF_TAIL>>",
     "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
     "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
-    "STOP": "\\s*(?=[^\\w\\s]|\\n|$)",
+    "STOP": "\\s*(?=[^\\w\\s]|_|\\n|$)",
+    "SHY": "quê(?: quê| mùa| kiểng)?|xấu hổ|mắc cỡ|ngượng|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi",
+    "HEDGE": "(?:(?:<<FILL>>) )*(?:<<INTENS>> )+",
+    "GO_ON": "là|rằng|nhưng|mà|và|đó|sau|kiểu|quá trời|quá chừng|xíu|haha|hihi|hehe|hen|nhen|nhỉ|ạ|luôn|mọi người|cả nhà|các bạn",
+    "GAP": "\\b(?:[^\\w\\n]|_)*(?:\\n\\s*)?",
+    "JOKE": "(?:<<HEDGE>>(?:<<SHY>>)|<<SOFTEN>>quê quê)(?![^\\W_])|<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>(?:<<STOP>>| (?:<<GO_ON>>)(?![^\\W_]))|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>><<STOP>>|<<SOFTEN>>(?:nhỏ|đơn giản|giản dị|cũ|bình thường) (?:thôi|xíu|đến (?:<<SELF_WORD>>))(?![^\\W_])",
+    "FOR_ME": "(?: (?:được|cho (?:mình|tui|tôi|em|bản thân|chính mình|tụi mình)))*",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
     "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|chăm(?: sóc)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
     "REL_SOLO": "hỏi thăm|đồng cảm|tâm sự|bắt tay(?: khách| ai)?|uống cà phê|đi cà phê|nhậu|xin lỗi|chịu trách nhiệm|có (?:trái tim|cảm xúc|tình cảm|linh hồn|tâm)|biết (?:thương|buồn|đau|lo|quan tâm|xin lỗi|nhớ|quen)|làm người",
@@ -5404,16 +5414,25 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "blocks_publish": true,
       "label": "Báo trước bài học rồi tự chê cho dễ thương ('Tui rút ra một điều hơi quê'), chưa nói điều đó là gì",
       "suggestion": "Bỏ câu báo trước. Nói thẳng điều mình thấy, kèm lúc nó xảy ra: ngày nào, ai nói câu gì, mất bao nhiêu.",
-      "long_post_words": 800,
-      "always_blocks": "\\b(?:<<SELF_A>>|<<SELF_B>>)\\b",
+      "matcher": "lesson_teaser",
       "patterns": [
-        "\\b(?:<<LEARN>>)(?: được)?(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)?(?:,? |\\s*[-–—(]\\s*)(?:<<SELF_A>>)(?: mọi người(?: ơi)?| cả nhà(?: ơi)?| các bạn(?: ơi)?)?(?:<<STOP>>| (?:là|rằng)\\b)",
-        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<STOP>>",
-        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))(?:\\s*[.…:]+\\s*(?:<<SELF_A>>)<<STOP>>)?",
-        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<STOP>>| (?:là|rằng)\\b)",
-        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
-        "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:(?:<<I>>) )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
-        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)"
+        "\\b(?:<<LEARN>>)(?: được)?(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)?,? (?:<<SELF_A>>)(?: mọi người(?: ơi)?| cả nhà(?: ơi)?| các bạn(?: ơi)?)?(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
+        "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
+        "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)",
+        "\\b(?:<<LEARN>>|rút được|thấy ra|nhìn ra)<<FOR_ME>>\\s+(?:(?:<<ONE>>)\\s+(?:<<THING>>)|điều|bài học)(?: này| nọ)?(?: (?:<<SELF_B>>))?<<GAP>>(?:<<JOKE>>)",
+        "\\b(?:điều|bài học|chuyện)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)<<FOR_ME>><<GAP>>(?:<<JOKE>>)",
+        "\\b(?:điều|bài học|chuyện) <<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>,? (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
+        "\\b(?:một|1|cái|có) (?:<<THING>>),? <<HEDGE>>(?:<<SHY>>)<<SELF_TAIL>> (?:mà )?(?:<<I>>) (?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b"
+      ],
+      "scare_quotes": "<<HEDGE>>(?:<<SELF_WORD>>)<<SELF_TAIL>>|<<SOFTEN>>(?:<<SHY>>)<<SELF_TAIL>>",
+      "long_post_words": 800,
+      "plain_patterns": [
+        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
+        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
+        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b"
       ]
     },
     {
@@ -20398,6 +20417,13 @@ def _has_scene_anchor(snippet: str) -> bool:
     return any(kind != "first_person_past" for _, _, kind in core._find_concrete_anchors(snippet))
 
 
+def _mask_quotes(text: str) -> str:
+    """Che lời trích trong ngoặc kép, ngoặc đơn bằng khoảng trắng cùng độ dài."""
+    import unslop_core as core
+
+    return _SINGLE_QUOTED_RE.sub(lambda m: " " * len(m.group(0)), core._mask_quoted_text(text))
+
+
 def _match_regex(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
     hits: list[tuple[int, str]] = []
     group = rule.get("anchor_exempt_group")
@@ -20408,6 +20434,21 @@ def _match_regex(rule: dict[str, Any], text: str) -> list[tuple[int, str]]:
             lead = len(m.group(0)) - len(m.group(0).lstrip())
             hits.append((m.start() + lead, m.group(0)))
     return hits
+
+
+def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[int, str]], set[tuple[int, str]]]:
+    """Câu báo trước bài học. Trả thêm nhóm báo trước mà không tự chê: bài dài chỉ có một câu như vậy thì được nới."""
+    import unslop_core as core
+
+    # 'một điều "hơi quê"': ngoặc kép để làm duyên, không phải lời trích, nên vẫn phải đọc chữ bên trong
+    bare = _compile(rf"[\"“'‘]({rule['scare_quotes']})[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
+    masked = _mask_quotes(bare)
+    joking = _match_regex(rule, masked)
+    plain = {
+        (start, snippet) for start, snippet in _match_regex({"patterns": rule["plain_patterns"]}, masked)
+        if not any(start < at + len(joke) and at < start + len(snippet) for at, joke in joking)
+    }
+    return joking + list(plain), plain
 
 
 def _match_whole_sentence(rule: dict[str, Any], text: str, sentences: list[dict[str, Any]]) -> list[tuple[int, str]]:
@@ -20494,7 +20535,7 @@ def scan_text(
     data = load_rules()
     if genre not in data["genres"]:
         return []
-    masked = _SINGLE_QUOTED_RE.sub(lambda m: " " * len(m.group(0)), core._mask_quoted_text(core._mask_code_spans(text)))
+    masked = _mask_quotes(core._mask_code_spans(text))
     sents = [s for s in sentences if masked[s["start"]:s["start"] + len(s["text"])].strip()]
     findings: list[dict[str, Any]] = []
     for rule in data["rules"]:
@@ -20503,7 +20544,10 @@ def scan_text(
         if lang != "vi" and not rule.get("any_lang"):
             continue
         matcher = rule.get("matcher")
-        if matcher == "whole_sentence":
+        plain: set[tuple[int, str]] = set()
+        if matcher == "lesson_teaser":
+            hits, plain = _match_lesson_teaser(rule, text)
+        elif matcher == "whole_sentence":
             hits = _match_whole_sentence(rule, masked, sents)
         elif matcher == "may_for_ai":
             hits = _match_may_for_ai(rule, masked)
@@ -20528,17 +20572,18 @@ def scan_text(
             f = _finding(rule, text, start, snippet)
             if rule.get("abstract") and _compile(rule["abstract"]).search(snippet):
                 f["weight"] = rule["abstract_weight"]
+            if (start, snippet) in plain:
+                f["long_post_ok"] = True
             findings.append(f)
     return findings
 
 
 def relax_lone_teaser(findings: list[dict[str, Any]], word_count: int) -> None:
     """Bài dài chỉ có một câu báo trước bài học thì nhắc, không chặn. Câu báo trước kèm tự chê ('hơi quê') vẫn chặn ở mọi độ dài."""
-    rule = next(r for r in load_rules()["rules"] if r["code"] == "HV1")
     teasers = [f for f in findings if f.get("code") == "HV1"]
-    if word_count <= rule["long_post_words"] or len(teasers) != 1 or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
+    if len(teasers) != 1 or not teasers[0].get("long_post_ok") or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
         return
-    if not _compile(rule["always_blocks"]).search(teasers[0]["snippet"]):
+    if word_count > next(r for r in load_rules()["rules"] if r["code"] == "HV1")["long_post_words"]:
         teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
 
 
@@ -31560,7 +31605,7 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
 ```json
 {
  "schema_version": "1.0",
- "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai.",
+ "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai. long_human_post: bài trên 800 từ đạt cả hai lệnh, dùng làm nền để chèn câu cần thử.",
  "must_fail": [
   {
    "code": "HV1",
@@ -31907,6 +31952,82 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
    "text": "Có một chuyện hơi quê tui muốn kể."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra một điều \"hơi quê\"."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Nhỏ thôi."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Nghe hơi quê nhưng thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê nhưng thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê mà đúng."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê quá trời."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê haha."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê xíu."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê và hơi buồn."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê sau 3 năm bán hàng."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê đó là khách không cần rẻ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều: hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều; hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều *hơi quê*."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều\nhơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Điều hơi quê tui rút ra: khách không cần rẻ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra cho mình một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi… quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình học được một điều hơi ngược đời nhưng đúng."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -32173,6 +32294,38 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
    "text": "Tui nhận ra giọng chị Lan - khó nghe lắm vì xe tải chạy ngang."
   },
   {
+   "near": "HV1",
+   "text": "Tui nhận ra một chuyện lạ (cái hộp số 4 bị móp một góc)."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui phát hiện ra một chuyện lạ - cửa kho không khóa từ tối thứ 3."
+  },
+  {
+   "near": "HV1",
+   "text": "Hôm đó tui học được hai thứ\n- Ngại: khách ngại hỏi giá.\n- Vội: mình vội trả lời."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học được một câu - khó nói lắm - là xin lỗi khách trước."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình phát hiện ra một chuyện - buồn cười là cái hộp 19 cây chỉ có 17."
+  },
+  {
+   "near": "HV1",
+   "text": "Em học được 3 điều - quê em gọi là mẹo - từ bà chủ tiệm."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một chuyện buồn cười tui muốn kể: bác Tư bán nhầm con gà cho chính chủ của nó."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui phát hiện ra một chuyện hơi kỳ ở cái máy in số 3, in 10 tờ thì lem 2 tờ."
+  },
+  {
    "near": "HV4",
    "text": "Từ từ rồi tính, kho còn 3 thùng."
   },
@@ -32296,6 +32449,7 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
     ]
    }
   ]
- }
+ },
+ "long_human_post": "Thứ 7 tuần rồi ngồi đếm lại kho bút, từ 2 giờ chiều tới gần 7 giờ tối\n\nKho có chút xíu à, 11 kệ, mà tại hồi Tết nhập về cái gì cũng quăng đại vô nên giờ kệ nào cũng lẫn lộn, bút bi nằm chung với bút lông, ruột bút nằm chung với kẹp giấy. Kệ số 1 với số 2 thì ok, sổ ghi 340 cây, đếm được 338. Lệch 2 cây chắc bữa đứa cháu lên chơi lấy vẽ.\n\nKệ số 3 mới bực.\n\nSổ ghi 19 hộp, đếm có 17, đếm lại lần nữa vẫn 17, lôi hết xuống đất mở từng hộp ra coi thì thấy thêm 1 hộp rỗng dán keo y như mới, vậy là mất 3 hộp chớ không phải 2\n\nGọi cho anh Phúc bên giao hàng. Ảnh nói bữa 12 tháng 3 giao đủ, có chữ ký đàng hoàng. Lục lại tờ phiếu thì đúng là chữ ký của tui thiệt, ký lúc 11 giờ rưỡi trưa, giờ đó đang nấu cơm, chắc ký đại cho lẹ rồi chạy vô coi nồi cá kho =))\n\nNói tới anh Phúc thì phải kể thêm. Ảnh chạy xe ba gác cho bên đó 6 năm rồi, bữa nào ghé cũng xin ly trà đá, uống xong đứng nói chuyện con cái chừng 10 phút mới chịu đi, vợ tui hay cằn nhằn ông này nói dai. Mà bữa nhà có người bệnh, chính ảnh chở giùm 4 thùng giấy qua trường tiểu học, không lấy đồng nào, xăng cũng không cho trả. Nên bữa nay hỏi cũng ngại, vòng vòng một hồi hỏi thăm con ảnh thi cử sao rồi, hỏi xe sửa xong chưa, rồi mới dám nói là thiếu 3 hộp.\n\nẢnh im một chút.\n\nRồi kêu để hỏi lại kho bên kia. Tối ảnh nhắn \"kho bển nói xuất đủ 19 nha, để mai anh coi camera\". Thôi khỏi coi, có 3 hộp mà, 126 ngàn chớ nhiêu. Ảnh không chịu, lỡ mai mốt thiếu nữa thì mắc công nghi nhau\n\nSáng chủ nhật ảnh chạy qua thiệt, cầm theo cái điện thoại, mở khúc phim quay lúc xếp hàng lên xe. Hai người đếm chung, đếm bằng ngón tay trên màn hình, 19 hộp đủ. Vậy là mất ở nhà rồi. Ngồi nhìn nhau cười, uống hết bình trà\n\nTới trưa vợ đi chợ về, nghe kể xong bả hỏi một câu muốn độn thổ: ủa 3 hộp bữa trước ông đem qua cho cô Hạnh dạy lớp 2 mượn làm quà cuối năm, cổ trả chưa?\n\nTrời đất\n\nQuên sạch. Cái hộp rỗng cũng do mình luôn, bữa đó lấy ruột ra cho cổ rồi dán hộp lại để dành đựng đồ lặt vặt, dán kỹ tới nỗi chính mình nhìn còn tưởng hộp mới.\n\nGọi xin lỗi anh Phúc, ảnh cười ha hả trong điện thoại, nói lần sau nhớ đãi ly cà phê thay trà đá. Nhắn cô Hạnh thì cổ xin lỗi lia lịa, tính cuối tháng lãnh lương mới ghé trả. Thôi khỏi trả, coi như tiệm tặng tụi nhỏ, chớ ai đi đòi 3 hộp bút của cô giáo. Cổ gửi lại tấm hình cả lớp cầm bút giơ lên, 34 đứa, có đứa cầm ngược, có đứa ngồi bàn chót giơ lộn cây thước.\n\nChiều đó kẻ lại cuốn sổ kho. Trước giờ có 3 cột thôi, ngày, tên hàng, số lượng, giờ thêm một cột ghi ai lấy, lấy làm gì, chủ tiệm lấy cũng phải ghi. Bả đứng coi rồi nói ông ghi được 3 bữa là cùng\n\nKhông dám cãi. Năm ngoái mua cái bảng trắng treo tường để ghi đơn, ghi được đúng 1 tuần rồi để đó cho con vẽ con mèo. Con mèo giờ vẫn còn trên bảng, không ai nỡ xoá.\n\nMà lần này làm khác chút, cột luôn cây bút vô cuốn sổ bằng sợi dây dù, treo ngay cửa kho, muốn lấy gì thì đụng đầu vô nó trước. Tính tới bữa nay là 5 ngày, ghi được 14 dòng. Có 2 dòng là của thằng con, nó ghi \"lấy 1 cây kẹo\", kho làm gì có kẹo, chắc nó tưởng sổ này ghi gì cũng được :))\n\nCòn chuyện ký phiếu thì dặn anh Phúc rồi, lần sau tới mà thấy đang nấu cơm thì cứ để hàng ngoài hiên, đợi tắt bếp ra đếm rồi hẵng ký. Ảnh nói vậy cho ảnh xin chén cơm luôn. Ừ thì chén cơm, rẻ hơn 3 hộp bút.\n\nTuần tới đếm tiếp 4 kệ còn lại, kệ giấy A4 với kệ keo. Nghe nói tiệm chú Bảy đầu hẻm xài phần mềm quét mã gì đó, bấm cái tít là ra số, bữa nào rảnh qua coi thử. Mà nghe giá 200 mấy ngàn một tháng cũng hơi xót, bán cây bút lời có 500 đồng, tính nhẩm ra phải bán thêm 400 mấy cây mỗi tháng chỉ để nuôi cái phần mềm, thôi cứ xài đỡ sợi dây dù\n\nAi có hộp đựng ruột bút dư không cho xin vài cái, hộp mứt Tết cũng được"
 }
 ```

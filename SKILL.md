@@ -140,7 +140,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 **Đối chiếu gu chủ:** `unslop judged nhan.jsonl --no-star-prompt`, mỗi dòng `{"id":"mau-1","text":"...","verdict":"khen"}` (hoặc `che`). In bảng gate; exit 1 nếu khen trượt hoặc chê qua, exit 2 nếu dữ liệu không hợp lệ. Giữ dữ liệu thật ngoài repo công khai.
 
-C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê như "Tui rút ra một điều hơi quê" thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
+C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "nhỏ thôi") thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
 
 
 ### Bước 2. Đo và đánh dấu bằng chứng

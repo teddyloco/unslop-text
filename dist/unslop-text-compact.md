@@ -137,7 +137,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 **Đối chiếu gu chủ:** `unslop judged nhan.jsonl --no-star-prompt`, mỗi dòng `{"id":"mau-1","text":"...","verdict":"khen"}` (hoặc `che`). In bảng gate; exit 1 nếu khen trượt hoặc chê qua, exit 2 nếu dữ liệu không hợp lệ. Giữ dữ liệu thật ngoài repo công khai.
 
-C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê như "Tui rút ra một điều hơi quê" thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
+C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "nhỏ thôi") thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
 
 
 ### Bước 2. Đo và đánh dấu bằng chứng
@@ -385,7 +385,7 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 | `HV20` | Bài có số không nằm trong phiếu | chặn |
 | `HV21` | Cả bài có quá nhiều thói quen của AI cộng lại (tiếng Việt, từ 60 chữ; không áp cho kịch bản, chữ trên ảnh, văn bản hành chính, kỹ thuật) | chặn |
 
-"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê như "Tui rút ra một điều hơi quê" chặn ở mọi bài.
+"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê hoặc rào đón ("hơi quê", "hơi ngược", "khó nghe", "nhỏ thôi") chặn ở mọi bài. "Một điều quan trọng", "bài học xương máu" không phải tự chê nên vẫn được nới. Máy nhận ra theo danh sách từ: từ tự chê lạ, chữ viết không dấu, hoặc cả câu đặt trong ngoặc kép thì phải người đọc.
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 

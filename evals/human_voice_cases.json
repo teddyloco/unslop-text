@@ -503,6 +503,66 @@
    "text": "Điều tui học được hôm nay hơi quê."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra một vài điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một số điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui phát hiện một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình thấm một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình muốn chia sẻ một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui muốn kể một chuyện hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra mỗi một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình rút ra dc một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều nghe sến sến."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi xấu hổ sau 3 năm."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều: hơi quê thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Hơi quê thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Hơi quê một xíu."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Điều đó hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều và nó hơi quê."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -839,6 +899,42 @@
   {
    "near": "HV1",
    "text": "Mình học được nhiều thứ ở quê hồi nhỏ."
+  },
+  {
+   "near": "HV1",
+   "text": "Cái áo hơi quê nhưng tui học được một điều: ấm là được."
+  },
+  {
+   "near": "HV1",
+   "text": "Hồi đó tui ăn mặc rất quê. Tui học được nhiều điều: ủi áo, cắt tóc, đánh giày."
+  },
+  {
+   "near": "HV1",
+   "text": "Kết quả rất phũ phàng. Tôi rút ra hai điều: giá cao, giao chậm."
+  },
+  {
+   "near": "HV1",
+   "text": "Bản thu hơi khó nghe. Tui nhận ra hai chuyện: micro đặt xa, quạt bật số 3."
+  },
+  {
+   "near": "HV1",
+   "text": "Mẹ gửi áo len, tui nhận được hai cái hơi quê mùa."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui có được một thứ hơi sến: lá thư tay ba viết năm 1998."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui biết thêm một chuyện hơi sến: ba từng viết thơ tặng má."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học thêm một mẹo hơi quê của ngoại: chà nồi bằng tro bếp."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một kinh nghiệm rất quê mùa mà hiệu quả: lấy tro bếp chà nồi."
   },
   {
    "near": "HV4",

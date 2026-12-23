@@ -124,6 +124,7 @@ class ContextualGateTests(unittest.TestCase):
             "Tôi nhận ra một điều đơn giản.", "Tôi rút ra một bài học xương máu.", "Tôi nhận ra một sự thật phũ phàng.",
             "Tôi rút ra một điều khó nghe.", "Tôi nhận ra hai điều hơi kỳ: thiếu 3 hộp, dư 1 hộp rỗng.",
             "Tôi nhận ra một điều. Kỳ này hàng về trễ 3 ngày.", "Tôi nhận ra một điều. Khó nói: phiếu ghi sai từ đầu.",
+            "Tôi nhận ra một điều. Quê là nơi ai cũng muốn về.", "Tôi nhận ra một điều khó nói là quên mất tên khách.",
         ):
             with self.subTest(sentence=sentence):
                 text = LONG_POST + "\n\n" + sentence
@@ -132,7 +133,7 @@ class ContextualGateTests(unittest.TestCase):
                 self.assertTrue(judge.judge_text(text, genre="social")["passed"])
 
     def test_teaser_matching_stays_fast_on_padded_text(self):
-        for padding in ("nghe là ", "điều này ", "hơi ", "nghe thì "):
+        for padding in ("nghe là ", "điều này ", "hơi ", "nghe thì ", "có được ", "vỡ ra ý sến. "):
             with self.subTest(padding=padding):
                 started = time.perf_counter()
                 core.analyze_text("Tui rút ra một điều " + (padding * 40_000)[:40_000] + "rất buồn cười.", genre="social")

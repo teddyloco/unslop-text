@@ -186,8 +186,8 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 "Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Ranh giới ở bài dài:
 
 - **Vẫn chặn:** có từ tự chê ("quê", "sến", "ngượng", "xấu hổ", "khờ", "ngớ ngẩn", "dở hơi"); hoặc có rào đón "hơi", "khá", "nghe" đi với "ngược", "khó nghe", "phũ", "buồn cười", "kỳ"; hoặc tự hạ kiểu "nhỏ thôi", "đơn giản đến buồn cười".
-- **Chỉ nhắc:** "Tui rút ra một điều.", "một điều quan trọng", "một sự thật phũ phàng", "một điều khó nghe" (không rào đón), "một chuyện hơi kỳ" (đang kể chuyện).
-- **Máy không thấy, phải người đọc:** từ tự chê ngoài danh sách, chữ không dấu, ký tự ẩn chen giữa chữ, cả câu đặt trong ngoặc kép (coi là lời trích), câu tự chê nằm xa câu báo trước.
+- **Chỉ nhắc:** "Tui rút ra một điều.", "một điều quan trọng", "một sự thật phũ phàng", "một điều khó nghe" (không rào đón), "một chuyện hơi kỳ" (đang kể chuyện), và "hơi kỳ", "hơi buồn cười" có dấu hai chấm rồi nói luôn chuyện đó ("hai điều hơi kỳ: thiếu 3 hộp").
+- **Máy không thấy, phải người đọc:** từ tự chê ngoài danh sách, chữ không dấu, ký tự ẩn chen giữa chữ, cả câu đặt trong ngoặc kép (coi là lời trích), câu tự chê nằm xa câu báo trước, "hơi ngược đời" hay "hơi kỳ" có vế khác nối ngay sau ("hơi ngược đời về chuyện giảm giá"), câu báo trước không có động từ trong danh sách ("Kết luận hơi quê:").
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 

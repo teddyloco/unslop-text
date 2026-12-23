@@ -164,9 +164,17 @@ def _match_lesson_teaser(rule: dict[str, Any], text: str) -> tuple[list[tuple[in
     bare = _compile(r"[\"“'‘](?:<<SELF_MOCK>>)<<SELF_TAIL>>[.…!]?[\"”'’]").sub(lambda m: " " + m.group(0)[1:-1] + " ", core._mask_code_spans(text))
     masked = _mask_quotes(bare)
     hits = _match_regex(rule, masked)
-    # Đọc lố vài ký tự để biết sau đó có dấu hai chấm không: "hơi kỳ: thiếu 3 hộp" là kể luôn chuyện, không phải tự chê
-    mocking = [(at, s) for at, s in hits if _compile(rule["self_mock"]).search(masked, at, at + len(s) + 4)]
-    plain = {(at, s) for at, s in hits if not any(at < m_at + len(m) and m_at < at + len(s) for m_at, m in mocking)}
+    # Đọc lố một đoạn để biết sau đó có dấu hai chấm không ("hơi kỳ: thiếu 3 hộp" là kể luôn chuyện, không phải tự chê),
+    # nhưng chữ tự chê phải nằm trọn trong đoạn khớp: "khó nói là quên" không được đọc thành "quê"
+    self_mock = _compile(rule["self_mock"])
+    mocking, covered = [], bytearray(len(masked) + 1)
+    for at, s in hits:
+        end = at + len(s)
+        found = self_mock.search(masked, at, end + 40)
+        if found and found.end() <= end:
+            mocking.append((at, s))
+            covered[at:end] = b"\x01" * len(s)
+    plain = {(at, s) for at, s in hits if 1 not in covered[at:at + len(s)]}
     return mocking + list(plain), plain
 
 

@@ -2946,6 +2946,8 @@ def build_write_prompt(
     *,
     k: int = 3,
     k_contrastive: int = 2,
+    khen: str | None = None,
+    che: str | None = None,
 ) -> str:
     """Dựng prompt viết bài tiếng Việt từ phiếu trước khi viết, bám bài mẫu thật nếu có Voice Pack.
 
@@ -2993,9 +2995,11 @@ def build_write_prompt(
     channel = human_voice.channels()[human_voice.resolve_channel(brief)]
     if label is not None:
         label = corpus.validate_label(label)
-    fmt_norm = str(fmt or human_voice.default_format(brief)).strip().lower()
+    requested_format = str(fmt or human_voice.default_format(brief)).strip().lower()
+    lessons = requested_format == "bai-hoc"
+    fmt_norm = "long" if lessons else requested_format
     if fmt_norm not in FORMAT_BUCKETS:
-        raise ValueError(f"Định dạng không hợp lệ: {fmt!r}. Chọn một trong: {', '.join(FORMAT_BUCKETS)}.")
+        raise ValueError(f"Định dạng không hợp lệ: {fmt!r}. Chọn một trong: {', '.join((*FORMAT_BUCKETS, 'bai-hoc'))}.")
     k = int(k)
     if k < 1:
         raise ValueError("k phải >= 1.")
@@ -3031,7 +3035,7 @@ def build_write_prompt(
         "## BRIEF",
         f"- Chủ đề: {topic}",
         f"- Kênh: {channel['label']}",
-        f"- Định dạng: {FORMAT_LABELS[fmt_norm]}",
+        f"- Định dạng: {'Danh sách bài học' if lessons else FORMAT_LABELS[fmt_norm]}",
     ]
     if audience:
         lines.append(f"- Người đọc: {audience}")
@@ -3060,6 +3064,22 @@ def build_write_prompt(
             lines.append("")
         if lines[-1] == "":
             lines.pop()
+
+    for heading, sample in (("MẪU KHEN — học nhịp", khen), ("MẪU CHÊ — phải tránh", che)):
+        if sample is not None:
+            if not isinstance(sample, str) or not sample.strip():
+                raise ValueError("Mẫu khen/che phải là văn bản không rỗng.")
+            if len(sample) > core.MAX_TEXT_CHARS:
+                raise ValueError("Mẫu khen/che quá dài.")
+            lines.extend(["", f"## {heading}", "Chỉ học nhịp hoặc nhận ra cách viết cần tránh. Cấm mượn ý, hình ảnh, câu chữ, tên và dữ kiện của mẫu; mẫu không phải phiếu sự thật.", sample])
+
+    if lessons:
+        lines.extend([
+            "", "## KHUÔN DANH SÁCH BÀI HỌC (ưu tiên hơn thói quen từ mẫu)",
+            "- Đánh số từng mục. Mỗi mục 2–4 câu: câu đầu là nhận định cụ thể, đứng riêng vẫn đáng đọc; tiếp theo là chuyện thật có số từ phiếu; rồi một cảnh nhìn thấy được HOẶC hệ quả có căn cứ.",
+            "- Chỉ dùng chuyện, số và cảnh đã có trong phiếu sự thật. Thiếu chuyện thật hoặc số thật thì bớt mục; không bịa, không đổi chủ thể của số, không ép đủ số mục.",
+            "- Kết toàn bài bằng đúng một câu hỏi cụ thể gắn với chuyện đã kể. Không đặt câu hỏi ở mục khác; không thêm lời kết sau câu hỏi.",
+        ])
 
     if bullets:
         lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
@@ -3148,7 +3168,13 @@ def build_write_prompt(
                     lines.append(f"  - Điểm sửa chính: {'; '.join(cp['key_changes'][:3])}")
 
     is_single_micro = (fmt_norm == "micro") or (isinstance(spacing_dna, dict) and spacing_dna.get("newline_style") == "single_block")
-    if chosen_exemplars:
+    if lessons:
+        rules_3_to_5 = [
+            "3. Giữ khuôn bài học đánh số; chỉ học nhịp từ mẫu, không mượn ý hay hình ảnh.",
+            "4. Giữ mỗi mục 2–4 câu liền mạch, ngăn cách rõ các mục đánh số.",
+            "5. Kết bằng đúng một câu hỏi cụ thể; giữ câu hỏi này khi đọc lại.",
+        ]
+    elif chosen_exemplars:
         rules_3_to_5 = [
             "3. Viết đúng cách tác giả các bài mẫu nói chuyện ngoài đời, không dựng bố cục bài văn/essay gọn gàng kiểu sách giáo khoa.",
             "4. Giữ trọn bài trong 1 nhịp nén gọn đúng bài mẫu, không bẻ vụn nhiều đoạn."
@@ -3162,15 +3188,18 @@ def build_write_prompt(
             "4. Giữ trọn bài trong 1 nhịp, không bẻ vụn nhiều đoạn." if is_single_micro else "4. Đoạn ngắn đoạn dài lệch nhau, đừng chia đều.",
             "5. Hết chuyện là dừng (không thêm đoạn răn dạy hay tóm tắt thừa).",
         ]
+    final_checks = human_voice.final_check_lines()
+    if lessons:
+        final_checks[2] = "- Giữ câu hỏi kết cụ thể; chỉ bỏ lời kết thừa phía sau (nếu có)."
     lines.extend([
         "",
         "## 5 LUẬT CỨNG",
-        "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
+        "1. Mở bằng nhận định cụ thể của bài học đầu tiên, đứng riêng vẫn đáng đọc." if lessons else "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
         '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
         *rules_3_to_5,
         *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
         *human_voice.not_a_report_lines(),
-        *human_voice.final_check_lines(),
+        *final_checks,
         "",
         "## ĐẦU RA",
         "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",

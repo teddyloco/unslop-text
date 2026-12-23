@@ -27,8 +27,8 @@ _SENT_RE = re.compile(r"[^.!?…\n]+[.!?…]*[”\"’)\]]*")
 _SEP = r"[ .\-–\u00a0]"
 _PHONE_RE = re.compile(
     r"(?<!\d)(?<!\d[ .,])(?:"  # "02 03 2026 1200": không bắt đầu giữa một dãy số
-    rf"(?:\(\+?84\){_SEP}?|\+?84{_SEP}?|\(?0)"  # Việt Nam: di động 10 số, cố định 02x 11 số
-    rf"(?:[35789]\)?(?:{_SEP}?\d){{8}}|2\)?(?:{_SEP}?\d){{9}})"
+    rf"(?:\(\+?84\){_SEP}?|\+?84{_SEP}?(?:\(0\){_SEP}?)?|\(?0)"  # Việt Nam: di động 10 số, cố định 02x 11 số
+    rf"(?:[35789](?:\)?{_SEP}?\d){{8}}|2(?:\)?{_SEP}?\d){{9}})"
     r"|(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?\d{3}[ .-]\d{4}|\d{3}[.-]\d{3}[.-]\d{4})"  # Bắc Mỹ
     r")(?!\d)"
 )
@@ -37,16 +37,22 @@ _URL_RE = re.compile(r"https?://\S+|www\.\S+")
 _UP = "".join(c for c in map(chr, range(0x41, 0x1EFA)) if c.isupper())
 _CAP_WORD = rf"(?-i:[{_UP}])\w*"
 _HOUSE = r"\d+[a-zA-Z]?(?:/\d+[a-zA-Z]?)*"
-_STREET = rf"(?:(?:ngõ|ngách|hẻm|kiệt|ấp|thôn|xóm|tổ)\b|(?:đường|phố)\s+(?=(?-i:[{_UP}0-9])))"
+# Hai chữ viết hoa sau số nhà mà không phải tên đường
+_NOT_STREET = r"(?!(?i:việt nam|đông nam|thế giới|cửa hàng|chi nhánh|tầng|phòng ngủ|thành viên|khách hàng)\b)"
+_NAMED = rf"{_NOT_STREET}{_CAP_WORD}[ \t]+{_CAP_WORD}"  # "Lê Lợi", "Láng Hạ"
+_ROAD = rf"(?:đường|phố)[ \t]+(?=(?-i:[{_UP}0-9]))"  # "đường Lê Lợi", "đường 3/2"; "1/2 đường, 1/2 sữa" không khớp
+_ALLEY = r"(?:ngõ|ngách|hẻm|kiệt|ấp|thôn|xóm|tổ)\b"
+_WARD = r"(?:phường|quận|huyện|xã|P\.|Q\.)"
 _ADDRESS_RE = re.compile(
     rf"\bsố\s+nhà\s+{_HOUSE}\b"
-    rf"|\b(?:số|nhà)\s+{_HOUSE},?\s+{_STREET}"
-    # "ở 123 Nguyễn Trãi", "nhà chị ở số 12 Lê Lợi"
-    rf"|\b(?:ở|tại|nhà|địa chỉ:?|giao (?:tới|đến|qua))\s+(?:số\s+)?{_HOUSE},?\s+(?:{_STREET}|{_CAP_WORD}[ \t]+{_CAP_WORD})"
-    rf"|(?<![\w/]){_HOUSE},?\s+(?:ngõ|ngách|hẻm|kiệt)\s+\d+"
-    # Số có "/" mà không có chữ dẫn trước thì hay là ngày hoặc tỷ lệ ("80/20 Framework"): đòi tên đường hoặc phường, quận đi sau
-    rf"|(?<![\w/])\d+(?:/\d+)+,?\s+(?:{_STREET}|{_CAP_WORD}(?:[ \t]+{_CAP_WORD}){{1,3}},?\s+(?:phường|quận|huyện|xã|P\.|Q\.))"
-    r"|\b(?:ngõ|ngách|hẻm|kiệt)\s+\d+(?:/\d+)*,?\s+(?:đường|phố)\b"
+    # có chữ "số", "nhà" đứng trước thì tên đường gõ thường cũng nhận; "Quán số 1 phố này" thì không
+    rf"|\b(?:số|nhà)\s+{_HOUSE},?\s+(?:{_ALLEY}|(?:đường|phố)[ \t]+(?!(?:này|đó|kia|ấy)\b)\w)"
+    # "123 đường Lê Lợi", không cần chữ dẫn
+    rf"|(?<![\w/.,]){_HOUSE}\s+(?:{_ALLEY}\s+\d+|{_ROAD})"
+    # "số 12 Lê Lợi", "ở 123 Nguyễn Trãi", "địa chỉ nhà chị: 12 Lê Lợi"
+    rf"|\b(?:số|ở|tại|nhà|địa chỉ(?:[ \t]+\w+){{0,3}}[ \t]*:?|giao (?:tới|đến|qua))\s+(?:số\s+)?(?!0\b){_HOUSE},?\s+{_NAMED}"
+    rf"|(?<![\w/.,]){_HOUSE},?\s+{_CAP_WORD}(?:[ \t]+{_CAP_WORD}){{1,3}},?\s+{_WARD}"  # "45 Lê Lợi, phường 4"
+    rf"|\b(?:ngõ|ngách|hẻm|kiệt)\s+\d+(?:/\d+)*,?\s+(?:(?:đường|phố)\b|{_NAMED})"
     r"|\b(?:căn hộ|căn|phòng)\s+(?:số\s+)?[A-Z]{0,3}[.-]?\d{3,5}[A-Z]?,?\s+(?:chung cư|tòa|toà)\b"
     r"|\b\d{1,5}\s+(?-i:[A-Z][a-z]+\s+){1,3}(?-i:Street|Avenue|Road|Lane|Drive|St\.|Ave\.?)(?!\w)",
     re.IGNORECASE,
@@ -66,7 +72,7 @@ _PLACE_BEFORE_RE = re.compile(
     re.IGNORECASE,
 )
 # Viết hoa mà không phải tên người: tiêu đề và địa danh
-_NOT_NAMES = {"lý do", "đào tạo", "cao cấp", "cao bằng", "hà nội", "hà giang", "hà tĩnh", "hồ chí", "thái độ", "thái nguyên", "thái bình", "châu á", "châu âu"}
+_NOT_NAMES = {"phan thiết", "bùi viện", "trần nhà", "cao đẳng", "từ khóa", "lưu ý", "lý do", "đào tạo", "cao cấp", "cao bằng", "hà nội", "hà giang", "hà tĩnh", "hồ chí", "thái độ", "thái nguyên", "thái bình", "châu á", "châu âu"}
 _SENSITIVE_RE = re.compile(
     r"\b(?:nợ|thiếu tiền|chưa trả|quỵt|vay (?:tiền|nóng|\d+)|bệnh(?! viện)|nằm viện|nhập viện|ung thư|viêm \w+|HIV|tiểu đường|"
     r"huyết áp|trầm cảm|phẫu thuật|mổ|uống thuốc|khiếu nại|phàn nàn|tố cáo|bóc phốt|đòi hoàn tiền|đòi trả lại tiền|"
@@ -184,7 +190,10 @@ def _bare(sentence: str) -> str:
     """Bỏ gạch đầu dòng, đánh số, in đậm, emoji, ngoặc kép ở hai đầu để so khuôn."""
     s = re.sub(r"[*_~`]", "", sentence)
     s = re.sub(r"^[^\w]*(?:\d{1,2}[.)]\s+)?[^\w]*", "", s)
-    return re.sub(r"[^\w]+$", "", s)
+    end = len(s)
+    while end and not (s[end - 1].isalnum() or s[end - 1] == "_"):  # regex "[^\w]+$" chạy rất lâu trên dãy dấu cách dài
+        end -= 1
+    return s[:end]
 
 
 def slogan(text: str) -> list[dict[str, Any]]:
@@ -287,11 +296,12 @@ def keep_cut(text: str, findings: list[dict[str, Any]]) -> dict[str, str | None]
         cut = None
 
     def concrete(s: str) -> int:
-        return 3 * bool(re.search(r"[“\"][^”\"]{6,}[”\"]", s)) + 2 * bool(re.search(r"\d", s)) + (6 <= word_count(s) <= 30)
+        return 3 * bool(re.search(r"[“\"][^“”\"]{6,}[”\"]", s)) + 2 * bool(re.search(r"\d", s)) + (6 <= word_count(s) <= 30)
 
     clean = sorted((i for i in range(len(sentences)) if not weights[i] and concrete(sentences[i][1]) >= 2),
                    key=lambda i: -concrete(sentences[i][1]))
-    keep = next((i for i in clean if not _identifies(sentences[i][1])), None)
+    # Câu kể nợ, bệnh, khiếu nại cũng không khen: luật bắt tên, địa chỉ không thể đủ mọi kiểu viết
+    keep = next((i for i in clean if not _identifies(sentences[i][1]) and not _SENSITIVE_RE.search(sentences[i][1])), None)
     cut_text = None if cut is None else sentences[cut][1]
     if cut_text is not None and (_PHONE_RE.search(cut_text) or _ADDRESS_RE.search(cut_text)):
         cut_text = _mask_digits(cut_text)

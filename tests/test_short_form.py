@@ -110,6 +110,30 @@ class ReviewRegressionTest(unittest.TestCase):
                      "Luật 80/20 Framework For teams.", "Ngày 9/7/2011, Nam Sudan.", "Mở 24/7 Slack DM."):
             self.assertNotIn("PII_ADDRESS", ids(text), text)
 
+    def test_addresses_without_lead_word_and_never_kept(self) -> None:
+        for text in ("Chị Lan, 123 đường Lê Lợi, mua 3 ổ hôm qua.", "Giao cho chị Lan 45 đường Lê Lợi nha.",
+                     "Chị Lan số 12 Lê Lợi mua 3 ổ hôm qua.", "Nhà chị Lan số 12 Lê Lợi, phường 4.",
+                     "Địa chỉ nhà chị: 12 Lê Lợi, phường 4.", "45 Lê Lợi, phường 4, quận 5", "Chị ở hẻm 45 Lê Lợi.",
+                     "Chị ở ngõ 12 Láng Hạ.", "Khách quen số 12 đường lê lợi mua 3 ổ hôm qua.", "Ghé nhà 12 đường lê lợi lúc 3 giờ."):
+            self.assertIn("PII_ADDRESS", ids(text), text)
+            self.assertIsNone(short.keep_cut(text, [])["keep"], text)
+        for text in ("Tại 3 Cửa Hàng bán 2 món.", "Nhà 3 Tầng Mặt Tiền.", "Quán số 1 phố này.", "Bắt đầu từ Số 0 Đến Triệu đô.", "Đầu năm 2011, Đường Sách mở lại."):
+            self.assertNotIn("PII_ADDRESS", ids(text), text)
+
+    def test_keep_skips_debt_sentences_even_when_address_is_missed(self) -> None:
+        self.assertIsNone(short.keep_cut("Chị Lan ở lầu 2 cuối chợ còn nợ 200 nghìn.", [])["keep"])
+
+    def test_phone_with_brackets(self) -> None:
+        for text in ("(028) 3822 1234", "(0912) 345 678", "+84 (0)912 345 678"):
+            self.assertIn("PII_PHONE", ids(text), text)
+
+    def test_long_runs_of_symbols_stay_fast(self) -> None:
+        for text in ("Bán" + " " * 50000 + "cho đúng.", "“" * 30000 + " 12 hôm"):
+            start = time.perf_counter()
+            short.advisories(text)
+            short.keep_cut(text, [])
+            self.assertLess(time.perf_counter() - start, 5)
+
     def test_slogan_layouts_and_adjectives(self) -> None:
         for text in ("Ăn cho khỏe. Ngủ cho sớm. Sống cho lành.", "Bán cho đúng. Giao cho lẹ. Nói cho thật.",
                      "- Bán cho đúng\n- Giao cho nhanh\n- Nói cho thật", "1. Bán cho đúng.\n2. Giao cho nhanh.\n3. Nói cho thật.",

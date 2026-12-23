@@ -60,6 +60,7 @@ import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_factory as factory_mod  # noqa: E402
 import unslop_gen_eval as gen_eval_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
+import unslop_length as length_mod  # noqa: E402
 import unslop_blind as blind_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
@@ -513,8 +514,9 @@ def cmd_gate(args: argparse.Namespace) -> int:
     vp = _load_voice_arg(args.voice)
     persona = _load_persona_arg(getattr(args, "persona", None))
     plain, raw_html, label = _read_target(args.target)
+    genre, length_info = length_mod.resolve(plain, args.length, args.genre) if args.length else (args.genre, None)
     res = core.run_publish_gate(
-        plain, label=label, genre=args.genre, raw_html=raw_html,
+        plain, label=label, genre=genre, raw_html=raw_html,
         rules_data=rules, user_config=cfg, voice_profile=vp,
         persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
@@ -522,13 +524,19 @@ def cmd_gate(args: argparse.Namespace) -> int:
         recent_texts=_load_recent_arg(args.recent), brief=_load_brief_arg(args.brief),
         channel=args.channel,
     )
+    if length_info:
+        res["length_type"] = length_info
     if args.format == "json":
         gate_out = _gate_contract_payload(res)
+        if length_info:
+            gate_out["length_type"] = length_info
         if isinstance(gate_out.get("report"), dict):
             gate_out["report"] = _normalize_report_json(gate_out["report"])
         print(_dump_json(gate_out))
     elif args.format == "markdown":
         print(core.format_gate_markdown(res))
+        if length_info:
+            print(length_mod.format_line(length_info))
     else:
         dia_note = f" · miền: {res['dialect']}" if res.get("dialect") else ""
         per_note = f" · persona: {res['persona_slug']}" if res.get("persona_slug") else ""
@@ -553,6 +561,8 @@ def cmd_gate(args: argparse.Namespace) -> int:
                 print(f"  - {tip}")
         for f in human_voice_mod.blocking_findings(res["report"]["findings"]):
             print(f"VIẾT LẠI dòng {f['line']}: {f['snippet']!r}\n  - {f['label']}\n  - {f['suggestion']}")
+        if length_info:
+            print(length_mod.format_line(length_info))
         print(f"Số ký tự: {res.get('char_count', 0)}")
         for line in core.short_form_mod.format_advisories(res.get("advisories") or []):
             print(line)
@@ -1216,9 +1226,10 @@ def cmd_judge(args: argparse.Namespace) -> int:
         raise _CLIError(f"Xung đột nhãn giữa --voice ({v_primary}) và --voice-pack ({v_alias}).", code="invalid_input")
     v_label = v_primary or v_alias
     vp_pack = voice_mod.load_voice_pack(v_label) if v_label else None
+    genre, length_info = length_mod.resolve(plain, args.length, args.genre) if args.length else (args.genre, None)
     res = judge_mod.judge_text(
         plain,
-        genre=args.genre,
+        genre=genre,
         dialect=getattr(args, "dialect", None),
         raw_notes=raw_notes_val,
         corpus_label=getattr(args, "corpus", None),
@@ -1233,10 +1244,14 @@ def cmd_judge(args: argparse.Namespace) -> int:
         user_config=_load_config_arg(args.config),
         channel=args.channel,
     )
+    if length_info:
+        res["length_type"] = length_info
     if _is_json_mode(args):
         print(_dump_json(res))
     else:
         print(judge_mod.format_judge_text(res))
+        if length_info:
+            print(length_mod.format_line(length_info))
         if res.get("rewrite_prompt"):
             print("\n--- REWRITE PROMPT ---\n" + res["rewrite_prompt"])
     return 0 if res["passed"] else 1
@@ -2009,6 +2024,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate = sub.add_parser("gate", parents=[common], help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype + Persona")
     p_gate.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
     p_gate.add_argument("--genre", default="social", choices=genres)
+    p_gate.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (cực ngắn chấm theo micro_social)")
     p_gate.add_argument("--dialect", default=None, choices=dialects)
     p_gate.add_argument("--persona", default=None)
     p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-14")
@@ -2107,6 +2123,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg = sub.add_parser("judge", parents=[common], help="Chấm hợp nhất v7 (6 trục Craft + G4 + Gen-5 + Corpus/Humanness + kế hoạch phẫu thuật dòng)")
     p_jdg.add_argument("target", nargs="?", default="-", help="Tệp văn bản hoặc '-' đọc stdin")
     p_jdg.add_argument("--genre", default="social", choices=genres)
+    p_jdg.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (cực ngắn chấm theo micro_social)")
     p_jdg.add_argument("--dialect", default=None, choices=dialects)
     p_jdg.add_argument("--corpus", default=None, help="Nhãn corpus đã ingest để kiểm độ khớp giọng")
     p_jdg.add_argument("--humanness", action="store_true", help="Bật chấm humanness model cục bộ")

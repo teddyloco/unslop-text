@@ -167,6 +167,7 @@ Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voi
 3. Chạy máy kiểm: `python3 scripts/unslop_cli.py gate <file> --genre <thể_loại> [--brief brief.json] [--recent <thư mục bài gần đây>] [--archetype AR-XX] [--corpus <label> --humanness]` (và `unslop judge --voice <label>`) — yêu cầu đạt **5/5** hoặc **6/6 cổng**, `0 lỗi cứng`, 0 cảnh báo Vùng Đỏ.
 
    `gate`, `judge`, `lint` còn in **CẢNH BÁO** (không làm trượt): số điện thoại, địa chỉ nhà, họ tên đủ đi kèm chuyện nợ, bệnh, khiếu nại; với bài từ 180 chữ trở xuống là câu báo bài học và khẩu hiệu ba nhịp “… cho …”. Bài đăng Threads thêm `--channel threads` (hoặc `channel: "threads"` trong phiếu): mốc 80–100 chữ, trần 180 chữ, giới hạn 500 ký tự, báo số ký tự. Thấy cảnh báo danh tính thì hỏi người đứng tên trước khi đăng.
+   **Loại bài theo độ dài:** cực ngắn (≤45 chữ), ngắn (46–180), dài (181–800), cực dài (trên 800). Bài đăng mạng xã hội thì thêm `--length auto` vào `gate`, `judge` (MCP: `length`); bài cực ngắn khi đó chấm theo `micro_social`, đỡ trượt oan. Muốn viết đúng cỡ thì thêm ô `length` vào phiếu (`cuc_ngan`, `ngan`, `dai`, `cuc_dai`; kênh `post`, `group_post`, `threads`, `caption`).
 
 4. Máy không biết chuyện có thật không, insight có mới không, đọc lên có ngượng miệng không. Nói rõ ba chỗ đó để người đứng tên đọc lại trước khi đăng.
 

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use unslop-text in your content workflow, agent pipeline, or research, please cite it using this metadata."
 title: "unslop-text — Zero-Dependency Vietnamese & English Anti-Slop Content Engine (CLI, MCP & Multi-Agent Plugin)"
-version: "7.1.0"
+version: "7.2.0"
 date-released: "2026-12-20"
 authors:
   - name: "AgentSea"

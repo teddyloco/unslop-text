@@ -1,6 +1,6 @@
 {
   "name": "unslop-text",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "description": "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine v7.1 (Apache-2.0 · 115 rules · 28 CLI + 38-tool MCP server + Voice Pack v2 User-DNA + 6-Axis Craft Judge + Voice Fidelity + Blind Pairwise + Skill) for text, FB background status, video scripts, captions, visual copy, fanpages & salepages.",
   "author": "AgentSea",
   "homepage": "https://github.com/teddyloco/unslop-text",

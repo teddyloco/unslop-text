@@ -1,4 +1,4 @@
-"""Bộ kiểm thử E2E không mock cho unslop-text v7.1.0:
+"""Bộ kiểm thử E2E không mock cho unslop-text v7.2.0:
 Voice Pack v2 User-DNA, Học đa nguồn 1 lệnh, Học từ sửa tay (Edit-Diff),
 Voice Fidelity trong Judge/Pairwise/Rewrite Loop, Unicode NFC/NFD, bảo mật MCP --public-safe,
 luật 2026 chống FP và kiểm chứng 12/12 bài mẫu chuẩn xịn.

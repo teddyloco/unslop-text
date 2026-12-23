@@ -1,18 +1,6 @@
-## [Chưa phát hành] — Bài ngắn: che danh tính, giữ/gọt, Threads
+## [7.2.0] — 2026-12-23
 
-- Cảnh báo (không làm trượt) khi bài có số điện thoại, địa chỉ nhà, hoặc họ tên đủ đi kèm chuyện nợ, bệnh, khiếu nại.
-- `judge` in thêm hai dòng GIỮ / GỌT trích đúng câu; cảnh báo câu báo bài học và khẩu hiệu ba nhịp (bài tối đa 180 chữ).
-- Kênh mới `threads` (`--channel threads`): mốc 80–100 chữ, trần 180, giới hạn 500 ký tự, báo số ký tự.
-- Phiếu thêm hai ô không bắt buộc `consent`, `raw_words`.
-
-## Chưa phát hành
-### Judge relay: giữ gu và giữ giọng khi soát bịa
-- C4 trong câu phê phán hoặc thuật lời được giữ dưới dạng cảnh báo, không chặn cổng 2. HV1 đúng một lần trong bài trên 800 từ, không kèm HV2/HV3/HV21, chỉ cảnh báo; không hạ ngưỡng chung.
-- `write-prompt --format bai-hoc`: mục 2–4 câu, nhận định → chuyện thật có số → cảnh/hệ quả; thiếu chuyện bớt mục; kết một câu hỏi cụ thể. `--khen TỆP --che TỆP` đọc mẫu cục bộ, cấm mượn ý/hình ảnh, không lưu mẫu.
-- `fact-check-prompt --facts TỆP --draft TỆP`: in đề cho model khác trích nguyên văn cụm gán bịa, rồi đề cho người viết chỉ sửa đúng cụm, giữ nguyên mọi câu khác; không gọi mạng/model.
-- `judged TỆP.jsonl`: bảng đối chiếu gate với nhãn khen/che cục bộ; exit khác 0 khi lệch nhãn hoặc dữ liệu lỗi. Không đưa dữ liệu nhãn riêng vào gói công khai.
-
-### Chữ nghe như người thật: phiếu trước khi viết, 21 dấu "nghe là biết AI", chấm cả bài
+### Chữ nghe như người thật — phiếu trước khi viết, 21 dấu "nghe là biết AI", chấm cả bài
 - **Đổi cách dùng:** `unslop write-prompt` (và MCP `write_prompt`) dừng lại khi phiếu thiếu một trong 6 ô `topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight`, hoặc trả lời chung chung. Trước đây chỉ cần `topic`.
 - **Đường viết:** 19 cách viết rút từ bài người thật, mỗi cách có số bài ủng hộ, trường hợp ngược lại, và ghi rõ cái nào còn là giả thuyết; chia theo 5 kênh `post`, `caption`, `visual_text`, `script`, `message`. `--voice` không còn bắt buộc. Có mức trần cho tiếng đệm, emoji, chữ tiếng Anh khi học theo giọng.
 - **Đường chấm:** `HV1`–`HV20` bắt câu nghe là biết AI (báo trước bài học, câu đối AI với người, "Khoan." đứng một mình, gọi AI là "máy", bài nào cũng kết bằng câu hỏi…), `HV21` chấm cả bài (không đếm viết tắt, "haha", dấu chấm cuối, vì bài AI giả được ngay). Dòng nào mang `blocks_publish` thì trượt cả `gate` lẫn `judge`. Thêm `--brief`, `--recent` cho hai lệnh này. `judge` giờ cũng đọc `.unsloprc.json` và nhận `--config` như `lint` và `gate`.
@@ -20,7 +8,7 @@
 - **Bài mẫu viết lại:** 3 mẫu trong `bai-viet-chuan-xin.md`, 3 bản trong `vi-du-1-chu-de-5-goc.md`, mẫu `TPL-25`, 4 cặp gen-eval và vài ví dụ đọc ra giống AI. Lời khuyên "mở bằng mốc giờ" đã gỡ.
 - Số đo, cách đo và phần chưa biết: `references/nguoi-that-va-ai.md`.
 
-### Chưa phát hành: tầng cách nghĩ và kênh email
+### Tầng cách nghĩ, kênh email/comment/group & bước cắt cho `write-prompt`
 - `write-prompt` thêm phần cách nghĩ (đường đi của ý, thói quen) cho bài đăng, caption, kịch bản.
 - Thêm kênh `email` cùng 6 cách viết rút từ thư marketing (đều là giả thuyết, chưa có số mở thư).
 - Sửa hai lời dặn đi ngược bài người thật: cấm lời khuyên cuối bài, cấm nói thẳng điều mình tin.
@@ -32,10 +20,21 @@
 - Sổ nguồn dấu hiệu văn AI 2026: `references/nguon-dau-hieu-ai.md`.
 - Giới hạn: so mù 50 bài để dành, model chấm vẫn nhận ra 46 đến 50 trên 50 bài viết bằng skill, tuỳ model viết. Chưa đạt mức dưới 35 trên 50.
 
-### Đường viết cho content-factory: `factory brief` / `factory pack`
+### Bài ngắn — che danh tính, GIỮ/GỌT, khẩu hiệu ba nhịp, Threads, `consent`, `raw_words`
+- Cảnh báo (không làm trượt) khi bài có số điện thoại, địa chỉ nhà, hoặc họ tên đủ đi kèm chuyện nợ, bệnh, khiếu nại.
+- `judge` in thêm hai dòng GIỮ / GỌT trích đúng câu; cảnh báo câu báo bài học và khẩu hiệu ba nhịp (bài tối đa 180 chữ).
+- Kênh mới `threads` (`--channel threads`): mốc 80–100 chữ, trần 180, giới hạn 500 ký tự, báo số ký tự.
+- Phiếu thêm hai ô không bắt buộc `consent`, `raw_words`.
+
+### Content-factory — `factory brief` / `factory pack`
 - `unslop factory brief` nhận request kèm `mix.json`, trả prompt viết bài hoặc danh sách ô còn thiếu kèm câu cần hỏi.
 - `unslop factory pack` chấm bản nháp, đạt thì trả gói bàn giao dạng nháp cần người duyệt. Hợp đồng: `docs/factory-contract.md`.
 
+### Judge relay — giữ gu và giữ giọng khi soát bịa
+- C4 trong câu phê phán hoặc thuật lời được giữ dưới dạng cảnh báo, không chặn cổng 2. HV1 đúng một lần trong bài trên 800 từ, không kèm HV2/HV3/HV21, chỉ cảnh báo; không hạ ngưỡng chung.
+- `write-prompt --format bai-hoc`: mục 2–4 câu, nhận định → chuyện thật có số → cảnh/hệ quả; thiếu chuyện bớt mục; kết một câu hỏi cụ thể. `--khen TỆP --che TỆP` đọc mẫu cục bộ, cấm mượn ý/hình ảnh, không lưu mẫu.
+- `fact-check-prompt --facts TỆP --draft TỆP`: in đề cho model khác trích nguyên văn cụm gán bịa, rồi đề cho người viết chỉ sửa đúng cụm, giữ nguyên mọi câu khác; không gọi mạng/model.
+- `judged TỆP.jsonl`: bảng đối chiếu gate với nhãn khen/che cục bộ; exit khác 0 khi lệch nhãn hoặc dữ liệu lỗi. Không đưa dữ liệu nhãn riêng vào gói công khai.
 
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập

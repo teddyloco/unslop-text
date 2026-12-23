@@ -2,7 +2,7 @@
 """
 unslop_voice.py — Voice Pack v2 (User-DNA Deep Learner), Edit-Diff Contrastive Learning,
 Multi-Source Ingest, Exemplar-Grounded Write Prompt & Voice Fidelity Engine
-cho unslop-text v7.1.0 (AgentSea · Apache-2.0 · stdlib-only).
+cho unslop-text v7.2.0 (AgentSea · Apache-2.0 · stdlib-only).
 
 Học trọn vẹn dấu vân tay thật từ chính bài viết & chỉnh sửa của người dùng tại `$UNSLOP_HOME/voices/<label>/pack.json`:
   - exemplars: bài thật đã khử PII/secret, chia 4 nhóm (micro, short, long, sales), lọc đa dạng MMR (3-gram Jaccard, lambda=0.7).

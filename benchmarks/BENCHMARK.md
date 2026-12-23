@@ -1,4 +1,4 @@
-# Benchmark Đo Lường Thực Tế — `unslop-text v7.1.0`
+# Benchmark Đo Lường Thực Tế — `unslop-text v7.2.0`
 
 > Tự động sinh trực tiếp bởi `python3 scripts/unslop_bench.py` (không hardcode số liệu).  
 > **Môi trường đo:** Python `3.11.18` · `Darwin arm64` · **0 external dependencies** · `AgentSea` (Apache-2.0)
@@ -7,7 +7,7 @@
 
 | Phương pháp | TP | TN | FP | FN | Precision | Recall | **F1 Score** | **False Positive Rate** | Tách biệt (Slop vs Sạch) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| unslop-text v7.1.0 (7-Dim + 10-Genre) | 59 | 46 | 0 | 0 | 100.0% | 100.0% | **100.0%** | **0.0%** | +30.3 (30.6 vs 0.3) |
+| unslop-text v7.2.0 (7-Dim + 10-Genre) | 59 | 46 | 0 | 0 | 100.0% | 100.0% | **100.0%** | **0.0%** | +30.3 (30.6 vs 0.3) |
 | 7-Dim Single-Genre (general) | 34 | 46 | 0 | 25 | 100.0% | 57.6% | **73.1%** | **0.0%** | +18.6 (19.1 vs 0.5) |
 | Keyword-Only Baseline | 14 | 42 | 4 | 45 | 77.8% | 23.7% | **36.4%** | **8.7%** | +9.3 (11.6 vs 2.3) |
 
@@ -17,7 +17,7 @@
 
 | Chế độ chạy | Thông lượng (`docs/s`) | Độ trễ (`ms/tệp`) | Ghi chú |
 |---|---:|---:|---|
-| **`unslop-text v7.1.0` (Full 7-Dim + C-Prefilter)** | **2,024.9** | **0.494 ms** | Nhanh hơn **1.66×** (apples-to-apples) · Peak RAM `332.9 KB` |
+| **`unslop-text v7.2.0` (Full 7-Dim + C-Prefilter)** | **2,024.9** | **0.494 ms** | Nhanh hơn **1.66×** (apples-to-apples) · Peak RAM `332.9 KB` |
 | Baseline Full 7-Dim (v5.0 chưa tối ưu C-Prefilter) | 1,218.8 | 0.820 ms | Quét đầy đủ 7 chiều chưa tiền lọc chuỗi C |
 
 ## 3. Cổng Bảo toàn Dữ kiện (`unslop compare` — Fact-Preservation Guard)

@@ -4,7 +4,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v7.1.0 (AgentSea · Apache-2.0).
+cho unslop-text v7.2.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -38,7 +38,7 @@ import unslop_short_form as short_form_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "7.1.0"
+VERSION = "7.2.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddyloco/unslop-text"
 REPO_URL = "https://github.com/teddyloco/unslop-text"

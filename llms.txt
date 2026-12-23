@@ -1,10 +1,10 @@
-# unslop-text — Zero-Dependency Anti-Slop & Fullstack Content Base Engine (v7.1.0)
+# unslop-text — Zero-Dependency Anti-Slop & Fullstack Content Base Engine (v7.2.0)
 
 > Eliminate AI slop at the source and lock authentic human voice across Vietnamese and English content: 115 quantitative rules across 7 dimensions + discourse (including Gen-3/4/5 Soft-AI Shield, `anchor_density`, No AI Slop Manifesto 2026 Claudisms/Tropes, Self-Q&A Pivot, Meta-Thesis Colon, Save-Bookmark Bait, clickbait empty hook, keyword comment bait & LinkedIn Broetry detectors), 10 genre profiles (`micro_social`, `social`, `visual_text`, `script`, `sales`, `general`, `administrative`, `technical`, `academic`, `english`), Learn → Write → Judge v7.1 architecture (Voice Pack v2 User-DNA learning text/spacing/typography/signatures/edit-diff + 1-command multi-source ingest + BM25 exemplar `write-prompt`, 6-Axis Craft Judge + Voice Fidelity `unslop judge --voice`, dual-order Blind Pairwise Judge `unslop pairwise`, 3-round Rewrite Loop tracker, Fixed Generation Eval `unslop eval-gen`, 12-Article Gold Showcase `references/bai-viet-chuan-xin.md`), Corpus Style Engine & Corpus Slop Hygiene (`unslop corpus`), Living Persona & Competitor Spy/Clone, 3-Region Vietnamese Dialects, 82 voices, 14 archetypes (`AR-01..AR-14`), 27 templates × 10 domains (`TPL-01..TPL-27`), 5/6 publish gates + 3 Red Zones, ContentBundle v1.1 JSON contract, 28 CLI commands & 38-tool MCP server (`33` tools in `--public-safe`).
 
 ## Canonical Entity & Branding
 
-- Project: unslop-text (v7.1.0)
+- Project: unslop-text (v7.2.0)
 - Organization: AgentSea
 - Repository: https://github.com/teddyloco/unslop-text
 - License: Apache-2.0 (see LICENSE, NOTICE, and TRADEMARKS.md)

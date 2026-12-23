@@ -2964,7 +2964,12 @@ def build_write_prompt(
         if not isinstance(raw_facts, (list, tuple)) or not all(isinstance(f, str) for f in raw_facts):
             raise ValueError("brief['facts'] phải là danh sách chuỗi.")
     facts = [f.strip() for f in (raw_facts or []) if f.strip()]
-    for opt_field in ("audience", "goal", "cta", "reader_mind", "own_view", "insight", "doubt", "knowledge", "vision"):
+    raw_words = brief.get("raw_words")
+    if raw_words is not None and not isinstance(raw_words, str) and not (
+        isinstance(raw_words, (list, tuple)) and all(isinstance(w, str) for w in raw_words)
+    ):
+        raise ValueError("brief['raw_words'] phải là chuỗi hoặc danh sách chuỗi.")
+    for opt_field in ("audience", "goal", "cta", "parent_post", "reader_mind", "own_view", "insight", "doubt", "consent", "knowledge", "vision"):
         opt_val = brief.get(opt_field)
         if opt_val is not None and not isinstance(opt_val, str):
             raise ValueError(f"brief['{opt_field}'] phải là chuỗi.")
@@ -2988,7 +2993,7 @@ def build_write_prompt(
     channel = human_voice.channels()[human_voice.resolve_channel(brief)]
     if label is not None:
         label = corpus.validate_label(label)
-    fmt_norm = str(fmt or channel["format"]).strip().lower()
+    fmt_norm = str(fmt or human_voice.default_format(brief)).strip().lower()
     if fmt_norm not in FORMAT_BUCKETS:
         raise ValueError(f"Định dạng không hợp lệ: {fmt!r}. Chọn một trong: {', '.join(FORMAT_BUCKETS)}.")
     k = int(k)
@@ -3164,6 +3169,7 @@ def build_write_prompt(
         '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
         *rules_3_to_5,
         *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
+        *human_voice.not_a_report_lines(),
         *human_voice.final_check_lines(),
         "",
         "## ĐẦU RA",

@@ -65,17 +65,49 @@ Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa ho�
 | **Chỗ lệch** | Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người. | 50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12. | 27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc. | có số |
 | **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | giả thuyết |
 | **Kể hở** | Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao. | So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng. | Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ. | giả thuyết |
-| **Ngắt câu** | Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau. | Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. | Gần nửa số bài người thật không có câu dài nào. | có số |
+| **Ngắt câu** | Câu dài ngắn khác nhau theo ý, đa số 10 đến 20 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng kéo câu lê thê cho giống đang nói, đừng để câu cụt đứng riêng làm câu chốt. | Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. Dặn thẳng 'câu dài nối bằng phẩy' thì Claude làm quá: trung bình 17 chữ một câu, người 15. | Gần nửa số bài người thật không có câu dài nào. | có số |
 | **Chia đoạn** | Đoạn lệch nhau: có đoạn 1 câu, có ít nhất một đoạn 3 câu trở lên viết liền một mạch. Xuống dòng khi hết hơi, không phải cứ mỗi câu một dòng hay cứ 3 câu một đoạn. | Bài mà đoạn nào cũng 2 đến 4 câu: người 1%, AI 17%. Bài mà gần như câu nào cũng đứng một dòng: người 23%, nháp Claude học theo giọng 50%. | Bài ngắn dưới 3 đoạn thì không xét. | có số |
-| **Dấu chấm** | Chấm ít hơn thói quen của AI. Việc nối nhau thì để dấu phẩy, đừng chấm từng hành động. | Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%. | Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài. | có số |
+| **Chữ đệm nối** | Viết bằng chữ viết bình thường, không phải bản gỡ băng lời nói. Bớt 'mà', 'thì', 'rồi', 'nên', 'luôn', 'hết', 'với lại': bỏ chữ nào mà câu vẫn y nghĩa thì bỏ. | Trên 100 chữ: người 3,6, AI viết theo giọng người 6,3 đến 7,1, sau khi dặn còn 5,5 đến 5,7 (50 bài). | Vài người viết đúng như nói, bài mẫu của họ dày chữ đệm thì theo họ. | có số |
+| **Dấu chấm** | Hết một ý thì chấm. Đừng chấm từng hành động nhỏ, cũng đừng dồn bốn năm việc vào một câu nối toàn dấu phẩy. | Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%. Dặn 'để dấu phẩy' thì Claude lên 5,4 đến 5,9 phẩy trên 100 chữ, người 4,1. | Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài. | có số |
 | **Dấu phẩy** | Phẩy theo chỗ lấy hơi. Không có số phẩy nào là đúng, đừng thêm bớt cho giống người. | Số dấu phẩy trên 100 chữ gần như nhau: người 4,5, AI 4,6. | Chỉ là quan sát khi đọc: người thật dùng phẩy để nối việc, AI dùng phẩy để liệt kê cho đủ. | giả thuyết |
 | **Ngoặc đơn và ba chấm** | Chỉ mở ngoặc đơn khi chen một thông tin thật, chỉ ba chấm khi bỏ dở thật. Không dùng ngoặc đơn để pha trò cuối câu. | Có ngoặc đơn: người 41%, AI 10%. Có ba chấm: người 41%, AI 19%. | Hơn nửa số bài người thật không dùng cái nào. So mù vòng 2: người chấm coi câu đùa trong ngoặc đơn là công thức của AI. | có số |
-| **Dừng bài** | Hết chuyện là dừng, dừng hơi cụt cũng được. Không gom ý, không lời khuyên, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng quay ra dặn đám đông ('Bạn nào đang… thì nhớ…'). Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật. | 49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; chỉ 4/77 dừng bằng lời khuyên hay bài học. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%. | 5/77 bài kết bằng câu hỏi thật, người viết cần câu trả lời. | có số |
+| **Dừng bài** | Hết ý là dừng: dừng bằng điều mình tin, một lời khuyên thẳng, lời chúc, câu đùa hoặc cụt ngang đều được. Không gom ý lại lần nữa, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật. | 49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; 4/77 dừng bằng lời khuyên hay bài học, nên lời khuyên được phép nhưng không phải cách dừng thường gặp. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%. | 5/77 bài kết bằng câu hỏi thật, người viết cần câu trả lời. | có số |
 | **Tâm trạng** | Viết ra từ một tâm trạng cụ thể (đang bực, đang buồn cười, đang ngại), đừng viết từ chỗ bình thản hiểu hết mọi chuyện. | Suy luận khi đọc: 39/77 bài có giọng đùa, mỉa hoặc tự giễu. | Tâm trạng là do người đọc đoán từ chữ, không đo được. | giả thuyết |
 | **Caption** | Một ý, 1 đến 3 câu rồi thôi. Không cần dấu chấm cuối, không cần bài học. | 941 mẩu 8 đến 45 chữ: 85% từ 3 câu trở xuống, 67% không có dấu kết ở cuối, 4% kết bằng câu hỏi. | 27% có emoji: theo thói quen của từng người, không phải luật. | có số |
 | **Lời nói** | Viết đúng thứ miệng nói: 'rồi', 'mà', 'thì', 'nên là', nói dở rồi sửa lại. Câu dài thì phải có chỗ lấy hơi. | Chưa có bản ghi lời nói tiếng Việt để đếm. | Người nói theo dàn ý sẽ gọn hơn. | giả thuyết |
 | **Chữ trên ảnh** | Một thứ thật đứng một mình: con số thật, món thật, câu khách nói. Bỏ hết chữ dẫn. | Chưa có mẫu chữ trên ảnh để đếm. | Ảnh thông báo cần đủ ngày giờ, địa chỉ. | giả thuyết |
 | **Tin nhắn** | Vào thẳng việc của người nhận, nói xong là hết tin. Dài thì tách 2 tin. | Chưa có tin nhắn riêng của người thật để đếm. | Nhắn lần đầu cho người lạ vẫn cần nói mình là ai. | giả thuyết |
+| **Tiêu đề** | Đặt đúng câu người nhận đang tự hỏi, hoặc báo thẳng tin. Không úp mở, không gắn 'RE:' giả. | 31/168 thư marketing có tiêu đề là câu hỏi. Không có số mở thư nên không biết kiểu nào được mở nhiều hơn. | Thư báo việc nói thẳng việc. | giả thuyết |
+| **Mở thư** | Mở bằng lời thật của khách, học viên, người đọc hoặc điều mình quan sát được, rồi mới nói ý mình. Chưa có lời thật thì đừng bịa. | Ít nhất 17/168 thư mở bằng lời người đọc hoặc khách. | Thư báo việc gấp vào thẳng việc. | giả thuyết |
+| **Cho trước** | Phần dùng được ngay đặt trước, lời mời để cuối và nói nhẹ. | 89/168 thư có ước chừng 90% nội dung nằm trước lời mời (model ước lượng). | Thư xác nhận, đổi link, nhắc giờ đưa việc cần làm lên đầu. | giả thuyết |
+| **Câu hỏi cuối thư** | Muốn được trả lời thì hỏi điều đáp được trong một dòng: một con số, có hay không, đang kẹt ở đâu. | Một chuỗi có 36/38 thư hỏi hoặc mời trả lời, chuỗi khác 21/33. | Bản tin dài của một nguồn (17 thư) không thấy lời mời trả lời. | giả thuyết |
+| **Hạn chót** | Chỉ nêu hạn khi hạn có thật, nói lý do, giữ đúng hạn, nói rõ ai chưa nên mua. | Ít nhất 8 thư mời mua nói rõ chưa mua cũng không sao hoặc ai không nên mua. Một chuỗi lùi hạn giảm giá hai lần, đó là ví dụ nên tránh. | Thư không bán gì thì bỏ. | giả thuyết |
+| **Nối thư** | Trong một chuỗi, hẹn một điều cụ thể cho thư sau rồi mở thư sau bằng đúng điều đó. Thư nào cũng phải tự hiểu được nếu lỡ thư trước. | 22/38 thư trong một chuỗi có hẹn thư sau hoặc nhắc lại thư trước. | Thư lẻ không cần. | giả thuyết |
+
+### Cách nghĩ
+
+So 213 bài người thật với 639 bài AI viết cùng đề theo 32 nét cách nghĩ, đo 13.085 bài của 24 người viết tiếng Việt và 13 người viết tiếng Anh. Chỉ mô tả người viết khác AI chỗ nào, không chứng minh viết vậy thì lan rộng hơn. So mù trên 80 bài để dành: người chấm vẫn nhận ra phần lớn bài AI.
+
+Đường đi của ý (chọn một):
+
+- Lật một điều nhiều người tin: nêu câu quen, bảo nó sai hoặc thiếu, đưa lý lẽ của mình
+- Nói thẳng nhận định ngay câu đầu, khai triển vài câu cùng hướng rồi kết luận hoặc khuyên
+- Thấy lạ hoặc bực, nói quá và mỉa cho đã, dừng ở câu đùa
+- Kể rồi để yên đó, dừng ở chỗ chuyện dừng
+- Một chuyện nhỏ kéo mình nghĩ tới một ý lớn hơn, nói thẳng ý đó ra
+- Nghe tin hay thấy con số, nói luôn theo mình nó nghĩa là gì
+- Nhìn lại một chặng: kể công, kể người, tự hào, cảm ơn
+- Làm thử, vướng, tìm ra lý do, chỉ cách làm
+- Khó chịu chuyện ngoài kia rồi thấy phần của mình trong đó, có khi chưa ngã ngũ
+
+Thói quen:
+
+- Ý nào bật ra trước viết trước: được nhớ sực thêm giữa chừng, được quay lại ý cũ, được bỏ lửng.
+- Tin gì thì nói thẳng, được khoe, khuyên, chê. Chỉ rào 'chắc là', 'không biết' khi người đứng tên thật sự chưa chắc.
+- Không chế cảnh, cử chỉ hay tâm trạng (ngồi nhìn, tự nhủ, thấy buồn cười) để cho giống đời thường.
+- Không giảng lại ý vừa nói, không giảng câu đùa, không cân hai bên cho công bằng.
+- Dữ kiện thích thì tả kỹ, không thích thì kể trơn một dòng hoặc bỏ. Đừng cho mỗi dữ kiện một đoạn.
+- Chữ thường ngày, hơi vụng cũng được. Không rắc tiếng đệm cho ra vẻ dân dã, không câu cụt đứng riêng để chốt.
 
 ## 5. Trước khi viết: trả lời 6 câu
 
@@ -94,7 +126,11 @@ Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa ho�
 }
 ```
 
-`channel`: `post` (bài), `caption`, `visual_text` (chữ trên ảnh), `script` (kịch bản nói), `message` (tin nhắn). `doubt` có thì viết, không có thì để trống. Câu trả lời kiểu "nâng cao hiệu quả", "tất cả mọi người" bị trả lại.
+`channel`: `post` (bài), `group_post` (bài trong nhóm), `comment` (bình luận), `caption`, `visual_text` (chữ trên ảnh), `script` (kịch bản nói), `message` (tin nhắn), `email`. `doubt` có thì viết, không có thì để trống. Câu trả lời kiểu "nâng cao hiệu quả", "tất cả mọi người" bị trả lại.
+
+`raw_words` không bắt buộc: vài câu người đứng tên tự gõ hoặc nói ra về chuyện này, để nguyên chữ. Có thì đưa vào, vì đó là phần duy nhất trong bài chắc chắn do người viết.
+
+`comment` chỉ cần ba ô: `topic`, `parent_post` (nguyên văn bài đang trả lời) và `own_view`. Bình luận không được nhận vơ kinh nghiệm hay khách hàng mà phiếu không ghi. Kênh này chưa đo so mù: kho chỉ có 11 bình luận thật và không kèm bài gốc.
 
 Rồi:
 
@@ -106,6 +142,20 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 ```
 
 `--recent` là thư mục mấy bài gần nhất. Không có nó thì không ai biết "bài nào cũng kết bằng câu hỏi".
+
+### Soát mù trước khi giao
+
+Có Voice Pack thì chạy thêm, tối đa 2 vòng:
+
+```bash
+unslop write-prompt --brief brief.json --voice ten-giong --step lineup --draft bai.md --seed 1
+unslop write-prompt --brief brief.json --voice ten-giong --step revise --draft bai.md --tells "chỗ lộ 1" --tells "chỗ lộ 2"
+unslop write-prompt --brief brief.json --step cut --draft bai.md
+```
+
+1. `lineup` trộn bản nháp vào giữa 3 bài thật. Đưa prompt cho một model chưa biết bài nào là nháp. Đáp án in ra stderr, đừng đưa cho nó.
+2. Model chọn trúng bản nháp thì lấy các chỗ lộ nó nêu, chạy `revise`, rồi soát lại với `--seed 2`. Chọn trật thì dừng.
+3. `cut` là lượt chỉ xoá, dùng khi bài còn cảnh, tâm trạng hay câu rào đón mà phiếu không có.
 
 ## 6. Những thứ bị bắt
 
@@ -139,7 +189,46 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 
 `HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan. Lúc học, mỗi bài AI còn được học kèm bản đã sửa vặt: nối câu bằng dấu phẩy, đổi cuối đoạn thành "..." và "!!", tách mỗi câu một dòng.
 
+### Ô không bắt buộc `consent` và `raw_words`
+
+- `consent`: người trong chuyện đã đồng ý lên bài chưa. Chưa thì giấu họ tên, số điện thoại, địa chỉ nhà, số nợ, bệnh.
+- `raw_words`: vài câu người đứng tên tự gõ. Prompt dặn giữ ít nhất một cụm nguyên văn; bản viết không giữ thì có cảnh báo. **Đây vẫn là giả thuyết.** So mù thử ngày 23/12: 12 đề tự soạn, một model viết hai bản (có và không có ô này), model khác chấm hai lượt độc lập bản nào giống người hơn. Bản có `raw_words` được chọn 11/12 và 8/12. Câu `raw_words` trong thử nghiệm là đồ soạn sẵn giọng đời thường, chưa phải chữ người dùng tự gõ, và chưa so với bài người thật.
+
+### Cảnh báo bắt trên bài người thật bao nhiêu
+
+Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,4% (gồm cả địa chỉ tiệm, công ty; nửa còn lại của kho ra 0,2%), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Cảnh báo địa chỉ còn sót ít nhất các kiểu: gõ thường mà không có chữ dẫn lẫn phường, quận (“45 lê lợi”); chữ dẫn “đến”, “cho” với tên gõ thường; số nhà từ 1 đến 9 gõ thường; “số 1” kèm tên; địa chỉ nằm giữa câu tiếng Anh; nơi ở không có số nhà (ấp, tòa nhà). GIỮ không chọn câu nào có chữ số, nên câu lọt cảnh báo cũng không được khen. Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
+
 ## 7. Đo được tới đâu
+
+### So mù (đo 2026-12-23): bài viết bằng skill vẫn bị nhận ra
+
+Mỗi cặp có một bài người thật và một bài AI viết theo dữ kiện rút từ chính bài đó. Người chấm là Opus 5.6, phải chỉ ra bài nào của người. Đoán mò thì trúng khoảng 25 trên 50. Mức muốn đạt là dưới 35 trên 50, và **chưa model nào đạt**.
+
+| Model viết (50 bài để dành) | Đề trần: bị nhận ra | Có skill: bị nhận ra |
+|---|---:|---:|
+| Sonnet 5.6 | 49/50 | 46/50 |
+| Opus 5.6 | 49/50 | 47/50 |
+| Gemini 4 Helium | 49/49 | 46/50 |
+| Gemini 4 Neon | 48/50 | 48/50 |
+| DeepSeek V4.1 Flash | 50/50 | 50/50 |
+| GPT-6.1 Terra | 49/50 | 48/50 |
+
+"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo này. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
+
+Thước này rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
+
+| Phần do AI viết lại | Bị nhận ra |
+|---|---:|
+| Không có gì, chép y nguyên | 28/50 |
+| Khoảng 10% số câu | 39/50 |
+| Một nửa | 49/50 |
+| Cả bài | 50/50 |
+
+Nghĩa là chỉ một câu AI sửa cũng đủ lộ khi đặt cạnh bản gốc. Ngoài đời người đọc không có bản gốc để so, nên số này không cho biết bao nhiêu người đọc sẽ nhận ra. Việc đáng làm nhất là để người đứng tên tự gõ phần quan trọng (`raw_words`) và tự sửa bản cuối.
+
+Đo lại: ghi mỗi cặp một dòng `{"id", "human", "ai"}`, chạy `unslop eval-gen --blind-pairs cap.jsonl`, đưa từng prompt cho cùng một model chấm, thêm `guess` vào mỗi dòng rồi chạy `unslop eval-gen --blind-score ket-qua.jsonl`. Đổi model chấm hay đổi prompt chấm thì số mới không so được với bảng trên.
+
+### Đo bằng `gate` và `judge`
 
 Phần để riêng, không bài nào trong đó được đưa vào học. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
 

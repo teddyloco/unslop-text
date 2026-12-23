@@ -1,3 +1,10 @@
+## [Chưa phát hành] — Bài ngắn: che danh tính, giữ/gọt, Threads
+
+- Cảnh báo (không làm trượt) khi bài có số điện thoại, địa chỉ nhà, hoặc họ tên đủ đi kèm chuyện nợ, bệnh, khiếu nại.
+- `judge` in thêm hai dòng GIỮ / GỌT trích đúng câu; cảnh báo câu báo bài học và khẩu hiệu ba nhịp (bài tối đa 180 chữ).
+- Kênh mới `threads` (`--channel threads`): mốc 80–100 chữ, trần 180, giới hạn 500 ký tự, báo số ký tự.
+- Phiếu thêm hai ô không bắt buộc `consent`, `raw_words`.
+
 ## Chưa phát hành
 ### Chữ nghe như người thật: phiếu trước khi viết, 21 dấu "nghe là biết AI", chấm cả bài
 - **Đổi cách dùng:** `unslop write-prompt` (và MCP `write_prompt`) dừng lại khi phiếu thiếu một trong 6 ô `topic`, `facts`, `audience`, `reader_mind`, `own_view`, `insight`, hoặc trả lời chung chung. Trước đây chỉ cần `topic`.
@@ -7,9 +14,22 @@
 - **Bài mẫu viết lại:** 3 mẫu trong `bai-viet-chuan-xin.md`, 3 bản trong `vi-du-1-chu-de-5-goc.md`, mẫu `TPL-25`, 4 cặp gen-eval và vài ví dụ đọc ra giống AI. Lời khuyên "mở bằng mốc giờ" đã gỡ.
 - Số đo, cách đo và phần chưa biết: `references/nguoi-that-va-ai.md`.
 
+### Chưa phát hành: tầng cách nghĩ và kênh email
+- `write-prompt` thêm phần cách nghĩ (đường đi của ý, thói quen) cho bài đăng, caption, kịch bản.
+- Thêm kênh `email` cùng 6 cách viết rút từ thư marketing (đều là giả thuyết, chưa có số mở thư).
+- Sửa hai lời dặn đi ngược bài người thật: cấm lời khuyên cuối bài, cấm nói thẳng điều mình tin.
+- Thêm bước cắt: cảnh nhỏ, câu rào đón, tâm trạng tự thêm.
+- `write-prompt --step lineup|revise|cut` (MCP: `write_prompt` với `step`, `draft`, `tells`): trộn bản nháp vào giữa bài thật để tìm chỗ lộ, viết lại theo chỗ lộ, hoặc chỉ xoá.
+- Phiếu nhận thêm `raw_words` (lời người đứng tên tự gõ). Thêm kênh `comment` (cần `parent_post`) và `group_post`.
+- `corpus refresh` thêm bài mới vào kho đang có rồi dựng lại Voice Pack.
+- `eval-gen --blind-pairs` và `--blind-score` để đo lại tỉ lệ bị nhận ra bằng cùng một cách.
+- Sổ nguồn dấu hiệu văn AI 2026: `references/nguon-dau-hieu-ai.md`.
+- Giới hạn: so mù 50 bài để dành, model chấm vẫn nhận ra 46 đến 50 trên 50 bài viết bằng skill, tuỳ model viết. Chưa đạt mức dưới 35 trên 50.
+
 ### Đường viết cho content-factory: `factory brief` / `factory pack`
 - `unslop factory brief` nhận request kèm `mix.json`, trả prompt viết bài hoặc danh sách ô còn thiếu kèm câu cần hỏi.
 - `unslop factory pack` chấm bản nháp, đạt thì trả gói bàn giao dạng nháp cần người duyệt. Hợp đồng: `docs/factory-contract.md`.
+
 
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập

@@ -34,6 +34,7 @@ if str(_THIS_DIR) not in sys.path:
 
 import unslop_ai_likeness as ai_likeness_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
+import unslop_short_form as short_form_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
@@ -2105,6 +2106,7 @@ def analyze_text(
     fail_above: int = 40,
     recent_texts: list[str] | None = None,
     brief: dict[str, Any] | None = None,
+    channel: str | None = None,
 ) -> dict[str, Any]:
     rules = rules_data or load_rules()
     cfg = user_config or {}
@@ -2361,6 +2363,9 @@ def analyze_text(
         "dimensions": dimensions,
         "score_breakdown": score_breakdown,
         "findings": findings,
+        # Cảnh báo cho người đọc lại: không cộng vào điểm, không làm trượt cổng.
+        "advisories": short_form_mod.advisories(normalized, channel=channel, brief=brief),
+        "char_count": len(ZALO_COLOR_TAG_RE.sub("", normalized).strip()),
         "skipped_rules": skipped_rules,
         "human_signals": human_signals,
         "metrics": metrics,
@@ -2460,6 +2465,7 @@ def run_publish_gate(
     humanness_model: str | bool | None = None,
     recent_texts: list[str] | None = None,
     brief: dict[str, Any] | None = None,
+    channel: str | None = None,
 ) -> dict[str, Any]:
     """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ + tùy chọn Living Persona, Phương ngữ 3 miền & Archetype.
 
@@ -2484,6 +2490,7 @@ def run_publish_gate(
         fail_above=fail_threshold,
         recent_texts=recent_texts,
         brief=brief,
+        channel=channel,
     )
     findings = report["findings"]
     paragraphs = split_paragraphs(normalized)
@@ -2512,6 +2519,8 @@ def run_publish_gate(
             ],
             "report": report,
             "needs_human_read": [],
+            "advisories": [],
+            "char_count": 0,
         }
         if corpus_label or humanness_model:
             empty_out["gates"].append(
@@ -2673,6 +2682,8 @@ def run_publish_gate(
             {"gate": 5, "name": "Phán quyết xuất bản", "passed": gate5_ok, "detail": verdict},
         ],
         "needs_human_read": human_voice_mod.needs_human_read(normalized, recent_texts),
+        "advisories": report["advisories"],
+        "char_count": report["char_count"],
         "report": report,
     }
     if target_archetype:
@@ -3061,6 +3072,7 @@ def format_report_text(report: dict[str, Any]) -> str:
             lines.append(f"   {b} L{f['line']}:{f['col']} [{f['code']}/{f['dimension']}] {f['label']} — {f['snippet']!r}")
             if f.get("suggestion"):
                 lines.append(f"      ↳ {f['suggestion']}")
+    lines.extend(f"   {line}" for line in short_form_mod.format_advisories(report.get("advisories") or []))
     return "\n".join(lines)
 
 
@@ -3083,6 +3095,9 @@ def format_report_markdown(report: dict[str, Any]) -> str:
             snip = f["snippet"].replace("|", "\\|")
             sug = f["suggestion"].replace("|", "\\|")
             lines.append(f"| L{f['line']}:{f['col']} | `{f['code']}` | `{f['severity']}` | {f['label']} (`{snip}`) | {sug} |")
+    if report.get("advisories"):
+        lines.extend(["", "**Cảnh báo trước khi đăng:**"])
+        lines.extend(f"- {line}" for line in short_form_mod.format_advisories(report["advisories"]))
     lines.append("")
     lines.append(f"_Kiểm định bởi [unslop-text v{VERSION}]({REPO_URL}) ({BRAND_NAME}) · ⭐ Thả sao nếu hữu ích._")
     return "\n".join(lines)
@@ -3109,6 +3124,9 @@ def format_gate_markdown(res: dict[str, Any]) -> str:
         lines.append(f"- **Khuôn đối chiếu (`{sel['id']}` — {sel['name']}):** độ khớp `{sel['fit_score']}/100`")
         for gap in sel["gaps"]:
             lines.append(f"  - {gap}")
+    if res.get("advisories"):
+        lines.extend(["", "**Cảnh báo trước khi đăng:**"])
+        lines.extend(f"- {line}" for line in short_form_mod.format_advisories(res["advisories"]))
     if res.get("needs_human_read"):
         lines.extend(["", "**Còn phải người đọc:**"])
         lines.extend(f"- {item}" for item in res["needs_human_read"])

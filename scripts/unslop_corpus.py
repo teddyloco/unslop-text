@@ -952,6 +952,23 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
     return _ingest_prepared_docs(label, docs, skipped=skipped, duplicates=duplicates)
 
 
+def refresh(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field: str = "text") -> dict[str, Any]:
+    """Thêm bài mới vào corpus đang có. Bài cũ giữ nguyên, bài trùng lấy số tương tác mới nhất."""
+    label = validate_label(label)
+    merged = {d["text"]: float(d.get("engagement") or 0.0) for d in _load_docs(label)}
+    before, skipped, duplicates = len(merged), 0, 0
+    for obj in _read_jsonl(jsonl_paths):
+        text = _record_text(obj, text_field)
+        if not text or not core.WORD_RE.search(text):
+            skipped += 1
+            continue
+        duplicates += text in merged
+        merged[text] = _engagement(obj)
+    added = len(merged) - before
+    res = _ingest_prepared_docs(label, [{"text": t, "engagement": e} for t, e in merged.items()], skipped=skipped, duplicates=duplicates)
+    return {**res, "added": added}
+
+
 def _is_nonneg_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool) and x >= 0
 

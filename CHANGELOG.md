@@ -12,7 +12,12 @@
 - Thêm kênh `email` cùng 6 cách viết rút từ thư marketing (đều là giả thuyết, chưa có số mở thư).
 - Sửa hai lời dặn đi ngược bài người thật: cấm lời khuyên cuối bài, cấm nói thẳng điều mình tin.
 - Thêm bước cắt: cảnh nhỏ, câu rào đón, tâm trạng tự thêm.
-- Giới hạn: so mù trên 80 bài để dành, người chấm (model) vẫn nhận ra 89 đến 96% cặp. Riêng prompt cách nghĩ chưa làm giảm độ lệch trên tập để dành (9,8 điểm trước và sau); giảm được là nhờ bước cắt (9,8 còn 7,8).
+- `write-prompt --step lineup|revise|cut` (MCP: `write_prompt` với `step`, `draft`, `tells`): trộn bản nháp vào giữa bài thật để tìm chỗ lộ, viết lại theo chỗ lộ, hoặc chỉ xoá.
+- Phiếu nhận thêm `raw_words` (lời người đứng tên tự gõ). Thêm kênh `comment` (cần `parent_post`) và `group_post`.
+- `corpus refresh` thêm bài mới vào kho đang có rồi dựng lại Voice Pack.
+- `eval-gen --blind-pairs` và `--blind-score` để đo lại tỉ lệ bị nhận ra bằng cùng một cách.
+- Sổ nguồn dấu hiệu văn AI 2026: `references/nguon-dau-hieu-ai.md`.
+- Giới hạn: so mù 50 bài để dành, model chấm vẫn nhận ra 46 đến 50 trên 50 bài viết bằng skill, tuỳ model viết. Chưa đạt mức dưới 35 trên 50.
 
 ## [7.1.0] — 2026-12-20
 ### Voice Pack v2 (User-DNA Deep Learning: Text, Spacing, Typography, Signature & Edit-Diff), 115 Luật, 12 Bài Viết Mẫu Chuẩn Xịn & Audit 10 Subagent Độc Lập

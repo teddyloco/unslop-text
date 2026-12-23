@@ -170,7 +170,7 @@ class TestHumanVoice(unittest.TestCase):
     def test_write_prompt_carries_the_right_method_for_each_channel(self) -> None:
         for channel, cfg in human.channels().items():
             with self.subTest(channel=channel):
-                prompt = voice.build_write_prompt({**BRIEF, "channel": channel})
+                prompt = voice.build_write_prompt({**BRIEF, "channel": channel, "parent_post": "Khách trễ giờ thì làm sao?"})
                 self.assertIn(cfg["label"].upper(), prompt)
                 self.assertIn(BRIEF["reader_mind"], prompt)
                 for method in human.methods(channel):

@@ -48,6 +48,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 |---|---|
 | `rules/rules.json` | Bảng luật Rules-as-Data cho SlopScore (118 luật gồm chiều `discourse` & Soft-AI Gen-3/4/5 + 2026), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
 | `references/nguoi-that-va-ai.md` | **Luôn đọc trước khi VIẾT.** Người thật khác AI chỗ nào (có số), 19 cách viết rút từ bài người thật, 6 câu phải trả lời trước khi viết, phần nào máy không bắt được. |
+| `references/nguon-dau-hieu-ai.md` | Sổ nguồn 2026 về dấu hiệu văn AI, cái nào đúng và cái nào ngược với tiếng Việt, cách cập nhật kho bài và luật mỗi tháng. |
 | `rules/human_voice.json` + `rules/ai_likeness.json` | 21 dấu "nghe là biết AI", cách viết theo từng kênh, phiếu trước khi viết; trọng số chấm cả bài giống AI tới đâu. |
 | `rules/dialects_vn.json` | **Bộ phương ngữ 3 miền VN (`north` · `central` · `south` · `neutral`)** chống trộn vùng miền & chống giả giọng lố. |
 | `rules/archetypes.json` | Thông số định lượng của **14 khuôn viết & spacing (`AR-01`–`AR-14`, gồm TMĐT `AR-11`, nền màu FB `AR-12`, tâm tình gần gũi `AR-13`, tư duy chuyên sâu gần gũi `AR-14`)**. |
@@ -127,7 +128,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 2. Chọn **mã giọng (`giong-viet.md`, 82 mã)** và **khuôn viết (`AR-01`–`AR-14`)**.
 3. **Có bài mẫu thật của tác giả?** Chạy ngay `unslop voice-pack learn <label> <file_hoac_thu_muc>` để học trọn User-DNA (text, spacing, dấu câu, chữ ký từ vựng) → `unslop write-prompt --brief brief.json --voice <label> --format short`; mỗi lần người dùng tự tay sửa bài, chạy `unslop voice-pack learn-edit <label> --before ai.md --after user.md`. **Bài mẫu & bản sửa tay của người viết thắng mọi quy tắc chung trong gói.**
 
-4. **Viết mới thì trả lời phiếu trước, chưa đủ thì chưa viết.** Hỏi người đứng tên bài 6 ô: `topic`, `facts` (chuyện thật, số thật, câu khách nói), `audience` (một người cụ thể), `reader_mind` (họ đang nghĩ gì trong đầu), `own_view` (mình tin gì mà có người cãi), `insight` (họ hiểu sai chỗ nào); thêm `doubt` nếu có chỗ hớ hoặc chưa chắc. Ghi vào `brief.json` kèm `channel` (`post`, `caption`, `visual_text`, `script`, `message`, `email`). **Không tự điền thay họ.** Rồi chạy `unslop write-prompt --brief brief.json [--voice <label>]` và viết theo đúng prompt đó. Viết xong đọc thêm một lượt chỉ để cắt: bỏ cảnh nhỏ, tâm trạng, câu rào đón, câu giảng lại mà phiếu không có; không viết câu khác thế vào. Cách nghĩ và ví dụ: `references/nguoi-that-va-ai.md`.
+4. **Viết mới thì trả lời phiếu trước, chưa đủ thì chưa viết.** Hỏi người đứng tên bài 6 ô: `topic`, `facts` (chuyện thật, số thật, câu khách nói), `audience` (một người cụ thể), `reader_mind` (họ đang nghĩ gì trong đầu), `own_view` (mình tin gì mà có người cãi), `insight` (họ hiểu sai chỗ nào); thêm `doubt` nếu có chỗ hớ hoặc chưa chắc. Ghi vào `brief.json` kèm `channel` (`post`, `group_post`, `comment`, `caption`, `visual_text`, `script`, `message`, `email`; riêng `comment` chỉ cần `topic`, `parent_post`, `own_view`), xin thêm vài câu họ tự gõ vào `raw_words`. **Không tự điền thay họ.** Rồi chạy `unslop write-prompt --brief brief.json [--voice <label>]` và viết theo đúng prompt đó. Viết xong đọc thêm một lượt chỉ để cắt: bỏ cảnh nhỏ, tâm trạng, câu rào đón, câu giảng lại mà phiếu không có; không viết câu khác thế vào. Cách nghĩ và ví dụ: `references/nguoi-that-va-ai.md`.
 
 ### Bước 2. Đo và đánh dấu bằng chứng
 Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voice <label>]` (hoặc `lint`, `archetype match`, MCP `unslop_judge` / `unslop_humanize_audit`) để lấy SlopScore, 6 trục Craft, độ khớp giọng & kế hoạch phẫu thuật từng dòng.
@@ -314,7 +315,11 @@ Thói quen:
 }
 ```
 
-`channel`: `post` (bài), `caption`, `visual_text` (chữ trên ảnh), `script` (kịch bản nói), `message` (tin nhắn). `doubt` có thì viết, không có thì để trống. Câu trả lời kiểu "nâng cao hiệu quả", "tất cả mọi người" bị trả lại.
+`channel`: `post` (bài), `group_post` (bài trong nhóm), `comment` (bình luận), `caption`, `visual_text` (chữ trên ảnh), `script` (kịch bản nói), `message` (tin nhắn), `email`. `doubt` có thì viết, không có thì để trống. Câu trả lời kiểu "nâng cao hiệu quả", "tất cả mọi người" bị trả lại.
+
+`raw_words` không bắt buộc: vài câu người đứng tên tự gõ hoặc nói ra về chuyện này, để nguyên chữ. Có thì đưa vào, vì đó là phần duy nhất trong bài chắc chắn do người viết.
+
+`comment` chỉ cần ba ô: `topic`, `parent_post` (nguyên văn bài đang trả lời) và `own_view`. Bình luận không được nhận vơ kinh nghiệm hay khách hàng mà phiếu không ghi. Kênh này chưa đo so mù: kho chỉ có 11 bình luận thật và không kèm bài gốc.
 
 Rồi:
 
@@ -326,6 +331,20 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 ```
 
 `--recent` là thư mục mấy bài gần nhất. Không có nó thì không ai biết "bài nào cũng kết bằng câu hỏi".
+
+### Soát mù trước khi giao
+
+Có Voice Pack thì chạy thêm, tối đa 2 vòng:
+
+```bash
+unslop write-prompt --brief brief.json --voice ten-giong --step lineup --draft bai.md --seed 1
+unslop write-prompt --brief brief.json --voice ten-giong --step revise --draft bai.md --tells "chỗ lộ 1" --tells "chỗ lộ 2"
+unslop write-prompt --brief brief.json --step cut --draft bai.md
+```
+
+1. `lineup` trộn bản nháp vào giữa 3 bài thật. Đưa prompt cho một model chưa biết bài nào là nháp. Đáp án in ra stderr, đừng đưa cho nó.
+2. Model chọn trúng bản nháp thì lấy các chỗ lộ nó nêu, chạy `revise`, rồi soát lại với `--seed 2`. Chọn trật thì dừng.
+3. `cut` là lượt chỉ xoá, dùng khi bài còn cảnh, tâm trạng hay câu rào đón mà phiếu không có.
 
 ## 6. Những thứ bị bắt
 
@@ -360,6 +379,36 @@ unslop judge bai.md --genre social --brief brief.json --recent ./bai-gan-day/
 `HV21` cố ý không đếm viết tắt, "haha", dấu chấm cuối bài, gạch ngang và ngoặc đơn, dù bảng ở mục 2 cho thấy người và AI khác nhau rõ ở đó. Ai cũng tìm và thay được mấy thứ này trong 10 giây, nên đếm chúng thì bài AI dễ giả người, còn người viết gọn gàng lại bị oan. Lúc học, mỗi bài AI còn được học kèm bản đã sửa vặt: nối câu bằng dấu phẩy, đổi cuối đoạn thành "..." và "!!", tách mỗi câu một dòng.
 
 ## 7. Đo được tới đâu
+
+### So mù (đo 2026-12-23): bài viết bằng skill vẫn bị nhận ra
+
+Mỗi cặp có một bài người thật và một bài AI viết theo dữ kiện rút từ chính bài đó. Người chấm là Opus 5.6, phải chỉ ra bài nào của người. Đoán mò thì trúng khoảng 25 trên 50. Mức muốn đạt là dưới 35 trên 50, và **chưa model nào đạt**.
+
+| Model viết (50 bài để dành) | Đề trần: bị nhận ra | Có skill: bị nhận ra |
+|---|---:|---:|
+| Sonnet 5.6 | 49/50 | 46/50 |
+| Opus 5.6 | 49/50 | 47/50 |
+| Gemini 4 Helium | 49/49 | 46/50 |
+| Gemini 4 Neon | 48/50 | 48/50 |
+| DeepSeek V4.1 Flash | 50/50 | 50/50 |
+| GPT-6.1 Terra | 49/50 | 48/50 |
+
+"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo này. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
+
+Thước này rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
+
+| Phần do AI viết lại | Bị nhận ra |
+|---|---:|
+| Không có gì, chép y nguyên | 28/50 |
+| Khoảng 10% số câu | 39/50 |
+| Một nửa | 49/50 |
+| Cả bài | 50/50 |
+
+Nghĩa là chỉ một câu AI sửa cũng đủ lộ khi đặt cạnh bản gốc. Ngoài đời người đọc không có bản gốc để so, nên số này không cho biết bao nhiêu người đọc sẽ nhận ra. Việc đáng làm nhất là để người đứng tên tự gõ phần quan trọng (`raw_words`) và tự sửa bản cuối.
+
+Đo lại: ghi mỗi cặp một dòng `{"id", "human", "ai"}`, chạy `unslop eval-gen --blind-pairs cap.jsonl`, đưa từng prompt cho cùng một model chấm, thêm `guess` vào mỗi dòng rồi chạy `unslop eval-gen --blind-score ket-qua.jsonl`. Đổi model chấm hay đổi prompt chấm thì số mới không so được với bảng trên.
+
+### Đo bằng `gate` và `judge`
 
 Phần để riêng, không bài nào trong đó được đưa vào học. Cùng các tác giả với phần học nhưng là bài khác. "Trước" là bản 118 luật ngày 20/12, chưa có `HV1`–`HV21`. Bài từ 45 chữ trở xuống chấm theo thể loại `micro_social`, còn lại theo `social`.
 

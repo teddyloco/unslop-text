@@ -395,6 +395,7 @@
     },
     "questions": {
       "topic": "Bài này nói về chuyện gì, gói trong một câu?",
+      "parent_post": "Bài gốc mình định bình luận viết gì? Dán nguyên văn, hoặc ít nhất đoạn mình muốn trả lời.",
       "facts": "Chuyện thật nào làm mình muốn viết? Cho chi tiết nhìn thấy, nghe thấy hoặc đếm được: tên món, con số, câu khách nói nguyên văn, chỗ mình làm hớ.",
       "audience": "Viết cho đúng ai? Tả một người, ví dụ: chị chủ tiệm tóc 2 thợ, tối nào cũng tự trả tin nhắn.",
       "reader_mind": "Ngay trước khi đọc, người đó đang nghĩ gì, ngại gì, bực gì? Viết như câu họ tự nói trong đầu.",
@@ -404,6 +405,7 @@
     },
     "field_names": {
       "topic": "chủ đề",
+      "parent_post": "bài gốc",
       "facts": "chi tiết thật",
       "audience": "viết cho ai",
       "reader_mind": "tâm lý người đọc",
@@ -459,6 +461,33 @@
           "Câu đầu là lời đang nói dở với một người, có việc cụ thể. Không 'Khoan.', không 'Dừng lại.', không chào.",
           "Mỗi cảnh ghi rõ người đứng đâu, tay làm gì.",
           "Đọc to lên trước khi giao. Chỗ nào hụt hơi hoặc ngượng miệng thì đổi chữ."
+        ]
+      },
+      "group_post": {
+        "label": "Bài trong nhóm",
+        "genre": "social",
+        "format": "short",
+        "min_facts": 1,
+        "methods_from": "post",
+        "notes": [
+          "Đọc luật nhóm trước. Không link, không giá, không gọi mua, không nhắc dịch vụ của mình.",
+          "Cho hẳn một thứ dùng được ngay: cách làm, con số, chỗ mình từng vấp. Người trong nhóm đọc xong không cần nhắn riêng mới hiểu.",
+          "Nói như một thành viên kể cho thành viên khác, không như trang đăng thông báo."
+        ]
+      },
+      "comment": {
+        "label": "Bình luận",
+        "genre": "micro_social",
+        "format": "micro",
+        "min_facts": 0,
+        "required": ["topic", "parent_post", "own_view"],
+        "methods_from": "message",
+        "notes": [
+          "Một đến ba câu, thường dưới 40 chữ. Một bình luận chỉ nói một ý.",
+          "Bám vào đúng một chỗ trong bài gốc: trả lời câu họ hỏi, góp một mẹo, hoặc nói chỗ mình thấy khác. Không tóm tắt lại bài của họ, không khen mở đầu.",
+          "Không link, không mời nhắn riêng, không giới thiệu dịch vụ.",
+          "Chỉ kể việc mình từng làm khi phiếu có ghi. Không nhận vơ kinh nghiệm, khách hàng hay kết quả.",
+          "Nói xong thì dừng, không chào, không chúc."
         ]
       },
       "message": {
@@ -830,6 +859,20 @@
       "Cảnh nhỏ, tâm trạng hay câu rào đón nào phiếu không có thì cắt, không viết câu khác thế vào.",
       "Mấy câu đang đứng mỗi câu một dòng thì gộp bớt lại thành một mạch kể.",
       "Tiếng đệm cuối câu, emoji, tiếng Anh, ngoặc đơn: cái nào bỏ ra mà câu vẫn y nghĩa thì bỏ."
+    ],
+    "not_a_report": [
+      "Đừng thuật lại phiếu. Người đứng tên vớ lấy một hai thứ họ thấy đáng nói rồi nói theo ý mình, thứ còn lại bỏ hẳn hoặc nhắc như ai cũng biết.",
+      "Không cần nêu đủ, không cần giải thích đầu đuôi, không thêm câu bắc cầu cho trơn. Ý nào cụt thì để cụt.",
+      "Khẩu ngữ, emoji, gạch đầu dòng, câu hỏi cuối bài: dùng tới mức các bài mẫu dùng, không hơn. Bài của họ khô thì khô, sến thì sến."
+    ],
+    "cut": [
+      "cử chỉ nhỏ hoặc tâm trạng riêng tự thêm vào (ngồi nhìn, tự nhủ, nghĩ bụng, thấy buồn cười)",
+      "rào đón (chắc là, có lẽ, mình không biết, không dám nói, mình đoán)",
+      "gọi tên cảm xúc nhẹ cho có",
+      "câu hỏi cuối bài để mời bình luận",
+      "đoạn cân cả hai bên cho công bằng",
+      "đoạn kể hồi trước nghĩ khác, giờ nhận ra",
+      "lời giải thích hoặc bình phẩm chính câu vừa nói"
     ]
   }
 }

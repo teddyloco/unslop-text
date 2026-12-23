@@ -124,7 +124,7 @@ def step_prompt(
     if label is None:
         raise ValueError("Bước lineup cần --voice: phải có bài thật của tác giả để trộn vào.")
     buckets = voice.load_voice_pack(label)["exemplars"]
-    fmt = fmt or human_voice.channels()[human_voice.resolve_channel(brief)]["format"]
+    fmt = fmt or human_voice.default_format(brief)
     same = [e["text"] for e in buckets.get(fmt) or []]
     rest = [e["text"] for name, items in buckets.items() if name != fmt for e in items or []]
     return lineup_prompt(draft, same if len(same) >= 3 else same + rest, seed=seed)

@@ -657,8 +657,8 @@
       {
         "id": "ngat_cau",
         "name": "Ngắt câu",
-        "do": "Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ nằm trong mạch kể. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng để câu cụt đứng riêng làm câu chốt.",
-        "evidence": "Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%.",
+        "do": "Câu dài ngắn khác nhau theo ý, đa số 10 đến 20 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng kéo câu lê thê cho giống đang nói, đừng để câu cụt đứng riêng làm câu chốt.",
+        "evidence": "Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. Dặn thẳng 'câu dài nối bằng phẩy' thì Claude làm quá: trung bình 17 chữ một câu, người 15.",
         "counter": "Gần nửa số bài người thật không có câu dài nào.",
         "channels": [
           "post",
@@ -680,13 +680,25 @@
       {
         "id": "dau_cham",
         "name": "Dấu chấm",
-        "do": "Chấm ít hơn thói quen của AI. Việc nối nhau thì để dấu phẩy, đừng chấm từng hành động.",
-        "evidence": "Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%.",
+        "do": "Hết một ý thì chấm. Đừng chấm từng hành động nhỏ, cũng đừng dồn bốn năm việc vào một câu nối toàn dấu phẩy.",
+        "evidence": "Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%. Dặn 'để dấu phẩy' thì Claude lên 5,4 đến 5,9 phẩy trên 100 chữ, người 4,1.",
         "counter": "Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài.",
         "channels": [
           "post",
           "caption",
           "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "chu_dem",
+        "name": "Chữ đệm nối",
+        "do": "Viết bằng chữ viết bình thường, không phải bản gỡ băng lời nói. Bớt 'mà', 'thì', 'rồi', 'nên', 'luôn', 'hết', 'với lại': bỏ chữ nào mà câu vẫn y nghĩa thì bỏ.",
+        "evidence": "Trên 100 chữ: người 3,6, AI viết theo giọng người 6,3 đến 7,1, sau khi dặn còn 5,5 đến 5,7 (50 bài).",
+        "counter": "Vài người viết đúng như nói, bài mẫu của họ dày chữ đệm thì theo họ.",
+        "channels": [
+          "post",
+          "caption"
         ],
         "status": "có số"
       },
@@ -863,6 +875,7 @@
     "not_a_report": [
       "Đừng thuật lại phiếu. Người đứng tên vớ lấy một hai thứ họ thấy đáng nói rồi nói theo ý mình, thứ còn lại bỏ hẳn hoặc nhắc như ai cũng biết.",
       "Không cần nêu đủ, không cần giải thích đầu đuôi, không thêm câu bắc cầu cho trơn. Ý nào cụt thì để cụt.",
+      "Không thêm nhận xét, câu đùa, lời tự trào hay thái độ mà phiếu không có. Người thật nói điều hiển nhiên, nói khô, dùng chữ sáo là chuyện thường: để vậy, đừng nâng cho hay.",
       "Khẩu ngữ, emoji, gạch đầu dòng, câu hỏi cuối bài: dùng tới mức các bài mẫu dùng, không hơn. Bài của họ khô thì khô, sến thì sến."
     ],
     "cut": [

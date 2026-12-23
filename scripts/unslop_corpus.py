@@ -959,12 +959,14 @@ def refresh(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_fiel
     """
     label = validate_label(label)
     merged = {d["text"]: float(d.get("engagement") or 0.0) for d in _load_docs(label)}
+    known = {core.sanitize_for_learning(t)[0]: t for t in merged}  # kho nạp bằng `ingest` còn giữ bản chưa khử
     before, skipped, duplicates = len(merged), 0, 0
     for obj in _read_jsonl(jsonl_paths):
         text, _ = core.sanitize_for_learning(_record_text(obj, text_field) or "")
         if not text or not core.WORD_RE.search(text):
             skipped += 1
             continue
+        text = known.setdefault(text, text)
         engagement = _engagement(obj)
         duplicates += text in merged
         if text not in merged or engagement > 0:

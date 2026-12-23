@@ -52,7 +52,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | Tệp | Đọc / dùng khi |
 |---|---|
 | `rules/rules.json` | Bảng luật Rules-as-Data cho SlopScore (118 luật gồm chiều `discourse` & Soft-AI Gen-3/4/5 + 2026), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
-| `references/nguoi-that-va-ai.md` | **Luôn đọc trước khi VIẾT.** Người thật khác AI chỗ nào (có số), 25 cách viết rút từ bài người thật, 6 câu phải trả lời trước khi viết, phần nào máy không bắt được. |
+| `references/nguoi-that-va-ai.md` | **Luôn đọc trước khi VIẾT.** Người thật khác AI chỗ nào (có số), 26 cách viết rút từ bài người thật, 6 câu phải trả lời trước khi viết, phần nào máy không bắt được. |
 | `references/nguon-dau-hieu-ai.md` | Sổ nguồn 2026 về dấu hiệu văn AI, cái nào đúng và cái nào ngược với tiếng Việt, cách cập nhật kho bài và luật mỗi tháng. |
 | `rules/human_voice.json` + `rules/ai_likeness.json` | 21 dấu "nghe là biết AI", cách viết theo từng kênh, phiếu trước khi viết; trọng số chấm cả bài giống AI tới đâu. |
 | `rules/dialects_vn.json` | **Bộ phương ngữ 3 miền VN (`north` · `central` · `south` · `neutral`)** chống trộn vùng miền & chống giả giọng lố. |
@@ -2161,9 +2161,10 @@ Suy luận khi đọc, không đo được: 39 bài có giọng đùa, mỉa ho�
 | **Chỗ lệch** | Giữ lại chỗ lệch có thật trong phiếu: làm hớ, không chắc, đổi ý giữa chừng, chen một câu ngoài lề. Phiếu không ghi thì viết thẳng, đừng tự chế lời tự chê ('hơi quê', 'quê dễ sợ') cho giống người. | 50/77 bài đọc có chỗ lệch (28 bài tự chê hoặc tự nhận, 20 bài nói ngang, 13 bài bỏ lửng hoặc đổi ý). Bài AI đọc đối chứng: 2/12. | 27/77 bài đi thẳng một mạch, không lệch. Không bắt buộc. | có số |
 | **Không diễn cảm xúc** | Không gọi tên cảm xúc cho có ('hơi xót', 'vừa bực vừa buồn cười', 'thấy có lỗi'), không tả mình ngồi nhìn, đứng đếm, tự nhủ. Phiếu có ghi cảm xúc thì nói một lần, bằng lời của người đó. | Gọi tên cảm xúc nhẹ: người 2%, AI 5%, nháp Claude 14%. Tả mình ngồi nhìn, nghĩ lại, tự nhủ: người 3%, AI 5%, nháp Claude 16%. | Bài tâm sự thật vẫn nói thẳng 'buồn', 'tức', nhưng nói to và một lần. | giả thuyết |
 | **Kể hở** | Kể cho người đã biết mình: khỏi giới thiệu bối cảnh, bỏ bớt một hai dữ kiện, để một chỗ không giải thích. Góc nhìn và insight nói gọn trong nửa câu, hoặc để người đọc tự hiểu. Đừng viết riêng một đoạn để giảng vì sao. | So mù vòng 1: hai lượt chấm trừ điểm bản nháp nhiều nhất vì câu chốt, đoạn giải thích và chuyện kể quá tròn. 13/77 bài đọc bỏ lửng hoặc đổi ý giữa chừng. | Bài hướng dẫn hoặc trả lời câu hỏi thì phải giải thích cho đủ. | giả thuyết |
-| **Ngắt câu** | Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ nằm trong mạch kể. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng để câu cụt đứng riêng làm câu chốt. | Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. | Gần nửa số bài người thật không có câu dài nào. | có số |
+| **Ngắt câu** | Câu dài ngắn khác nhau theo ý, đa số 10 đến 20 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng kéo câu lê thê cho giống đang nói, đừng để câu cụt đứng riêng làm câu chốt. | Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. Dặn thẳng 'câu dài nối bằng phẩy' thì Claude làm quá: trung bình 17 chữ một câu, người 15. | Gần nửa số bài người thật không có câu dài nào. | có số |
 | **Chia đoạn** | Đoạn lệch nhau: có đoạn 1 câu, có ít nhất một đoạn 3 câu trở lên viết liền một mạch. Xuống dòng khi hết hơi, không phải cứ mỗi câu một dòng hay cứ 3 câu một đoạn. | Bài mà đoạn nào cũng 2 đến 4 câu: người 1%, AI 17%. Bài mà gần như câu nào cũng đứng một dòng: người 23%, nháp Claude học theo giọng 50%. | Bài ngắn dưới 3 đoạn thì không xét. | có số |
-| **Dấu chấm** | Chấm ít hơn thói quen của AI. Việc nối nhau thì để dấu phẩy, đừng chấm từng hành động. | Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%. | Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài. | có số |
+| **Chữ đệm nối** | Viết bằng chữ viết bình thường, không phải bản gỡ băng lời nói. Bớt 'mà', 'thì', 'rồi', 'nên', 'luôn', 'hết', 'với lại': bỏ chữ nào mà câu vẫn y nghĩa thì bỏ. | Trên 100 chữ: người 3,6, AI viết theo giọng người 6,3 đến 7,1, sau khi dặn còn 5,5 đến 5,7 (50 bài). | Vài người viết đúng như nói, bài mẫu của họ dày chữ đệm thì theo họ. | có số |
+| **Dấu chấm** | Hết một ý thì chấm. Đừng chấm từng hành động nhỏ, cũng đừng dồn bốn năm việc vào một câu nối toàn dấu phẩy. | Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%. Dặn 'để dấu phẩy' thì Claude lên 5,4 đến 5,9 phẩy trên 100 chữ, người 4,1. | Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài. | có số |
 | **Dấu phẩy** | Phẩy theo chỗ lấy hơi. Không có số phẩy nào là đúng, đừng thêm bớt cho giống người. | Số dấu phẩy trên 100 chữ gần như nhau: người 4,5, AI 4,6. | Chỉ là quan sát khi đọc: người thật dùng phẩy để nối việc, AI dùng phẩy để liệt kê cho đủ. | giả thuyết |
 | **Ngoặc đơn và ba chấm** | Chỉ mở ngoặc đơn khi chen một thông tin thật, chỉ ba chấm khi bỏ dở thật. Không dùng ngoặc đơn để pha trò cuối câu. | Có ngoặc đơn: người 41%, AI 10%. Có ba chấm: người 41%, AI 19%. | Hơn nửa số bài người thật không dùng cái nào. So mù vòng 2: người chấm coi câu đùa trong ngoặc đơn là công thức của AI. | có số |
 | **Dừng bài** | Hết ý là dừng: dừng bằng điều mình tin, một lời khuyên thẳng, lời chúc, câu đùa hoặc cụt ngang đều được. Không gom ý lại lần nữa, không câu chốt cho duyên, không 'Vậy đó', không câu hỏi mời bình luận. Đừng mở đoạn cuối bằng 'Giờ thì…', 'Từ đó…' để khép chuyện. Muốn hỏi thì hỏi điều mình cần biết thật. | 49/77 bài đọc dừng cụt, dừng bằng câu đùa hoặc bỏ lửng; 4/77 dừng bằng lời khuyên hay bài học, nên lời khuyên được phép nhưng không phải cách dừng thường gặp. Kết bằng câu hỏi: người 3%, AI 14%. Đoạn cuối mở bằng 'Giờ', 'Từ đó': người 1%, AI 7%, nháp Claude 14%. Gọi nhóm người đọc ra dặn ('bạn nào đang…'): người 17%, nháp Claude học theo giọng 50%. Dòng cuối dài từ 25 chữ: người 28%, AI 54%. | 5/77 bài kết bằng câu hỏi thật, người viết cần câu trả lời. | có số |
@@ -5993,8 +5994,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       {
         "id": "ngat_cau",
         "name": "Ngắt câu",
-        "do": "Dài ngắn lộn xộn thật sự: có câu dài nối bằng phẩy vì đang kể một hơi, có câu 2, 3 chữ nằm trong mạch kể. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng để câu cụt đứng riêng làm câu chốt.",
-        "evidence": "Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%.",
+        "do": "Câu dài ngắn khác nhau theo ý, đa số 10 đến 20 chữ. Đừng chia đều, đừng xếp một loạt câu ngắn liền nhau, đừng kéo câu lê thê cho giống đang nói, đừng để câu cụt đứng riêng làm câu chốt.",
+        "evidence": "Bài có câu từ 40 chữ: người 42%, AI 23%. Có câu từ 3 chữ trở xuống: người 53%, AI 29%. Dặn thẳng 'câu dài nối bằng phẩy' thì Claude làm quá: trung bình 17 chữ một câu, người 15.",
         "counter": "Gần nửa số bài người thật không có câu dài nào.",
         "channels": [
           "post",
@@ -6016,13 +6017,25 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       {
         "id": "dau_cham",
         "name": "Dấu chấm",
-        "do": "Chấm ít hơn thói quen của AI. Việc nối nhau thì để dấu phẩy, đừng chấm từng hành động.",
-        "evidence": "Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%.",
+        "do": "Hết một ý thì chấm. Đừng chấm từng hành động nhỏ, cũng đừng dồn bốn năm việc vào một câu nối toàn dấu phẩy.",
+        "evidence": "Số dấu chấm trên 100 chữ: người 4,2, AI 5,8. Dòng cuối không có dấu kết: người 50%, AI 24%. Dặn 'để dấu phẩy' thì Claude lên 5,4 đến 5,9 phẩy trên 100 chữ, người 4,1.",
         "counter": "Bài trước 12/2022 chỉ 33% bỏ dấu cuối, nên một phần con số là do cách cào bài.",
         "channels": [
           "post",
           "caption",
           "message"
+        ],
+        "status": "có số"
+      },
+      {
+        "id": "chu_dem",
+        "name": "Chữ đệm nối",
+        "do": "Viết bằng chữ viết bình thường, không phải bản gỡ băng lời nói. Bớt 'mà', 'thì', 'rồi', 'nên', 'luôn', 'hết', 'với lại': bỏ chữ nào mà câu vẫn y nghĩa thì bỏ.",
+        "evidence": "Trên 100 chữ: người 3,6, AI viết theo giọng người 6,3 đến 7,1, sau khi dặn còn 5,5 đến 5,7 (50 bài).",
+        "counter": "Vài người viết đúng như nói, bài mẫu của họ dày chữ đệm thì theo họ.",
+        "channels": [
+          "post",
+          "caption"
         ],
         "status": "có số"
       },
@@ -6199,6 +6212,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "not_a_report": [
       "Đừng thuật lại phiếu. Người đứng tên vớ lấy một hai thứ họ thấy đáng nói rồi nói theo ý mình, thứ còn lại bỏ hẳn hoặc nhắc như ai cũng biết.",
       "Không cần nêu đủ, không cần giải thích đầu đuôi, không thêm câu bắc cầu cho trơn. Ý nào cụt thì để cụt.",
+      "Không thêm nhận xét, câu đùa, lời tự trào hay thái độ mà phiếu không có. Người thật nói điều hiển nhiên, nói khô, dùng chữ sáo là chuyện thường: để vậy, đừng nâng cho hay.",
       "Khẩu ngữ, emoji, gạch đầu dòng, câu hỏi cuối bài: dùng tới mức các bài mẫu dùng, không hơn. Bài của họ khô thì khô, sến thì sến."
     ],
     "cut": [
@@ -10049,7 +10063,7 @@ def step_prompt(
     if label is None:
         raise ValueError("Bước lineup cần --voice: phải có bài thật của tác giả để trộn vào.")
     buckets = voice.load_voice_pack(label)["exemplars"]
-    fmt = fmt or human_voice.channels()[human_voice.resolve_channel(brief)]["format"]
+    fmt = fmt or human_voice.default_format(brief)
     same = [e["text"] for e in buckets.get(fmt) or []]
     rest = [e["text"] for name, items in buckets.items() if name != fmt for e in items or []]
     return lineup_prompt(draft, same if len(same) >= 3 else same + rest, seed=seed)
@@ -10663,14 +10677,17 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             old_pack = voice_mod.load_voice_pack(args.label)
         except FileNotFoundError:
             old_pack = {}
+        if args.ai_samples:
+            voice_mod._read_ai_samples_file(args.ai_samples)  # tệp sai thì dừng trước khi ghi kho
         res = corpus_mod.refresh(args.label, args.sources, text_field=args.text_field)
         voice_mod.build_voice_pack(args.label, ai_samples_path=args.ai_samples, per_format=int(old_pack.get("per_format") or 4))
+        res["learned_bans_reset"] = old_pack.get("learned_bans_source") == "log_odds" and not args.ai_samples
         rc = 0
         msg = (
             f"✅ Corpus '{res['label']}': thêm {res['added']} bài mới, tổng {res['doc_count']} "
             f"(trùng {res['duplicates']} · bỏ qua {res['skipped']}). Đã dựng lại Voice Pack, giữ nguyên phần học từ bản sửa tay."
         )
-        if old_pack.get("learned_bans_source") == "log_odds" and not args.ai_samples:
+        if res["learned_bans_reset"]:
             msg += "\n⚠️ Danh sách từ cấm học từ bài AI đã về mặc định. Muốn giữ thì chạy lại kèm --ai-samples <tệp>."
     elif c == "list":
         items = corpus_mod.list_corpora()
@@ -18139,12 +18156,14 @@ def refresh(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_fiel
     """
     label = validate_label(label)
     merged = {d["text"]: float(d.get("engagement") or 0.0) for d in _load_docs(label)}
+    known = {core.sanitize_for_learning(t)[0]: t for t in merged}  # kho nạp bằng `ingest` còn giữ bản chưa khử
     before, skipped, duplicates = len(merged), 0, 0
     for obj in _read_jsonl(jsonl_paths):
         text, _ = core.sanitize_for_learning(_record_text(obj, text_field) or "")
         if not text or not core.WORD_RE.search(text):
             skipped += 1
             continue
+        text = known.setdefault(text, text)
         engagement = _engagement(obj)
         duplicates += text in merged
         if text not in merged or engagement > 0:
@@ -19954,6 +19973,16 @@ def blank_brief(channel: str = "post") -> dict[str, Any]:
         "vision": "",
         "cta": "",
     }
+
+
+def default_format(brief: dict[str, Any]) -> str:
+    """Nhóm định dạng khi người gọi không chọn: theo kênh, trừ khi phiếu đòi dài hơn 150 chữ thì lấy bài mẫu dài."""
+    fmt = channels()[resolve_channel(brief)]["format"]
+    try:
+        words = int(brief.get("length_words") or 0)
+    except (TypeError, ValueError):
+        return fmt  # build_write_prompt sẽ báo lỗi length_words
+    return "long" if fmt == "short" and words > 150 else fmt
 
 
 def required_fields(channel: str) -> list[str]:
@@ -22985,7 +23014,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
                 raise ValueError(f"Bài mẫu nguyên văn của voice pack '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
         brief = arguments["brief"]
-        fmt = str(arguments.get("format") or human_voice_mod.channels()[human_voice_mod.resolve_channel(brief)]["format"])
+        fmt = str(arguments.get("format") or human_voice_mod.default_format(brief))
         k = min(10, max(1, int(arguments.get("k", 3))))
         step = str(arguments.get("step") or "write")
         draft = arguments.get("draft")
@@ -28487,7 +28516,7 @@ def build_write_prompt(
     channel = human_voice.channels()[human_voice.resolve_channel(brief)]
     if label is not None:
         label = corpus.validate_label(label)
-    fmt_norm = str(fmt or channel["format"]).strip().lower()
+    fmt_norm = str(fmt or human_voice.default_format(brief)).strip().lower()
     if fmt_norm not in FORMAT_BUCKETS:
         raise ValueError(f"Định dạng không hợp lệ: {fmt!r}. Chọn một trong: {', '.join(FORMAT_BUCKETS)}.")
     k = int(k)

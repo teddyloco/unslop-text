@@ -401,6 +401,16 @@ def blank_brief(channel: str = "post") -> dict[str, Any]:
     }
 
 
+def default_format(brief: dict[str, Any]) -> str:
+    """Nhóm định dạng khi người gọi không chọn: theo kênh, trừ khi phiếu đòi dài hơn 150 chữ thì lấy bài mẫu dài."""
+    fmt = channels()[resolve_channel(brief)]["format"]
+    try:
+        words = int(brief.get("length_words") or 0)
+    except (TypeError, ValueError):
+        return fmt  # build_write_prompt sẽ báo lỗi length_words
+    return "long" if fmt == "short" and words > 150 else fmt
+
+
 def required_fields(channel: str) -> list[str]:
     """Các ô chữ bắt buộc của kênh. Bình luận cần bài gốc và ý của mình, không cần đủ phiếu như bài đăng."""
     return list(channels()[channel].get("required", _POST_FIELDS))

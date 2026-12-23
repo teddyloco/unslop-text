@@ -570,14 +570,17 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             old_pack = voice_mod.load_voice_pack(args.label)
         except FileNotFoundError:
             old_pack = {}
+        if args.ai_samples:
+            voice_mod._read_ai_samples_file(args.ai_samples)  # tệp sai thì dừng trước khi ghi kho
         res = corpus_mod.refresh(args.label, args.sources, text_field=args.text_field)
         voice_mod.build_voice_pack(args.label, ai_samples_path=args.ai_samples, per_format=int(old_pack.get("per_format") or 4))
+        res["learned_bans_reset"] = old_pack.get("learned_bans_source") == "log_odds" and not args.ai_samples
         rc = 0
         msg = (
             f"✅ Corpus '{res['label']}': thêm {res['added']} bài mới, tổng {res['doc_count']} "
             f"(trùng {res['duplicates']} · bỏ qua {res['skipped']}). Đã dựng lại Voice Pack, giữ nguyên phần học từ bản sửa tay."
         )
-        if old_pack.get("learned_bans_source") == "log_odds" and not args.ai_samples:
+        if res["learned_bans_reset"]:
             msg += "\n⚠️ Danh sách từ cấm học từ bài AI đã về mặc định. Muốn giữ thì chạy lại kèm --ai-samples <tệp>."
     elif c == "list":
         items = corpus_mod.list_corpora()

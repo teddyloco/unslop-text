@@ -103,6 +103,12 @@ class BlindTest(unittest.TestCase):
         self.assertEqual({p["field"] for p in human.prewrite_problems({**COMMENT, "channel": "post"})},
                          {"facts", "audience", "reader_mind", "insight"})
 
+    def test_a_long_post_borrows_long_samples_unless_told_otherwise(self) -> None:
+        self.assertIn("Định dạng: long", voice.build_write_prompt({**BRIEF, "length_words": 170}))
+        self.assertIn("Định dạng: short", voice.build_write_prompt({**BRIEF, "length_words": 150}))
+        self.assertIn("Định dạng: short", voice.build_write_prompt({**BRIEF, "length_words": 170}, fmt="short"))
+        self.assertIn("Định dạng: micro", voice.build_write_prompt({**COMMENT, "length_words": 170}))
+
     def test_every_channel_blank_brief_is_refused_until_filled(self) -> None:
         for channel in human.channels():
             with self.subTest(channel):
@@ -127,6 +133,19 @@ class BlindTest(unittest.TestCase):
         self.assertIn("gọi chị Hoa", stored)
         for value in secret:
             self.assertNotIn(value, stored)
+
+    def test_refreshing_the_same_raw_file_adds_nothing(self) -> None:
+        rows = [{"text": f"Bài số {i} của tiệm:  hôm nay bán {i} ổ.\n\n\nXem https://example.com/{i} nha."} for i in range(1, 10)]
+        src = self._jsonl("tho.jsonl", rows)
+        corpus.ingest("tho", [src])
+        res = corpus.refresh("tho", [src])
+        self.assertEqual((res["added"], res["doc_count"], res["duplicates"]), (0, 9, 9))
+
+    def test_refresh_with_a_missing_ai_file_changes_nothing(self) -> None:
+        self._pack()
+        new = self._jsonl("moi.jsonl", [{"text": "Hôm nay nghỉ bán, tiệm sửa lò nướng tới mai."}])
+        self.assertNotEqual(self._cli("corpus", "refresh", "tiem", new, "--ai-samples", str(self.tmp / "khong-co.jsonl")).returncode, 0)
+        self.assertEqual(len(corpus._load_docs("tiem")), len(POSTS))
 
     def test_refresh_without_numbers_keeps_the_known_engagement(self) -> None:
         corpus.ingest("tiem", [self._jsonl("cu.jsonl", [{"text": t, "likes": 10} for t in POSTS])])

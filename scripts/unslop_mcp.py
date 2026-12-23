@@ -1306,7 +1306,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
                 raise ValueError(f"Bài mẫu nguyên văn của voice pack '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
         brief = arguments["brief"]
-        fmt = str(arguments.get("format") or human_voice_mod.channels()[human_voice_mod.resolve_channel(brief)]["format"])
+        fmt = str(arguments.get("format") or human_voice_mod.default_format(brief))
         k = min(10, max(1, int(arguments.get("k", 3))))
         step = str(arguments.get("step") or "write")
         draft = arguments.get("draft")

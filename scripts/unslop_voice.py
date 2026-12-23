@@ -2993,7 +2993,7 @@ def build_write_prompt(
     channel = human_voice.channels()[human_voice.resolve_channel(brief)]
     if label is not None:
         label = corpus.validate_label(label)
-    fmt_norm = str(fmt or channel["format"]).strip().lower()
+    fmt_norm = str(fmt or human_voice.default_format(brief)).strip().lower()
     if fmt_norm not in FORMAT_BUCKETS:
         raise ValueError(f"Định dạng không hợp lệ: {fmt!r}. Chọn một trong: {', '.join(FORMAT_BUCKETS)}.")
     k = int(k)

@@ -140,12 +140,12 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 **Đối chiếu gu chủ:** `unslop judged nhan.jsonl --no-star-prompt`, mỗi dòng `{"id":"mau-1","text":"...","verdict":"khen"}` (hoặc `che`). In bảng gate; exit 1 nếu khen trượt hoặc chê qua, exit 2 nếu dữ liệu không hợp lệ. Giữ dữ liệu thật ngoài repo công khai.
 
-C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo; các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
+C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê như "Tui rút ra một điều hơi quê" thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
 
 
 ### Bước 2. Đo và đánh dấu bằng chứng
 Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voice <label>]` (hoặc `lint`, `archetype match`, MCP `unslop_judge` / `unslop_humanize_audit`) để lấy SlopScore, 6 trục Craft, độ khớp giọng & kế hoạch phẫu thuật từng dòng.
-- **Mạnh (`H1–H7`, `A1–A9`, `E1`, `SCR1`, `RED-1..3`, và dòng `HV…` có `blocks_publish`):** thấy một lần là sửa. Riêng `HV21` là cả bài giống AI: viết lại từ phiếu, đừng vá từng chữ. HV1 đơn lẻ được cảnh báo theo ngoại lệ bài dài ở trên.
+- **Mạnh (`H1–H7`, `A1–A9`, `E1`, `SCR1`, `RED-1..3`, và dòng `HV…` có `blocks_publish`):** thấy một lần là sửa. Riêng `HV21` là cả bài giống AI: viết lại từ phiếu, đừng vá từng chữ. HV1 đơn lẻ, không tự chê, được cảnh báo theo ngoại lệ bài dài ở trên.
 - **Vừa (`B`, `C`, `D`, `E2–E4`, `F`, `G`, `SCR2–SCR4`, `VIS2–VIS4`):** sửa khi lặp lại hoặc đi kèm dấu hiệu khác.
 - Bài đã tự nhiên (`SlopScore ≤ 20`, 0 lỗi cứng): nói rõ điều đó, không phá giọng tự nhiên của người viết.
 

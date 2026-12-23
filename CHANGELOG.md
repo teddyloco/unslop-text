@@ -1,3 +1,9 @@
+## [Chưa phát hành]
+
+### Câu "Tui rút ra một điều hơi quê" bị chặn ở mọi độ dài bài
+- Từ 7.2.0, `HV1` xuất hiện đúng một lần trong bài trên 800 từ thì chỉ cảnh báo, nên câu báo trước kèm tự chê lọt cả `gate` lẫn `judge`. Giờ chỉ câu báo trước không tự chê mới được nới; câu kèm tự chê chặn ở mọi bài.
+- `HV1` bắt thêm vài cách viết từng lọt ở cả bài ngắn: "một điều (hơi quê)", "một điều - hơi quê", "hơi quê 😅", "khá là quê", "Có một chuyện hơi quê tui muốn kể".
+
 ## [7.2.1] — 2026-12-23
 ### Dọn trùng khóa sau merge & sửa số liệu tài liệu
 - Gộp khóa trùng trong `blank_brief` (`consent`, `raw_words`) và `BRIEF_SCHEMA` MCP (`raw_words`); giá trị giữ nguyên, chỉ bỏ bản lặp.

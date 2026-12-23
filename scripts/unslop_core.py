@@ -2293,11 +2293,9 @@ def analyze_text(
     # Chấm cả bài: giống bài AI thì chặn; rõ giọng người thì lỗi hình thức chỉ còn để tham khảo
     likeness = ai_likeness_mod.apply(analysis_text, findings, genre=genre, lang=lang, disabled=disabled)
 
+    # Chỉ xét sau khi đã chấm cả bài: có HV21 thì không nới
+    human_voice_mod.relax_lone_teaser(findings, len(words))
 
-    # Ngoại lệ HV1 chỉ xét sau HV21; không miễn HV2/HV3/HV21 dù ở cuối bài.
-    teasers = [f for f in findings if f.get("code") == "HV1"]
-    if len(words) > 800 and len(teasers) == 1 and not any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
-        teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
     # Tổng hợp điểm theo các chiều đo (gồm chiều discourse cho Tropes 2026)
     dim_raw: dict[str, int] = {
         "artifacts": 0,

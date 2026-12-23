@@ -323,6 +323,30 @@
    "text": "Sau vụ đó tui ngộ ra một điều nghe hơi kỳ."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều (hơi quê)."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều - hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê 😅"
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều khá là quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Có một chuyện hơi quê tui muốn kể."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -575,6 +599,18 @@
   {
    "near": "HV1",
    "text": "Bài học hôm nay là phép chia có dư."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một chuyện tui muốn kể: hôm bữa giao nhầm 2 thùng bút cho tiệm kế bên."
+  },
+  {
+   "near": "HV1",
+   "text": "Bác Tư kể chuyện hơi buồn cười (ổng bán nhầm con gà cho chính chủ của nó)."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra giọng chị Lan - khó nghe lắm vì xe tải chạy ngang."
   },
   {
    "near": "HV4",

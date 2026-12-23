@@ -271,6 +271,16 @@ def scan_text(
     return findings
 
 
+def relax_lone_teaser(findings: list[dict[str, Any]], word_count: int) -> None:
+    """Bài dài chỉ có một câu báo trước bài học thì nhắc, không chặn. Câu báo trước kèm tự chê ('hơi quê') vẫn chặn ở mọi độ dài."""
+    rule = next(r for r in load_rules()["rules"] if r["code"] == "HV1")
+    teasers = [f for f in findings if f.get("code") == "HV1"]
+    if word_count <= rule["long_post_words"] or len(teasers) != 1 or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
+        return
+    if not _compile(rule["always_blocks"]).search(teasers[0]["snippet"]):
+        teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
+
+
 # ---------------------------------------------------------------------------
 # 2. Khuôn lặp giữa nhiều bài
 # ---------------------------------------------------------------------------

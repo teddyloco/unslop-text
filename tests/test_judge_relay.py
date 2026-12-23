@@ -27,6 +27,7 @@ BRIEF = {
     "insight": "nhãn hộp ghi số dự kiến chứ không xác nhận số đã bỏ vào",
 }
 TEASER = "Tôi rút ra một điều hơi quê: tôi đã đếm thiếu."
+PLAIN_TEASER = "Tôi rút ra một điều. Tôi đã đếm thiếu."  # báo trước mà không tự chê
 PLAIN = "Tôi đếm 17 cây bút trong hộp giấy, phiếu ghi 19 nên tôi bỏ thêm 2 cây rồi dán hộp."
 
 
@@ -37,7 +38,7 @@ def capture(*args: str) -> tuple[int, str, str]:
     return code, out.getvalue(), err.getvalue()
 
 
-def long_text(words: int, prefix: str = TEASER) -> str:
+def long_text(words: int, prefix: str = PLAIN_TEASER) -> str:
     # No external samples: deterministic neutral tokens isolate the exact length boundary.
     count = len(core.WORD_RE.findall(prefix))
     return prefix + "\n" + " ".join("bút" for _ in range(words - count))
@@ -82,7 +83,7 @@ class ContextualGateTests(unittest.TestCase):
     def test_hv1_exact_length_boundary_and_repetitions(self):
         for words, count, blocked in ((799, 1, True), (800, 1, True), (801, 1, False), (900, 2, True)):
             with self.subTest(words=words, count=count):
-                text = long_text(words, "\n".join([TEASER] * count))
+                text = long_text(words, "\n".join([PLAIN_TEASER] * count))
                 findings = core.analyze_text(text, genre="social", include_custom_tells=False)["findings"]
                 teasers = [f for f in findings if f.get("code") == "HV1"]
                 self.assertEqual(len(teasers), count)
@@ -91,6 +92,35 @@ class ContextualGateTests(unittest.TestCase):
                     self.assertEqual(teasers[0]["severity"], "warn")
                     self.assertEqual(teasers[0]["weight"], 0)
 
+    def test_teaser_with_self_mockery_is_blocked_in_long_posts_too(self):
+        clean = long_text(900, PLAIN)
+        self.assertTrue(core.run_publish_gate(clean, genre="social")["gates"][1]["passed"])
+        self.assertEqual(judge.judge_text(clean, genre="social")["ai_sounding"], [])
+        cases = json.loads((ROOT / "evals" / "human_voice_cases.json").read_text(encoding="utf-8"))["must_fail"]
+        sentences = [c["text"] for c in cases if c["code"] == "HV1"]
+        self.assertIn("Tui rút ra một điều hơi quê", sentences)
+        middle = clean.index("bút bút") + 4 * 400
+        for sentence in sentences:
+            for place, text in (
+                ("đầu bài", sentence + "\n" + clean),
+                ("giữa bài", clean[:middle] + "\n" + sentence + "\n" + clean[middle:]),
+                ("cuối bài", clean + "\n" + sentence),
+            ):
+                with self.subTest(sentence=sentence, place=place):
+                    self.assertFalse(core.run_publish_gate(text, genre="social")["gates"][1]["passed"])
+                    verdict = judge.judge_text(text, genre="social")
+                    self.assertFalse(verdict["passed"])
+                    self.assertEqual({f["code"] for f in verdict["ai_sounding"]}, {"HV1"})
+
+    def test_plain_teaser_in_a_long_post_only_warns(self):
+        # "lại", "cũng" chứa chữ "lạ", "cũ" nhưng không phải tự chê
+        for sentence in ("Tôi rút ra một điều.", "Tôi học lại một bài học.", "Tôi cũng nhận ra thêm một điều."):
+            with self.subTest(sentence=sentence):
+                text = long_text(900, PLAIN + "\n" + sentence)
+                self.assertIn("HV1", {f.get("code") for f in core.analyze_text(text, genre="social")["findings"]})
+                self.assertTrue(core.run_publish_gate(text, genre="social")["gates"][1]["passed"])
+                self.assertEqual(judge.judge_text(text, genre="social")["ai_sounding"], [])
+
     def test_hv2_hv3_hv21_each_prevent_hv1_exception(self):
         companions = {
             "HV2": "AI viết giùm được, chứ không thương khách giùm được.",
@@ -98,7 +128,7 @@ class ContextualGateTests(unittest.TestCase):
         }
         for code, extra in companions.items():
             with self.subTest(code=code):
-                report = core.analyze_text(long_text(900, TEASER + "\n" + extra), genre="social")
+                report = core.analyze_text(long_text(900, PLAIN_TEASER + "\n" + extra), genre="social")
                 self.assertIn(code, {f.get("code") for f in report["findings"]})
                 self.assertTrue(next(f for f in report["findings"] if f.get("code") == "HV1")["blocks_publish"])
         # Isolate the downstream whole-post verdict without pinning classifier weights.

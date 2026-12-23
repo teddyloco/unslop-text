@@ -142,12 +142,12 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 **Đối chiếu gu chủ:** `unslop judged nhan.jsonl --no-star-prompt`, mỗi dòng `{"id":"mau-1","text":"...","verdict":"khen"}` (hoặc `che`). In bảng gate; exit 1 nếu khen trượt hoặc chê qua, exit 2 nếu dữ liệu không hợp lệ. Giữ dữ liệu thật ngoài repo công khai.
 
-C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo; các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
+C4 đang được phê phán/thuật lời trong cùng câu chỉ là cảnh báo. HV1 đúng một lần trong bài trên 800 từ, không có HV2/HV3/HV21, cũng chỉ cảnh báo, trừ câu kèm tự chê như "Tui rút ra một điều hơi quê" thì chặn ở mọi độ dài. Các dấu AI khác vẫn chặn, ngưỡng chung không đổi.
 
 
 ### Bước 2. Đo và đánh dấu bằng chứng
 Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voice <label>]` (hoặc `lint`, `archetype match`, MCP `unslop_judge` / `unslop_humanize_audit`) để lấy SlopScore, 6 trục Craft, độ khớp giọng & kế hoạch phẫu thuật từng dòng.
-- **Mạnh (`H1–H7`, `A1–A9`, `E1`, `SCR1`, `RED-1..3`, và dòng `HV…` có `blocks_publish`):** thấy một lần là sửa. Riêng `HV21` là cả bài giống AI: viết lại từ phiếu, đừng vá từng chữ. HV1 đơn lẻ được cảnh báo theo ngoại lệ bài dài ở trên.
+- **Mạnh (`H1–H7`, `A1–A9`, `E1`, `SCR1`, `RED-1..3`, và dòng `HV…` có `blocks_publish`):** thấy một lần là sửa. Riêng `HV21` là cả bài giống AI: viết lại từ phiếu, đừng vá từng chữ. HV1 đơn lẻ, không tự chê, được cảnh báo theo ngoại lệ bài dài ở trên.
 - **Vừa (`B`, `C`, `D`, `E2–E4`, `F`, `G`, `SCR2–SCR4`, `VIS2–VIS4`):** sửa khi lặp lại hoặc đi kèm dấu hiệu khác.
 - Bài đã tự nhiên (`SlopScore ≤ 20`, 0 lỗi cứng): nói rõ điều đó, không phá giọng tự nhiên của người viết.
 
@@ -2294,7 +2294,7 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 | `HV20` | Bài có số không nằm trong phiếu | chặn |
 | `HV21` | Cả bài có quá nhiều thói quen của AI cộng lại (tiếng Việt, từ 60 chữ; không áp cho kịch bản, chữ trên ảnh, văn bản hành chính, kỹ thuật) | chặn |
 
-"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào.
+"Chặn" là trượt cả `gate` lẫn `judge`, dù điểm slop thấp cỡ nào. Riêng `HV1` có một chỗ nới: bài trên 800 từ chỉ có đúng một câu báo trước bài học, không tự chê, không kèm `HV2`, `HV3`, `HV21` thì chỉ nhắc. Câu kèm tự chê như "Tui rút ra một điều hơi quê" chặn ở mọi bài.
 
 `HV21` chấm 31 thói quen đếm được (câu mở, độ dài câu, chia đoạn, mốc giờ, dấu câu, xưng hô…) và nói rõ thói quen nào kéo bài về phía AI. Trọng số nằm trong `rules/ai_likeness.json`, học lại được bằng `evals/train_ai_likeness.py`. Bài nó thấy rõ giọng người thì các lỗi trình bày lặt vặt được hạ xuống mức nhắc.
 
@@ -5381,10 +5381,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "LEARN": "rút ra|nhận ra|học được|ngộ ra|hiểu ra|nghiệm ra|ngẫm ra|vỡ ra|phát hiện ra|đúc kết(?: ra)?|chợt hiểu|học lại|lượm được|thấm ra",
     "ONE": "(?:(?:đúng|chỉ|được|có|thêm|ra|lại) )*(?:một|1|vài|mấy|đôi|hai|ba|2|3)",
     "THING": "điều|chuyện|bài học|sự thật|chân lý|triết lý|nghịch lý|kết luận",
-    "SOFTEN": "(?:(?:nghe|nghĩ|nói ra|kể ra|thấy|có vẻ|tưởng|coi bộ|mà|thì|lại|cũng|là|này|nọ) )*(?:(?:hơi|khá|rất|cực|quá|có chút|hết sức|vừa) )*",
+    "SOFTEN": "(?:(?:nghe|nghĩ|nói ra|kể ra|thấy|có vẻ|tưởng|coi bộ|mà|thì|lại|cũng|là|này|nọ) )*(?:(?:hơi|khá|rất|cực|quá|có chút|hết sức|vừa)(?: (?:là|bị))? )*",
     "SELF_A": "<<SOFTEN>>(?:quê(?: quê| mùa| kiểng)?|ngược(?: đời| ngạo)?|nghịch(?: lý| đời| nhĩ)|buồn cười|mắc cười|tức cười|xấu hổ|mắc cỡ|ngượng|khó nói|ngại(?: nói| kể)?|sến(?: súa)?|ngớ ngẩn|khờ(?: khạo)?|dở hơi|khó nghe|khó nuốt|mích lòng|phũ(?: phàng)?|trần trụi|kỳ(?: (?:cục|lạ|khôi))?)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt|một chút|chút))*",
     "SELF_B": "<<SOFTEN>>(?:nhỏ(?: xíu| thôi| bé| nhoi)?|đơn giản(?: đến \\w+(?: \\w+)?)?|giản dị|cũ(?: rích| xì)?|hiển nhiên|lạ(?: lùng| đời)?|đau(?: lòng| đớn)?|cay(?: đắng)?|chua(?: chát| xót)?|đắt(?: giá)?|xương máu|để đời|thấm(?: thía)?|quan trọng|lớn)(?: (?:thôi|lắm|quá|ghê|nha|nè|á|vậy|thiệt))*",
     "END": "\\s*(?=[.:;,…!?\\n–—]|$)",
+    "STOP": "\\s*(?=[^\\w\\s]|\\n|$)",
     "REL_OBJ": "khách(?: quen| hàng| cũ)?|người(?: ta| khác| đọc| mua| nghe| thật| quen)?|con người|ai|nhau|lòng(?: tin| người| khách)?|niềm tin|cảm xúc|tình cảm|mối quan hệ|(?:cái )?bắt tay|trái tim|cái tâm|cái tình|cái nhìn|nỗi (?:lo|đau|buồn|sợ)(?: của (?:khách|người)(?: \\w+)?)?",
     "REL_V": "quen(?: mặt| biết| thân)?|hiểu(?: lòng| thấu)?|thấu hiểu|thương|nhớ(?: mặt| tên)?|tin|yêu|quý|chạm(?: tới| vào| đến)?|cảm(?: được| nhận(?: được)?)?|chăm(?: sóc)?|giữ(?: chân| lòng)?|an ủi|vỗ về|dỗ|thay(?: thế)?(?: được)?|làm bạn với|hỏi thăm|quan tâm|làm quen(?: với)?|tạo|xây|gây|bán|nói chuyện với|trò chuyện với|tâm sự với|ngồi (?:nghe|với)|lắng nghe|xin lỗi",
     "REL_SOLO": "hỏi thăm|đồng cảm|tâm sự|bắt tay(?: khách| ai)?|uống cà phê|đi cà phê|nhậu|xin lỗi|chịu trách nhiệm|có (?:trái tim|cảm xúc|tình cảm|linh hồn|tâm)|biết (?:thương|buồn|đau|lo|quan tâm|xin lỗi|nhớ|quen)|làm người",
@@ -5403,13 +5404,15 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "blocks_publish": true,
       "label": "Báo trước bài học rồi tự chê cho dễ thương ('Tui rút ra một điều hơi quê'), chưa nói điều đó là gì",
       "suggestion": "Bỏ câu báo trước. Nói thẳng điều mình thấy, kèm lúc nó xảy ra: ngày nào, ai nói câu gì, mất bao nhiêu.",
+      "long_post_words": 800,
+      "always_blocks": "\\b(?:<<SELF_A>>|<<SELF_B>>)\\b",
       "patterns": [
-        "\\b(?:<<LEARN>>)(?: được)?(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)?,? (?:<<SELF_A>>)(?: mọi người(?: ơi)?| cả nhà(?: ơi)?| các bạn(?: ơi)?)?(?:<<END>>| (?:là|rằng)\\b)",
-        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<END>>",
-        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))",
-        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<END>>| (?:là|rằng)\\b)",
+        "\\b(?:<<LEARN>>)(?: được)?(?: (?:<<ONE>>))? (?:<<THING>>|cái|thứ|câu)(?: này| nọ)?(?:,? |\\s*[-–—(]\\s*)(?:<<SELF_A>>)(?: mọi người(?: ơi)?| cả nhà(?: ơi)?| các bạn(?: ơi)?)?(?:<<STOP>>| (?:là|rằng)\\b)",
+        "\\b(?:<<LEARN>>)(?: (?:<<ONE>>))? (?:<<THING>>)(?: này| nọ)? (?:<<SELF_B>>)<<STOP>>",
+        "\\b(?:<<LEARN>>) (?:<<ONE>>) (?:điều|chuyện|bài học)(?=\\s*(?:\\.|…|:\\s*(?:\\n|$)))(?:\\s*[.…:]+\\s*(?:<<SELF_A>>)<<STOP>>)?",
+        "\\b(?:điều|bài học|chuyện|cái)(?: mà)? (?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)(?: được)? (?:<<SELF_A>>|<<SELF_B>>)(?:<<STOP>>| (?:là|rằng)\\b)",
         "\\b(?:một|1|cái|có) (?:<<THING>>) (?:<<SELF_A>>|<<SELF_B>>) (?:mà )?(?:<<I>>) (?:mới |vừa |đã )?(?:<<LEARN>>)\\b",
-        "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:<<I>> )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
+        "\\b(?:một|1|cái|có) (?:<<THING>>),? (?:<<SELF_A>>) (?:mà )?(?:(?:<<I>>) )?(?:muốn|định|tính|xin|phải) (?:kể|nói|chia sẻ|thú nhận|khoe)\\b",
         "(?:^|(?<=[.!?…\\n]))[^\\S\\n]*(?:bài học|điều (?:rút ra|học được))(?: \\w+){0,3} (?:<<SELF_A>>)(?=\\s*:)"
       ]
     },
@@ -15540,11 +15543,9 @@ def analyze_text(
     # Chấm cả bài: giống bài AI thì chặn; rõ giọng người thì lỗi hình thức chỉ còn để tham khảo
     likeness = ai_likeness_mod.apply(analysis_text, findings, genre=genre, lang=lang, disabled=disabled)
 
+    # Chỉ xét sau khi đã chấm cả bài: có HV21 thì không nới
+    human_voice_mod.relax_lone_teaser(findings, len(words))
 
-    # Ngoại lệ HV1 chỉ xét sau HV21; không miễn HV2/HV3/HV21 dù ở cuối bài.
-    teasers = [f for f in findings if f.get("code") == "HV1"]
-    if len(words) > 800 and len(teasers) == 1 and not any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
-        teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
     # Tổng hợp điểm theo các chiều đo (gồm chiều discourse cho Tropes 2026)
     dim_raw: dict[str, int] = {
         "artifacts": 0,
@@ -20529,6 +20530,16 @@ def scan_text(
                 f["weight"] = rule["abstract_weight"]
             findings.append(f)
     return findings
+
+
+def relax_lone_teaser(findings: list[dict[str, Any]], word_count: int) -> None:
+    """Bài dài chỉ có một câu báo trước bài học thì nhắc, không chặn. Câu báo trước kèm tự chê ('hơi quê') vẫn chặn ở mọi độ dài."""
+    rule = next(r for r in load_rules()["rules"] if r["code"] == "HV1")
+    teasers = [f for f in findings if f.get("code") == "HV1"]
+    if word_count <= rule["long_post_words"] or len(teasers) != 1 or any(f.get("code") in {"HV2", "HV3", "HV21"} for f in findings):
+        return
+    if not _compile(rule["always_blocks"]).search(teasers[0]["snippet"]):
+        teasers[0].update(severity="warn", weight=0, blocks_publish=False, gate_warning_only=True)
 
 
 # ---------------------------------------------------------------------------
@@ -31872,6 +31883,30 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
    "text": "Sau vụ đó tui ngộ ra một điều nghe hơi kỳ."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều (hơi quê)."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều - hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê 😅"
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều khá là quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Có một chuyện hơi quê tui muốn kể."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -32124,6 +32159,18 @@ def format_voice_pack_summary(pack: dict[str, Any]) -> str:
   {
    "near": "HV1",
    "text": "Bài học hôm nay là phép chia có dư."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một chuyện tui muốn kể: hôm bữa giao nhầm 2 thùng bút cho tiệm kế bên."
+  },
+  {
+   "near": "HV1",
+   "text": "Bác Tư kể chuyện hơi buồn cười (ổng bán nhầm con gà cho chính chủ của nó)."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra giọng chị Lan - khó nghe lắm vì xe tải chạy ngang."
   },
   {
    "near": "HV4",

@@ -404,7 +404,13 @@ def blank_brief(channel: str = "post") -> dict[str, Any]:
 
 def default_format(brief: dict[str, Any]) -> str:
     """Nhóm định dạng khi người gọi không chọn: theo kênh, trừ khi phiếu đòi dài hơn 150 chữ thì lấy bài mẫu dài."""
-    fmt = channels()[resolve_channel(brief)]["format"]
+    import unslop_length as length_mod
+
+    channel = resolve_channel(brief)
+    length = length_mod.brief_type(brief, channel)
+    if length:
+        return length_mod.load()["types"][length]["format"]
+    fmt = channels()[channel]["format"]
     try:
         words = int(brief.get("length_words") or 0)
     except (TypeError, ValueError):
@@ -488,8 +494,11 @@ def format_prewrite_problems(problems: list[dict[str, str]]) -> str:
 
 def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
     """Phần 'nghĩ trước khi viết' đưa vào prompt viết bài."""
+    import unslop_length as length_mod
+
     channel = resolve_channel(brief)
     ch = channels()[channel]
+    length = length_mod.brief_type(brief, channel)
 
     def get(field: str) -> str:
         return str(brief.get(field) or "").strip()
@@ -531,6 +540,8 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
     lines.extend(["", f"## CÁCH VIẾT CHO {ch['label'].upper()} (rút từ bài người thật)"])
     lines.extend(f"- {m['name']}: {m['do']}" for m in methods(channel))
     lines.extend(f"- {note}" for note in ch["notes"])
+    if length:
+        lines.extend(length_mod.prompt_lines(length))
     lines.extend([
         "",
         "## NGHE LÀ BIẾT AI, KHÔNG VIẾT",
@@ -540,7 +551,7 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
         "- Không để 'Khoan.', 'Dừng lại.' hay một chữ bất kỳ đứng riêng để tạo kịch tính.",
         "- Tiếng đệm (nha, nè, ha, chớ), viết tắt, emoji chỉ dùng khi người đứng tên vốn viết vậy. Không rắc thêm cho giống người.",
         "- Thiếu dữ kiện thì ghi [cần bổ sung: …] rồi hỏi lại. Không tự thêm số, tên, lời khách, hay cử chỉ và cảm giác của người khác.",
-        f"- Viết xong chạy: unslop gate bai.md --genre {ch['genre']} --brief brief.json --recent ./bai-gan-day/ và unslop judge với cùng tham số.",
+        f"- Viết xong chạy: unslop gate bai.md --genre {ch['genre']}{f' --length {length}' if length else ''} --brief brief.json --recent ./bai-gan-day/ và unslop judge với cùng tham số.",
     ])
     return lines
 

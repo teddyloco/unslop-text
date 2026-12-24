@@ -169,6 +169,7 @@ Chạy `python3 scripts/unslop_cli.py judge <file> --genre <thể_loại> [--voi
 3. Chạy máy kiểm: `python3 scripts/unslop_cli.py gate <file> --genre <thể_loại> [--brief brief.json] [--recent <thư mục bài gần đây>] [--archetype AR-XX] [--corpus <label> --humanness]` (và `unslop judge --voice <label>`) — yêu cầu đạt **5/5** hoặc **6/6 cổng**, `0 lỗi cứng`, 0 cảnh báo Vùng Đỏ.
 
    `gate`, `judge`, `lint` còn in **CẢNH BÁO** (không làm trượt): số điện thoại, địa chỉ nhà, họ tên đủ đi kèm chuyện nợ, bệnh, khiếu nại; với bài từ 180 chữ trở xuống là câu báo bài học và khẩu hiệu ba nhịp “… cho …”. Bài đăng Threads thêm `--channel threads` (hoặc `channel: "threads"` trong phiếu): mốc 80–100 chữ, trần 180 chữ, giới hạn 500 ký tự, báo số ký tự. Thấy cảnh báo danh tính thì hỏi người đứng tên trước khi đăng.
+   **Loại bài theo độ dài:** cực ngắn (≤45 chữ), ngắn (46–180), dài (181–800), cực dài (trên 800). Bài đăng mạng xã hội thì thêm `--length auto` vào `gate`, `judge` (MCP: `length`); `gate` khi đó chấm bài cực ngắn theo `micro_social`, đỡ trượt oan (`judge` giữ cách chấm cũ). Muốn viết đúng cỡ thì thêm ô `length` vào phiếu (`cuc_ngan`, `ngan`, `dai`, `cuc_dai`; kênh `post`, `group_post`, `threads`, `caption`).
 
 4. Máy không biết chuyện có thật không, insight có mới không, đọc lên có ngượng miệng không. Nói rõ ba chỗ đó để người đứng tên đọc lại trước khi đăng.
 
@@ -2308,6 +2309,19 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 ### Cảnh báo bắt trên bài người thật bao nhiêu
 
 Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,4% (gồm cả địa chỉ tiệm, công ty; nửa còn lại của kho ra 0,2%), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Cảnh báo địa chỉ còn sót ít nhất các kiểu: gõ thường mà không có chữ dẫn lẫn phường, quận (“45 lê lợi”); chữ dẫn “đến”, “cho” với tên gõ thường; số nhà từ 1 đến 9 gõ thường; “số 1” kèm tên; địa chỉ nằm giữa câu tiếng Anh; nơi ở không có số nhà (ấp, tòa nhà). GIỮ không chọn câu nào có chữ số, nên câu lọt cảnh báo cũng không được khen. Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
+
+### Bốn loại bài theo độ dài
+
+Mốc chữ lấy từ luật đã có: 45 (trần `micro_social`), 180 (trần loại bài ngắn), 800 (mốc bài dài của `HV1`). Bảng đo ngày 23/12 trên 5.245 bài người thật tiếng Việt từ kho bài riêng (lọc trùng, mỗi kho tối đa 160 bài). Số trong cột hình dáng là trung vị.
+
+| Loại | Chiếm | Chữ / đoạn / chữ mỗi câu / chữ dòng đầu | `gate` / `judge` trượt khi chấm `social` | Cách chấm |
+|---|---:|---|---|---|
+| Cực ngắn (≤45) | 22% | 26 / 1 / 11 / 15 | 63,7% / 20,6% | `gate --length`: `micro_social`, trượt 8,6%. `judge` giữ `social` (nếu đổi sẽ trượt 21,6%) |
+| Ngắn (46–180) | 27% | 98 / 3 / 15 / 15 | 41,3% / 48,5% | `social`; cảnh báo bài học, khẩu hiệu đã có sẵn, không cần `--length` |
+| Dài (181–800) | 30% | 382 / 11 / 16 / 14 | 39,6% / 52,4% | `social` |
+| Cực dài (>800) | 20% | 1.402 / 43 / 17 / 12 | 49,5% / 67,7% | `social`; sẵn có: `HV1` đúng một lần, không kèm `HV2`/`HV3`/`HV21`, chỉ cảnh báo |
+
+Chỉ cực ngắn đổi cách chấm: chấm như bài đăng thường thì gần hai phần ba bài người thật bị trượt oan ở `gate`. Đổi lại, máy không phân biệt được bài AI cực ngắn: kho chỉ có 12 mẩu AI cỡ này, `micro_social` cho qua cả 12. Với bài AI dài hơn (1.132 bài, `social`), `gate` / `judge` trượt 62% / 72% ở loại ngắn, 84% / 94% ở loại dài, 94% / 99% ở cực dài. Loại dài và cực dài còn chặn oan nhiều, chưa nới vì chưa đo luật nào nới được mà không thả bài AI. Chưa biết loại nào được tương tác tốt hơn.
 
 ## 7. Đo được tới đâu
 
@@ -6271,6 +6285,51 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ---
 
+# FILE: rules/length_types.json
+
+```json
+{
+  "schema_version": "1.0",
+  "description": "Bốn loại bài theo độ dài (đếm chữ). Mốc lấy từ luật đã có trong kho; phần 'shape' là trung vị đo trên bài người thật tiếng Việt, không phải luật bắt buộc.",
+  "measured": "23/12/2026, 5.245 bài người thật tiếng Việt từ kho bài riêng (lọc trùng, mỗi kho tối đa 160 bài).",
+  "channels": {
+    "post": ["cuc_ngan", "ngan", "dai", "cuc_dai"],
+    "group_post": ["cuc_ngan", "ngan", "dai", "cuc_dai"],
+    "threads": ["cuc_ngan", "ngan"],
+    "caption": ["cuc_ngan", "ngan"]
+  },
+  "types": {
+    "cuc_ngan": {
+      "label": "Cực ngắn", "min_words": 1, "max_words": 45, "genre": "micro_social", "format": "micro",
+      "source": "trần 45 chữ của thể loại micro_social (rules.json)",
+      "shape": {"words": 26, "paragraphs": 1, "words_per_sentence": 11, "first_line_words": 15},
+      "guide": "Một khối, một ý, một hai câu. Hết ý là dừng."
+    },
+    "ngan": {
+      "label": "Ngắn", "min_words": 46, "max_words": 180, "genre": "social", "format": "short",
+      "source": "trần 180 chữ của loại bài ngắn (unslop_short_form.SHORT_MAX_WORDS)",
+      "shape": {"words": 98, "paragraphs": 3, "words_per_sentence": 15, "first_line_words": 15},
+      "guide": "Một chuyện, vài đoạn ngắn. Không báo trước bài học."
+    },
+    "dai": {
+      "label": "Dài", "min_words": 181, "max_words": 800, "genre": "social", "format": "long",
+      "source": "trên 180 chữ đến mốc 800 chữ của luật HV1 cho bài dài",
+      "shape": {"words": 382, "paragraphs": 11, "words_per_sentence": 16, "first_line_words": 14},
+      "guide": "Nhiều đoạn, mỗi đoạn một việc. Đoạn nào ai cũng viết được thì bỏ."
+    },
+    "cuc_dai": {
+      "label": "Cực dài", "min_words": 801, "max_words": null, "genre": "social", "format": "long",
+      "source": "trên 800 chữ, cùng mốc nới của luật HV1",
+      "shape": {"words": 1402, "paragraphs": 43, "words_per_sentence": 17, "first_line_words": 12},
+      "guide": "Chia đoạn thường xuyên. Mỗi phần phải có dữ kiện riêng, không lặp ý để kéo dài."
+    }
+  }
+}
+```
+
+
+---
+
 # FILE: rules/rules.json
 
 ```json
@@ -10208,6 +10267,7 @@ import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_factory as factory_mod  # noqa: E402
 import unslop_gen_eval as gen_eval_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
+import unslop_length as length_mod  # noqa: E402
 import unslop_blind as blind_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
@@ -10661,22 +10721,31 @@ def cmd_gate(args: argparse.Namespace) -> int:
     vp = _load_voice_arg(args.voice)
     persona = _load_persona_arg(getattr(args, "persona", None))
     plain, raw_html, label = _read_target(args.target)
+    brief = _load_brief_arg(args.brief)
+    length = length_mod.choose(args.length, brief)
+    genre, length_info = length_mod.resolve(plain, length, args.genre) if length else (args.genre, None)
     res = core.run_publish_gate(
-        plain, label=label, genre=args.genre, raw_html=raw_html,
+        plain, label=label, genre=genre, raw_html=raw_html,
         rules_data=rules, user_config=cfg, voice_profile=vp,
         persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
-        recent_texts=_load_recent_arg(args.recent), brief=_load_brief_arg(args.brief),
+        recent_texts=_load_recent_arg(args.recent), brief=brief,
         channel=args.channel,
     )
+    if length_info:
+        res["length_type"] = length_info
     if args.format == "json":
         gate_out = _gate_contract_payload(res)
+        if length_info:
+            gate_out["length_type"] = length_info
         if isinstance(gate_out.get("report"), dict):
             gate_out["report"] = _normalize_report_json(gate_out["report"])
         print(_dump_json(gate_out))
     elif args.format == "markdown":
         print(core.format_gate_markdown(res))
+        if length_info:
+            print(length_mod.format_line(length_info))
     else:
         dia_note = f" · miền: {res['dialect']}" if res.get("dialect") else ""
         per_note = f" · persona: {res['persona_slug']}" if res.get("persona_slug") else ""
@@ -10701,6 +10770,8 @@ def cmd_gate(args: argparse.Namespace) -> int:
                 print(f"  - {tip}")
         for f in human_voice_mod.blocking_findings(res["report"]["findings"]):
             print(f"VIẾT LẠI dòng {f['line']}: {f['snippet']!r}\n  - {f['label']}\n  - {f['suggestion']}")
+        if length_info:
+            print(length_mod.format_line(length_info))
         print(f"Số ký tự: {res.get('char_count', 0)}")
         for line in core.short_form_mod.format_advisories(res.get("advisories") or []):
             print(line)
@@ -11364,6 +11435,9 @@ def cmd_judge(args: argparse.Namespace) -> int:
         raise _CLIError(f"Xung đột nhãn giữa --voice ({v_primary}) và --voice-pack ({v_alias}).", code="invalid_input")
     v_label = v_primary or v_alias
     vp_pack = voice_mod.load_voice_pack(v_label) if v_label else None
+    brief = _load_brief_arg(args.brief)
+    length = length_mod.choose(args.length, brief)
+    length_info = length_mod.resolve(plain, length, args.genre, regrade=False)[1] if length else None
     res = judge_mod.judge_text(
         plain,
         genre=args.genre,
@@ -11377,14 +11451,18 @@ def cmd_judge(args: argparse.Namespace) -> int:
         label=label,
         include_rewrite_prompt=bool(getattr(args, "rewrite_prompt", False)),
         recent_texts=_load_recent_arg(args.recent),
-        brief=_load_brief_arg(args.brief),
+        brief=brief,
         user_config=_load_config_arg(args.config),
         channel=args.channel,
     )
+    if length_info:
+        res["length_type"] = length_info
     if _is_json_mode(args):
         print(_dump_json(res))
     else:
         print(judge_mod.format_judge_text(res))
+        if length_info:
+            print(length_mod.format_line(length_info))
         if res.get("rewrite_prompt"):
             print("\n--- REWRITE PROMPT ---\n" + res["rewrite_prompt"])
     return 0 if res["passed"] else 1
@@ -12157,6 +12235,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate = sub.add_parser("gate", parents=[common], help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype + Persona")
     p_gate.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
     p_gate.add_argument("--genre", default="social", choices=genres)
+    p_gate.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (cực ngắn chấm theo micro_social)")
     p_gate.add_argument("--dialect", default=None, choices=dialects)
     p_gate.add_argument("--persona", default=None)
     p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-14")
@@ -12255,6 +12334,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg = sub.add_parser("judge", parents=[common], help="Chấm hợp nhất v7 (6 trục Craft + G4 + Gen-5 + Corpus/Humanness + kế hoạch phẫu thuật dòng)")
     p_jdg.add_argument("target", nargs="?", default="-", help="Tệp văn bản hoặc '-' đọc stdin")
     p_jdg.add_argument("--genre", default="social", choices=genres)
+    p_jdg.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (cực ngắn chấm theo micro_social)")
     p_jdg.add_argument("--dialect", default=None, choices=dialects)
     p_jdg.add_argument("--corpus", default=None, help="Nhãn corpus đã ingest để kiểm độ khớp giọng")
     p_jdg.add_argument("--humanness", action="store_true", help="Bật chấm humanness model cục bộ")
@@ -20668,7 +20748,13 @@ def blank_brief(channel: str = "post") -> dict[str, Any]:
 
 def default_format(brief: dict[str, Any]) -> str:
     """Nhóm định dạng khi người gọi không chọn: theo kênh, trừ khi phiếu đòi dài hơn 150 chữ thì lấy bài mẫu dài."""
-    fmt = channels()[resolve_channel(brief)]["format"]
+    import unslop_length as length_mod
+
+    channel = resolve_channel(brief)
+    length = length_mod.brief_type(brief, channel)
+    if length:
+        return length_mod.load()["types"][length]["format"]
+    fmt = channels()[channel]["format"]
     try:
         words = int(brief.get("length_words") or 0)
     except (TypeError, ValueError):
@@ -20752,8 +20838,11 @@ def format_prewrite_problems(problems: list[dict[str, str]]) -> str:
 
 def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
     """Phần 'nghĩ trước khi viết' đưa vào prompt viết bài."""
+    import unslop_length as length_mod
+
     channel = resolve_channel(brief)
     ch = channels()[channel]
+    length = length_mod.brief_type(brief, channel)
 
     def get(field: str) -> str:
         return str(brief.get(field) or "").strip()
@@ -20795,6 +20884,8 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
     lines.extend(["", f"## CÁCH VIẾT CHO {ch['label'].upper()} (rút từ bài người thật)"])
     lines.extend(f"- {m['name']}: {m['do']}" for m in methods(channel))
     lines.extend(f"- {note}" for note in ch["notes"])
+    if length:
+        lines.extend(length_mod.prompt_lines(length))
     lines.extend([
         "",
         "## NGHE LÀ BIẾT AI, KHÔNG VIẾT",
@@ -20804,7 +20895,7 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
         "- Không để 'Khoan.', 'Dừng lại.' hay một chữ bất kỳ đứng riêng để tạo kịch tính.",
         "- Tiếng đệm (nha, nè, ha, chớ), viết tắt, emoji chỉ dùng khi người đứng tên vốn viết vậy. Không rắc thêm cho giống người.",
         "- Thiếu dữ kiện thì ghi [cần bổ sung: …] rồi hỏi lại. Không tự thêm số, tên, lời khách, hay cử chỉ và cảm giác của người khác.",
-        f"- Viết xong chạy: unslop gate bai.md --genre {ch['genre']} --brief brief.json --recent ./bai-gan-day/ và unslop judge với cùng tham số.",
+        f"- Viết xong chạy: unslop gate bai.md --genre {ch['genre']}{f' --length {length}' if length else ''} --brief brief.json --recent ./bai-gan-day/ và unslop judge với cùng tham số.",
     ])
     return lines
 
@@ -22346,6 +22437,125 @@ def format_pairwise_text(res: dict[str, Any]) -> str:
 
 ---
 
+# FILE: scripts/unslop_length.py
+
+```python
+"""Loại bài theo độ dài: cực ngắn, ngắn, dài, cực dài.
+
+Chỉ chạy khi người dùng chọn (`--length`, tham số `length`, hoặc ô `length` trong phiếu); không chọn thì mọi thứ như cũ.
+Kịch bản, chữ trên ảnh, bình luận, tin nhắn, email có thể loại và kênh riêng nên không xếp theo bốn loại này.
+"""
+from __future__ import annotations
+
+import functools
+import json
+import pathlib
+from typing import Any
+
+from unslop_short_form import word_count
+
+PATH = pathlib.Path(__file__).resolve().parent.parent / "rules" / "length_types.json"
+IDS: tuple[str, ...] = ("cuc_ngan", "ngan", "dai", "cuc_dai")
+CHOICES: tuple[str, ...] = ("auto", *IDS)
+
+
+@functools.lru_cache(maxsize=1)
+def load() -> dict[str, Any]:
+    return json.loads(PATH.read_text(encoding="utf-8"))
+
+
+def classify(words: int) -> str:
+    for type_id in IDS[:-1]:
+        if words <= load()["types"][type_id]["max_words"]:
+            return type_id
+    return IDS[-1]
+
+
+def _range(spec: dict[str, Any]) -> str:
+    if spec["max_words"] is None:
+        return f"từ {spec['min_words']} chữ"
+    return f"{spec['min_words']}–{spec['max_words']} chữ"
+
+
+def choose(length: str | None, brief: dict[str, Any] | None) -> str | None:
+    """Loại dùng để chấm: tham số thắng, không có thì lấy ô `length` của phiếu. Ô trong phiếu luôn được kiểm."""
+    if not brief or brief.get("length") in (None, ""):
+        return length
+    import unslop_human_voice as human_voice
+
+    from_brief = brief_type(brief, human_voice.resolve_channel(brief))
+    return length or from_brief
+
+
+def resolve(text: str, length: str, genre: str, *, regrade: bool = True) -> tuple[str, dict[str, Any]]:
+    """(thể loại để chấm, thông tin loại).
+
+    Chỉ `gate` đổi thể loại (`regrade`), và chỉ khi đang là `social`. `judge` chấm cực ngắn theo `micro_social`
+    thì trượt nhiều hơn trên bài người thật, nên giữ nguyên.
+    """
+    if length not in CHOICES:
+        raise ValueError(f"length phải là một trong: {', '.join(CHOICES)}.")
+    words = word_count(text)
+    type_id = classify(words) if length == "auto" else length
+    spec = load()["types"][type_id]
+    used = spec["genre"] if regrade and genre == "social" else genre
+    note = None
+    if classify(words) != type_id:
+        note = f"Bài {words} chữ, ngoài mốc {_range(spec)} của loại {spec['label'].lower()}."
+    return used, {"id": type_id, "label": spec["label"], "words": words, "range": _range(spec), "genre": used, "note": note}
+
+
+def format_line(info: dict[str, Any]) -> str:
+    line = f"Loại bài: {info['label']} ({info['words']} chữ, mốc {info['range']}, chấm theo {info['genre']})"
+    return line + (f"\nLƯU Ý: {info['note']}" if info["note"] else "")
+
+
+def templates_for(type_id: str) -> list[str]:
+    """Khuôn đã có trong kho (bài đăng) mà độ dài khuyến nghị nằm giữa mốc của loại này."""
+    import unslop_core as core
+
+    return [
+        t["id"] for t in core.list_templates()
+        if t.get("genre") in {"social", "micro_social"} and classify(sum(t["target_words"]) // 2) == type_id
+    ]
+
+
+def brief_type(brief: dict[str, Any], channel: str) -> str | None:
+    """Ô `length` của phiếu, đã kiểm hợp với kênh. None khi phiếu không chọn."""
+    raw = brief.get("length")
+    if raw is None or raw == "":
+        return None
+    allowed = load()["channels"].get(channel)
+    if allowed is None:
+        raise ValueError(f"Kênh '{channel}' có mốc độ dài riêng, không dùng ô length.")
+    if not isinstance(raw, str) or raw not in allowed:
+        raise ValueError(f"brief['length'] của kênh '{channel}' phải là một trong: {', '.join(allowed)}.")
+    target = str(brief.get("length_words") or "").strip()
+    if target.isdigit() and int(target) > 0 and classify(int(target)) != raw:
+        raise ValueError(f"brief['length_words']={target} không nằm trong mốc {_range(load()['types'][raw])} của length='{raw}'.")
+    return raw
+
+
+def prompt_lines(type_id: str) -> list[str]:
+    spec = load()["types"][type_id]
+    shape = spec["shape"]
+    lines = [
+        "",
+        f"## LOẠI BÀI: {spec['label'].upper()} ({_range(spec)})",
+        f"- {spec['guide']}",
+        "- Mốc chữ ở phần này thay cho mốc chữ ghi ở định dạng và kênh.",
+        f"- Người thật viết loại này (trung vị, để tham khảo, đừng ép cho đúng): khoảng {shape['words']} chữ, "
+        f"{shape['paragraphs']} đoạn, câu {shape['words_per_sentence']} chữ, dòng đầu {shape['first_line_words']} chữ.",
+    ]
+    ids = templates_for(type_id)
+    if ids:
+        lines.append(f"- Khuôn trong kho hợp cỡ này (unslop template show <mã>): {', '.join(ids)}.")
+    return lines
+```
+
+
+---
+
 # FILE: scripts/unslop_lint.py
 
 ```python
@@ -22484,6 +22694,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
+import unslop_length as length_mod  # noqa: E402
 import unslop_blind as blind_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
@@ -22519,11 +22730,13 @@ BRIEF_SCHEMA: dict[str, Any] = {
         "goal": {"type": "string"},
         "cta": {"type": "string"},
         "length_words": {"type": "integer", "minimum": 1},
+        "length": {"type": "string", "enum": list(length_mod.IDS), "description": "Loại bài theo độ dài, chỉ cho kênh post, group_post, threads, caption. Không bắt buộc."},
     },
     # write_prompt cần đủ 6 ô. Ở đây chỉ khai topic để phiếu thiếu vẫn vào tới nơi và nhận về câu cần hỏi lại người dùng,
     # thay vì một lỗi tham số khô khan.
     "required": ["topic"],
 }
+LENGTH_PROP: dict[str, Any] = {"type": "string", "enum": list(length_mod.CHOICES), "description": "Loại bài theo độ dài; auto tự xếp theo số chữ. Riêng unslop_gate chấm cực ngắn theo micro_social khi genre là social."}
 HUMAN_VOICE_PROPS: dict[str, Any] = {
     "recent_texts": {"type": "array", "maxItems": 50, "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
     "brief": {**BRIEF_SCHEMA, "required": []},
@@ -22602,6 +22815,7 @@ TOOLS: list[dict[str, Any]] = [
                 "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-14 (tùy chọn)."},
                 "corpus_label": {"type": "string", "description": "Nhãn corpus văn phong để chạy thêm Cổng 6 (tùy chọn)."},
                 "check_humanness": {"type": "boolean", "default": False, "description": "Bật mô hình kiểm văn người thật (Cổng 6)."},
+                "length": LENGTH_PROP,
                 **HUMAN_VOICE_PROPS,
             },
             "required": ["text"],
@@ -23066,6 +23280,7 @@ TOOLS: list[dict[str, Any]] = [
                 "raw_notes": {"type": "string", "description": "Ghi chú thô gốc của tác giả để kiểm chống bịa mở bài/bài học (tùy chọn)."},
                 "target_archetype": {"type": "string", "description": "Mã khuôn viết mục tiêu AR-01..AR-14 (tùy chọn)."},
                 "include_rewrite_prompt": {"type": "boolean", "default": False},
+                "length": LENGTH_PROP,
                 **HUMAN_VOICE_PROPS,
             },
             "required": ["text"],
@@ -23357,11 +23572,15 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             else None
         )
         check_hum = bool(arguments.get("check_humanness", False))
+        genre, length_info = str(arguments.get("genre", "social")), None
+        length = length_mod.choose(arguments.get("length") or None, _human_voice_args(arguments).get("brief"))
+        if length:
+            genre, length_info = length_mod.resolve(plain, str(length), genre)
         try:
             res = core.run_publish_gate(
                 plain,
                 label="mcp-input",
-                genre=str(arguments.get("genre", "social")),
+                genre=genre,
                 dialect=arguments.get("dialect"),
                 persona_profile=persona,
                 include_custom_tells=(not public_safe),
@@ -23388,6 +23607,8 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
                         )
         if res["passed"] and not public_safe:
             res["support_project"] = _star_card()
+        if length_info:
+            res["length_type"] = length_info
         return res
     if name == "unslop_clean":
         raw_text = str(arguments["text"])
@@ -23753,9 +23974,13 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             redact_vp = not allow_ex
             vp_obj = voice_mod.sanitize_pack_for_public_prompt(raw_vp, allow_exemplars=allow_ex)
             rewrite_vp_obj = vp_obj
-        return judge_mod.judge_text(
+        genre, length_info = str(arguments.get("genre", "social")), None
+        length = length_mod.choose(arguments.get("length") or None, _human_voice_args(arguments).get("brief"))
+        if length:
+            length_info = length_mod.resolve(txt, str(length), genre, regrade=False)[1]
+        res = judge_mod.judge_text(
             txt,
-            genre=str(arguments.get("genre", "social")),
+            genre=genre,
             dialect=arguments.get("dialect"),
             raw_notes=(str(raw_n) if raw_n not in (None, "") else None),
             corpus_label=res_c,
@@ -23769,6 +23994,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             include_custom_tells=(not public_safe),
             **_human_voice_args(arguments),
         )
+        if length_info:
+            res["length_type"] = length_info
+        return res
     if name == "unslop_pairwise_judge":
         ta = str(arguments["text_a"])
         tb = str(arguments["text_b"])

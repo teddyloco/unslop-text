@@ -1,5 +1,7 @@
-## Chưa phát hành
+## [Chưa phát hành]
 - `factory pack` trả thêm `advisories` (cảnh báo của cổng chấm, như `PII_NAME_SENSITIVE`, `PII_PHONE`), trước đây bị bỏ rơi. Chỉ là cảnh báo, không đổi `status` hay mã thoát.
+- Bốn loại bài theo độ dài (cực ngắn, ngắn, dài, cực dài): `gate --length`, `judge --length` (MCP: `length`), ô `length` trong phiếu viết. Không chọn thì kết quả như cũ.
+- Bài cực ngắn khi chọn loại (tham số hoặc phiếu) được `gate` chấm theo `micro_social`; `judge` giữ nguyên. Số đo và giới hạn: `references/nguoi-that-va-ai.md`.
 
 ## [7.2.1] — 2026-12-23
 ### Dọn trùng khóa sau merge & sửa số liệu tài liệu

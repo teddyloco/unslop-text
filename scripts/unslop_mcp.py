@@ -71,6 +71,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import unslop_core as core  # noqa: E402
 import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_human_voice as human_voice_mod  # noqa: E402
+import unslop_length as length_mod  # noqa: E402
 import unslop_blind as blind_mod  # noqa: E402
 import unslop_judge as judge_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
@@ -106,11 +107,13 @@ BRIEF_SCHEMA: dict[str, Any] = {
         "goal": {"type": "string"},
         "cta": {"type": "string"},
         "length_words": {"type": "integer", "minimum": 1},
+        "length": {"type": "string", "enum": list(length_mod.IDS), "description": "Loại bài theo độ dài, chỉ cho kênh post, group_post, threads, caption. Không bắt buộc."},
     },
     # write_prompt cần đủ 6 ô. Ở đây chỉ khai topic để phiếu thiếu vẫn vào tới nơi và nhận về câu cần hỏi lại người dùng,
     # thay vì một lỗi tham số khô khan.
     "required": ["topic"],
 }
+LENGTH_PROP: dict[str, Any] = {"type": "string", "enum": list(length_mod.CHOICES), "description": "Loại bài theo độ dài; auto tự xếp theo số chữ. Riêng unslop_gate chấm cực ngắn theo micro_social khi genre là social."}
 HUMAN_VOICE_PROPS: dict[str, Any] = {
     "recent_texts": {"type": "array", "maxItems": 50, "items": {"type": "string"}, "description": "Các bài đã đăng gần đây, mới nhất trước: kiểm bài nào cũng kết bằng câu hỏi (tùy chọn)."},
     "brief": {**BRIEF_SCHEMA, "required": []},
@@ -189,6 +192,7 @@ TOOLS: list[dict[str, Any]] = [
                 "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-14 (tùy chọn)."},
                 "corpus_label": {"type": "string", "description": "Nhãn corpus văn phong để chạy thêm Cổng 6 (tùy chọn)."},
                 "check_humanness": {"type": "boolean", "default": False, "description": "Bật mô hình kiểm văn người thật (Cổng 6)."},
+                "length": LENGTH_PROP,
                 **HUMAN_VOICE_PROPS,
             },
             "required": ["text"],
@@ -653,6 +657,7 @@ TOOLS: list[dict[str, Any]] = [
                 "raw_notes": {"type": "string", "description": "Ghi chú thô gốc của tác giả để kiểm chống bịa mở bài/bài học (tùy chọn)."},
                 "target_archetype": {"type": "string", "description": "Mã khuôn viết mục tiêu AR-01..AR-14 (tùy chọn)."},
                 "include_rewrite_prompt": {"type": "boolean", "default": False},
+                "length": LENGTH_PROP,
                 **HUMAN_VOICE_PROPS,
             },
             "required": ["text"],
@@ -944,11 +949,15 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             else None
         )
         check_hum = bool(arguments.get("check_humanness", False))
+        genre, length_info = str(arguments.get("genre", "social")), None
+        length = length_mod.choose(arguments.get("length") or None, _human_voice_args(arguments).get("brief"))
+        if length:
+            genre, length_info = length_mod.resolve(plain, str(length), genre)
         try:
             res = core.run_publish_gate(
                 plain,
                 label="mcp-input",
-                genre=str(arguments.get("genre", "social")),
+                genre=genre,
                 dialect=arguments.get("dialect"),
                 persona_profile=persona,
                 include_custom_tells=(not public_safe),
@@ -975,6 +984,8 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
                         )
         if res["passed"] and not public_safe:
             res["support_project"] = _star_card()
+        if length_info:
+            res["length_type"] = length_info
         return res
     if name == "unslop_clean":
         raw_text = str(arguments["text"])
@@ -1340,9 +1351,13 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             redact_vp = not allow_ex
             vp_obj = voice_mod.sanitize_pack_for_public_prompt(raw_vp, allow_exemplars=allow_ex)
             rewrite_vp_obj = vp_obj
-        return judge_mod.judge_text(
+        genre, length_info = str(arguments.get("genre", "social")), None
+        length = length_mod.choose(arguments.get("length") or None, _human_voice_args(arguments).get("brief"))
+        if length:
+            length_info = length_mod.resolve(txt, str(length), genre, regrade=False)[1]
+        res = judge_mod.judge_text(
             txt,
-            genre=str(arguments.get("genre", "social")),
+            genre=genre,
             dialect=arguments.get("dialect"),
             raw_notes=(str(raw_n) if raw_n not in (None, "") else None),
             corpus_label=res_c,
@@ -1356,6 +1371,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             include_custom_tells=(not public_safe),
             **_human_voice_args(arguments),
         )
+        if length_info:
+            res["length_type"] = length_info
+        return res
     if name == "unslop_pairwise_judge":
         ta = str(arguments["text_a"])
         tb = str(arguments["text_b"])

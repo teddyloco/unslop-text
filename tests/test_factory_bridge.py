@@ -182,6 +182,33 @@ class FactoryBridgeTests(unittest.TestCase):
         for draft in (BASE, BASE + HARMLESS):
             self.assertEqual(self.rules(draft), ("ready", []))
 
+    def test_pack_passes_advisories_through(self) -> None:
+        name = "Nguyễn Thị Giả Định"
+        for line in (f"Chị {name} còn nợ tiệm tiền bánh.", f"Chị {name} đang bệnh nên đặt bánh ít ngọt.",
+                     f"Chị {name} khiếu nại bánh giao trễ."):
+            with self.subTest(line=line):
+                rc, out = self.pack(BASE + line, request(channel="script"))  # kênh này chấm hai genre
+                self.assertEqual((rc, out["ok"], out["status"], len(out["gates"])), (0, True, "ready", 2), out)
+                self.assertEqual([(a["rule_id"], a["snippet"]) for a in out["advisories"]],
+                                 [("PII_NAME_SENSITIVE", name)])
+                self.assertEqual(set(out["advisories"][0]), {"rule_id", "line", "snippet", "label", "suggestion"})
+        self.assertEqual(self.pack(BASE)[1]["advisories"], [])
+        rc, out = self.pack(BASE + f"Chị {name} còn nợ 93 nghìn.")
+        self.assertEqual((rc, out["status"]), (1, "needs_revision"))
+        self.assertEqual([a["rule_id"] for a in out["advisories"]], ["PII_NAME_SENSITIVE"])
+
+    def test_advisories_empty_when_private_fact_or_missing_input(self) -> None:
+        secret = "Chị Nguyễn Thị Giả Định còn nợ tiệm tiền bánh"
+        req = request()
+        req["mix"]["allowed_facts"][1]["value"] = secret
+        rc, out = self.pack(f"{BASE}{secret}.", req)
+        self.assertEqual(([v["rule_id"] for v in out["violations"]], out["advisories"]), (["FACTORY_PRIVATE_FACT"], []))
+        self.assertNotIn("Giả Định", json.dumps(out, ensure_ascii=False))
+        req = request()
+        del req["brief"]["insight"]
+        rc, out = self.pack(f"{BASE}{secret}.", req)
+        self.assertEqual((out["status"], out["advisories"]), ("needs_input", []))
+
     def test_private_fact_in_draft_blocked_without_echo(self) -> None:
         cases = {
             "plain": (SECRET, f"Chưa kể {SECRET}."),

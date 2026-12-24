@@ -393,6 +393,7 @@ def build_pack(draft: str, request: dict[str, Any], *, dialect: str = "south") -
         "violations": [],
         "red_zones": [],
         "needs_human_read": [],
+        "advisories": [],
         "content_sha256": hashlib.sha256(caption.encode("utf-8")).hexdigest(),
         "handoff": None,
     }
@@ -407,6 +408,7 @@ def build_pack(draft: str, request: dict[str, Any], *, dialect: str = "south") -
     genre = human_voice.channels()[brief["channel"]]["genre"]
     findings: dict[tuple[Any, ...], dict[str, Any]] = {}
     human: dict[str, None] = {}
+    advisories: list[dict[str, Any]] = []
     passed = bool(caption)
     for g in dict.fromkeys((genre, "social")):
         res = core.run_publish_gate(
@@ -416,6 +418,7 @@ def build_pack(draft: str, request: dict[str, Any], *, dialect: str = "south") -
         passed = passed and res["passed"]
         out["gates"].append({k: res[k] for k in ("genre", "passed", "verdict", "slop_score")})
         human.update(dict.fromkeys(res["needs_human_read"]))
+        advisories += [a for a in res["advisories"] if a not in advisories]
         for f in res["report"]["findings"]:
             findings.setdefault((f["rule_id"], f["line"], f["col"], f["snippet"]), f)
 
@@ -439,6 +442,7 @@ def build_pack(draft: str, request: dict[str, Any], *, dialect: str = "south") -
         )]
         out["red_zones"] = []
         return out
+    out["advisories"] = advisories  # gán sau nhánh dữ kiện riêng: snippet có thể trích đúng dữ kiện đó
     if not passed:
         return out
 

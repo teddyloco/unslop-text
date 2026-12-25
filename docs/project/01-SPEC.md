@@ -51,3 +51,4 @@ Người hoặc model viết bài đứng giữa hai lệnh.
 5. Bài đạt: `handoff` có đủ khoá, `mode` là `draft`, `requires_human_approval` là `true`.
 6. JSON hỏng, sai kiểu, sai `schema`, kênh không nhận: `invalid_request`, mã thoát 2, lỗi nằm trên stdout.
 7. Chạy trọn brief → bài mẫu tự đặt → pack bằng dòng lệnh trong test.
+8. Cảnh báo của cổng chấm (như họ tên kèm chuyện nợ) nằm trong `advisories` của pack, không đổi `status`; bài chép dữ kiện riêng thì `advisories` rỗng.

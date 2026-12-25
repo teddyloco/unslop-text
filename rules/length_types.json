@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "description": "Bốn loại bài theo độ dài (đếm chữ). Mốc lấy từ luật đã có trong kho; phần 'shape' là trung vị đo trên bài người thật tiếng Việt, không phải luật bắt buộc.",
+  "measured": "23/12/2026, 5.245 bài người thật tiếng Việt từ kho bài riêng (lọc trùng, mỗi kho tối đa 160 bài).",
+  "channels": {
+    "post": ["cuc_ngan", "ngan", "dai", "cuc_dai"],
+    "group_post": ["cuc_ngan", "ngan", "dai", "cuc_dai"],
+    "threads": ["cuc_ngan", "ngan"],
+    "caption": ["cuc_ngan", "ngan"]
+  },
+  "types": {
+    "cuc_ngan": {
+      "label": "Cực ngắn", "min_words": 1, "max_words": 45, "genre": "micro_social", "format": "micro",
+      "source": "trần 45 chữ của thể loại micro_social (rules.json)",
+      "shape": {"words": 26, "paragraphs": 1, "words_per_sentence": 11, "first_line_words": 15},
+      "guide": "Một khối, một ý, một hai câu. Hết ý là dừng."
+    },
+    "ngan": {
+      "label": "Ngắn", "min_words": 46, "max_words": 180, "genre": "social", "format": "short",
+      "source": "trần 180 chữ của loại bài ngắn (unslop_short_form.SHORT_MAX_WORDS)",
+      "shape": {"words": 98, "paragraphs": 3, "words_per_sentence": 15, "first_line_words": 15},
+      "guide": "Một chuyện, vài đoạn ngắn. Không báo trước bài học."
+    },
+    "dai": {
+      "label": "Dài", "min_words": 181, "max_words": 800, "genre": "social", "format": "long",
+      "source": "trên 180 chữ đến mốc 800 chữ của luật HV1 cho bài dài",
+      "shape": {"words": 382, "paragraphs": 11, "words_per_sentence": 16, "first_line_words": 14},
+      "guide": "Nhiều đoạn, mỗi đoạn một việc. Đoạn nào ai cũng viết được thì bỏ."
+    },
+    "cuc_dai": {
+      "label": "Cực dài", "min_words": 801, "max_words": null, "genre": "social", "format": "long",
+      "source": "trên 800 chữ, cùng mốc nới của luật HV1",
+      "shape": {"words": 1402, "paragraphs": 43, "words_per_sentence": 17, "first_line_words": 12},
+      "guide": "Chia đoạn thường xuyên. Mỗi phần phải có dữ kiện riêng, không lặp ý để kéo dài."
+    }
+  }
+}

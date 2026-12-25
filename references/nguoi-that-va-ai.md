@@ -202,6 +202,19 @@ unslop write-prompt --brief brief.json --step cut --draft bai.md
 
 Phần để riêng của lần đo này: kho bài riêng, lọc trùng, mỗi kho tối đa 80 bài, chia đôi theo mã băm (khác cách chia ở mục 7). Tỉ lệ trượt `gate` và `judge` không đổi một bài nào, vì cảnh báo không cộng điểm. Trên 2.625 bài tiếng Việt: họ tên kèm chuyện nhạy cảm 0,2%, câu báo bài học 0,2%, số điện thoại 0,1%, địa chỉ 0,4% (gồm cả địa chỉ tiệm, công ty; nửa còn lại của kho ra 0,2%), khẩu hiệu ba nhịp 0. Trên 1.273 bài tiếng Anh: 0 (cảnh báo họ tên chỉ hiểu tên người Việt). Cảnh báo địa chỉ còn sót ít nhất các kiểu: gõ thường mà không có chữ dẫn lẫn phường, quận (“45 lê lợi”); chữ dẫn “đến”, “cho” với tên gõ thường; số nhà từ 1 đến 9 gõ thường; “số 1” kèm tên; địa chỉ nằm giữa câu tiếng Anh; nơi ở không có số nhà (ấp, tòa nhà). GIỮ không chọn câu nào có chữ số, nên câu lọt cảnh báo cũng không được khen. Kho bài không có đủ số nhà và số điện thoại thật để biết cảnh báo bắt sót bao nhiêu.
 
+### Bốn loại bài theo độ dài
+
+Mốc chữ lấy từ luật đã có: 45 (trần `micro_social`), 180 (trần loại bài ngắn), 800 (mốc bài dài của `HV1`). Bảng đo ngày 23/12 trên 5.245 bài người thật tiếng Việt từ kho bài riêng (lọc trùng, mỗi kho tối đa 160 bài). Số trong cột hình dáng là trung vị.
+
+| Loại | Chiếm | Chữ / đoạn / chữ mỗi câu / chữ dòng đầu | `gate` / `judge` trượt khi chấm `social` | Cách chấm |
+|---|---:|---|---|---|
+| Cực ngắn (≤45) | 22% | 26 / 1 / 11 / 15 | 63,7% / 20,6% | `gate --length`: `micro_social`, trượt 8,6%. `judge` giữ `social` (nếu đổi sẽ trượt 21,6%) |
+| Ngắn (46–180) | 27% | 98 / 3 / 15 / 15 | 41,3% / 48,5% | `social`; cảnh báo bài học, khẩu hiệu đã có sẵn, không cần `--length` |
+| Dài (181–800) | 30% | 382 / 11 / 16 / 14 | 39,6% / 52,4% | `social` |
+| Cực dài (>800) | 20% | 1.402 / 43 / 17 / 12 | 49,5% / 67,7% | `social`; sẵn có: `HV1` đúng một lần, không kèm `HV2`/`HV3`/`HV21`, chỉ cảnh báo |
+
+Chỉ cực ngắn đổi cách chấm: chấm như bài đăng thường thì gần hai phần ba bài người thật bị trượt oan ở `gate`. Đổi lại, máy không phân biệt được bài AI cực ngắn: kho chỉ có 12 mẩu AI cỡ này, `micro_social` cho qua cả 12. Với bài AI dài hơn (1.132 bài, `social`), `gate` / `judge` trượt 62% / 72% ở loại ngắn, 84% / 94% ở loại dài, 94% / 99% ở cực dài. Loại dài và cực dài còn chặn oan nhiều, chưa nới vì chưa đo luật nào nới được mà không thả bài AI. Chưa biết loại nào được tương tác tốt hơn.
+
 ## 7. Đo được tới đâu
 
 ### So mù (đo 2026-12-23): bài viết bằng skill vẫn bị nhận ra

@@ -426,6 +426,7 @@ Mỗi cặp có một bài người thật và một bài AI viết theo dữ ki
 
 | Model viết (50 bài để dành) | Đề trần: bị nhận ra | Có skill: bị nhận ra |
 |---|---:|---:|
+| GPT-6.3 Astra | 41/50 | 36/50 |
 | Sonnet 5.6 | 49/50 | 46/50 |
 | Opus 5.6 | 49/50 | 47/50 |
 | Gemini 4 Helium | 49/49 | 46/50 |
@@ -433,9 +434,13 @@ Mỗi cặp có một bài người thật và một bài AI viết theo dữ ki
 | DeepSeek V4.1 Flash | 50/50 | 50/50 |
 | GPT-6.1 Terra | 49/50 | 48/50 |
 
-"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo này. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
+"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Riêng `GPT-6.3 Astra` giảm 5 bài (từ 41/50 xuống 36/50, 72%) — gần sát mục tiêu `< 35/50` nhất nhưng vẫn chưa đạt. Với các model còn lại, chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo đặt song song cạnh bài gốc. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
 
-Thước này rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
+Thử thêm ngày 25/12 với chế độ rút gọn mới (`write-prompt --mode lean` bỏ 4 bảng thống kê cơ học + bước `cut`, Sonnet viết, Opus chấm trên 19 cặp hợp lệ đầu tiên trong cùng bộ để dành, vẫn không có `raw_words`): so song song vẫn bị nhận ra **18/19 (94,7%)**, dù người chấm chọn muốn đọc bài viết lại hơn bài gốc ở **15/19 cặp (78,9%)** và khi chấm độc lập đạt trung bình `65,4%` giống người (`16/19` bài `≥ 50%`). Điều này xác nhận cùng kết luận với bảng đối chứng bên dưới: chỉ rút gọn prompt không đủ kéo phép so song song xuống dưới 35/50 khi thiếu câu chữ người đứng tên tự gõ (`raw_words`).
+
+Tuy nhiên, ở phép chấm **độc lập từng bài** (không đặt bài gốc bên cạnh — gần với cách người đọc thật lướt mạng xã hội; đo trên cùng kho để dành): bài người thật (`n=130`) đạt trung bình `72,6%` khả năng là người viết (điểm muốn đọc hết `65,5`; `103/130` bài `≥ 50%`), trong khi bản viết theo khung mới kèm bước cắt (`n=80`) đạt **`73,8%`** (muốn đọc hết `70,1`; `76/80 = 95,0%` bài `≥ 50%`).
+
+Thước so song song rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
 
 | Phần do AI viết lại | Bị nhận ra |
 |---|---:|
@@ -1106,6 +1111,15 @@ Tránh hai bẫy phá hỏng bài kể chuyện:
 ### 6.3. Khung Kịch Bản Cuộc Gọi Bán Hàng (Sales Call) & Video Bán Hàng (VSL)
 - **Sales Call 5 chặng:** (1) Mở đầu tự nhiên xác nhận mục tiêu buổi nói chuyện → (2) Hỏi sâu hiện trạng, điểm nghẽn và chi phí đang trả nếu giữ nguyên → (3) Vẽ đích đến thực tế trong 30–90 ngày → (4) Trình bày gói khớp đúng 1–1 nhu cầu vừa nghe + nói rõ giá thẳng thắn không vòng vo → (5) Xử lý thắc mắc thật và chốt 1 bước kế tiếp.
 - **VSL 5 nhịp không mùi AI:** Hook phản trực giác (≤ 15 giây) → Kể ca thật & lý do cách cũ kẹt → Cơ chế giải quyết cốt lõi → Bằng chứng + xếp tầng Offer minh bạch → Đảo ngược rủi ro + 1 CTA duy nhất.
+
+### 6.4. Bài Bán Hàng Ít Tương Tác Nhưng Chuyển Đổi Cao (Low-Viral High-Conversion)
+Nhiều bài bán gói tư vấn, khóa thực hành hoặc dịch vụ giá cao chỉ có rất ít lượt thích/bình luận công khai nhưng vẫn đều đặn tạo tin nhắn 1:1 và đơn hàng — vì người mua chi lớn thường đọc kỹ trong im lặng rồi mới chủ động liên hệ. Năm nguyên tắc chưng cất từ bài bán hàng thực tế:
+
+1. **Đường cong cố vấn 4 nhịp (Chẩn đoán → Giải oan → Khung vật lý → Tự chọn):** mở bằng một cảnh ma sát thật hoặc câu hỏi chỉ thẳng điểm vỡ quy trình (không khoe thành tích trước); tách lỗi khỏi năng lực/đạo đức của người đọc (thiếu khung hoặc sai thứ tự, không phải lười hay kém); quy khái niệm trừu tượng về **một ẩn dụ vật lý tự chứng minh** (xây nền từ móng, bác sĩ khám trước khi kê đơn, dựng đường ống thay vì gánh lẻ); cuối cùng trao quyền tự quyết thay vì thúc ép.
+2. **Lộ cách tư duy, không tự dán nhãn chuyên gia:** mổ một quyết định khó, một sai lầm trả giá có số thật hoặc lý do bác bỏ lối làm đại trà. Chọn phe rõ và nêu thẳng **ai chưa phù hợp / chưa nên mua** để tự lọc tệp trước khi nhắn 1:1.
+3. **Nhắm đúng 1 người mua âm thầm, ưu tiên chiều sâu hơn độ phủ:** chấp nhận người lướt vui bỏ qua; chọn đúng một bối cảnh cụ thể và gỡ dứt điểm một nút thắt cầm tay (đo bằng số giờ, chi phí rò rỉ, bước làm thử cụ thể).
+4. **Hữu hình hóa lời hứa & thắng lợi nhỏ trước gói sâu:** đổi câu hứa trừu tượng thành vật thể, thời lượng, con số trước/sau hoặc ví dụ gần tầm người đọc. Khi kéo về kênh riêng (nhóm cộng đồng, email, tin nhắn), hạ bước đầu xuống thao tác rất nhẹ để trao một mẫu/công cụ dùng ra việc ngay trước khi giới thiệu gói giá cao; luôn nói rõ giới hạn cam kết.
+5. **Tách chữ người bán hàng thật khỏi khuôn bán hàng AI:** giữ nhịp câu lệch, tự thoại ngắn trong ngoặc đơn, khẩu ngữ vừa phải và chi tiết chưa hoàn hảo; cắt sạch chuỗi phủ định đối xứng (*"Sai."*, *"Không phải X. Mà là Y."*), triết lý vô nhân xưng đều nhịp, dấu gạch ngang dài lặp đều, emoji phễu dày đặc và bố cục đóng hộp lặp nguyên xi qua nhiều bài liền.
 
 ## 7. Kiểm định bắt buộc trước khi xuất
 

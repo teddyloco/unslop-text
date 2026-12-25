@@ -82,7 +82,7 @@ def revise_prompt(write_prompt: str, draft: str, tells: Any) -> str:
         "## CHỖ LỘ",
         *(f"- {m}" for m in marks[:6]),
         "",
-        "Viết lại cả bài cho hết các chỗ đó, theo lối nghĩ của người đứng tên. Không thay khẩu ngữ này bằng khẩu ngữ khác, "
+        "Viết lại cả bài cho hết các chỗ đó, theo lối nghĩ của người đứng tên. Ưu tiên cắt bỏ chữ biên tập thừa và giữ nguyên lời thoại/lời thô hơn là viết lại cho tròn hơn. Không thay khẩu ngữ này bằng khẩu ngữ khác, "
         "không thêm việc, số hay lời ai nói ngoài phiếu. Chỉ trả về bài viết.",
     ])
 
@@ -108,14 +108,14 @@ def cut_prompt(draft: str, brief: dict[str, Any]) -> str:
 def step_prompt(
     step: str, brief: dict[str, Any], label: str | None, fmt: str | None, *,
     k: int = 3, draft: str | None = None, tells: Any = None, seed: int | str = 0,
-    khen: str | None = None, che: str | None = None,
+    khen: str | None = None, che: str | None = None, mode: str = "full",
 ) -> dict[str, Any]:
     """Một cửa cho CLI và MCP. Mọi bước đều đi qua phiếu nên phiếu thiếu thì bước nào cũng dừng."""
     import unslop_voice as voice
 
     if step not in STEPS:
         raise ValueError(f"step phải là một trong: {', '.join(STEPS)}.")
-    base = voice.build_write_prompt(brief, label, fmt, k=k, khen=khen, che=che)
+    base = voice.build_write_prompt(brief, label, fmt, k=k, khen=khen, che=che, mode=mode)
     if step == "write":
         return {"prompt": base}
     if step == "cut":

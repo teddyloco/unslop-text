@@ -46,6 +46,7 @@ import unslop_persona as persona_mod  # noqa: E402
 VOICE_PACK_SCHEMA = "unslop.voice_pack.v2"
 SUPPORTED_VOICE_PACK_SCHEMAS: frozenset[str] = frozenset({"unslop.voice_pack.v1", "unslop.voice_pack.v2"})
 FORMAT_BUCKETS: tuple[str, ...] = ("micro", "short", "long", "sales")
+PROMPT_MODES: tuple[str, ...] = ("full", "lean")
 MMR_LAMBDA = 0.7
 MAX_LEARNED_BANS = 40
 LOG_ODDS_MIN_Z = 2.5
@@ -2948,13 +2949,19 @@ def build_write_prompt(
     k_contrastive: int = 2,
     khen: str | None = None,
     che: str | None = None,
+    mode: str = "full",
 ) -> str:
     """Dựng prompt viết bài tiếng Việt từ phiếu trước khi viết, bám bài mẫu thật nếu có Voice Pack.
 
     Phiếu thiếu chi tiết thật, người đọc, góc nhìn hoặc insight thì từ chối và trả về câu hỏi cần hỏi lại:
     không có nguyên liệu mà vẫn viết là chỗ chữ nghe AI sinh ra. `label=None` khi chưa có kho giọng;
-    `fmt=None` thì lấy theo kênh (`brief["channel"]`).
+    `fmt=None` thì lấy theo kênh (`brief["channel"]`). `mode="lean"` cắt các bảng thống kê cơ học để bài
+    mẫu thật tự dẫn giọng và giảm cảm giác gồng checklist.
     """
+    mode_norm = str(mode or "full").strip().lower()
+    if mode_norm not in PROMPT_MODES:
+        raise ValueError(f"mode phải là một trong: {', '.join(PROMPT_MODES)}.")
+    lean = mode_norm == "lean"
     if not isinstance(brief, dict):
         raise ValueError("brief phải là một đối tượng JSON (dict).")
     raw_topic = brief.get("topic")
@@ -3052,7 +3059,7 @@ def build_write_prompt(
         "Dữ kiện nào dùng thì giữ đúng; tuyệt đối không bịa thêm số liệu/tên/giá. Chi tiết phụ không hợp mạch thì để ngoài, đừng nhét cho đủ.",
     ])
     lines.extend(f"- {fact}" for fact in facts)
-    lines.extend(human_voice.prewrite_prompt_lines(brief))
+    lines.extend(human_voice.prewrite_prompt_lines(brief, lean=lean))
 
     if chosen_exemplars:
         lines.extend(["", "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu"])
@@ -3081,44 +3088,50 @@ def build_write_prompt(
             "- Kết toàn bài bằng đúng một câu hỏi cụ thể gắn với chuyện đã kể. Không đặt câu hỏi ở mục khác; không thêm lời kết sau câu hỏi.",
         ])
 
-    if bullets:
-        lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
-        lines.extend(f"- {bullet}" for bullet in bullets)
+    if lean:
+        pair_info = moves.get("pronoun_pair") if isinstance(moves.get("pronoun_pair"), dict) else None
+        if pair_info and pair_info.get("pair_label"):
+            lines.extend(["", f"- Xưng hô theo giọng này: giữ nhất quán cặp '{pair_info['pair_label']}', không trượt ngôi giữa chừng."])
+    else:
+        if bullets:
+            lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
+            lines.extend(f"- {bullet}" for bullet in bullets)
 
-    if isinstance(spacing_dna, dict) and spacing_dna.get("spacing_bullets"):
-        lines.extend(["", "## BỐ CỤC THỊ GIÁC & NHỊP SPACING (KHÓA THEO MẪU THẬT)"])
-        for sb in spacing_dna["spacing_bullets"][:5]:
-            lines.append(f"- {sb}")
+        if isinstance(spacing_dna, dict) and spacing_dna.get("spacing_bullets"):
+            lines.extend(["", "## BỐ CỤC THỊ GIÁC & NHỊP SPACING (KHÓA THEO MẪU THẬT)"])
+            for sb in spacing_dna["spacing_bullets"][:5]:
+                lines.append(f"- {sb}")
 
-    if isinstance(typo_dna, dict) and typo_dna.get("directives"):
-        lines.extend(["", "## DẤU CÂU, VIẾT HOA & NHỊP CÂU"])
-        for td in typo_dna["directives"][:4]:
-            lines.append(f"- {td}")
+        if isinstance(typo_dna, dict) and typo_dna.get("directives"):
+            lines.extend(["", "## DẤU CÂU, VIẾT HOA & NHỊP CÂU"])
+            for td in typo_dna["directives"][:4]:
+                lines.append(f"- {td}")
 
-    sig = pack.get("signature_phrases")
-    if isinstance(sig, dict):
-        catch_p = [str(x["phrase"]) for x in (sig.get("catchphrases") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
-        trans_p = [str(x["phrase"]) for x in (sig.get("transitions") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
-        close_p = [str(x["phrase"]) for x in (sig.get("closers") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
-        if catch_p or trans_p or close_p:
-            lines.extend(["", "## DẤU VÂN TAY TỪ VỰNG RIÊNG (chỉ điểm xuyết tự nhiên 1–2 cụm đúng ngữ cảnh, KHÔNG nhồi đủ danh sách)"])
-            if catch_p:
-                lines.append("- Cụm cửa miệng: " + " · ".join(f'"{c}"' for c in catch_p))
-            if trans_p:
-                lines.append("- Cách chuyển ý: " + " · ".join(f'"{c}"' for c in trans_p))
-            if close_p:
-                lines.append("- Cách hạ câu: " + " · ".join(f'"{c}"' for c in close_p))
+        sig = pack.get("signature_phrases")
+        if isinstance(sig, dict):
+            catch_p = [str(x["phrase"]) for x in (sig.get("catchphrases") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
+            trans_p = [str(x["phrase"]) for x in (sig.get("transitions") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
+            close_p = [str(x["phrase"]) for x in (sig.get("closers") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
+            if catch_p or trans_p or close_p:
+                lines.extend(["", "## DẤU VÂN TAY TỪ VỰNG RIÊNG (chỉ điểm xuyết tự nhiên 1–2 cụm đúng ngữ cảnh, KHÔNG nhồi đủ danh sách)"])
+                if catch_p:
+                    lines.append("- Cụm cửa miệng: " + " · ".join(f'"{c}"' for c in catch_p))
+                if trans_p:
+                    lines.append("- Cách chuyển ý: " + " · ".join(f'"{c}"' for c in trans_p))
+                if close_p:
+                    lines.append("- Cách hạ câu: " + " · ".join(f'"{c}"' for c in close_p))
 
+    shown_bans = ban_phrases[:12] if lean else ban_phrases
     lines.extend([
         "",
         "## DANH SÁCH KHÔNG DÙNG",
         "Tuyệt đối không dùng các từ/cụm từ sau:",
     ])
-    if ban_phrases:
-        for i in range(0, len(ban_phrases), 6):
-            lines.append("- " + " · ".join(ban_phrases[i:i + 6]))
+    if shown_bans:
+        for i in range(0, len(shown_bans), 6):
+            lines.append("- " + " · ".join(shown_bans[i:i + 6]))
     else:
-        lines.append("- (Không có cụm riêng vượt ngưỡng; vẫn giữ 5 luật cứng bên dưới.)")
+        lines.append("- (Không có cụm riêng vượt ngưỡng; vẫn giữ luật nền bên dưới.)")
 
     if int(edit_mem.get("edit_count") or 0) > 0:
         lines.extend(["", "## HIỆU CHỈNH TỪ BẢN SỬA TAY CỦA TÁC GIẢ"])
@@ -3191,19 +3204,28 @@ def build_write_prompt(
     final_checks = human_voice.final_check_lines()
     if lessons:
         final_checks[2] = "- Giữ câu hỏi kết cụ thể; chỉ bỏ lời kết thừa phía sau (nếu có)."
-    lines.extend([
-        "",
-        "## 5 LUẬT CỨNG",
-        "1. Mở bằng nhận định cụ thể của bài học đầu tiên, đứng riêng vẫn đáng đọc." if lessons else "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
-        '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
-        *rules_3_to_5,
-        *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
-        *human_voice.not_a_report_lines(),
-        *final_checks,
-        "",
-        "## ĐẦU RA",
-        "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",
-    ])
+    if lean:
+        lines.extend([
+            *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
+            *human_voice.not_a_report_lines(),
+            "",
+            "## ĐẦU RA",
+            "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",
+        ])
+    else:
+        lines.extend([
+            "",
+            "## 5 LUẬT CỨNG",
+            "1. Mở bằng nhận định cụ thể của bài học đầu tiên, đứng riêng vẫn đáng đọc." if lessons else "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
+            '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
+            *rules_3_to_5,
+            *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
+            *human_voice.not_a_report_lines(),
+            *final_checks,
+            "",
+            "## ĐẦU RA",
+            "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",
+        ])
     return "\n".join(lines)
 
 

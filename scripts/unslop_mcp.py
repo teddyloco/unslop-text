@@ -639,6 +639,7 @@ TOOLS: list[dict[str, Any]] = [
                 "seed": {"type": "integer", "default": 0, "description": "Đổi số để lineup trộn với bài khác."},
                 "khen": {"type": "string", "description": "Mẫu cục bộ nên học nhịp (không mượn ý/hình ảnh). Tùy chọn."},
                 "che": {"type": "string", "description": "Mẫu cục bộ phải tránh. Tùy chọn."},
+                "mode": {"type": "string", "enum": list(voice_mod.PROMPT_MODES), "default": "full", "description": "full: đủ bảng thống kê & luật (mặc định). lean: gọn nhẹ chống gồng checklist, để bài mẫu tự dẫn giọng."},
             },
             "required": ["brief"],
         },
@@ -1330,8 +1331,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         for field, value in (("brief", brief), ("draft", draft), ("tells", tells), ("khen", khen), ("che", che)):
             if value is not None:
                 _check_mcp_text_len(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), field)
-        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=tells, seed=int(arguments.get("seed", 0)), khen=khen, che=che)
-        return {"label": label, "format": fmt, "step": step, **prompt}
+        mode = str(arguments.get("mode") or "full")
+        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=tells, seed=int(arguments.get("seed", 0)), khen=khen, che=che, mode=mode)
+        return {"label": label, "format": fmt, "step": step, "mode": mode, **prompt}
     if name == "unslop_judge":
         txt = str(arguments["text"])
         _check_mcp_text_len(txt, "text")

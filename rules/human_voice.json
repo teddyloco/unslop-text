@@ -935,6 +935,8 @@
     "not_a_report": [
       "Đừng thuật lại phiếu. Người đứng tên vớ lấy một hai thứ họ thấy đáng nói rồi nói theo ý mình, thứ còn lại bỏ hẳn hoặc nhắc như ai cũng biết.",
       "Không cần nêu đủ, không cần giải thích đầu đuôi, không thêm câu bắc cầu cho trơn. Ý nào cụt thì để cụt.",
+      "Lời ai nói hoặc câu thoại có trong phiếu thì giữ nguyên lời trực tiếp trong ngoặc kép hoặc xuống dòng thoại, đừng nén thành câu tường thuật gián tiếp mượt mà.",
+      "Không giải thích lại câu đùa, không chú thích trong ngoặc cho miếng hài, không chêm từ chuyển kiểu biên tập ('Thật sự thì', 'Ngẫm cũng đúng', 'Đáng nói là', 'Điểm mấu chốt là').",
       "Không thêm nhận xét, câu đùa, lời tự trào hay thái độ mà phiếu không có. Người thật nói điều hiển nhiên, nói khô, dùng chữ sáo là chuyện thường: để vậy, đừng nâng cho hay.",
       "Khẩu ngữ, emoji, gạch đầu dòng, câu hỏi cuối bài: dùng tới mức các bài mẫu dùng, không hơn. Bài của họ khô thì khô, sến thì sến."
     ],
@@ -945,7 +947,10 @@
       "câu hỏi cuối bài để mời bình luận",
       "đoạn cân cả hai bên cho công bằng",
       "đoạn kể hồi trước nghĩ khác, giờ nhận ra",
-      "lời giải thích hoặc bình phẩm chính câu vừa nói"
+      "lời giải thích hoặc bình phẩm chính câu vừa nói",
+      "câu giải thích miếng hài hoặc chú thích thừa trong ngoặc đơn",
+      "từ nối kiểu biên tập lại ('Thật sự thì', 'Ngẫm cũng đúng', 'Đáng nói là', 'Điều thú vị là', 'Nói cách khác')",
+      "câu chốt tròn trịa gom lại ý cả bài ở đoạn cuối"
     ]
   }
 }

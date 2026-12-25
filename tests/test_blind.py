@@ -209,6 +209,28 @@ class BlindTest(unittest.TestCase):
         self.assertIn("- câu cụt", call(step="revise", draft="nháp", tells=["câu cụt"])["prompt"])
         self.assertNotIn("answer", call())
 
+    def test_lean_mode_strips_mechanical_tables_and_keeps_samples_and_raw_words(self) -> None:
+        self._pack()
+        brief = {**BRIEF, "raw_words": ["khách nhắn nguyên văn: bánh đâu chị"]}
+        full_p = voice.build_write_prompt(brief, "tiem", "short", mode="full")
+        lean_p = voice.build_write_prompt(brief, "tiem", "short", mode="lean")
+        self.assertLess(len(lean_p), len(full_p))
+        for omitted in ("## THÓI QUEN VIẾT CẦN BÁM", "## BỐ CỤC THỊ GIÁC", "## DẤU CÂU, VIẾT HOA", "## 5 LUẬT CỨNG"):
+            self.assertNotIn(omitted, lean_p)
+        for kept in ("## BÀI THẬT MẪU", "khách nhắn nguyên văn: bánh đâu chị", "## KHÔNG THUẬT LẠI PHIẾU", "lời trực tiếp"):
+            self.assertIn(kept, lean_p)
+        with self.assertRaises(ValueError):
+            voice.build_write_prompt(brief, "tiem", "short", mode="unknown")
+        # CLI & MCP wiring
+        brief_path = self.tmp / "brief.json"
+        brief_path.write_text(json.dumps(brief, ensure_ascii=False), encoding="utf-8")
+        cli_res = self._cli("write-prompt", "--brief", str(brief_path), "--voice", "tiem", "--mode", "lean")
+        self.assertEqual(cli_res.returncode, 0, cli_res.stderr)
+        self.assertNotIn("## BỐ CỤC THỊ GIÁC", cli_res.stdout)
+        mcp_res = mcp.call_tool("write_prompt", {"brief": brief, "label": "tiem", "mode": "lean"})
+        self.assertEqual(mcp_res["mode"], "lean")
+        self.assertNotIn("## BỐ CỤC THỊ GIÁC", mcp_res["prompt"])
+
 
 if __name__ == "__main__":
     unittest.main()

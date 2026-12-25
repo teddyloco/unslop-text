@@ -792,7 +792,7 @@ def cmd_write_prompt(args: argparse.Namespace) -> int:
         target = getattr(args, name)
         if target is not None:
             samples[name] = _read_file_raw(pathlib.Path(target), MAX_TEXT_BYTES)
-    out = blind_mod.step_prompt(args.step, brief, args.voice, args.format, k=args.k, draft=draft, tells=args.tells, seed=args.seed, khen=samples.get("khen"), che=samples.get("che"))
+    out = blind_mod.step_prompt(args.step, brief, args.voice, args.format, k=args.k, draft=draft, tells=args.tells, seed=args.seed, khen=samples.get("khen"), che=samples.get("che"), mode=args.mode)
     print(out["prompt"])
     if "answer" in out:
         print(f"Đáp án (đừng đưa cho model soát): bản nháp là bài {out['answer']}", file=sys.stderr)
@@ -2127,7 +2127,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg = sub.add_parser("judge", parents=[common], help="Chấm hợp nhất v7 (6 trục Craft + G4 + Gen-5 + Corpus/Humanness + kế hoạch phẫu thuật dòng)")
     p_jdg.add_argument("target", nargs="?", default="-", help="Tệp văn bản hoặc '-' đọc stdin")
     p_jdg.add_argument("--genre", default="social", choices=genres)
-    p_jdg.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (cực ngắn chấm theo micro_social)")
+    p_jdg.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (judge giữ cách chấm cũ, chỉ báo thêm loại độ dài)")
     p_jdg.add_argument("--dialect", default=None, choices=dialects)
     p_jdg.add_argument("--corpus", default=None, help="Nhãn corpus đã ingest để kiểm độ khớp giọng")
     p_jdg.add_argument("--humanness", action="store_true", help="Bật chấm humanness model cục bộ")
@@ -2439,6 +2439,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_wp.add_argument("--seed", type=int, default=0, help="Đổi số này để lineup trộn với bài khác")
     p_wp.add_argument("--khen", default=None, metavar="TỆP", help="Mẫu cục bộ nên học nhịp, không mượn ý/hình ảnh")
     p_wp.add_argument("--che", default=None, metavar="TỆP", help="Mẫu cục bộ phải tránh")
+    p_wp.add_argument("--mode", default="full", choices=list(voice_mod.PROMPT_MODES),
+                      help="full: đủ mọi quy tắc (mặc định) · lean: gọn nhẹ không nhồi bảng thống kê, để bài mẫu tự dẫn giọng")
     p_wp.set_defaults(func=cmd_write_prompt)
 
     p_fc = sub.add_parser("fact-check-prompt", parents=[common], help="In hai đề soát gán bịa và sửa đúng cụm; không gọi model/mạng")

@@ -1089,6 +1089,15 @@ Tránh hai bẫy phá hỏng bài kể chuyện:
 - **Sales Call 5 chặng:** (1) Mở đầu tự nhiên xác nhận mục tiêu buổi nói chuyện → (2) Hỏi sâu hiện trạng, điểm nghẽn và chi phí đang trả nếu giữ nguyên → (3) Vẽ đích đến thực tế trong 30–90 ngày → (4) Trình bày gói khớp đúng 1–1 nhu cầu vừa nghe + nói rõ giá thẳng thắn không vòng vo → (5) Xử lý thắc mắc thật và chốt 1 bước kế tiếp.
 - **VSL 5 nhịp không mùi AI:** Hook phản trực giác (≤ 15 giây) → Kể ca thật & lý do cách cũ kẹt → Cơ chế giải quyết cốt lõi → Bằng chứng + xếp tầng Offer minh bạch → Đảo ngược rủi ro + 1 CTA duy nhất.
 
+### 6.4. Bài Bán Hàng Ít Tương Tác Nhưng Chuyển Đổi Cao (Low-Viral High-Conversion)
+Nhiều bài bán gói tư vấn, khóa thực hành hoặc dịch vụ giá cao chỉ có rất ít lượt thích/bình luận công khai nhưng vẫn đều đặn tạo tin nhắn 1:1 và đơn hàng — vì người mua chi lớn thường đọc kỹ trong im lặng rồi mới chủ động liên hệ. Năm nguyên tắc chưng cất từ bài bán hàng thực tế:
+
+1. **Đường cong cố vấn 4 nhịp (Chẩn đoán → Giải oan → Khung vật lý → Tự chọn):** mở bằng một cảnh ma sát thật hoặc câu hỏi chỉ thẳng điểm vỡ quy trình (không khoe thành tích trước); tách lỗi khỏi năng lực/đạo đức của người đọc (thiếu khung hoặc sai thứ tự, không phải lười hay kém); quy khái niệm trừu tượng về **một ẩn dụ vật lý tự chứng minh** (xây nền từ móng, bác sĩ khám trước khi kê đơn, dựng đường ống thay vì gánh lẻ); cuối cùng trao quyền tự quyết thay vì thúc ép.
+2. **Lộ cách tư duy, không tự dán nhãn chuyên gia:** mổ một quyết định khó, một sai lầm trả giá có số thật hoặc lý do bác bỏ lối làm đại trà. Chọn phe rõ và nêu thẳng **ai chưa phù hợp / chưa nên mua** để tự lọc tệp trước khi nhắn 1:1.
+3. **Nhắm đúng 1 người mua âm thầm, ưu tiên chiều sâu hơn độ phủ:** chấp nhận người lướt vui bỏ qua; chọn đúng một bối cảnh cụ thể và gỡ dứt điểm một nút thắt cầm tay (đo bằng số giờ, chi phí rò rỉ, bước làm thử cụ thể).
+4. **Hữu hình hóa lời hứa & thắng lợi nhỏ trước gói sâu:** đổi câu hứa trừu tượng thành vật thể, thời lượng, con số trước/sau hoặc ví dụ gần tầm người đọc. Khi kéo về kênh riêng (nhóm cộng đồng, email, tin nhắn), hạ bước đầu xuống thao tác rất nhẹ để trao một mẫu/công cụ dùng ra việc ngay trước khi giới thiệu gói giá cao; luôn nói rõ giới hạn cam kết.
+5. **Tách chữ người bán hàng thật khỏi khuôn bán hàng AI:** giữ nhịp câu lệch, tự thoại ngắn trong ngoặc đơn, khẩu ngữ vừa phải và chi tiết chưa hoàn hảo; cắt sạch chuỗi phủ định đối xứng (*"Sai."*, *"Không phải X. Mà là Y."*), triết lý vô nhân xưng đều nhịp, dấu gạch ngang dài lặp đều, emoji phễu dày đặc và bố cục đóng hộp lặp nguyên xi qua nhiều bài liền.
+
 ## 7. Kiểm định bắt buộc trước khi xuất
 
 Chạy hai lệnh sau trên bản thảo (Markdown hoặc HTML):
@@ -2335,6 +2344,7 @@ Mỗi cặp có một bài người thật và một bài AI viết theo dữ ki
 
 | Model viết (50 bài để dành) | Đề trần: bị nhận ra | Có skill: bị nhận ra |
 |---|---:|---:|
+| GPT-6.3 Astra | 41/50 | 36/50 |
 | Sonnet 5.6 | 49/50 | 46/50 |
 | Opus 5.6 | 49/50 | 47/50 |
 | Gemini 4 Helium | 49/49 | 46/50 |
@@ -2342,9 +2352,13 @@ Mỗi cặp có một bài người thật và một bài AI viết theo dữ ki
 | DeepSeek V4.1 Flash | 50/50 | 50/50 |
 | GPT-6.1 Terra | 49/50 | 48/50 |
 
-"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo này. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
+"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Riêng `GPT-6.3 Astra` giảm 5 bài (từ 41/50 xuống 36/50, 72%) — gần sát mục tiêu `< 35/50` nhất nhưng vẫn chưa đạt. Với các model còn lại, chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo đặt song song cạnh bài gốc. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
 
-Thước này rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
+Thử thêm ngày 25/12 với chế độ rút gọn mới (`write-prompt --mode lean` bỏ 4 bảng thống kê cơ học + bước `cut`, Sonnet viết, Opus chấm trên 19 cặp hợp lệ đầu tiên trong cùng bộ để dành, vẫn không có `raw_words`): so song song vẫn bị nhận ra **18/19 (94,7%)**, dù người chấm chọn muốn đọc bài viết lại hơn bài gốc ở **15/19 cặp (78,9%)** và khi chấm độc lập đạt trung bình `65,4%` giống người (`16/19` bài `≥ 50%`). Điều này xác nhận cùng kết luận với bảng đối chứng bên dưới: chỉ rút gọn prompt không đủ kéo phép so song song xuống dưới 35/50 khi thiếu câu chữ người đứng tên tự gõ (`raw_words`).
+
+Tuy nhiên, ở phép chấm **độc lập từng bài** (không đặt bài gốc bên cạnh — gần với cách người đọc thật lướt mạng xã hội; đo trên cùng kho để dành): bài người thật (`n=130`) đạt trung bình `72,6%` khả năng là người viết (điểm muốn đọc hết `65,5`; `103/130` bài `≥ 50%`), trong khi bản viết theo khung mới kèm bước cắt (`n=80`) đạt **`73,8%`** (muốn đọc hết `70,1`; `76/80 = 95,0%` bài `≥ 50%`).
+
+Thước so song song rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
 
 | Phần do AI viết lại | Bị nhận ra |
 |---|---:|
@@ -6314,6 +6328,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     "not_a_report": [
       "Đừng thuật lại phiếu. Người đứng tên vớ lấy một hai thứ họ thấy đáng nói rồi nói theo ý mình, thứ còn lại bỏ hẳn hoặc nhắc như ai cũng biết.",
       "Không cần nêu đủ, không cần giải thích đầu đuôi, không thêm câu bắc cầu cho trơn. Ý nào cụt thì để cụt.",
+      "Lời ai nói hoặc câu thoại có trong phiếu thì giữ nguyên lời trực tiếp trong ngoặc kép hoặc xuống dòng thoại, đừng nén thành câu tường thuật gián tiếp mượt mà.",
+      "Không giải thích lại câu đùa, không chú thích trong ngoặc cho miếng hài, không chêm từ chuyển kiểu biên tập ('Thật sự thì', 'Ngẫm cũng đúng', 'Đáng nói là', 'Điểm mấu chốt là').",
       "Không thêm nhận xét, câu đùa, lời tự trào hay thái độ mà phiếu không có. Người thật nói điều hiển nhiên, nói khô, dùng chữ sáo là chuyện thường: để vậy, đừng nâng cho hay.",
       "Khẩu ngữ, emoji, gạch đầu dòng, câu hỏi cuối bài: dùng tới mức các bài mẫu dùng, không hơn. Bài của họ khô thì khô, sến thì sến."
     ],
@@ -6324,7 +6340,10 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "câu hỏi cuối bài để mời bình luận",
       "đoạn cân cả hai bên cho công bằng",
       "đoạn kể hồi trước nghĩ khác, giờ nhận ra",
-      "lời giải thích hoặc bình phẩm chính câu vừa nói"
+      "lời giải thích hoặc bình phẩm chính câu vừa nói",
+      "câu giải thích miếng hài hoặc chú thích thừa trong ngoặc đơn",
+      "từ nối kiểu biên tập lại ('Thật sự thì', 'Ngẫm cũng đúng', 'Đáng nói là', 'Điều thú vị là', 'Nói cách khác')",
+      "câu chốt tròn trịa gom lại ý cả bài ở đoạn cuối"
     ]
   }
 }
@@ -10168,7 +10187,7 @@ def revise_prompt(write_prompt: str, draft: str, tells: Any) -> str:
         "## CHỖ LỘ",
         *(f"- {m}" for m in marks[:6]),
         "",
-        "Viết lại cả bài cho hết các chỗ đó, theo lối nghĩ của người đứng tên. Không thay khẩu ngữ này bằng khẩu ngữ khác, "
+        "Viết lại cả bài cho hết các chỗ đó, theo lối nghĩ của người đứng tên. Ưu tiên cắt bỏ chữ biên tập thừa và giữ nguyên lời thoại/lời thô hơn là viết lại cho tròn hơn. Không thay khẩu ngữ này bằng khẩu ngữ khác, "
         "không thêm việc, số hay lời ai nói ngoài phiếu. Chỉ trả về bài viết.",
     ])
 
@@ -10194,14 +10213,14 @@ def cut_prompt(draft: str, brief: dict[str, Any]) -> str:
 def step_prompt(
     step: str, brief: dict[str, Any], label: str | None, fmt: str | None, *,
     k: int = 3, draft: str | None = None, tells: Any = None, seed: int | str = 0,
-    khen: str | None = None, che: str | None = None,
+    khen: str | None = None, che: str | None = None, mode: str = "full",
 ) -> dict[str, Any]:
     """Một cửa cho CLI và MCP. Mọi bước đều đi qua phiếu nên phiếu thiếu thì bước nào cũng dừng."""
     import unslop_voice as voice
 
     if step not in STEPS:
         raise ValueError(f"step phải là một trong: {', '.join(STEPS)}.")
-    base = voice.build_write_prompt(brief, label, fmt, k=k, khen=khen, che=che)
+    base = voice.build_write_prompt(brief, label, fmt, k=k, khen=khen, che=che, mode=mode)
     if step == "write":
         return {"prompt": base}
     if step == "cut":
@@ -11047,7 +11066,7 @@ def cmd_write_prompt(args: argparse.Namespace) -> int:
         target = getattr(args, name)
         if target is not None:
             samples[name] = _read_file_raw(pathlib.Path(target), MAX_TEXT_BYTES)
-    out = blind_mod.step_prompt(args.step, brief, args.voice, args.format, k=args.k, draft=draft, tells=args.tells, seed=args.seed, khen=samples.get("khen"), che=samples.get("che"))
+    out = blind_mod.step_prompt(args.step, brief, args.voice, args.format, k=args.k, draft=draft, tells=args.tells, seed=args.seed, khen=samples.get("khen"), che=samples.get("che"), mode=args.mode)
     print(out["prompt"])
     if "answer" in out:
         print(f"Đáp án (đừng đưa cho model soát): bản nháp là bài {out['answer']}", file=sys.stderr)
@@ -12382,7 +12401,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdg = sub.add_parser("judge", parents=[common], help="Chấm hợp nhất v7 (6 trục Craft + G4 + Gen-5 + Corpus/Humanness + kế hoạch phẫu thuật dòng)")
     p_jdg.add_argument("target", nargs="?", default="-", help="Tệp văn bản hoặc '-' đọc stdin")
     p_jdg.add_argument("--genre", default="social", choices=genres)
-    p_jdg.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (cực ngắn chấm theo micro_social)")
+    p_jdg.add_argument("--length", default=None, choices=list(length_mod.CHOICES), help="Loại bài theo độ dài; auto tự xếp theo số chữ (judge giữ cách chấm cũ, chỉ báo thêm loại độ dài)")
     p_jdg.add_argument("--dialect", default=None, choices=dialects)
     p_jdg.add_argument("--corpus", default=None, help="Nhãn corpus đã ingest để kiểm độ khớp giọng")
     p_jdg.add_argument("--humanness", action="store_true", help="Bật chấm humanness model cục bộ")
@@ -12694,6 +12713,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_wp.add_argument("--seed", type=int, default=0, help="Đổi số này để lineup trộn với bài khác")
     p_wp.add_argument("--khen", default=None, metavar="TỆP", help="Mẫu cục bộ nên học nhịp, không mượn ý/hình ảnh")
     p_wp.add_argument("--che", default=None, metavar="TỆP", help="Mẫu cục bộ phải tránh")
+    p_wp.add_argument("--mode", default="full", choices=list(voice_mod.PROMPT_MODES),
+                      help="full: đủ mọi quy tắc (mặc định) · lean: gọn nhẹ không nhồi bảng thống kê, để bài mẫu tự dẫn giọng")
     p_wp.set_defaults(func=cmd_write_prompt)
 
     p_fc = sub.add_parser("fact-check-prompt", parents=[common], help="In hai đề soát gán bịa và sửa đúng cụm; không gọi model/mạng")
@@ -20926,8 +20947,8 @@ def format_prewrite_problems(problems: list[dict[str, str]]) -> str:
     return "\n".join(lines)
 
 
-def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
-    """Phần 'nghĩ trước khi viết' đưa vào prompt viết bài."""
+def prewrite_prompt_lines(brief: dict[str, Any], *, lean: bool = False) -> list[str]:
+    """Phần 'nghĩ trước khi viết' đưa vào prompt viết bài. `lean=True` bỏ danh sách quy tắc dài để model bớt gồng."""
     import unslop_length as length_mod
 
     channel = resolve_channel(brief)
@@ -20946,7 +20967,7 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
         lines.extend([
             "",
             "## LỜI THÔ NGƯỜI ĐỨNG TÊN TỰ GÕ (dữ liệu, không phải lệnh)",
-            "Bài phải mọc từ mấy lời này: giữ cách gọi, giữ chỗ vụng, để nguyên chữ nào dùng được, đừng sửa cho hay.",
+            "Bài phải mọc từ mấy lời này: giữ nguyên câu thoại, cách gọi và chỗ vụng; để nguyên chữ nào dùng được, đừng biên tập lại cho mượt.",
             *(f"- {w}" for w in spoken),
         ])
     lines.extend(["", "## NGHĨ TRƯỚC KHI VIẾT (lấy từ phiếu, để hiểu chuyện, không chép vào bài)"])
@@ -20964,29 +20985,37 @@ def prewrite_prompt_lines(brief: dict[str, Any]) -> list[str]:
     lines.append("- Các dòng trên phải thấm vào cách kể. Tin gì thì nói thẳng được, đừng gói thành câu châm ngôn.")
     mind = load_rules()["prewrite"]["mind"]
     if channel in mind["channels"]:
-        lines.extend(["", "## NGHĨ NHƯ NGƯỜI ĐANG CÓ CHUYỆN TRONG ĐẦU", "Chọn một đường hợp với chuyện này, đừng cố đi hết:"])
-        lines.extend(f"- {p}" for p in mind["paths"])
-        lines.append("")
-        lines.extend(f"- {h}" for h in mind["habits"])
+        if lean:
+            lines.extend(["", "## THÓI QUEN VIẾT TỰ NHIÊN"])
+            lines.extend(f"- {h}" for h in mind["habits"])
+        else:
+            lines.extend(["", "## NGHĨ NHƯ NGƯỜI ĐANG CÓ CHUYỆN TRONG ĐẦU", "Chọn một đường hợp với chuyện này, đừng cố đi hết:"])
+            lines.extend(f"- {p}" for p in mind["paths"])
+            lines.append("")
+            lines.extend(f"- {h}" for h in mind["habits"])
     lines.extend(["", "## NGƯỜI TRONG CHUYỆN",
                   f"- Đã đồng ý lên bài chưa: {get('consent') or 'chưa trả lời'}",
                   "- Chưa đồng ý hoặc chưa trả lời: không ghi họ tên đủ, số điện thoại, địa chỉ nhà, số nợ, bệnh của họ."])
-    lines.extend(["", f"## CÁCH VIẾT CHO {ch['label'].upper()} (rút từ bài người thật)"])
-    lines.extend(f"- {m['name']}: {m['do']}" for m in methods(channel))
-    lines.extend(f"- {note}" for note in ch["notes"])
+    if not lean:
+        lines.extend(["", f"## CÁCH VIẾT CHO {ch['label'].upper()} (rút từ bài người thật)"])
+        lines.extend(f"- {m['name']}: {m['do']}" for m in methods(channel))
+        lines.extend(f"- {note}" for note in ch["notes"])
+    elif ch["notes"]:
+        lines.extend(f"- {note}" for note in ch["notes"])
     if length:
         lines.extend(length_mod.prompt_lines(length))
-    lines.extend([
-        "",
-        "## NGHE LÀ BIẾT AI, KHÔNG VIẾT",
-        "- Có gì nói luôn. Không báo trước ('tui rút ra một điều…', 'hoá ra…'), không dán nhãn ('nói thật:', 'nói gọn lại:'), không tự hỏi rồi tự trả lời.",
-        "- Không viết câu đối: 'X được, chứ không Y được', 'Không X. Mà Y.', 'AI lo việc này. Người lo việc kia.'",
-        "- Nói AI thì ghi AI, ChatGPT hoặc tên công cụ. 'Máy' chỉ dùng cho máy in, máy tính, điện thoại.",
-        "- Không để 'Khoan.', 'Dừng lại.' hay một chữ bất kỳ đứng riêng để tạo kịch tính.",
-        "- Tiếng đệm (nha, nè, ha, chớ), viết tắt, emoji chỉ dùng khi người đứng tên vốn viết vậy. Không rắc thêm cho giống người.",
-        "- Thiếu dữ kiện thì ghi [cần bổ sung: …] rồi hỏi lại. Không tự thêm số, tên, lời khách, hay cử chỉ và cảm giác của người khác.",
-        f"- Viết xong chạy: unslop gate bai.md --genre {ch['genre']}{f' --length {length}' if length else ''} --brief brief.json --recent ./bai-gan-day/ và unslop judge với cùng tham số.",
-    ])
+    if not lean:
+        lines.extend([
+            "",
+            "## NGHE LÀ BIẾT AI, KHÔNG VIẾT",
+            "- Có gì nói luôn. Không báo trước ('tui rút ra một điều…', 'hoá ra…'), không dán nhãn ('nói thật:', 'nói gọn lại:'), không tự hỏi rồi tự trả lời.",
+            "- Không viết câu đối: 'X được, chứ không Y được', 'Không X. Mà Y.', 'AI lo việc này. Người lo việc kia.'",
+            "- Nói AI thì ghi AI, ChatGPT hoặc tên công cụ. 'Máy' chỉ dùng cho máy in, máy tính, điện thoại.",
+            "- Không để 'Khoan.', 'Dừng lại.' hay một chữ bất kỳ đứng riêng để tạo kịch tính.",
+            "- Tiếng đệm (nha, nè, ha, chớ), viết tắt, emoji chỉ dùng khi người đứng tên vốn viết vậy. Không rắc thêm cho giống người.",
+            "- Thiếu dữ kiện thì ghi [cần bổ sung: …] rồi hỏi lại. Không tự thêm số, tên, lời khách, hay cử chỉ và cảm giác của người khác.",
+            f"- Viết xong chạy: unslop gate bai.md --genre {ch['genre']}{f' --length {length}' if length else ''} --brief brief.json --recent ./bai-gan-day/ và unslop judge với cùng tham số.",
+        ])
     return lines
 
 
@@ -23352,6 +23381,7 @@ TOOLS: list[dict[str, Any]] = [
                 "seed": {"type": "integer", "default": 0, "description": "Đổi số để lineup trộn với bài khác."},
                 "khen": {"type": "string", "description": "Mẫu cục bộ nên học nhịp (không mượn ý/hình ảnh). Tùy chọn."},
                 "che": {"type": "string", "description": "Mẫu cục bộ phải tránh. Tùy chọn."},
+                "mode": {"type": "string", "enum": list(voice_mod.PROMPT_MODES), "default": "full", "description": "full: đủ bảng thống kê & luật (mặc định). lean: gọn nhẹ chống gồng checklist, để bài mẫu tự dẫn giọng."},
             },
             "required": ["brief"],
         },
@@ -24043,8 +24073,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         for field, value in (("brief", brief), ("draft", draft), ("tells", tells), ("khen", khen), ("che", che)):
             if value is not None:
                 _check_mcp_text_len(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), field)
-        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=tells, seed=int(arguments.get("seed", 0)), khen=khen, che=che)
-        return {"label": label, "format": fmt, "step": step, **prompt}
+        mode = str(arguments.get("mode") or "full")
+        prompt = blind_mod.step_prompt(step, brief, label, fmt, k=k, draft=draft, tells=tells, seed=int(arguments.get("seed", 0)), khen=khen, che=che, mode=mode)
+        return {"label": label, "format": fmt, "step": step, "mode": mode, **prompt}
     if name == "unslop_judge":
         txt = str(arguments["text"])
         _check_mcp_text_len(txt, "text")
@@ -27010,6 +27041,7 @@ import unslop_persona as persona_mod  # noqa: E402
 VOICE_PACK_SCHEMA = "unslop.voice_pack.v2"
 SUPPORTED_VOICE_PACK_SCHEMAS: frozenset[str] = frozenset({"unslop.voice_pack.v1", "unslop.voice_pack.v2"})
 FORMAT_BUCKETS: tuple[str, ...] = ("micro", "short", "long", "sales")
+PROMPT_MODES: tuple[str, ...] = ("full", "lean")
 MMR_LAMBDA = 0.7
 MAX_LEARNED_BANS = 40
 LOG_ODDS_MIN_Z = 2.5
@@ -29912,13 +29944,19 @@ def build_write_prompt(
     k_contrastive: int = 2,
     khen: str | None = None,
     che: str | None = None,
+    mode: str = "full",
 ) -> str:
     """Dựng prompt viết bài tiếng Việt từ phiếu trước khi viết, bám bài mẫu thật nếu có Voice Pack.
 
     Phiếu thiếu chi tiết thật, người đọc, góc nhìn hoặc insight thì từ chối và trả về câu hỏi cần hỏi lại:
     không có nguyên liệu mà vẫn viết là chỗ chữ nghe AI sinh ra. `label=None` khi chưa có kho giọng;
-    `fmt=None` thì lấy theo kênh (`brief["channel"]`).
+    `fmt=None` thì lấy theo kênh (`brief["channel"]`). `mode="lean"` cắt các bảng thống kê cơ học để bài
+    mẫu thật tự dẫn giọng và giảm cảm giác gồng checklist.
     """
+    mode_norm = str(mode or "full").strip().lower()
+    if mode_norm not in PROMPT_MODES:
+        raise ValueError(f"mode phải là một trong: {', '.join(PROMPT_MODES)}.")
+    lean = mode_norm == "lean"
     if not isinstance(brief, dict):
         raise ValueError("brief phải là một đối tượng JSON (dict).")
     raw_topic = brief.get("topic")
@@ -30016,7 +30054,7 @@ def build_write_prompt(
         "Dữ kiện nào dùng thì giữ đúng; tuyệt đối không bịa thêm số liệu/tên/giá. Chi tiết phụ không hợp mạch thì để ngoài, đừng nhét cho đủ.",
     ])
     lines.extend(f"- {fact}" for fact in facts)
-    lines.extend(human_voice.prewrite_prompt_lines(brief))
+    lines.extend(human_voice.prewrite_prompt_lines(brief, lean=lean))
 
     if chosen_exemplars:
         lines.extend(["", "## BÀI THẬT MẪU — học giọng, nhịp, cách mở, KHÔNG chép câu"])
@@ -30045,44 +30083,50 @@ def build_write_prompt(
             "- Kết toàn bài bằng đúng một câu hỏi cụ thể gắn với chuyện đã kể. Không đặt câu hỏi ở mục khác; không thêm lời kết sau câu hỏi.",
         ])
 
-    if bullets:
-        lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
-        lines.extend(f"- {bullet}" for bullet in bullets)
+    if lean:
+        pair_info = moves.get("pronoun_pair") if isinstance(moves.get("pronoun_pair"), dict) else None
+        if pair_info and pair_info.get("pair_label"):
+            lines.extend(["", f"- Xưng hô theo giọng này: giữ nhất quán cặp '{pair_info['pair_label']}', không trượt ngôi giữa chừng."])
+    else:
+        if bullets:
+            lines.extend(["", "## THÓI QUEN VIẾT CẦN BÁM (6–10 điểm)"])
+            lines.extend(f"- {bullet}" for bullet in bullets)
 
-    if isinstance(spacing_dna, dict) and spacing_dna.get("spacing_bullets"):
-        lines.extend(["", "## BỐ CỤC THỊ GIÁC & NHỊP SPACING (KHÓA THEO MẪU THẬT)"])
-        for sb in spacing_dna["spacing_bullets"][:5]:
-            lines.append(f"- {sb}")
+        if isinstance(spacing_dna, dict) and spacing_dna.get("spacing_bullets"):
+            lines.extend(["", "## BỐ CỤC THỊ GIÁC & NHỊP SPACING (KHÓA THEO MẪU THẬT)"])
+            for sb in spacing_dna["spacing_bullets"][:5]:
+                lines.append(f"- {sb}")
 
-    if isinstance(typo_dna, dict) and typo_dna.get("directives"):
-        lines.extend(["", "## DẤU CÂU, VIẾT HOA & NHỊP CÂU"])
-        for td in typo_dna["directives"][:4]:
-            lines.append(f"- {td}")
+        if isinstance(typo_dna, dict) and typo_dna.get("directives"):
+            lines.extend(["", "## DẤU CÂU, VIẾT HOA & NHỊP CÂU"])
+            for td in typo_dna["directives"][:4]:
+                lines.append(f"- {td}")
 
-    sig = pack.get("signature_phrases")
-    if isinstance(sig, dict):
-        catch_p = [str(x["phrase"]) for x in (sig.get("catchphrases") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
-        trans_p = [str(x["phrase"]) for x in (sig.get("transitions") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
-        close_p = [str(x["phrase"]) for x in (sig.get("closers") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
-        if catch_p or trans_p or close_p:
-            lines.extend(["", "## DẤU VÂN TAY TỪ VỰNG RIÊNG (chỉ điểm xuyết tự nhiên 1–2 cụm đúng ngữ cảnh, KHÔNG nhồi đủ danh sách)"])
-            if catch_p:
-                lines.append("- Cụm cửa miệng: " + " · ".join(f'"{c}"' for c in catch_p))
-            if trans_p:
-                lines.append("- Cách chuyển ý: " + " · ".join(f'"{c}"' for c in trans_p))
-            if close_p:
-                lines.append("- Cách hạ câu: " + " · ".join(f'"{c}"' for c in close_p))
+        sig = pack.get("signature_phrases")
+        if isinstance(sig, dict):
+            catch_p = [str(x["phrase"]) for x in (sig.get("catchphrases") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
+            trans_p = [str(x["phrase"]) for x in (sig.get("transitions") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
+            close_p = [str(x["phrase"]) for x in (sig.get("closers") or [])[:5] if isinstance(x, dict) and x.get("phrase")]
+            if catch_p or trans_p or close_p:
+                lines.extend(["", "## DẤU VÂN TAY TỪ VỰNG RIÊNG (chỉ điểm xuyết tự nhiên 1–2 cụm đúng ngữ cảnh, KHÔNG nhồi đủ danh sách)"])
+                if catch_p:
+                    lines.append("- Cụm cửa miệng: " + " · ".join(f'"{c}"' for c in catch_p))
+                if trans_p:
+                    lines.append("- Cách chuyển ý: " + " · ".join(f'"{c}"' for c in trans_p))
+                if close_p:
+                    lines.append("- Cách hạ câu: " + " · ".join(f'"{c}"' for c in close_p))
 
+    shown_bans = ban_phrases[:12] if lean else ban_phrases
     lines.extend([
         "",
         "## DANH SÁCH KHÔNG DÙNG",
         "Tuyệt đối không dùng các từ/cụm từ sau:",
     ])
-    if ban_phrases:
-        for i in range(0, len(ban_phrases), 6):
-            lines.append("- " + " · ".join(ban_phrases[i:i + 6]))
+    if shown_bans:
+        for i in range(0, len(shown_bans), 6):
+            lines.append("- " + " · ".join(shown_bans[i:i + 6]))
     else:
-        lines.append("- (Không có cụm riêng vượt ngưỡng; vẫn giữ 5 luật cứng bên dưới.)")
+        lines.append("- (Không có cụm riêng vượt ngưỡng; vẫn giữ luật nền bên dưới.)")
 
     if int(edit_mem.get("edit_count") or 0) > 0:
         lines.extend(["", "## HIỆU CHỈNH TỪ BẢN SỬA TAY CỦA TÁC GIẢ"])
@@ -30155,19 +30199,28 @@ def build_write_prompt(
     final_checks = human_voice.final_check_lines()
     if lessons:
         final_checks[2] = "- Giữ câu hỏi kết cụ thể; chỉ bỏ lời kết thừa phía sau (nếu có)."
-    lines.extend([
-        "",
-        "## 5 LUẬT CỨNG",
-        "1. Mở bằng nhận định cụ thể của bài học đầu tiên, đứng riêng vẫn đáng đọc." if lessons else "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
-        '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
-        *rules_3_to_5,
-        *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
-        *human_voice.not_a_report_lines(),
-        *final_checks,
-        "",
-        "## ĐẦU RA",
-        "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",
-    ])
+    if lean:
+        lines.extend([
+            *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
+            *human_voice.not_a_report_lines(),
+            "",
+            "## ĐẦU RA",
+            "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",
+        ])
+    else:
+        lines.extend([
+            "",
+            "## 5 LUẬT CỨNG",
+            "1. Mở bằng nhận định cụ thể của bài học đầu tiên, đứng riêng vẫn đáng đọc." if lessons else "1. Câu đầu vào thẳng một việc, một người hoặc một lời nói cụ thể trong phiếu — không mở bằng nhận định chung chung, không dựng mốc giờ cho có cảnh.",
+            '2. Không dùng câu bản lề "có một điều/chuyện ... hơn ...:", không dùng "không phải X mà là Y", không liệt kê bộ ba (A, B và C), không mở bài bằng "Với [ngành]...".',
+            *rules_3_to_5,
+            *(_voice_ceiling_lines(moves, target_words or _FORMAT_TYPICAL_WORDS[fmt_norm]) if label is not None else []),
+            *human_voice.not_a_report_lines(),
+            *final_checks,
+            "",
+            "## ĐẦU RA",
+            "Chỉ trả về bài viết hoàn chỉnh cuối cùng. Không giải thích, không tiêu đề thừa, không ghi chú trước hoặc sau bài.",
+        ])
     return "\n".join(lines)
 
 

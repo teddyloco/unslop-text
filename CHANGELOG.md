@@ -2,6 +2,9 @@
 - `factory pack` trả thêm `advisories` (cảnh báo của cổng chấm, như `PII_NAME_SENSITIVE`, `PII_PHONE`), trước đây bị bỏ rơi. Chỉ là cảnh báo, không đổi `status` hay mã thoát.
 - Bốn loại bài theo độ dài (cực ngắn, ngắn, dài, cực dài): `gate --length`, `judge --length` (MCP: `length`), ô `length` trong phiếu viết. Không chọn thì kết quả như cũ.
 - Bài cực ngắn khi chọn loại (tham số hoặc phiếu) được `gate` chấm theo `micro_social`; `judge` giữ nguyên. Số đo và giới hạn: `references/nguoi-that-va-ai.md`.
+- `write-prompt --mode lean` (CLI & MCP `write_prompt.mode`): chế độ prompt gọn bỏ 4 bảng thống kê cơ học (thói quen viết, spacing, typography, cụm cửa miệng) gây gồng khi học giọng, chỉ giữ 3 bài mẫu thật, `raw_words`, khóa cặp xưng hô, `edit_memory`, top cụm cấm và mức trần tiếng đệm/emoji; bổ sung quy tắc giữ lời thoại trực tiếp và cấm giải thích miếng hài / từ nối biên tập trong `rules/human_voice.json` và bước `cut`.
+- Cập nhật số đo so mù đầy đủ trong `references/nguoi-that-va-ai.md` (thêm `GPT-6.3 Astra` 41/50 → 36/50, kết quả chấm độc lập từng bài 73,8% so với 72,6% bài người thật, và pilot 19 cặp `--mode lean + cut`: 18/19 so song song nhưng 15/19 thích đọc hơn bài gốc).
+- Bổ sung mục `6.4` nguyên tắc viết bài bán hàng ít tương tác nhưng chuyển đổi cao (ẩn danh 100%, Zero-Leak) trong `references/chuyen-doi-va-ke-chuyen.md`.
 
 ### Câu "Tui rút ra một điều hơi quê" bị chặn cả ở bài dài
 - Từ 7.2.0, `HV1` xuất hiện đúng một lần trong bài trên 800 từ thì chỉ cảnh báo, nên câu báo trước kèm tự chê lọt cả `gate` lẫn `judge`. Giờ có từ tự chê ("quê", "sến") hoặc rào đón ("hơi ngược", "nghe kỳ", "nhỏ thôi") thì chặn ở mọi độ dài. Câu báo trước không tự chê ("Tui rút ra một điều.", "một sự thật phũ phàng.") vẫn chỉ nhắc ở bài dài như cũ.

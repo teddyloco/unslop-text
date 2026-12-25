@@ -34,6 +34,8 @@ unslop voice-pack show my-voice
 
 # 4. Sinh prompt viết bài bám bài mẫu thật + Spacing/Typography DNA + Edit Memory
 unslop write-prompt --brief brief.json --voice my-voice --format short --k 3
+# Chế độ gọn (lean): bỏ 4 bảng số liệu hình học cơ học, chỉ giữ bài mẫu thật + raw_words + edit_memory + khóa xưng hô + trần tiếng đệm/emoji
+unslop write-prompt --brief brief.json --voice my-voice --mode lean --k 3
 
 # 5. Đo độ giống giọng & bố cục (0–100) + chấm hợp nhất Judge / Pairwise
 unslop voice-pack fidelity draft.txt --voice my-voice --format short --json

@@ -223,6 +223,7 @@ Mỗi cặp có một bài người thật và một bài AI viết theo dữ ki
 
 | Model viết (50 bài để dành) | Đề trần: bị nhận ra | Có skill: bị nhận ra |
 |---|---:|---:|
+| GPT-6.3 Astra | 41/50 | 36/50 |
 | Sonnet 5.6 | 49/50 | 46/50 |
 | Opus 5.6 | 49/50 | 47/50 |
 | Gemini 4 Helium | 49/49 | 46/50 |
@@ -230,9 +231,13 @@ Mỗi cặp có một bài người thật và một bài AI viết theo dữ ki
 | DeepSeek V4.1 Flash | 50/50 | 50/50 |
 | GPT-6.1 Terra | 49/50 | 48/50 |
 
-"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo này. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
+"Có skill" là `write-prompt` với Voice Pack của đúng tác giả, cộng tối đa hai vòng `lineup` và `revise` do chính model đó tự soát. Riêng `GPT-6.3 Astra` giảm 5 bài (từ 41/50 xuống 36/50, 72%) — gần sát mục tiêu `< 35/50` nhất nhưng vẫn chưa đạt. Với các model còn lại, chênh lệch từng model nhỏ hơn sai số, nên chỉ nói được là skill giúp ít ở phép đo đặt song song cạnh bài gốc. Phiếu do model rút từ bài gốc, không phải do người điền, và không có `raw_words`.
 
-Thước này rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
+Thử thêm ngày 25/12 với chế độ rút gọn mới (`write-prompt --mode lean` bỏ 4 bảng thống kê cơ học + bước `cut`, Sonnet viết, Opus chấm trên 19 cặp hợp lệ đầu tiên trong cùng bộ để dành, vẫn không có `raw_words`): so song song vẫn bị nhận ra **18/19 (94,7%)**, dù người chấm chọn muốn đọc bài viết lại hơn bài gốc ở **15/19 cặp (78,9%)** và khi chấm độc lập đạt trung bình `65,4%` giống người (`16/19` bài `≥ 50%`). Điều này xác nhận cùng kết luận với bảng đối chứng bên dưới: chỉ rút gọn prompt không đủ kéo phép so song song xuống dưới 35/50 khi thiếu câu chữ người đứng tên tự gõ (`raw_words`).
+
+Tuy nhiên, ở phép chấm **độc lập từng bài** (không đặt bài gốc bên cạnh — gần với cách người đọc thật lướt mạng xã hội; đo trên cùng kho để dành): bài người thật (`n=130`) đạt trung bình `72,6%` khả năng là người viết (điểm muốn đọc hết `65,5`; `103/130` bài `≥ 50%`), trong khi bản viết theo khung mới kèm bước cắt (`n=80`) đạt **`73,8%`** (muốn đọc hết `70,1`; `76/80 = 95,0%` bài `≥ 50%`).
+
+Thước so song song rất gắt. Lấy bài người thật rồi nhờ Sonnet diễn đạt lại một phần (50 bài khác):
 
 | Phần do AI viết lại | Bị nhận ra |
 |---|---:|

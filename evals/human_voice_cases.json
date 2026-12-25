@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai.",
+ "description": "Ca kiểm định lớp hơi người. must_fail: gate và judge đều phải trượt. must_pass: câu người thật nói được, không được dính luật chặn. Câu tự soạn, không lấy từ bài của ai. long_human_post: bài trên 800 từ đạt cả hai lệnh, dùng làm nền để chèn câu cần thử.",
  "must_fail": [
   {
    "code": "HV1",
@@ -323,6 +323,258 @@
    "text": "Sau vụ đó tui ngộ ra một điều nghe hơi kỳ."
   },
   {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều (hơi quê)."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều - hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê 😅"
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều khá là quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Có một chuyện hơi quê tui muốn kể."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều \"hơi quê\"."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Nhỏ thôi."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Nghe hơi quê nhưng thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê nhưng thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê mà đúng."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê quá trời."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê haha."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê xíu."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê và hơi buồn."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê sau 3 năm bán hàng."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi quê đó là khách không cần rẻ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều: hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều; hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều *hơi quê*."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều\nhơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Điều hơi quê tui rút ra: khách không cần rẻ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra cho mình một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi… quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình học được một điều hơi ngược đời nhưng đúng."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra 4 điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui nhận thấy một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui học thêm được một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra được một kinh nghiệm hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều, chắc hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều, tuy hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều mà mình thấy hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều thoạt nghe hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều đơn giản đến mức buồn cười."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi ngược với số đông."
+  },
+  {
+   "code": "HV1",
+   "text": "Nói ra thì hơi quê, nhưng tui rút ra một điều."
+  },
+  {
+   "code": "HV1",
+   "text": "Nghe hơi quê, nhưng mình rút ra được một điều:\nkhách nhắn sau 9 giờ tối chốt nhanh hơn."
+  },
+  {
+   "code": "HV1",
+   "text": "Hơi quê. Nhưng tui rút ra một điều."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Nó hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Biết là hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều nghe kỳ."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều nói ra thì ngại."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều quê ơi là quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Bài học lần này hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Điều tui học được hôm nay hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một vài điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một số điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui phát hiện một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình thấm một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình muốn chia sẻ một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui muốn kể một chuyện hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra mỗi một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Mình rút ra dc một điều hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều nghe sến sến."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi xấu hổ sau 3 năm."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều: hơi quê thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Hơi quê thật."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Hơi quê một xíu."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều. Điều đó hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều và nó hơi quê."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi kì cục."
+  },
+  {
+   "code": "HV1",
+   "text": "Tui rút ra một điều hơi ngượng ngùng."
+  },
+  {
+   "code": "HV1",
+   "text": "Hơi quê. Tui rút ra một điều."
+  },
+  {
    "code": "HV2",
    "text": "Công nhận AI đăng bài giùm được, mà quen khách thì không giùm được."
   },
@@ -577,6 +829,158 @@
    "text": "Bài học hôm nay là phép chia có dư."
   },
   {
+   "near": "HV1",
+   "text": "Có một chuyện tui muốn kể: hôm bữa giao nhầm 2 thùng bút cho tiệm kế bên."
+  },
+  {
+   "near": "HV1",
+   "text": "Bác Tư kể chuyện hơi buồn cười (ổng bán nhầm con gà cho chính chủ của nó)."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra giọng chị Lan - khó nghe lắm vì xe tải chạy ngang."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một chuyện lạ (cái hộp số 4 bị móp một góc)."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui phát hiện ra một chuyện lạ - cửa kho không khóa từ tối thứ 3."
+  },
+  {
+   "near": "HV1",
+   "text": "Hôm đó tui học được hai thứ\n- Ngại: khách ngại hỏi giá.\n- Vội: mình vội trả lời."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học được một câu - khó nói lắm - là xin lỗi khách trước."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình phát hiện ra một chuyện - buồn cười là cái hộp 19 cây chỉ có 17."
+  },
+  {
+   "near": "HV1",
+   "text": "Em học được 3 điều - quê em gọi là mẹo - từ bà chủ tiệm."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một chuyện buồn cười tui muốn kể: bác Tư bán nhầm con gà cho chính chủ của nó."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui phát hiện ra một chuyện hơi kỳ ở cái máy in số 3, in 10 tờ thì lem 2 tờ."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui phát hiện ra một chuyện hơi kỳ và gọi ngay cho anh Phúc."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình nhận ra một điều khá kỳ lạ sau 2 tuần chạy quảng cáo: đơn buổi sáng nhiều gấp 3 buổi tối."
+  },
+  {
+   "near": "HV1",
+   "text": "Con bé phát hiện ra một chuyện hơi buồn cười mà nó kể hoài."
+  },
+  {
+   "near": "HV1",
+   "text": "Tôi nhận ra một điều: hơi sến một chút thì khách lại nhớ."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một điều: \"hơi kỳ\" là chữ khách hay dùng khi không ưng."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một điều, khách hơi ngượng khi hỏi giá."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học được một điều: ngượng mấy cũng phải hỏi giá."
+  },
+  {
+   "near": "HV1",
+   "text": "Áo này hơi quê, nhưng tui rút ra được một tờ 500 trong túi."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra mình hơi quê khi đứng giữa siêu thị."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình học được nhiều thứ ở quê hồi nhỏ."
+  },
+  {
+   "near": "HV1",
+   "text": "Cái áo hơi quê nhưng tui học được một điều: ấm là được."
+  },
+  {
+   "near": "HV1",
+   "text": "Hồi đó tui ăn mặc rất quê. Tui học được nhiều điều: ủi áo, cắt tóc, đánh giày."
+  },
+  {
+   "near": "HV1",
+   "text": "Kết quả rất phũ phàng. Tôi rút ra hai điều: giá cao, giao chậm."
+  },
+  {
+   "near": "HV1",
+   "text": "Bản thu hơi khó nghe. Tui nhận ra hai chuyện: micro đặt xa, quạt bật số 3."
+  },
+  {
+   "near": "HV1",
+   "text": "Mẹ gửi áo len, tui nhận được hai cái hơi quê mùa."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui có được một thứ hơi sến: lá thư tay ba viết năm 1998."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui biết thêm một chuyện hơi sến: ba từng viết thơ tặng má."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học thêm một mẹo hơi quê của ngoại: chà nồi bằng tro bếp."
+  },
+  {
+   "near": "HV1",
+   "text": "Có một kinh nghiệm rất quê mùa mà hiệu quả: lấy tro bếp chà nồi."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra một điều hơi kỳ và gọi ngay cho kho."
+  },
+  {
+   "near": "HV1",
+   "text": "Mình học được nhiều thứ rất quê mùa nhưng vui: cấy lúa, bắt cá."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui nhận ra mấy thứ hơi quê trong ảnh cưới của ba má."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học thêm một mẹo hơi quê từ má: chà nồi bằng tro bếp."
+  },
+  {
+   "near": "HV1",
+   "text": "Nó hơi quê. Tui học được một điều: ấm là được."
+  },
+  {
+   "near": "HV1",
+   "text": "Em nhận được một kết luận khá phũ phàng là phải mổ lại."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui rút ra một điều: nhỏ thôi cũng được, miễn đều."
+  },
+  {
+   "near": "HV1",
+   "text": "Tui học được một điều rất quê hương."
+  },
+  {
    "near": "HV4",
    "text": "Từ từ rồi tính, kho còn 3 thùng."
   },
@@ -700,5 +1104,6 @@
     ]
    }
   ]
- }
+ },
+ "long_human_post": "Thứ 7 tuần rồi ngồi đếm lại kho bút, từ 2 giờ chiều tới gần 7 giờ tối\n\nKho có chút xíu à, 11 kệ, mà tại hồi Tết nhập về cái gì cũng quăng đại vô nên giờ kệ nào cũng lẫn lộn, bút bi nằm chung với bút lông, ruột bút nằm chung với kẹp giấy. Kệ số 1 với số 2 thì ok, sổ ghi 340 cây, đếm được 338. Lệch 2 cây chắc bữa đứa cháu lên chơi lấy vẽ.\n\nKệ số 3 mới bực.\n\nSổ ghi 19 hộp, đếm có 17, đếm lại lần nữa vẫn 17, lôi hết xuống đất mở từng hộp ra coi thì thấy thêm 1 hộp rỗng dán keo y như mới, vậy là mất 3 hộp chớ không phải 2\n\nGọi cho anh Phúc bên giao hàng. Ảnh nói bữa 12 tháng 3 giao đủ, có chữ ký đàng hoàng. Lục lại tờ phiếu thì đúng là chữ ký của tui thiệt, ký lúc 11 giờ rưỡi trưa, giờ đó đang nấu cơm, chắc ký đại cho lẹ rồi chạy vô coi nồi cá kho =))\n\nNói tới anh Phúc thì phải kể thêm. Ảnh chạy xe ba gác cho bên đó 6 năm rồi, bữa nào ghé cũng xin ly trà đá, uống xong đứng nói chuyện con cái chừng 10 phút mới chịu đi, vợ tui hay cằn nhằn ông này nói dai. Mà bữa nhà có người bệnh, chính ảnh chở giùm 4 thùng giấy qua trường tiểu học, không lấy đồng nào, xăng cũng không cho trả. Nên bữa nay hỏi cũng ngại, vòng vòng một hồi hỏi thăm con ảnh thi cử sao rồi, hỏi xe sửa xong chưa, rồi mới dám nói là thiếu 3 hộp.\n\nẢnh im một chút.\n\nRồi kêu để hỏi lại kho bên kia. Tối ảnh nhắn \"kho bển nói xuất đủ 19 nha, để mai anh coi camera\". Thôi khỏi coi, có 3 hộp mà, 126 ngàn chớ nhiêu. Ảnh không chịu, lỡ mai mốt thiếu nữa thì mắc công nghi nhau\n\nSáng chủ nhật ảnh chạy qua thiệt, cầm theo cái điện thoại, mở khúc phim quay lúc xếp hàng lên xe. Hai người đếm chung, đếm bằng ngón tay trên màn hình, 19 hộp đủ. Vậy là mất ở nhà rồi. Ngồi nhìn nhau cười, uống hết bình trà\n\nTới trưa vợ đi chợ về, nghe kể xong bả hỏi một câu muốn độn thổ: ủa 3 hộp bữa trước ông đem qua cho cô Hạnh dạy lớp 2 mượn làm quà cuối năm, cổ trả chưa?\n\nTrời đất\n\nQuên sạch. Cái hộp rỗng cũng do mình luôn, bữa đó lấy ruột ra cho cổ rồi dán hộp lại để dành đựng đồ lặt vặt, dán kỹ tới nỗi chính mình nhìn còn tưởng hộp mới.\n\nGọi xin lỗi anh Phúc, ảnh cười ha hả trong điện thoại, nói lần sau nhớ đãi ly cà phê thay trà đá. Nhắn cô Hạnh thì cổ xin lỗi lia lịa, tính cuối tháng lãnh lương mới ghé trả. Thôi khỏi trả, coi như tiệm tặng tụi nhỏ, chớ ai đi đòi 3 hộp bút của cô giáo. Cổ gửi lại tấm hình cả lớp cầm bút giơ lên, 34 đứa, có đứa cầm ngược, có đứa ngồi bàn chót giơ lộn cây thước.\n\nChiều đó kẻ lại cuốn sổ kho. Trước giờ có 3 cột thôi, ngày, tên hàng, số lượng, giờ thêm một cột ghi ai lấy, lấy làm gì, chủ tiệm lấy cũng phải ghi. Bả đứng coi rồi nói ông ghi được 3 bữa là cùng\n\nKhông dám cãi. Năm ngoái mua cái bảng trắng treo tường để ghi đơn, ghi được đúng 1 tuần rồi để đó cho con vẽ con mèo. Con mèo giờ vẫn còn trên bảng, không ai nỡ xoá.\n\nMà lần này làm khác chút, cột luôn cây bút vô cuốn sổ bằng sợi dây dù, treo ngay cửa kho, muốn lấy gì thì đụng đầu vô nó trước. Tính tới bữa nay là 5 ngày, ghi được 14 dòng. Có 2 dòng là của thằng con, nó ghi \"lấy 1 cây kẹo\", kho làm gì có kẹo, chắc nó tưởng sổ này ghi gì cũng được :))\n\nCòn chuyện ký phiếu thì dặn anh Phúc rồi, lần sau tới mà thấy đang nấu cơm thì cứ để hàng ngoài hiên, đợi tắt bếp ra đếm rồi hẵng ký. Ảnh nói vậy cho ảnh xin chén cơm luôn. Ừ thì chén cơm, rẻ hơn 3 hộp bút.\n\nTuần tới đếm tiếp 4 kệ còn lại, kệ giấy A4 với kệ keo. Nghe nói tiệm chú Bảy đầu hẻm xài phần mềm quét mã gì đó, bấm cái tít là ra số, bữa nào rảnh qua coi thử. Mà nghe giá 200 mấy ngàn một tháng cũng hơi xót, bán cây bút lời có 500 đồng, tính nhẩm ra phải bán thêm 400 mấy cây mỗi tháng chỉ để nuôi cái phần mềm, thôi cứ xài đỡ sợi dây dù\n\nAi có hộp đựng ruột bút dư không cho xin vài cái, hộp mứt Tết cũng được"
 }

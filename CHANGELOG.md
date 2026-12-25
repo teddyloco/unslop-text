@@ -3,6 +3,11 @@
 - Bốn loại bài theo độ dài (cực ngắn, ngắn, dài, cực dài): `gate --length`, `judge --length` (MCP: `length`), ô `length` trong phiếu viết. Không chọn thì kết quả như cũ.
 - Bài cực ngắn khi chọn loại (tham số hoặc phiếu) được `gate` chấm theo `micro_social`; `judge` giữ nguyên. Số đo và giới hạn: `references/nguoi-that-va-ai.md`.
 
+### Câu "Tui rút ra một điều hơi quê" bị chặn cả ở bài dài
+- Từ 7.2.0, `HV1` xuất hiện đúng một lần trong bài trên 800 từ thì chỉ cảnh báo, nên câu báo trước kèm tự chê lọt cả `gate` lẫn `judge`. Giờ có từ tự chê ("quê", "sến") hoặc rào đón ("hơi ngược", "nghe kỳ", "nhỏ thôi") thì chặn ở mọi độ dài. Câu báo trước không tự chê ("Tui rút ra một điều.", "một sự thật phũ phàng.") vẫn chỉ nhắc ở bài dài như cũ.
+- `HV1` nhận ra câu này theo nhóm từ (động từ, số đếm, danh từ, từ tự chê) thay vì đúng một khuôn, nên bắt thêm các cách viết từng lọt ở cả bài ngắn: "nhận thấy một điều hơi quê", "4 điều hơi quê", "một vài điều hơi quê", "phát hiện một điều hơi quê", "hơi quê nhưng thật".
+- Ranh giới và phần máy không thấy: `references/nguoi-that-va-ai.md`.
+
 ## [7.2.1] — 2026-12-23
 ### Dọn trùng khóa sau merge & sửa số liệu tài liệu
 - Gộp khóa trùng trong `blank_brief` (`consent`, `raw_words`) và `BRIEF_SCHEMA` MCP (`raw_words`); giá trị giữ nguyên, chỉ bỏ bản lặp.
